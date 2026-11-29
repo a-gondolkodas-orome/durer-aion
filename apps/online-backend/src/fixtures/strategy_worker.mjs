@@ -10,6 +10,10 @@
 //   `setupData.sleepMs` before choosing the pile — or loops for ever on its
 //   `setupData.loop`. For socketio_transport.test.ts, whose matches each set
 //   their own.
+//
+// `workerData.loads`, an Int32Array over shared memory, lets a suite count and
+// fail loads: each worker adds one to `loads[0]` as it starts, and throws
+// before it is ready while `loads[1]` is 1.
 import { setImmediate } from "node:timers";
 import { parentPort, workerData } from "node:worker_threads";
 
@@ -43,6 +47,11 @@ function ketkupac({ G }, setupData) {
 }
 
 const strategy = { echo, ketkupac }[workerData.mode];
+
+if (workerData.loads !== undefined) {
+  Atomics.add(workerData.loads, 0, 1);
+  if (Atomics.load(workerData.loads, 1) === 1) throw new Error("this worker cannot load");
+}
 
 parentPort.on("message", ({ id, state, setupData }) => {
   const started = Date.now();

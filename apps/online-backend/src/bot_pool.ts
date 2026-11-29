@@ -82,8 +82,10 @@ export class BotPool {
     if (this.closed) return Promise.reject(new Error("The bot pool is closed."));
     return new Promise((resolve, reject) => {
       this.waiting.push({ request: { gameName, state, botID, setupData }, resolve, reject });
-      // Every replacement failed to load: try again, rather than queue behind none.
-      if (this.slots.size === 0) this.replace();
+      // A worker that failed to load is not retried on its own (`replace`): a
+      // call tops the pool up, so a broken worker costs one load per call, and
+      // the pool refills once loading works again.
+      while (this.slots.size < this.size) this.replace();
       this.dispatch();
     });
   }
@@ -125,7 +127,12 @@ export class BotPool {
       worker.on("exit", (code: number) => {
         if (!this.slots.delete(slot)) return;
         const why = crash ?? `exit code ${code}`;
-        if (!slot.ready) reject(new Error(`A bot worker died while it loaded: ${why}.`));
+        // One that never loaded is its starter's to handle: replacing it here
+        // would load, fail and replace for ever.
+        if (!slot.ready) {
+          reject(new Error(`A bot worker died while it loaded: ${why}.`));
+          return;
+        }
         this.settle(slot)?.reject(new StrategyWorkerFailure(`crashed its worker (${why}), which was replaced`));
         this.replace();
       });
@@ -133,13 +140,14 @@ export class BotPool {
   }
 
   /** A new worker for one that is gone. Calls queue until it is ready; if it
-   *  fails to load and no worker is left, they fail rather than wait for ever,
-   *  each match's queue behind them. */
+   *  fails to load, it is not retried until the next call, and once no worker
+   *  is left, loaded or loading, the queued calls fail rather than wait for
+   *  ever, each match's queue behind them. */
   private replace(): void {
     if (this.closed) return;
     this.spawn().catch((error: unknown) => {
       console.error("A replacement bot worker failed to start:", error);
-      if ([...this.slots].some(slot => slot.ready)) return;
+      if (this.slots.size > 0) return;
       for (const call of this.waiting.splice(0)) {
         call.reject(new StrategyWorkerFailure("found no bot worker to run on"));
       }
@@ -156,11 +164,21 @@ export class BotPool {
   }
 
   private dispatch(): void {
-    for (const slot of this.slots) {
-      if (this.waiting.length === 0) return;
-      if (!slot.ready || slot.busy !== undefined) continue;
+    while (this.waiting.length > 0) {
+      const slot = [...this.slots].find(({ ready, busy }) => ready && busy === undefined);
+      if (slot === undefined) return;
       const call = this.waiting.shift() as Call;
       const id = this.nextId++;
+      const request: StrategyRequest = { id, ...call.request };
+      try {
+        slot.worker.postMessage(request);
+      } catch (error) {
+        // A state that is not plain data: the worker never saw it, so it is
+        // still free for the next call.
+        call.reject(error instanceof Error ? error : new Error(String(error)));
+        continue;
+      }
+      // After the post, as no answer can arrive before this returns.
       const timer = setTimeout(() => {
         // The loop or the slow search goes on in the worker; only ending it
         // gets the thread back.
@@ -171,14 +189,6 @@ export class BotPool {
         this.replace();
       }, this.deadlineMs);
       slot.busy = { id, call, timer };
-      const request: StrategyRequest = { id, ...call.request };
-      try {
-        slot.worker.postMessage(request);
-      } catch (error) {
-        // A state that is not plain data: the worker never saw it, so it is
-        // still free.
-        this.settle(slot)?.reject(error instanceof Error ? error : new Error(String(error)));
-      }
     }
   }
 }
