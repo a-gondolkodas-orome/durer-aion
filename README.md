@@ -167,8 +167,8 @@ competition on its save, under an id from the same generator as
 holds, by id or slug or by a competition using them: they join by id, so a fix
 to one reaches every relay that picked it. **+ Új verseny** on the
 **Versenyek** tab opens the same page with an empty draft, at
-`/admin/competition/new`: its id's slug follows the edition, round and category
-until one is typed, and is fixed by the save. The tab shows competitions of the
+`/admin/competition/new`: while its slug field is empty, the id's slug follows
+the edition, round and category, or an `other` one's címke; the save fixes it. The tab shows competitions of the
 `other` kind, practice sets and the like, only once **Egyéb versenyek
 mutatása** is ticked.
 

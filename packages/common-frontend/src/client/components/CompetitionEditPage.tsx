@@ -90,6 +90,7 @@ function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean, creating
 }
 
 const SLUG_RULE = 'Kisbetűk és számjegyek, a szavak között egy-egy kötőjel.';
+const NO_SLUG = 'Adj meg címkét, vagy írj ide nevet.';
 
 function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionDto, creating?: boolean }) {
   const errorMessage = useErrorMessage();
@@ -109,16 +110,16 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   // A new competition's id: a random part drawn once, and a slug that follows
-  // the settings (`suggestedSlug`) until the organiser types one.
+  // the settings (`suggestedSlug`) while its field is empty.
   const [random] = useState(randomIdPart);
-  const [typedSlug, setTypedSlug] = useState<string | null>(null);
+  const [typedSlug, setTypedSlug] = useState('');
   const [slugError, setSlugError] = useState<string | undefined>(undefined);
-  const idSlug = typedSlug ?? suggestedSlug(form);
+  const idSlug = typedSlug.trim() || suggestedSlug(form);
   const id = creating ? `${random}--${idSlug}` : data.id;
   // Whether each image URL of a new problem loaded in its preview.
   const [loads, setLoads] = useState<Record<string, boolean>>({});
   const broken = (url: string) => url !== '' && loads[url] === false;
-  const dirty = !saved && (JSON.stringify([form, relay]) !== JSON.stringify([initial, initialRelay]) || typedSlug !== null);
+  const dirty = !saved && (JSON.stringify([form, relay]) !== JSON.stringify([initial, initialRelay]) || typedSlug !== '');
   const leaving = useLeaveWarning(dirty);
 
   const update = (change: Partial<SettingsForm>) => { setForm(current => ({ ...current, ...change })); };
@@ -139,7 +140,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
     // A relay turned off takes the problems it would have brought with it.
     const relayRead = form.hasRelay ? relayFromForm(relay) : { problems: [], created: [] };
     const read = competitionFromForm(form, { ...data.competition, id }, 'errors' in relayRead ? [] : relayRead.problems);
-    const badSlug = creating && !ENTITY_SLUG_PATTERN.test(idSlug) ? SLUG_RULE : undefined;
+    const badSlug = !creating ? undefined : idSlug === '' ? NO_SLUG : ENTITY_SLUG_PATTERN.test(idSlug) ? undefined : SLUG_RULE;
     setFieldErrors('fieldErrors' in read ? read.fieldErrors : {});
     setRelayErrors('errors' in relayRead ? relayRead.errors : {});
     setSlugError(badSlug);
@@ -173,7 +174,8 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
     <Steps names={['Beállítások', 'Ellenőrzés és mentés']} step={review === null ? 1 : 2}/>
     {review === null
       ? <SettingsStep form={form} update={update} fieldErrors={fieldErrors} data={data} busy={busy} dirty={dirty}
-        idField={creating ? { slug: idSlug, id, error: slugError, onChange: setTypedSlug } : undefined}
+        idField={creating ? { typed: typedSlug, suggested: suggestedSlug(form), id, error: slugError, onChange: setTypedSlug }
+          : undefined}
         relay={relay} setRelay={setRelay} relayErrors={relayErrors} broken={broken}
         onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}
         onNext={() => { void toReview(); }}/>
@@ -190,8 +192,8 @@ const fieldRow = { display: 'grid', gap: '16px', gridTemplateColumns: { xs: '1fr
 function SettingsStep(props: {
   form: SettingsForm, update: (change: Partial<SettingsForm>) => void, fieldErrors: FieldErrors,
   data: AdminCompetitionDto, busy: boolean, dirty: boolean, onNext: () => void,
-  /** A new competition's: the slug of its id, which stays editable until the save. */
-  idField?: { slug: string, id: string, error: string | undefined, onChange: (slug: string) => void },
+  /** A new competition's: the slug of its id, which stays editable until the save; empty, the suggested one. */
+  idField?: { typed: string, suggested: string, id: string, error: string | undefined, onChange: (slug: string) => void },
   relay: RelayEntryForm[], setRelay: RelayEntriesUpdate, relayErrors: Record<string, EntryErrors>,
   broken: (url: string) => boolean, onPictureLoad: (url: string, loaded: boolean) => void,
 }) {
@@ -271,10 +273,11 @@ function SettingsStep(props: {
           {idField === undefined
             ? <TextField label="Azonosító" value={props.data.id} disabled helperText="Mentés után nem változik."
               sx={{ flex: '1 1 320px' }} slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}/>
-            : <TextField label="Név az azonosítóban" value={idField.slug} sx={{ flex: '1 1 320px' }}
-              error={idField.error !== undefined}
-              helperText={idField.error ?? `Azonosító: ${idField.id} (mentés után nem változik)`}
-              slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
+            : <TextField label="Név az azonosítóban" value={idField.typed} sx={{ flex: '1 1 320px' }}
+              error={idField.error !== undefined} placeholder={idField.suggested}
+              helperText={idField.error ?? (idField.typed.trim() === '' && idField.suggested === '' ? 'Üresen a címkéből készül.'
+                : `Azonosító: ${idField.id} (mentés után nem változik)`)}
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { style: { fontFamily: 'monospace' } } }}
               onChange={(event) => { idField.onChange(event.target.value); }}/>}
         </Stack>
       </Card>

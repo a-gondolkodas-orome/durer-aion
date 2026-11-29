@@ -382,7 +382,9 @@ describe('a new competition', () => {
     expect(screen.getByRole('link', { name: 'Mégse' })).toHaveAttribute('href', '/admin?tab=competitions');
     type('Kiadás', '22');
     type('Kategória', 'C');
-    expect(field('Név az azonosítóban')).toHaveValue('22-online-c');
+    expect(field('Név az azonosítóban')).toHaveValue('');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', '22-online-c');
+    expect(screen.getByText(/^Azonosító: [0-9a-z]{10}--22-online-c \(mentés után nem változik\)$/)).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Játék azonosítója' }));
     fireEvent.click(await screen.findByRole('option', { name: 'minta-masik' }));
     next();
@@ -419,13 +421,32 @@ describe('a new competition', () => {
     expect(created()?.id).toMatch(/^[0-9a-z]{10}--proba-verseny$/);
   });
 
+  test('makes the slug from the címke while its field is empty, and asks for one or the other without either', async () => {
+    renderNew();
+    await screen.findByRole('heading', { name: 'Új verseny' });
+    fireEvent.click(screen.getByRole('button', { name: 'Egyéb' }));
+    expect(screen.getByText('Üresen a címkéből készül.')).toBeInTheDocument();
+    next();
+    expect(await screen.findByText('Adj meg címkét, vagy írj ide nevet.')).toBeInTheDocument();
+    expect(repo.createCompetition).not.toHaveBeenCalled();
+
+    type('Név az azonosítóban', 'kezzel');
+    type('Név az azonosítóban', '');
+    type('Címke, magyar', 'Téli gyakorló');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', 'teli-gyakorlo');
+    next();
+    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    expect(created()).toMatchObject({ id: expect.stringMatching(/^[0-9a-z]{10}--teli-gyakorlo$/) as unknown,
+      metadata: { kind: 'other', label: { hu: 'Téli gyakorló' } } });
+  });
+
   test('goes on to the review untouched, for the server to say what the draft lacks', async () => {
     vi.spyOn(repo, 'createCompetition').mockResolvedValue({ ...clean, errors: ['verseny …: nincs stratégiás játék'] });
     renderNew();
     await screen.findByRole('heading', { name: 'Új verseny' });
     fireEvent.click(screen.getByRole('button', { name: 'Egyéb' }));
     type('Címke, magyar', 'Őszi gyakorló');
-    expect(field('Név az azonosítóban')).toHaveValue('oszi-gyakorlo');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', 'oszi-gyakorlo');
     next();
     expect(await screen.findByRole('region', { name: '1 hiba, ezek miatt még nem menthető' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
