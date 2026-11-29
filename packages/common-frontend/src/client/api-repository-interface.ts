@@ -64,9 +64,10 @@ export interface AdminClientRepository {
    *  `dryRun`, only says what that would do. */
   saveProblem(problem: Problem, options: { dryRun: boolean }): Promise<ProblemWriteResultDto>
   importTeams(file: File): Promise<TeamImportResultDto>
-  /** Writes a bundle's competitions and problems to the database, all or none.
-   *  The bundle is sent as it was read from its file. */
-  importCompetitions(bundle: unknown): Promise<BundleImportResultDto>
+  /** Writes a bundle's competitions and problems to the database, all or
+   *  none, or, with `dryRun`, only says what that would do. The bundle is sent
+   *  as it was read from its file, but for the start windows set on review. */
+  importCompetitions(bundle: unknown, options: { dryRun: boolean }): Promise<BundleImportResultDto>
   /** The bundle of every competition and problem the database holds: what
    *  `importCompetitions` takes, kept as the server sent it. */
   exportCompetitions(): Promise<object>

@@ -10,7 +10,8 @@ import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import { hostedGames } from "../games";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
-import type { BundleImportReport, ContentSources } from "./database_sources";
+import type { BundleImportReport } from "./bundle_import";
+import type { ContentSources } from "./database_sources";
 import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
@@ -20,7 +21,8 @@ import { startTestDatabase } from "./test_database";
 
 // POST /team/admin/competitions/import and GET …/export, over HTTP against
 // PGlite: a bundle is written whole or not at all (#813), and one exported
-// imports again (#814).
+// imports again (#814), and one imported again reuses or overwrites what
+// the database holds (#822).
 
 const sample = JSON.parse(readFileSync(
   join(__dirname, "..", "..", "..", "..", "packages", "problem-bank", "fixtures", "sample-bundle.json"), "utf8",
@@ -63,14 +65,16 @@ beforeEach(async () => {
 
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}` };
 
-async function post(body: unknown, headers: Record<string, string> = { ...admin, "content-type": "application/json" }) {
-  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/import`, {
+async function post(
+  body: unknown, headers: Record<string, string> = { ...admin, "content-type": "application/json" }, dryRun = false,
+) {
+  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/import${dryRun ? "?dryRun=1" : ""}`, {
     method: "POST", headers, body: JSON.stringify(body),
   });
 }
 
-async function importBundle(body: unknown): Promise<BundleImportReport> {
-  const response = await post(body);
+async function importBundle(body: unknown, { dryRun } = { dryRun: false }): Promise<BundleImportReport> {
+  const response = await post(body, undefined, dryRun);
   expect(response.status).toBe(200);
   return await response.json() as BundleImportReport;
 }
@@ -106,11 +110,11 @@ it("lists a competition the database overrides the code's of as such, and the ex
 
 it("writes the sample bundle, which the list then shows as held in the database, and whose matches play", async () => {
   const report = await importBundle(sample);
+  const entries = (bank: object) => Object.keys(bank).sort().map(id => ({ id, status: "new", startedTeams: 0 }));
   expect(report).toEqual({
-    written: true,
-    competitions: Object.keys(sample.competitions),
-    problems: Object.keys(sample.problems),
-    errors: [],
+    written: true, errors: [], warnings: [],
+    competitions: entries(sample.competitions),
+    problems: entries(sample.problems),
   });
   expect(await storedIds()).toEqual(sampleIds);
 
@@ -139,7 +143,7 @@ it("writes nothing of a bundle with one invalid competition, and lists the valid
     competitions: { ...sample.competitions, [FULL]: { ...sample.competitions[FULL], strategy: { durationMinutes: 20, gameId: "nincs-ilyen" } } },
   });
   expect(report).toEqual({
-    written: false, competitions: [], problems: [],
+    written: false, competitions: [], problems: [], warnings: [],
     errors: [`verseny ${FULL}: nincs ilyen stratégiás játék: nincs-ilyen`],
   });
   expect(await storedIds()).toEqual([]);
@@ -173,14 +177,93 @@ it("reports a stored problem the bundle builds on that breaks the rules, rather 
   expect(await storedIds()).toEqual([stored]);
 });
 
-it("names every id of a bundle imported twice, and leaves the first import as it was", async () => {
-  expect((await importBundle(sample)).written).toBe(true);
-  const report = await importBundle(sample);
-  expect(report.errors).toEqual([
-    ...Object.keys(sample.competitions).sort().map(id => `verseny ${id}: ez az azonosító az adatbázisban már egy versenyé`),
-    ...Object.keys(sample.problems).sort().map(id => `feladat ${id}: ez az azonosító az adatbázisban már egy feladaté`),
-  ]);
-  expect(await storedIds()).toEqual(sampleIds);
+describe("a bundle whose ids the database holds (#822)", () => {
+  const PROBLEM = "10iqp4vy6b--csomag-kockak";
+  const changed: Bundle = {
+    ...sample,
+    competitions: { ...sample.competitions, [FULL]: { ...sample.competitions[FULL], advancingPoints: 12 } },
+    problems: { ...sample.problems, [PROBLEM]: { ...sample.problems[PROBLEM], answer: 28 } },
+  };
+  const bodies = async () => ({
+    competitions: Object.fromEntries((await CompetitionModel.findAll()).map(({ id, body }) => [id, body])),
+    problems: Object.fromEntries((await ProblemModel.findAll()).map(({ id, body }) => [id, body])),
+  });
+
+  async function startTeam() {
+    const team = await database.teams.insertTeam({
+      teamname: "Alpha", competitionId: FULL, email: "", other: "",
+      teamId: "8eae8669-125c-42e5-8b49-89afbac31679", joinCode: "111-2222-333",
+      credentials: "67676767-6767-4767-a767-676767676767",
+    });
+    await team.update({ pageState: "RELAY", relayMatchID: "some-match" });
+  }
+
+  it("reuses every id of a bundle imported twice, and writes nothing the second time", async () => {
+    expect((await importBundle(sample)).written).toBe(true);
+    const first = await bodies();
+    const report = await importBundle(sample);
+    expect(report).toMatchObject({ written: true, errors: [], warnings: [] });
+    expect([...report.competitions, ...report.problems].map(({ status }) => status)).toEqual(sampleIds.map(() => "same"));
+    expect(await bodies()).toEqual(first);
+  });
+
+  it("says in a dry run what a changed copy overwrites, with the stored copy, and writes it on Save", async () => {
+    expect((await importBundle(sample)).written).toBe(true);
+    const dryRun = await importBundle(changed, { dryRun: true });
+    expect(dryRun).toMatchObject({ written: false, errors: [], warnings: [] });
+    expect(dryRun.competitions.find(({ id }) => id === FULL))
+      .toEqual({ id: FULL, status: "changed", before: { ...sample.competitions[FULL], id: FULL }, startedTeams: 0 });
+    expect(dryRun.problems.find(({ id }) => id === PROBLEM))
+      .toEqual({ id: PROBLEM, status: "changed", before: { ...sample.problems[PROBLEM], id: PROBLEM }, startedTeams: 0 });
+    expect(dryRun.problems.filter(({ status }) => status === "same")).toHaveLength(Object.keys(sample.problems).length - 1);
+    expect((await bodies()).problems[PROBLEM].answer).toBe(27);
+
+    expect((await importBundle(changed)).written).toBe(true);
+    const after = await bodies();
+    expect(after.problems[PROBLEM].answer).toBe(28);
+    expect(after.competitions[FULL].advancingPoints).toBe(12);
+  });
+
+  it("creates what is new beside what it reuses", async () => {
+    const { [FULL]: full, ...rest } = sample.competitions;
+    expect((await importBundle({ ...sample, competitions: rest })).written).toBe(true);
+    const report = await importBundle(sample);
+    expect(report.competitions.map(({ id, status }) => [id, status]))
+      .toEqual(Object.keys(sample.competitions).sort().map(id => [id, id === FULL ? "new" : "same"]));
+    expect((await bodies()).competitions[FULL]).toEqual(full);
+  });
+
+  it("warns, with the count, where an overwrite reaches a team that has started, and still writes", async () => {
+    expect((await importBundle(sample)).written).toBe(true);
+    await startTeam();
+    const report = await importBundle(changed, { dryRun: true });
+    expect(report.errors).toEqual([]);
+    expect(report.competitions.find(({ id }) => id === FULL)?.startedTeams).toBe(1);
+    expect(report.problems.find(({ id }) => id === PROBLEM)?.startedTeams).toBe(1);
+    expect(report.warnings).toEqual([
+      `verseny ${FULL}: 1 csapat már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal `
+        + "mennek tovább, a változás az ezután indulókra érvényes.",
+      `feladat ${PROBLEM}: 1 csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+        + "a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.",
+      `feladat ${PROBLEM}: A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók `
+        + "az újra kapnak pontot.",
+    ]);
+    expect((await importBundle(changed)).written).toBe(true);
+  });
+
+  it("refuses to overwrite a problem with one that leaves a competition outside the bundle without its language", async () => {
+    expect((await importBundle(sample)).written).toBe(true);
+    // The relay of 903xajr9et--csomag-valto is in Hungarian and English; this one in English alone.
+    const USING = "903xajr9et--csomag-valto";
+    const english = { ...sample.competitions[USING], languages: ["en" as const] };
+    await CompetitionModel.update({ body: english }, { where: { id: USING } });
+    const hungarianOnly = { ...sample.problems[PROBLEM], content: { hu: sample.problems[PROBLEM].content.hu } };
+    const report = await importBundle({
+      ...sample, competitions: { [FULL]: sample.competitions[FULL] }, problems: { [PROBLEM]: hungarianOnly },
+    });
+    expect(report.written).toBe(false);
+    expect(report.errors).toEqual([`feladat ${PROBLEM}: nem maradna szövege a verseny nyelvén (angol): ${USING}`]);
+  });
 });
 
 it.each([

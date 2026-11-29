@@ -196,7 +196,7 @@ export const useImportTeams = () => {
 
 export const useImportCompetitions = () => {
   const repo = useAdminRepo();
-  return async (bundle: unknown) => await repo.importCompetitions(bundle);
+  return async (bundle: unknown, options: { dryRun: boolean }) => await repo.importCompetitions(bundle, options);
 };
 
 export const useExportCompetitions = () => {

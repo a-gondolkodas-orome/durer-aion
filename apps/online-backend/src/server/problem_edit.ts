@@ -1,4 +1,4 @@
-import type { Language, Problem } from 'schemas';
+import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
 import { startedTeams } from './competition_edit';
@@ -55,6 +55,27 @@ export async function adminProblemView(problemId: string, sources: Sources): Pro
   return stored && { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, startedTeams: stored.startedTeams };
 }
 
+/** One line for each of the competitions `using` the problem that it would
+ *  leave with no text in any of its languages. */
+export function missingLanguageErrors(problem: Problem, using: readonly CompetitionConfig[]): string[] {
+  return using.filter(({ languages }) => !languages.some(language => problem.content[language] !== undefined))
+    .map(({ id, languages }) => `feladat ${problem.id}: nem maradna szövege a verseny nyelvén `
+      + `(${languages.map(each => LANGUAGE_NAMES[each]).join(', ')}): ${id}`);
+}
+
+/** What a change of the problem means once `started` teams of the
+ *  competitions using it have started a match: a warning, not a refusal,
+ *  for the reason `writeProblem` gives. */
+export function problemStartedWarnings(before: Problem, after: Problem, started: number): string[] {
+  if (started === 0) return [];
+  return [
+    `${started} csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+      + 'a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.',
+    ...after.answer === before.answer ? [] : [`A válasz változik (${before.answer} → ${after.answer}): a már indult `
+      + 'csapatok a régi válaszra, az ezután indulók az újra kapnak pontot.'],
+  ];
+}
+
 /** Replaces a database problem with the one `value` holds, as `{ problem }`,
  *  unless it breaks the rules or leaves a competition using it with no text
  *  in its languages; with `dryRun`, writes nothing. Undefined for an id no
@@ -76,21 +97,8 @@ export async function writeProblem(
     const read = readProblemBody(problemId, value);
     if ('errors' in read) return report(read.errors);
     const after = read.problem;
-    const errors = [
-      ...validateProblem(after),
-      ...stored.using.filter(({ languages }) => !languages.some(language => after.content[language] !== undefined))
-        .map(({ id, languages }) =>
-          `${where}: nem maradna szövege a verseny nyelvén (${languages.map(each => LANGUAGE_NAMES[each]).join(', ')}): ${id}`),
-    ];
-    const warnings = [
-      ...problemImageWarnings(after),
-      ...started > 0 ? [`${started} csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
-        + 'a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.'] : [],
-      ...started > 0 && after.answer !== stored.problem.answer
-        ? [`A válasz változik (${stored.problem.answer} → ${after.answer}): a már indult csapatok a régi válaszra, `
-          + 'az ezután indulók az újra kapnak pontot.']
-        : [],
-    ];
+    const errors = [...validateProblem(after), ...missingLanguageErrors(after, stored.using)];
+    const warnings = [...problemImageWarnings(after), ...problemStartedWarnings(stored.problem, after, started)];
     if (errors.length > 0 || dryRun) return report(errors, warnings);
     const { id, ...body } = after;
     await ProblemModel.update({ body }, { where: { id }, transaction });

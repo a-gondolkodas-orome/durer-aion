@@ -1,13 +1,6 @@
 import { strategyGames } from 'game/strategy';
 import type { Bundle, Registry } from 'problem-bank';
-import {
-  combinedCompetitionSource,
-  combinedProblemSource,
-  problemsReferredFrom,
-  readBundle,
-  validateBundle,
-  validatingCompetitionSource,
-} from 'problem-bank';
+import { combinedCompetitionSource, combinedProblemSource, validatingCompetitionSource } from 'problem-bank';
 import type { CompetitionConfig, CompetitionId, CompetitionSource, Problem, ProblemId, ProblemSource } from 'schemas';
 import { isRecord, validateProblem } from 'schemas';
 import { Op, type Transaction } from 'sequelize';
@@ -157,88 +150,12 @@ export async function openContentSources(teams: TeamsRepository, registry: Regis
   return { competitionSource, problemSource, competitions: registry.competitions, problems: registry.problems };
 }
 
-/** What a bundle import did: every competition and problem written, or none
- *  and the reasons, one Hungarian line each, naming what it is about. */
-export interface BundleImportReport {
-  written: boolean;
-  competitions: string[];
-  problems: string[];
-  errors: string[];
-}
-
-/** Writes every competition and problem of the bundle `value` is to the
- *  database, or, if it is no bundle, or any of it breaks the rules or has an
- *  id the code or the database already holds, none of them.
- *
- *  The problems the bundle builds on are read before the write's transaction
- *  opens: a read outside it would wait for the connection the transaction
- *  holds where the pool has one (test_database.ts). */
-export async function importBundle(
-  teams: TeamsRepository,
-  value: unknown,
-  { problemSource, competitions, problems }: ContentSources,
-): Promise<BundleImportReport> {
-  const refused = (errors: string[]) => ({ written: false, competitions: [], problems: [], errors });
-  const read = readBundle(value);
-  if ('errors' in read) return refused(read.errors);
-  const { bundle } = read;
-  const competitionIds = Object.keys(bundle.competitions);
-  const problemIds = Object.keys(bundle.problems);
-  const sortedIds = [...[...competitionIds].sort(), ...[...problemIds].sort()];
-  // What of the bundle the id is first, then what already holds it.
-  const clashes = (holders: ReadonlyMap<string, 'competition' | 'problem'>, where: string) =>
-    sortedIds.flatMap((id) => {
-      const holder = holders.get(id);
-      if (holder === undefined) return [];
-      const kind = id in bundle.competitions ? 'verseny' : 'feladat';
-      return [`${kind} ${id}: ez az azonosító ${where} már egy ${holder === 'competition' ? 'versenyé' : 'feladaté'}`];
-    });
-
-  const inCode = new Map([
-    ...[...problems.keys()].map(id => [id, 'problem'] as const),
-    ...[...competitions.keys()].map(id => [id, 'competition'] as const),
-  ]);
-  const inCodeClashes = clashes(inCode, 'a kódban');
-  if (inCodeClashes.length > 0) return refused(inCodeClashes);
-  let referred: Map<string, Problem>;
-  try {
-    referred = await problemSource.getProblems(problemsReferredFrom(bundle));
-  } catch (error) {
-    // A relay of the bundle uses a stored problem that no longer keeps the
-    // rules: the bundle cannot be played as it is, which is the report's to say.
-    if (!(error instanceof InvalidStoredProblemError)) throw error;
-    return refused([
-      `feladat ${error.problemId}: a csomag ezt a már tárolt feladatot használja, de a tárolt feladat hibás`,
-      ...error.errors,
-    ]);
-  }
-  const errors = validateBundle(bundle, referred, strategyGames);
-  if (errors.length > 0) return refused(errors);
-
-  return await teams.sequelize.transaction(async (transaction) => {
-    const ids = { [Op.in]: sortedIds };
-    const inDatabase = new Map([
-      ...(await ProblemModel.findAll({ attributes: ['id'], where: { id: ids }, transaction }))
-        .map(({ id }) => [id, 'problem'] as const),
-      ...(await CompetitionModel.findAll({ attributes: ['id'], where: { id: ids }, transaction }))
-        .map(({ id }) => [id, 'competition'] as const),
-    ]);
-    const inDatabaseClashes = clashes(inDatabase, 'az adatbázisban');
-    if (inDatabaseClashes.length > 0) return refused(inDatabaseClashes);
-    const rows = <T>(bank: Record<string, T>) => Object.entries(bank).map(([id, body]) => ({ id, body, createdBy: null }));
-    await ProblemModel.bulkCreate(rows(bundle.problems), { transaction });
-    await CompetitionModel.bulkCreate(rows(bundle.competitions), { transaction });
-    return { written: true, competitions: competitionIds, problems: problemIds, errors: [] };
-  });
-}
-
 /** The bundle of every competition and problem the database holds, as they
  *  are stored, but for a copy identical to the code's: every server's code
  *  holds that too, and the import refuses an id the code holds. The relays'
  *  problems held in code it refers to. Nothing is validated, so that a stored
  *  competition the rules have since come to refuse can still be taken out and
- *  mended; the import validates it. All of it at once, since two bundles that
- *  share a stored problem would clash on import. */
+ *  mended; the import validates it. */
 export async function exportBundle({ competitions, problems }: Pick<ContentSources, 'competitions' | 'problems'>): Promise<Bundle> {
   const notAsInCode = (inCode: ReadonlyMap<string, object>) => (row: { id: string, body: object }) =>
     !inCode.has(row.id) || storedInOf(inCode.get(row.id), row) === 'database-overriding-code';

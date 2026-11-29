@@ -217,13 +217,17 @@ describe("the team import", () => {
 });
 
 describe("the admin routes", () => {
-  test("a competition bundle is a POST of the bundle as JSON", async () => {
+  test("a competition bundle is a POST of the bundle as JSON, its dry run flagged", async () => {
     const calls = fakeAxios(ok);
     const bundle = { format: "durer-competitions", version: 1, competitions: {}, problems: {} };
 
-    await new RealClientRepository().importCompetitions(bundle);
+    await new RealClientRepository().importCompetitions(bundle, { dryRun: true });
+    await new RealClientRepository().importCompetitions(bundle, { dryRun: false });
 
-    expect(calls).toStrictEqual([{ method: "post", url: "/team/admin/competitions/import", body: bundle }]);
+    expect(calls).toStrictEqual([
+      { method: "post", url: "/team/admin/competitions/import?dryRun=1", body: bundle },
+      { method: "post", url: "/team/admin/competitions/import", body: bundle },
+    ]);
   });
 
   test("a competition export is a GET", async () => {
