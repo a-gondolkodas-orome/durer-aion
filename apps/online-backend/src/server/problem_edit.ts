@@ -5,7 +5,9 @@ import { hasStarted } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
-import { CompetitionModel, ProblemModel } from './model';
+import { competitionsAsStored, storedInOf } from './database_sources';
+import type { StoredIn } from './competition_view';
+import { ProblemModel } from './model';
 
 // Changing one problem on its admin page. The change reaches every relay
 // using it, for the matches started after it (`relaySetup`).
@@ -14,7 +16,7 @@ type Sources = Pick<ContentSources, 'problems' | 'competitions'>;
 
 export interface AdminProblemView {
   problem: Problem;
-  storedIn: 'code' | 'database';
+  storedIn: StoredIn;
   uses: ProblemUse[];
   /** A team of a competition using the problem has started a match. */
   answerLocked: boolean;
@@ -31,16 +33,16 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'magyar', en: 'angol' };
 /** The problem and what uses it, everything as stored, unvalidated: a
  *  problem the rules have come to refuse can be mended, and the competitions
  *  using it, which the source would leave out, still lock it. */
-async function readStored(problemId: string, { problems, competitions }: Sources, transaction?: Transaction) {
-  const row = problems.has(problemId) ? null : await ProblemModel.findByPk(problemId, { transaction });
-  const problem = problems.get(problemId) ?? (row === null ? undefined : { ...row.body, id: problemId });
+async function readStored(problemId: string, sources: Sources, transaction?: Transaction) {
+  // The database's copy of an id the code holds too is the one served.
+  const row = await ProblemModel.findByPk(problemId, { transaction });
+  const problem = row === null ? sources.problems.get(problemId) : { ...row.body, id: problemId };
   if (problem === undefined) return undefined;
-  const rows = await CompetitionModel.findAll({ order: [['id', 'ASC']], transaction });
-  const using = [...competitions.values(), ...rows.map(({ id, body }) => ({ ...body, id }))]
+  const using = (await competitionsAsStored(sources, transaction))
     .filter(({ relay }) => relay?.problems.some(each => each.problemId === problemId));
   return {
     problem,
-    storedIn: problems.has(problemId) ? 'code' as const : 'database' as const,
+    storedIn: storedInOf(sources.problems.get(problemId), row),
     using,
     uses: problemUses(using).get(problemId) ?? [],
     answerLocked: using.length > 0 && await hasStarted(using.map(({ id }) => id), transaction),

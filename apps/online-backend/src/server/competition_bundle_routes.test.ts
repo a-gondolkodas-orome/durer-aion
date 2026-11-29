@@ -84,6 +84,26 @@ async function storedIds() {
 
 const sampleIds = [...Object.keys(sample.competitions), ...Object.keys(sample.problems)].sort();
 
+it("lists a competition the database overrides the code's of as such, and the export round-trips (#861)", async () => {
+  const IN_CODE = "klmgbpb334--minta-teljes";
+  const inCode = registry.competitions.get(IN_CODE);
+  if (inCode === undefined) throw new Error(`No ${IN_CODE} in the registry`);
+  const { id, ...body } = inCode;
+  expect((await importBundle(sample)).written).toBe(true);
+  await CompetitionModel.create({ id, body: { ...body, metadata: { kind: "other", label: { hu: "Javított" } } }, createdBy: null });
+  const listed = await (await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin }))
+    .json() as { id: string, storedIn: string }[];
+  expect(listed.filter(({ id }) => id === IN_CODE).map(({ storedIn }) => storedIn)).toEqual(["database-overriding-code"]);
+
+  // A copy identical to the code's is left out of the export, so the import takes it back.
+  await CompetitionModel.update({ body }, { where: { id: IN_CODE } });
+  const exported = await (await fetch(`http://127.0.0.1:${port}/team/admin/competitions/export`, { headers: admin }))
+    .json() as Bundle;
+  expect(exported).toEqual(sample);
+  await database.reset();
+  expect((await importBundle(exported)).written).toBe(true);
+});
+
 it("writes the sample bundle, which the list then shows as held in the database, and whose matches play", async () => {
   const report = await importBundle(sample);
   expect(report).toEqual({

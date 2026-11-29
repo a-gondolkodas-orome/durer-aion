@@ -8,9 +8,10 @@ import {
   validateBundle,
   validatingCompetitionSource,
 } from 'problem-bank';
-import type { CompetitionSource, Problem, ProblemSource } from 'schemas';
-import { validateProblem } from 'schemas';
-import { Op } from 'sequelize';
+import type { CompetitionConfig, CompetitionId, CompetitionSource, Problem, ProblemId, ProblemSource } from 'schemas';
+import { isRecord, validateProblem } from 'schemas';
+import { Op, type Transaction } from 'sequelize';
+import type { StoredIn } from './competition_view';
 import type { TeamsRepository } from './db';
 import { CompetitionModel, ProblemModel } from './model';
 
@@ -58,35 +59,98 @@ export function databaseCompetitionSource(): CompetitionSource {
   };
 }
 
-/** Refuses an id that both the code and the database hold, naming each one.
- *  Which of the two a team would be served is not a question to answer at
- *  run time: an organiser decides it, by giving one of them a new id. */
-export async function assertNoIdInCodeAndDatabase(registry: Registry): Promise<void> {
-  const inCode = new Set([...registry.problems.keys(), ...registry.competitions.keys()]);
-  const inDatabase = [
-    ...await ProblemModel.findAll({ attributes: ['id'] }),
-    ...await CompetitionModel.findAll({ attributes: ['id'] }),
-  ].map(({ id }) => id);
-  const both = [...new Set(inDatabase.filter(id => inCode.has(id)))].sort();
-  if (both.length > 0) {
-    throw new Error(`Ezek az azonosítók a kódban és az adatbázisban is szerepelnek: ${both.join(', ')}`);
+/** `value` as JSON with every object's keys sorted, so two values are the
+ *  same exactly when their canonical forms are. */
+export function canonical(value: unknown): string {
+  return JSON.stringify(value, (_, each: unknown) => isRecord(each) && !Array.isArray(each)
+    ? Object.fromEntries(Object.entries(each).sort(([a], [b]) => a.localeCompare(b)))
+    : each);
+}
+
+/** Where an id is served from, given the code's copy and the database's row. */
+export function storedInOf(inCode: object | undefined, row: { id: string, body: object } | null | undefined): StoredIn {
+  if (row === null || row === undefined) return inCode === undefined ? 'database' : 'code';
+  return inCode === undefined || canonical({ ...row.body, id: row.id }) === canonical(inCode)
+    ? 'database' : 'database-overriding-code';
+}
+
+/** Where each of the served competitions `ids` is served from. */
+export async function competitionsStoredIn(
+  ids: readonly CompetitionId[], { competitions }: Pick<ContentSources, 'competitions'>,
+): Promise<Map<CompetitionId, StoredIn>> {
+  const both = ids.filter(id => competitions.has(id));
+  const rows = new Map((both.length === 0 ? [] : await CompetitionModel.findAll({ where: { id: { [Op.in]: both } } }))
+    .map(row => [row.id, row]));
+  return new Map(ids.map(id => [id, storedInOf(competitions.get(id), rows.get(id))]));
+}
+
+/** Where each of the served problems `ids` is served from. */
+export async function problemsStoredIn(
+  ids: readonly ProblemId[], { problems }: Pick<ContentSources, 'problems'>,
+): Promise<Map<ProblemId, StoredIn>> {
+  const both = ids.filter(id => problems.has(id));
+  const rows = new Map((both.length === 0 ? [] : await ProblemModel.findAll({ where: { id: { [Op.in]: both } } }))
+    .map(row => [row.id, row]));
+  return new Map(ids.map(id => [id, storedInOf(problems.get(id), rows.get(id))]));
+}
+
+/** Every competition, as stored and unvalidated: the database's, and the
+ *  code's that the database holds no copy of. What the problem editor and the
+ *  picker count the uses of a problem in. */
+export async function competitionsAsStored(
+  { competitions }: Pick<ContentSources, 'competitions'>, transaction?: Transaction,
+): Promise<CompetitionConfig[]> {
+  const rows = await CompetitionModel.findAll({ order: [['id', 'ASC']], transaction });
+  const stored = new Set(rows.map(({ id }) => id));
+  return [
+    ...[...competitions.values()].filter(({ id }) => !stored.has(id)),
+    ...rows.map(({ id, body }) => ({ ...body, id })),
+  ];
+}
+
+/** Logs each id that both the code and the database hold, whose database
+ *  copy is the one served: as information if it is the code's, as a warning
+ *  if it differs, as the Versenyek tab marks it then. Refuses a problem stored
+ *  under a competition's id in code, or the other way round, as ids are one
+ *  namespace (`validateRegistry`). */
+export async function reportIdsInCodeAndDatabase(registry: Pick<Registry, 'competitions' | 'problems'>): Promise<void> {
+  const inCode = [...registry.problems.keys(), ...registry.competitions.keys()];
+  const byId = { where: { id: { [Op.in]: inCode } }, order: [['id', 'ASC']] as [string, string][] };
+  const problems = await ProblemModel.findAll(byId);
+  const competitions = await CompetitionModel.findAll(byId);
+  const crossed = [
+    ...problems.filter(({ id }) => registry.competitions.has(id)),
+    ...competitions.filter(({ id }) => registry.problems.has(id)),
+  ].map(({ id }) => id).sort();
+  if (crossed.length > 0) {
+    throw new Error(`Ezek az azonosítók a kódban egy versenyé vagy feladaté, az adatbázisban a másiké: ${crossed.join(', ')}`);
   }
+  const report = (kind: string, inCodeOf: ReadonlyMap<string, object>) => (row: { id: string, body: object }) => {
+    if (storedInOf(inCodeOf.get(row.id), row) === 'database') {
+      console.info(`The database holds the ${kind} ${row.id} as the code does, and serves its copy`);
+    } else {
+      console.warn(`The database holds the ${kind} ${row.id} differently from the code, and serves its own copy`);
+    }
+  };
+  problems.forEach(report('problem', registry.problems));
+  competitions.forEach(report('competition', registry.competitions));
 }
 
 /** Where the backend reads competitions and problems from, and which of them
- *  are held in code: an id there is never written to the database. */
+ *  are held in code: an id there is never newly written to the database. */
 export type ContentSources = Pick<Registry, 'competitionSource' | 'problemSource' | 'competitions' | 'problems'>;
 
 /** The sources the backend reads competitions and problems through: the
- *  registry's and the database's together, the competitions validated as they
- *  are read. Creates the tables if they are missing, and refuses an id both
- *  hold, so a composition root calls this before serving anything. */
+ *  database's and the registry's together, the database's copy of an id both
+ *  hold served, the competitions validated as they are read. Creates the
+ *  tables if they are missing, and logs an id both hold, so a composition root
+ *  calls this before serving anything. */
 export async function openContentSources(teams: TeamsRepository, registry: Registry): Promise<ContentSources> {
   await teams.connect();
-  await assertNoIdInCodeAndDatabase(registry);
-  const problemSource = combinedProblemSource([registry.problemSource, databaseProblemSource()]);
+  await reportIdsInCodeAndDatabase(registry);
+  const problemSource = combinedProblemSource([databaseProblemSource(), registry.problemSource]);
   const competitionSource = validatingCompetitionSource(
-    combinedCompetitionSource([registry.competitionSource, databaseCompetitionSource()]),
+    combinedCompetitionSource([databaseCompetitionSource(), registry.competitionSource]),
     problemSource,
     strategyGames,
   );
@@ -169,18 +233,21 @@ export async function importBundle(
 }
 
 /** The bundle of every competition and problem the database holds, as they
- *  are stored: the relays' problems held in code it refers to. Nothing is
- *  validated, so that a stored competition the rules have since come to
- *  refuse can still be taken out and mended; the import validates it. All of
- *  it at once, since two bundles that share a stored problem would clash on
- *  import. */
-export async function exportBundle(): Promise<Bundle> {
-  const competitions = await CompetitionModel.findAll({ order: [['id', 'ASC']] });
-  const problems = await ProblemModel.findAll({ order: [['id', 'ASC']] });
+ *  are stored, but for a copy identical to the code's: every server's code
+ *  holds that too, and the import refuses an id the code holds. The relays'
+ *  problems held in code it refers to. Nothing is validated, so that a stored
+ *  competition the rules have since come to refuse can still be taken out and
+ *  mended; the import validates it. All of it at once, since two bundles that
+ *  share a stored problem would clash on import. */
+export async function exportBundle({ competitions, problems }: Pick<ContentSources, 'competitions' | 'problems'>): Promise<Bundle> {
+  const notAsInCode = (inCode: ReadonlyMap<string, object>) => (row: { id: string, body: object }) =>
+    !inCode.has(row.id) || storedInOf(inCode.get(row.id), row) === 'database-overriding-code';
+  const competitionRows = (await CompetitionModel.findAll({ order: [['id', 'ASC']] })).filter(notAsInCode(competitions));
+  const problemRows = (await ProblemModel.findAll({ order: [['id', 'ASC']] })).filter(notAsInCode(problems));
   return {
     format: 'durer-competitions',
     version: 1,
-    competitions: Object.fromEntries(competitions.map(({ id, body }) => [id, body])),
-    problems: Object.fromEntries(problems.map(({ id, body }) => [id, body])),
+    competitions: Object.fromEntries(competitionRows.map(({ id, body }) => [id, body])),
+    problems: Object.fromEntries(problemRows.map(({ id, body }) => [id, body])),
   };
 }

@@ -54,50 +54,40 @@ export function inCodeCompetitionSource(competitions: ReadonlyMap<CompetitionId,
   };
 }
 
-/// One `ProblemSource` serving the problems of all of `sources`. An id two of
-/// them return is an error rather than either one's problem: the server refuses
-/// to start with an id in both the code and the database, so reaching one here
-/// means a source started handing it out since.
+/// One `ProblemSource` serving the problems of all of `sources`, the first
+/// of them holding an id serving it: the server puts the database's ahead of
+/// the code's, so a stored copy of a problem in code overrides it (#861). A
+/// later source is asked only for what the earlier ones lack.
 export function combinedProblemSource(sources: readonly ProblemSource[]): ProblemSource {
   return {
     async getProblems(ids) {
       const found = new Map<ProblemId, Problem>();
-      for (const problems of await Promise.all(sources.map(source => source.getProblems(ids)))) {
-        for (const [id, problem] of problems) {
-          if (found.has(id)) throw new Error(`Two sources hold the problem ${id}`);
-          found.set(id, problem);
-        }
+      for (const source of sources) {
+        const missing = ids.filter(id => !found.has(id));
+        if (missing.length === 0) break;
+        for (const [id, problem] of await source.getProblems(missing)) found.set(id, problem);
       }
       return found;
     },
   };
 }
 
-/// One `CompetitionSource` serving the competitions of all of `sources`, with
-/// an id two of them hold an error, as in `combinedProblemSource`.
-///
-/// `getCompetition` rejects such an id. `listCompetitions` leaves every copy
-/// of it out and logs it, as `validatingCompetitionSource` does an invalid
-/// competition, so one clash does not take the admin page's list, or a whole
-/// team import, down with it.
+/// One `CompetitionSource` serving the competitions of all of `sources`, the
+/// first of them holding an id serving it, as in `combinedProblemSource`. The
+/// list holds each id once, in the order the sources list them.
 export function combinedCompetitionSource(sources: readonly CompetitionSource[]): CompetitionSource {
   return {
     async getCompetition(id) {
-      const found = (await Promise.all(sources.map(source => source.getCompetition(id))))
-        .filter(competition => competition !== undefined);
-      if (found.length > 1) throw new Error(`Two sources hold the competition ${id}`);
-      return found[0];
+      for (const source of sources) {
+        const competition = await source.getCompetition(id);
+        if (competition !== undefined) return competition;
+      }
+      return undefined;
     },
     async listCompetitions() {
       const all = (await Promise.all(sources.map(source => source.listCompetitions()))).flat();
       const seen = new Set<CompetitionId>();
-      const twice = new Set<CompetitionId>();
-      for (const { id } of all) {
-        if (seen.has(id)) twice.add(id);
-        seen.add(id);
-      }
-      for (const id of twice) console.error(`Two sources hold the competition ${id}`);
-      return all.filter(({ id }) => !twice.has(id));
+      return all.filter(({ id }) => !seen.has(id) && seen.add(id));
     },
   };
 }
