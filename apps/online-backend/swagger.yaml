@@ -250,9 +250,9 @@ paths:
         The body is as the PUT below takes it, the competition's id a fresh
         one: no competition or problem holds it, in code or in the database.
         It is written, with the new problems its relay brings, only if it
-        keeps the validator's rules and no id is taken; no team can have
-        started it, so no lock applies. The answer is the report either way,
-        `started` always false; the messages are Hungarian.
+        keeps the validator's rules and no id is taken. The answer is the
+        report either way, `startedTeams` always 0, since no team can have
+        started it; the messages are Hungarian.
       security:
       - basicAdminAuth: []
       tags:

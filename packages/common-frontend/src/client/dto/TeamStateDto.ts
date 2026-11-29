@@ -92,8 +92,8 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   }[];
   /// Every strategy game a competition can name: what the edit form offers.
   strategyGameIds: string[];
-  /// A team of it has started a match, which locks its relay's problems.
-  started: boolean;
+  /// How many teams of it have started a match, which an edit warns about.
+  startedTeams: number;
 }
 
 /// The body of `PUT /team/admin/competitions/:id`: the competition whole, and
@@ -105,23 +105,23 @@ export interface CompetitionChangeDto {
 
 /// What `PUT /team/admin/competitions/:id` answers, with `?dryRun=1` too:
 /// whether the competition was written, and if not, why, one Hungarian line
-/// each. `started` says whether a team of it has started a match, which locks
-/// its languages, which matches it has, and its relay's problems.
+/// each. `startedTeams` is how many teams of it have started a match, which
+/// the warnings follow.
 export interface CompetitionWriteResultDto {
   written: boolean;
   errors: string[];
   warnings: string[];
-  started: boolean;
+  startedTeams: number;
 }
 
 /// One problem as `GET /team/admin/problems/:id` serves it, for its editor:
-/// as stored, every use a relay makes of it, and whether a team of a
-/// competition using it has started, which locks its answer.
+/// as stored, every use a relay makes of it, and how many teams of the
+/// competitions using it have started a match, which an edit warns about.
 export interface AdminProblemDto {
   problem: Problem;
   storedIn: StoredInDto;
   uses: ProblemUseDto[];
-  answerLocked: boolean;
+  startedTeams: number;
 }
 
 /// What `GET /team/admin/problems` answers, for the relay editor's picker:
@@ -144,7 +144,7 @@ export interface ProblemWriteResultDto {
   written: boolean;
   errors: string[];
   warnings: string[];
-  answerLocked: boolean;
+  startedTeams: number;
   uses: ProblemUseDto[];
 }
 

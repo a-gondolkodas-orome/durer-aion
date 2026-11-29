@@ -1,7 +1,7 @@
 import type { Language, Problem } from 'schemas';
 import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
-import { hasStarted } from './competition_edit';
+import { startedTeams } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
@@ -18,11 +18,12 @@ export interface AdminProblemView {
   problem: Problem;
   storedIn: StoredIn;
   uses: ProblemUse[];
-  /** A team of a competition using the problem has started a match. */
-  answerLocked: boolean;
+  /** How many teams of the competitions using the problem have started a
+   *  match, which an edit warns about. */
+  startedTeams: number;
 }
 
-export interface ProblemWriteReport extends Pick<AdminProblemView, 'uses' | 'answerLocked'> {
+export interface ProblemWriteReport extends Pick<AdminProblemView, 'uses' | 'startedTeams'> {
   written: boolean;
   errors: string[];
   warnings: string[];
@@ -32,7 +33,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'magyar', en: 'angol' };
 
 /** The problem and what uses it, everything as stored, unvalidated: a
  *  problem the rules have come to refuse can be mended, and the competitions
- *  using it, which the source would leave out, still lock it. */
+ *  using it, which the source would leave out, still count. */
 async function readStored(problemId: string, sources: Sources, transaction?: Transaction) {
   // The database's copy of an id the code holds too is the one served.
   const row = await ProblemModel.findByPk(problemId, { transaction });
@@ -45,28 +46,30 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
     storedIn: storedInOf(sources.problems.get(problemId), row),
     using,
     uses: problemUses(using).get(problemId) ?? [],
-    answerLocked: using.length > 0 && await hasStarted(using.map(({ id }) => id), transaction),
+    startedTeams: using.length === 0 ? 0 : await startedTeams(using.map(({ id }) => id), transaction),
   };
 }
 
 export async function adminProblemView(problemId: string, sources: Sources): Promise<AdminProblemView | undefined> {
   const stored = await readStored(problemId, sources);
-  return stored && { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, answerLocked: stored.answerLocked };
+  return stored && { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, startedTeams: stored.startedTeams };
 }
 
 /** Replaces a database problem with the one `value` holds, as `{ problem }`,
- *  unless it breaks the rules, leaves a competition using it with no text in
- *  its languages, or changes a locked answer; with `dryRun`, writes nothing.
- *  Undefined for an id no one holds. */
+ *  unless it breaks the rules or leaves a competition using it with no text
+ *  in its languages; with `dryRun`, writes nothing. Undefined for an id no
+ *  one holds. A started relay match holds its problems, answers included, in
+ *  its setup data (`relaySetup`), so a change once teams have started is a
+ *  warning, not a refusal: the teams may be testers, and the count says. */
 export async function writeProblem(
   teams: TeamsRepository, problemId: string, value: unknown, sources: Sources, { dryRun }: { dryRun: boolean },
 ): Promise<ProblemWriteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const stored = await readStored(problemId, sources, transaction);
     if (stored === undefined) return undefined;
-    const { uses, answerLocked } = stored;
+    const { uses, startedTeams: started } = stored;
     const report = (errors: string[], warnings: string[] = [], written = false) =>
-      ({ written, errors, warnings, answerLocked, uses });
+      ({ written, errors, warnings, startedTeams: started, uses });
     const where = `feladat ${problemId}`;
     if (stored.storedIn === 'code') return report([`${where}: a kódban tárolt feladat csak telepítéssel változik`]);
 
@@ -78,14 +81,15 @@ export async function writeProblem(
       ...stored.using.filter(({ languages }) => !languages.some(language => after.content[language] !== undefined))
         .map(({ id, languages }) =>
           `${where}: nem maradna szövege a verseny nyelvén (${languages.map(each => LANGUAGE_NAMES[each]).join(', ')}): ${id}`),
-      ...answerLocked && after.answer !== stored.problem.answer
-        ? [`${where}: a válasz nem változhat, mert már indult csapat egy versenyben, amely használja (marad: ${stored.problem.answer})`]
-        : [],
     ];
     const warnings = [
       ...problemImageWarnings(after),
-      ...answerLocked ? ['Már indult csapat egy versenyben, amely ezt a feladatot használja: a futó meccsek a régi '
-        + 'változattal mennek tovább, a javítás az ezután indulókra érvényes.'] : [],
+      ...started > 0 ? [`${started} csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+        + 'a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.'] : [],
+      ...started > 0 && after.answer !== stored.problem.answer
+        ? [`A válasz változik (${stored.problem.answer} → ${after.answer}): a már indult csapatok a régi válaszra, `
+          + 'az ezután indulók az újra kapnak pontot.']
+        : [],
     ];
     if (errors.length > 0 || dryRun) return report(errors, warnings);
     const { id, ...body } = after;

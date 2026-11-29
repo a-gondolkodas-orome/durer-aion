@@ -166,10 +166,10 @@ function ProblemStep(props: {
       </Typography>}
       <Uses uses={data.uses}/>
       <Card title="Válasz">
-        <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={inCode || data.answerLocked} sx={{ maxWidth: '240px' }}
+        <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={inCode} sx={{ maxWidth: '240px' }}
           error={props.answerError !== undefined}
-          helperText={props.answerError ?? (data.answerLocked
-            ? 'Nem változhat: már indult csapat egy versenyben, amely használja.' : 'Egész szám.')}
+          helperText={props.answerError ?? (data.startedTeams > 0 && !inCode
+            ? `Egész szám. ${data.startedTeams} csapat már indult a régi válasszal.` : 'Egész szám.')}
           onChange={(event) => { const answer = event.target.value; props.setForm(current => ({ ...current, answer })); }}/>
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}

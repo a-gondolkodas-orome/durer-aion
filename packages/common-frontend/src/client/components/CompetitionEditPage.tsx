@@ -69,7 +69,7 @@ export function NewCompetitionPage() {
       {strategyGameIds === undefined && error === undefined && <Loading/>}
       {strategyGameIds !== undefined && <CompetitionEditor creating data={{
         id: '', metadata: NEW_DRAFT.metadata, storedIn: 'database', startWindow: null, configStartWindow: null,
-        competition: NEW_DRAFT, relayProblems: [], strategyGameIds, started: false,
+        competition: NEW_DRAFT, relayProblems: [], strategyGameIds, startedTeams: 0,
       }}/>}
     </Stack>
   );
@@ -337,7 +337,7 @@ function SettingsStep(props: {
               helperText={fieldErrors.relayMinutes} onChange={(event) => { update({ relayMinutes: event.target.value }); }}/>
           </Box>
           <RelayEditor entries={props.relay} setEntries={props.setRelay} errors={props.relayErrors} data={props.data}
-            locked={inCode || props.data.started} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
+            locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
         </>}
       </Card>
 
@@ -453,6 +453,7 @@ function ReviewStep(props: {
   const before = props.data.competition.relay?.problems ?? [];
   const after = competition.relay?.problems ?? [];
   const relayChanged = JSON.stringify(before) !== JSON.stringify(after);
+  const was = new Map(rulesLines(props.data.competition));
   return (
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
@@ -462,7 +463,12 @@ function ReviewStep(props: {
             <Stack key={name} sx={{ flexDirection: 'row', gap: '10px', padding: '6px 0', fontSize: '14px',
               borderBottom: `1px solid ${BORDER}`, '&:last-child': { borderBottom: 0 } }}>
               <Box component="dt" sx={{ color: MUTED, fontSize: '13px', minWidth: '170px' }}>{name}</Box>
-              <Box component="dd" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>{value}</Box>
+              <Box component="dd" sx={{ margin: 0, whiteSpace: 'pre-wrap' }}>
+                {value}
+                {was.has(name) && was.get(name) !== value && <Box component="span" sx={{ color: MUTED }}>
+                  {' · eddig: '}{was.get(name)}
+                </Box>}
+              </Box>
             </Stack>
           ))}
         </Box>

@@ -95,7 +95,7 @@ const strategyOnly: CompetitionConfig = {
 };
 
 it("creates a relay-only, a strategy-only and a full competition, which the server then serves", async () => {
-  expect(await create(relayOnly, { problems: [fresh] })).toEqual({ written: true, errors: [], warnings: [], started: false });
+  expect(await create(relayOnly, { problems: [fresh] })).toEqual({ written: true, errors: [], warnings: [], startedTeams: 0 });
   expect(await served(NEW_ID)).toEqual(relayOnly);
   expect((await ProblemModel.findByPk(fresh.id))?.body).toEqual({ ...fresh, id: undefined });
 
@@ -115,7 +115,7 @@ it("creates a relay-only, a strategy-only and a full competition, which the serv
 
 it("writes nothing on a dry run, and answers what the write would do", async () => {
   expect(await create(relayOnly, { dryRun: true, problems: [fresh] }))
-    .toEqual({ written: false, errors: [], warnings: [], started: false });
+    .toEqual({ written: false, errors: [], warnings: [], startedTeams: 0 });
   expect(await CompetitionModel.findByPk(NEW_ID)).toBeNull();
   expect(await ProblemModel.findByPk(fresh.id)).toBeNull();
 });
