@@ -18,7 +18,7 @@ import type { requireAdmin } from './admin_session';
 import { AnyBgioGame, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
 import { TeamModel, appendOtherNote } from './model';
-import { hasStarted, writeCompetition } from './competition_edit';
+import { startedTeams, writeCompetition } from './competition_edit';
 import { adminProblemView, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
 import { exportBundle, importBundle } from './database_sources';
@@ -309,14 +309,15 @@ export function configureTeamsRouter(
     const problemIds = competition.relay?.problems.map(({ problemId }) => problemId) ?? [];
     const summary = competitionSummary(competition, await teams.competitionWindows(), sources.competitions);
     ctx.body = adminCompetitionView(summary, competition, await problems.getProblems(problemIds), sources.problems,
-      problemUses(await competitions.listCompetitions()), await hasStarted(competitionId));
+      problemUses(await competitions.listCompetitions()), await startedTeams(competitionId));
   });
 
   /**
    * Replace a competition: the body is `{ competition }`, the competition
    * whole, its id the same. One held in the database is written only if it
-   * keeps the rules and, once a team of it has started a match, the locks
-   * (`lockErrors`); of one held in code only the start window may change.
+   * keeps the rules, with a warning for each change a team that has started a
+   * match meets (`startedWarnings`); of one held in code only the start
+   * window may change.
    * The answer is the report either way, as the bundle import's is.
    * `?dryRun=1` writes nothing and answers what would happen.
    *

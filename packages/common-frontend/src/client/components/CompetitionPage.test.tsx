@@ -50,7 +50,7 @@ const competition: AdminCompetitionDto = {
       ],
     },
   ],
-  strategyGameIds: ['minta-ketkupac'], started: false,
+  strategyGameIds: ['minta-ketkupac'], startedTeams: 0,
 };
 
 let repo: MockClientRepository;

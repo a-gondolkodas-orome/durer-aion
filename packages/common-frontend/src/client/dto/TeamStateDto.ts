@@ -87,8 +87,8 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   }[];
   /// Every strategy game a competition can name: what the edit form offers.
   strategyGameIds: string[];
-  /// A team of it has started a match, which locks its relay's problems.
-  started: boolean;
+  /// How many teams of it have started a match, which an edit warns about.
+  startedTeams: number;
 }
 
 /// The body of `PUT /team/admin/competitions/:id`: the competition whole, and
@@ -100,13 +100,13 @@ export interface CompetitionChangeDto {
 
 /// What `PUT /team/admin/competitions/:id` answers, with `?dryRun=1` too:
 /// whether the competition was written, and if not, why, one Hungarian line
-/// each. `started` says whether a team of it has started a match, which locks
-/// its languages, which matches it has, and its relay's problems.
+/// each. `startedTeams` is how many teams of it have started a match, which
+/// the warnings follow.
 export interface CompetitionWriteResultDto {
   written: boolean;
   errors: string[];
   warnings: string[];
-  started: boolean;
+  startedTeams: number;
 }
 
 /// One problem as `GET /team/admin/problems/:id` serves it, for its editor:

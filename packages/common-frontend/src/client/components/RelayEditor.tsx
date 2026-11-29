@@ -59,8 +59,9 @@ export function RelayEditor(props: {
 
   return (
     <Stack sx={{ gap: '12px' }}>
-      {props.locked && data.started && <Typography role="note" sx={{ fontSize: '14px' }}>
-        Már indult csapat ebben a versenyben: a váltó feladatai, sorrendjük és pontjuk nem változhat.
+      {!props.locked && data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
+        {data.startedTeams} csapat már elindított meccset ebben a versenyben: aki már indult, a régi feladatsort
+        játssza, a változás csak az ezután indulókra érvényes.
       </Typography>}
       {entries.length === 0 && <Typography sx={{ fontSize: '14px', color: MUTED }}>Még nincs feladata.</Typography>}
       <Stack component="ol" aria-label="A váltó feladatai" sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '8px' }}>

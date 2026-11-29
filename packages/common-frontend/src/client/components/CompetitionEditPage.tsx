@@ -229,7 +229,7 @@ function SettingsStep(props: {
               helperText={fieldErrors.relayMinutes} onChange={(event) => { update({ relayMinutes: event.target.value }); }}/>
           </Box>
           <RelayEditor entries={props.relay} setEntries={props.setRelay} errors={props.relayErrors} data={props.data}
-            locked={inCode || props.data.started} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
+            locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
         </>}
       </Card>
 

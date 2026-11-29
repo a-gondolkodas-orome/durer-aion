@@ -68,8 +68,9 @@ export interface AdminCompetitionView extends CompetitionSummary {
   relayProblems: AdminRelayProblem[];
   /** Every strategy game a competition can name: what the edit form offers. */
   strategyGameIds: string[];
-  /** A team of it has started a match, which locks its relay (`lockErrors`). */
-  started: boolean;
+  /** How many teams of it have started a match, which an edit warns about
+   *  (`startedWarnings`). */
+  startedTeams: number;
 }
 
 export function adminCompetitionView(
@@ -78,12 +79,12 @@ export function adminCompetitionView(
   problems: ReadonlyMap<ProblemId, Problem>,
   problemsInCode: ReadonlyMap<ProblemId, unknown>,
   uses: ReadonlyMap<ProblemId, ProblemUse[]>,
-  started: boolean,
+  startedTeams: number,
 ): AdminCompetitionView {
   return {
     ...summary,
     competition,
-    started,
+    startedTeams,
     strategyGameIds: Object.keys(strategyGames),
     relayProblems: (competition.relay?.problems ?? []).map(({ problemId, points }) => {
       // The source validates a competition as it reads it, and the validator
