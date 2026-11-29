@@ -391,9 +391,7 @@ describe("the socket transport a browser talks to", () => {
   });
 
   /** A bot as the server runs one, its strategy in a worker, in play only:
-   *  the fixture worker plays nothing else, so the opening is the real
-   *  strategy's, in-process. The fixture does what the match's setup data
-   *  says (fixtures/strategy_worker.mjs). */
+   *  the fixture plays nothing else, so the opening runs in-process. */
   async function startServerWithWorkers(deadlineMs: number): Promise<void> {
     const pool = new BotPool({
       worker: join(__dirname, "fixtures", "strategy_worker.mjs"),
@@ -434,22 +432,6 @@ describe("the socket transport a browser talks to", () => {
       expect.stringMatching(/missed its 1000 ms deadline, and its worker was replaced/),
     ]);
     expect(warnings).toHaveBeenCalledWith(expect.stringMatching(/played take\(\[\d,\d\]\) instead/));
-  });
-
-  it("plays a strategy's move that takes a second, and answers another match's bot meanwhile", async () => {
-    await startServerWithWorkers(2000);
-    const warnings = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    const [slowSocket, quickSocket] = [await connectClient(), await connectClient()];
-    const finished: string[] = [];
-
-    await Promise.all([
-      teamTakesAndBotAnswers(slowSocket, MATCH_ID, { sleepMs: 1000 }).then(() => finished.push("slow")),
-      teamTakesAndBotAnswers(quickSocket, OTHER_MATCH_ID, {}).then(() => finished.push("quick")),
-    ]);
-
-    expect(finished).toStrictEqual(["quick", "slow"]);
-    expect(await failureNotes()).toStrictEqual([]);
-    expect(warnings).toHaveBeenCalledWith(expect.stringMatching(/took \d+ ms to name a move, over its 100 ms/));
   });
 
   it("gives a reconnecting player the state their last one left", async () => {

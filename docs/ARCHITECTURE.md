@@ -152,24 +152,19 @@ next reload. `BOT_FAILURE=stall` stalls on every failure: for a test drive,
 where a failure should be impossible to miss.
 
 **On the server a strategy runs in a worker thread, under a deadline.** A
-strategy is synchronous, so on the server's own thread a slow one would hold
-up every match's moves, syncs and clock polls, and one that never returns
-would freeze them all. So the server keeps a small pool of warm workers —
-[workerpool](https://github.com/josdejong/workerpool) does the pooling,
-`bot_pool.ts` adapts it, and `bot_worker.ts` is the worker — and posts each
-call to one: the
-match's state, which is plain JSON, and its setup data, the relay's judge
-included. One that takes longer than `STRATEGY_BUDGET_MS` (`botwrapper.ts`) is
-reported, with its move still played; one that misses the deadline,
-`STRATEGY_DEADLINE_MS`, twenty times the budget, has its worker terminated and
-replaced, and fails as a throwing strategy does — as does one whose worker
-crashes, or that cannot load, so no team waits on a broken worker. A closed
-pool is not the strategy's failure: the turn is left untaken and unnoted, for
-the next sync to ask again. Two workers, so a slow call ties up one while the other serves every
-other match; a match has at most one call out, as its bot's turn is one job on
-its queue. The 400 ms pause stays on the server's thread, outside the deadline.
-The browser — the dry run, the practice sites — and the suites run a
-strategy in-process.
+strategy is synchronous, so on the server's own thread a slow one would hold up
+every match, and one that never returns would freeze them all. Two warm workers
+([workerpool](https://github.com/josdejong/workerpool), adapted by
+`bot_pool.ts`; `bot_worker.ts` is the worker) take each call: the match's
+state and setup data, the relay's judge included, all plain JSON. Over
+`STRATEGY_BUDGET_MS` (`botwrapper.ts`) is reported, the move still played. Past
+`STRATEGY_DEADLINE_MS`, twenty times the budget, the worker is replaced and the
+call fails as a throwing strategy does; so does one whose worker crashes or
+cannot load. A closed pool is not the strategy's failure: the turn is left for
+the next sync. A match has at most one call out, so a slow call ties up one
+worker while the other serves the rest. The 400 ms pause stays on the server's
+thread, outside the deadline. The browser and the suites run a strategy
+in-process.
 
 `hostedStrategies` (`strategies.ts`) holds each game's strategy by the game's
 name, which `hostedGames` (`games.ts`) and the worker both look it up in;

@@ -3,28 +3,23 @@ import type { State } from "boardgame.io";
 import { STRATEGY_BUDGET_MS } from "game";
 import type { StrategyAnswer } from "game";
 
-/** How long a worker may take to answer one call before the pool gives up on
- *  it, in milliseconds (docs/ARCHITECTURE.md § *How the bot gets its turn*
- *  says why this multiple). */
+/** The most one call may take, in ms (docs/ARCHITECTURE.md § *How the bot
+ *  gets its turn*). */
 export const STRATEGY_DEADLINE_MS = 20 * STRATEGY_BUDGET_MS;
 
-/** What a bot worker offers the pool, by name: `ready` once its modules are
- *  loaded, and one strategy call. A match's state is plain JSON, so it
- *  survives the copy into the worker. */
+/** What a bot worker offers the pool. */
 export interface BotWorkerMethods {
   ready(): true;
   play(gameName: string, state: State, botID: string, setupData: unknown): StrategyAnswer<unknown>;
 }
 
-/** The pool gave up on a call: the worker missed the deadline or died. The
- *  message says which, in the words the match log takes. A strategy that
- *  throws is not this: its call rejects with the message it threw. */
+/** The worker missed the deadline or died, worded for the match log. A
+ *  strategy that throws rejects with its own error instead. */
 export class StrategyWorkerFailure extends Error {
   override name = "StrategyWorkerFailure";
 }
 
-/** The pool is closed, so it ran nothing. Not the strategy's failure, so the
- *  transport does not note it on the match. */
+/** The pool is closed: not the strategy's failure, so not noted on the match. */
 export class BotPoolUnavailable extends Error {
   override name = "BotPoolUnavailable";
 }
@@ -34,25 +29,19 @@ export interface BotPoolOptions {
   worker: string;
   size?: number;
   deadlineMs?: number;
-  /** Handed to every worker; the suites' fixture workers read their part from it. */
+  /** Handed to every worker; the suites' fixture reads it. */
   workerData?: unknown;
 }
 
-/** How long a worker past its deadline gets to clean up before workerpool
- *  terminates it. A strategy that loops never answers the request, so this is
- *  only the time its thread stays taken. */
+/** How long a worker past its deadline has before it is killed. */
 const TERMINATE_GRACE_MS = 100;
 
-/** A few warm workers that run the bots' strategies off the server's thread,
- *  each call under a deadline (docs/ARCHITECTURE.md § *How the bot gets its
- *  turn* says why). workerpool does the pooling: it queues a call until a
- *  worker is free, starts its deadline only once one takes it, and replaces a
- *  worker that misses it or crashes. This is the protocol, and the failures
- *  in the words the transport takes.
+/** Warm workers that run the bots' strategies off the server's thread, under
+ *  a deadline (docs/ARCHITECTURE.md § *How the bot gets its turn*). workerpool
+ *  queues, times and replaces; this adds warm-up and the failures' wording.
  *
- *  A standing hazard: workerpool does not catch `new Worker` throwing while it
- *  replaces a worker, which is then an uncaught exception. Only a thread the
- *  system refuses makes it throw there. */
+ *  A standing hazard: workerpool does not catch `new Worker` throwing as it
+ *  replaces a worker, an uncaught exception; only a refused thread does that. */
 export class BotPool {
   private readonly pool: workerpool.Pool;
   private readonly size: number;
@@ -71,9 +60,7 @@ export class BotPool {
     });
   }
 
-  /** Resolves once every worker has loaded its modules, so the first call pays
-   *  for none of it. Rejects if one fails to. One `ready` per worker: the pool
-   *  hands concurrent calls to different idle workers. */
+  /** Resolves once every worker has loaded; one `ready` lands on each. */
   async start(): Promise<void> {
     await Promise.all(Array.from({ length: this.size }, () =>
       this.settled(this.pool.exec<BotWorkerMethods["ready"]>("ready", []))));
@@ -84,16 +71,13 @@ export class BotPool {
     if (this.closed) return Promise.reject(new BotPoolUnavailable("The bot pool is closed."));
     const args: Parameters<BotWorkerMethods["play"]> = [gameName, state, botID, setupData];
     try {
-      // workerpool posts a queued call only once a worker frees up, and a
-      // post that throws then leaves the call pending and the worker taken for
-      // ever. Cloning first fails the call here instead, as a post to an idle
-      // worker would.
+      // A queued call whose post throws hangs for ever in workerpool, its
+      // worker taken: fail it here instead.
       structuredClone(args);
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
-    // `timeout` is workerpool's own, on the promise `exec` returns: called on
-    // a queued call, it starts the deadline when a worker takes the call.
+    // workerpool's `timeout` starts when a worker takes the call, not at queueing.
     return this.settled(this.pool.exec<BotWorkerMethods["play"]>("play", args).timeout(this.deadlineMs));
   }
 
@@ -103,7 +87,6 @@ export class BotPool {
     await this.pool.terminate(true);
   }
 
-  /** workerpool's promise as a native one, its failures as ours. */
   private settled<T>(call: PromiseLike<T>): Promise<T> {
     return Promise.resolve(call).catch((error: unknown) => {
       throw this.failure(error);
@@ -115,8 +98,7 @@ export class BotPool {
     if (error instanceof workerpool.Promise.TimeoutError) {
       return new StrategyWorkerFailure(`missed its ${this.deadlineMs} ms deadline, and its worker was replaced`);
     }
-    // A worker that died: it threw outside a call, ran out of memory, or never
-    // loaded. workerpool says which after a prefix of its own.
+    // A worker that died: threw outside a call, ran out of memory, or never loaded.
     if (error instanceof workerpool.TerminateError) {
       const why = error.message.replace(/^Workerpool Worker error: /, "");
       return new StrategyWorkerFailure(`crashed its worker (${why}), which was replaced`);
