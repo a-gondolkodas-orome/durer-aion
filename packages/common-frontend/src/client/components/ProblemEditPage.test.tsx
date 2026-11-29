@@ -84,7 +84,7 @@ test('fills the form from the problem, lists what it reaches, and saves a fix af
   const reaches = screen.getByRole('region', { name: 'Ezekre a versenyekre hat ki' });
   expect(within(reaches).getByRole('link', { name: 'Gyakorló váltó · 1. feladat · 3 pont' })).toBeInTheDocument();
   expect(within(reaches).getByRole('link', { name: '21 online C · 2. feladat · 4 pont' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '21 online C' })).toHaveAttribute('href', `/admin/verseny/${COMPETITION}`);
+  expect(screen.getByRole('link', { name: '21 online C' })).toHaveAttribute('href', `/admin/competition/${COMPETITION}`);
 
   type('Szöveg (LaTeX), magyar', 'Hány kis kockából áll a nagy kocka?');
   type('Kép címe, angol (nem kötelező)', ' https://durerinfo.hu/cube.png ');
@@ -107,7 +107,7 @@ test('fills the form from the problem, lists what it reaches, and saves a fix af
   let promptedOnSave: boolean | undefined;
   assign.mockImplementation(() => { promptedOnSave = leavePrevented(); });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
-  await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/verseny/${COMPETITION}?mentve=1`); });
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${COMPETITION}?saved=1`); });
   expect(promptedOnSave).toBe(false);
   expect(repo.saveProblem).toHaveBeenLastCalledWith(fixed, { dryRun: false });
 });
@@ -189,5 +189,5 @@ test('opened from no competition, goes back to the competitions tab', async () =
   next();
   await screen.findByRole('region', { name: 'Változások' });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
-  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=versenyek&mentve=1'); });
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&saved=1'); });
 });

@@ -19,7 +19,7 @@ import { ROUND_NAMES, competitionEditPath, competitionPath, competitionTitle, pr
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
 
-// A competition's own admin page, /admin/verseny/:id: its settings, its
+// A competition's own admin page, /admin/competition/:id: its settings, its
 // relay's problems with their answers, and each problem as a team sees it.
 // Read-only, for in-code and database competitions alike, linking to the
 // edit page.
@@ -57,7 +57,7 @@ export function CompetitionPage(props: { competitionId: string }) {
   return (
     <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href="/admin?tab=versenyek">Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
+        <Link href="/admin?tab=competitions">Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}

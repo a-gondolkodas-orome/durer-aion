@@ -154,7 +154,7 @@ touches the `Dockerfile`, nginx or the routes.
 
 The admin pages are at `http://localhost/admin`, user `admin`, password from
 `.env.docker`; `/admin/<teamId>` opens one team directly, and
-`/admin/verseny/<competitionId>` one competition, with its relay's problems and
+`/admin/competition/<competitionId>` one competition, with its relay's problems and
 answers, linked from the **Versenyek** tab. Each problem there opens its editor,
 whose fix reaches every relay using the problem, for the matches started after
 it. Once a team of any of those competitions has started, the answer no longer
