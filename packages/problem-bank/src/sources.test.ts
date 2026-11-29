@@ -60,8 +60,11 @@ describe('combinedProblemSource', () => {
     expect(found).toEqual(new Map([[first.id, first], [second.id, second]]));
   });
 
-  it('refuses a problem two sources hold, naming it', async () => {
-    await expect(combinedProblemSource([source, firstOnly]).getProblems([first.id])).rejects.toThrow(first.id);
+  it('serves the first source\'s copy of a problem two sources hold', async () => {
+    const fixed: Problem = { ...first, answer: first.answer + 1 };
+    const found = await combinedProblemSource([inCodeProblemSource(new Map([[first.id, fixed]])), source])
+      .getProblems([first.id, second.id]);
+    expect(found).toEqual(new Map([[first.id, fixed], [second.id, second]]));
   });
 });
 
@@ -78,13 +81,11 @@ describe('combinedCompetitionSource', () => {
     expect(await combined.listCompetitions()).toEqual([competition, other]);
   });
 
-  it('refuses a competition two sources hold, naming it', async () => {
-    await expect(combinedCompetitionSource([code, code]).getCompetition(competition.id)).rejects.toThrow(competition.id);
-  });
-
-  it('lists the others and logs a competition two sources hold', async () => {
-    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    expect(await combinedCompetitionSource([code, database, code]).listCompetitions()).toEqual([other]);
-    expect(logged).toHaveBeenCalledWith(expect.stringContaining(competition.id));
+  it('serves and lists the first source\'s copy of a competition two sources hold', async () => {
+    const fixed: CompetitionConfig = { ...competition, languages: ['en'] };
+    const overriding = inCodeCompetitionSource(new Map([[other.id, other], [competition.id, fixed]]));
+    const combined = combinedCompetitionSource([overriding, code]);
+    expect(await combined.getCompetition(competition.id)).toBe(fixed);
+    expect(await combined.listCompetitions()).toEqual([other, fixed]);
   });
 });

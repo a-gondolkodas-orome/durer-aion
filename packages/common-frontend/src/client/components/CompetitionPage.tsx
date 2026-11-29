@@ -30,6 +30,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
   code: 'kód (csak telepítéssel változik)',
   database: 'adatbázis (az Import/export fülön került be)',
+  'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
 
 /// A relay's problem held elsewhere than its competition: an icon, named by
@@ -37,7 +38,9 @@ const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
 function StoredElsewhere({ storedIn }: { storedIn: AdminCompetitionDto['storedIn'] }) {
   const Icon = storedIn === 'code' ? Code : Storage;
   return <Icon fontSize="small" sx={{ color: MUTED }}
-    titleAccess={storedIn === 'code' ? 'Kódban tárolt feladat' : 'Adatbázisban tárolt feladat'}/>;
+    titleAccess={storedIn === 'code' ? 'Kódban tárolt feladat'
+      : storedIn === 'database' ? 'Adatbázisban tárolt feladat'
+        : 'Adatbázisban tárolt feladat, a kódban lévő, ettől eltérő változat helyett'}/>;
 }
 
 function describeUse(use: ProblemUseDto): string {

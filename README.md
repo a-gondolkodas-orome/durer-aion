@@ -560,11 +560,13 @@ competition and problem the database holds, as stored: one the rules have
 since come to refuse is in it too, to be mended before it is imported again.
 A relay that reuses a problem held in code refers to it, as every server's
 code holds it too. It is always the whole database, since two bundles that
-share a stored problem could not both be imported.
+share a stored problem could not both be imported, but for a copy identical to
+the code's of an id the code holds too: every server's code holds that one.
 
 **Moving one between servers.** Export it, then import it in the other
 server's **Import/export** tab. The import writes all of the bundle or none
-of it. A start window set in the **Versenyek** tab stays behind: the bundle
+of it, and refuses an id the code holds: a database copy that differs from the
+code's moves only once the code's is changed to match, or its own is deleted. A start window set in the **Versenyek** tab stays behind: the bundle
 carries the config's, so set it again on the other server.
 
 **From a finished round to a practice set:**
@@ -585,8 +587,14 @@ carries the config's, so set it again on the other server.
    since the export does not check it either, or an id another bank holds.
 4. **Commit it** to the public repo once the round is over (§ *Competition
    secrecy*); before then, to the year's private one.
-5. **Wipe the server's database before that build reaches it**: a server
-   refuses to start while its database holds an id its code holds (#861).
+5. **The database need not be wiped** before that build reaches the server.
+   For an id both hold, the database's copy is the one served, to every relay
+   using a problem, those of competitions in code included; the practice
+   sites serve the code's. The server logs each such id at start, warns of
+   one whose copy differs from the code's, such as one fixed on the admin page
+   after the export, and the **Versenyek** tab marks such a competition
+   *adatbázis, a kód helyett*. Carry such a fix into the bank; the code's copy
+   is served again once the database's is deleted (#823).
 
 # Debugging
 

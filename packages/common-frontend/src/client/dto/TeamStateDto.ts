@@ -60,9 +60,14 @@ export interface CompetitionSummaryDto {
   /// The one the competition's config gives, which a window set on the admin
   /// page replaces.
   configStartWindow?: StartWindow | null;
-  /// Where the competition is held: one in code changes only with a deploy.
-  storedIn: 'code' | 'database';
+  /// Where the competition is served from: one in code changes only with a
+  /// deploy. The database's copy of an id the code holds too is the one
+  /// served, and is marked as overriding the code's if it differs.
+  storedIn: StoredInDto;
 }
+
+/// Where a competition or problem is served from (`CompetitionSummaryDto`).
+export type StoredInDto = 'code' | 'database' | 'database-overriding-code';
 
 /// One place a relay uses a problem: what a fix to the problem reaches.
 export interface ProblemUseDto {
@@ -81,7 +86,7 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   relayProblems: {
     problem: Problem;
     points: number;
-    storedIn: 'code' | 'database';
+    storedIn: StoredInDto;
     /// Every use of the problem, this competition's included.
     uses: ProblemUseDto[];
   }[];
@@ -114,7 +119,7 @@ export interface CompetitionWriteResultDto {
 /// competitions using it have started a match, which an edit warns about.
 export interface AdminProblemDto {
   problem: Problem;
-  storedIn: 'code' | 'database';
+  storedIn: StoredInDto;
   uses: ProblemUseDto[];
   startedTeams: number;
 }
@@ -129,7 +134,7 @@ export interface ProblemSearchDto {
 
 export interface AdminProblemSearchResultDto {
   problem: Problem;
-  storedIn: 'code' | 'database';
+  storedIn: StoredInDto;
   uses: ProblemUseDto[];
 }
 
