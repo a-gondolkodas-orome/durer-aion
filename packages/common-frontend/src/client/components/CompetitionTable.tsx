@@ -36,6 +36,7 @@ interface CompetitionRow {
 const STORED_IN: Record<CompetitionSummaryDto['storedIn'], string> = {
   code: 'kód',
   database: 'adatbázis',
+  'database-overriding-code': 'adatbázis, a kód helyett',
 };
 
 function competitionRow({ id, metadata, startWindow = null, configStartWindow = null, storedIn }: CompetitionSummaryDto):

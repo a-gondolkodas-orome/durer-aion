@@ -122,6 +122,19 @@ it("writes a fixed problem, which the relays then read, and nothing on a dry run
   expect((await sources.problemSource.getProblems([SHARED])).get(SHARED)).toEqual(fixed);
 });
 
+it("serves the database's copy of a problem the code holds too, and writes that one (#861)", async () => {
+  const inCode = registry.problems.get(IN_CODE);
+  if (inCode === undefined) throw new Error(`No ${IN_CODE} in the registry`);
+  const { id, ...body } = withText(inCode, "Elírás nélkül?");
+  await ProblemModel.create({ id, body, createdBy: null });
+  expect(await view(IN_CODE)).toMatchObject({ problem: { ...body, id }, storedIn: "database-overriding-code" });
+  // The relay-only competition, held in the database, uses it.
+  expect((await view(IN_CODE)).uses.map(({ competitionId }) => competitionId)).toContain(RELAY_ONLY);
+  const fixed = withText(inCode, "Most már jó?");
+  expect(await report(fixed, { id: IN_CODE })).toMatchObject({ written: true, errors: [] });
+  expect((await sources.problemSource.getProblems([IN_CODE])).get(IN_CODE)).toEqual(fixed);
+});
+
 it("refuses an invalid problem with the validator's messages, and one leaving a competition without its language", async () => {
   expect((await report(withText({ ...shared, answer: 1.5 }, " "))).errors).toEqual([
     `feladat ${SHARED}: a válasz (1.5) nem egész szám`,

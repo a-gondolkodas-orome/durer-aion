@@ -7,7 +7,7 @@ import {
 import { Op, type Transaction } from 'sequelize';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
-import { InvalidStoredProblemError } from './database_sources';
+import { canonical, InvalidStoredProblemError } from './database_sources';
 import { CompetitionModel, CompetitionWindowModel, ProblemModel, TeamModel } from './model';
 
 // Creating and changing a competition on its admin page: the body is the
@@ -69,14 +69,6 @@ export async function hasStarted(competitionIds: string | string[], transaction?
   return count > 0;
 }
 
-/** The competition as JSON with every object's keys sorted: two configs
- *  compare equal whatever order their keys were written in. */
-function canonical(value: unknown): string {
-  return JSON.stringify(value, (_, each: unknown) => isRecord(each) && !Array.isArray(each)
-    ? Object.fromEntries(Object.entries(each).sort(([a], [b]) => a.localeCompare(b)))
-    : each);
-}
-
 /** Replaces the competition `competitionId` with the one `value` holds, as
  *  `{ competition, problems? }`, or, if it breaks the rules or a lock, does
  *  not; with `dryRun`, says what it would do and writes nothing. Undefined for
@@ -102,8 +94,10 @@ export async function writeCompetition(
   sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
   { dryRun }: { dryRun: boolean },
 ): Promise<CompetitionWriteReport | undefined> {
-  const inCode = sources.competitions.get(competitionId);
-  const row = inCode === undefined ? await CompetitionModel.findByPk(competitionId) : null;
+  // The database's copy of an id the code holds too is the one served, so the
+  // one changed.
+  const row = await CompetitionModel.findByPk(competitionId);
+  const inCode = row === null ? sources.competitions.get(competitionId) : undefined;
   const before: CompetitionConfig | undefined = inCode ?? (row === null ? undefined : { ...row.body, id: competitionId });
   if (before === undefined) return undefined;
   const report = (errors: string[], warnings: string[], started: boolean, written = false) =>
