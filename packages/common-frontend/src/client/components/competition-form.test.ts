@@ -67,10 +67,10 @@ test('sends a practice set an empty label where it has none, for the validator t
 });
 
 describe('a new competition', () => {
-  const form = newSettingsForm();
+  const form = newSettingsForm(new Date(2026, 10, 29));
 
   test('suggests the slug the bank files name a round by, until there is nothing to go by', () => {
-    expect(suggestedSlug(form)).toBe('online');
+    expect(suggestedSlug(form)).toBe('20-online');
     expect(suggestedSlug({ ...form, edition: '4', round: 'final', category: 'B' })).toBe('04-final-b');
     expect(suggestedSlug({ ...form, edition: '21', category: 'E+' })).toBe('21-online-e');
     expect(suggestedSlug({ ...form, kind: 'other', label: { hu: '', en: '' } })).toBe('');
@@ -82,13 +82,11 @@ describe('a new competition', () => {
     expect(slugify('  --  ')).toBe('');
   });
 
-  test('reads an untouched draft as a competition with both matches but no edition, which the form refuses', () => {
-    expect(competitionFromForm(form, { id: ID, languages: [], metadata: full.metadata }))
-      .toEqual({ fieldErrors: { edition: 'Egész számot írj ide.' } });
-    expect(competitionFromForm({ ...form, edition: '22', category: 'C' }, { id: ID, languages: [], metadata: full.metadata }, []))
+  test('reads an untouched draft as this school year\'s online round with both matches, the game not chosen', () => {
+    expect(competitionFromForm({ ...form, category: 'C' }, { id: ID, languages: [], metadata: full.metadata }, []))
       .toEqual({ competition: {
         id: ID, languages: ['hu'], relay: { durationMinutes: 60, problems: [] }, strategy: { durationMinutes: 30, gameId: '' },
-        metadata: { kind: 'competition', edition: 22, round: 'online', category: 'C' },
+        metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' },
       } });
   });
 });

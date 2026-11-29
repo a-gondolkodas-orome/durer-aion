@@ -108,12 +108,13 @@ export function competitionFromForm(
   return { competition };
 }
 
-/// The form a new competition starts from: a Hungarian online round with both
-/// matches, at the lengths the games default to, for the organiser to fill in.
-export function newSettingsForm(): SettingsForm {
+/// The form a new competition starts from: a Hungarian online round of this
+/// school year's edition with both matches, at the lengths the games default
+/// to, for the organiser to fill in.
+export function newSettingsForm(now = new Date()): SettingsForm {
   return {
     ...settingsForm({ id: '', languages: ['hu'], metadata: { kind: 'competition', edition: 0, round: 'online', category: '' } }),
-    edition: '',
+    edition: String(currentEdition(now)),
     hasRelay: true,
     relayMinutes: '60',
     hasStrategy: true,
