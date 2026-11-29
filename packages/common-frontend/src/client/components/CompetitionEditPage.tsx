@@ -16,7 +16,7 @@ import { BORDER, DANGER, MUTED } from './adminStyles';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { ROUND_NAMES, SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
 import {
-  type FieldErrors, type SettingsForm, competitionFromForm, newSettingsForm, settingsForm, suggestedSlug,
+  type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, suggestedSlug,
 } from './competition-form';
 import { Loading } from './Loading';
 import { brokenImageWarnings } from './ProblemContentCards';
@@ -236,13 +236,15 @@ function SettingsStep(props: {
         </Stack>
         {form.kind === 'competition' && <Box sx={fieldRow}>
           <TextField label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
-            helperText={fieldErrors.edition ?? (/^\d+$/.test(form.edition) ? editionSchoolYear(Number(form.edition)) : ' ')}
+            helperText={fieldErrors.edition ?? (/^\d+$/.test(form.edition) ? editionSchoolYear(Number(form.edition))
+              : `Pl. ${currentEdition()}, az idei: ${editionSchoolYear(currentEdition())}`)}
             onChange={(event) => { update({ edition: event.target.value }); }}/>
           <TextField select label="Forduló" value={form.round} disabled={inCode}
             onChange={(event) => { update({ round: event.target.value as SettingsForm['round'] }); }}>
             {ROUNDS.map(round => <MenuItem key={round} value={round}>{ROUND_NAMES[round]}</MenuItem>)}
           </TextField>
-          <TextField label="Kategória" value={form.category} disabled={inCode} onChange={(event) => { update({ category: event.target.value }); }}/>
+          <TextField label="Kategória" value={form.category} disabled={inCode} helperText="A, B, C, D, E, akár C+, D+, E+"
+            onChange={(event) => { update({ category: event.target.value }); }}/>
         </Box>}
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {LANGUAGES.map(language => (

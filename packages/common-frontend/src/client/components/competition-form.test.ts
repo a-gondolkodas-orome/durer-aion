@@ -1,5 +1,5 @@
 import type { CompetitionConfig, Language } from 'schemas';
-import { competitionFromForm, newSettingsForm, settingsForm, slugify, suggestedSlug } from './competition-form';
+import { competitionFromForm, currentEdition, newSettingsForm, settingsForm, slugify, suggestedSlug } from './competition-form';
 
 const ID = 'aqvco71pta--csomag-teljes';
 const full: CompetitionConfig = {
@@ -91,4 +91,10 @@ describe('a new competition', () => {
         metadata: { kind: 'competition', edition: 22, round: 'online', category: 'C' },
       } });
   });
+});
+
+test('names the edition of the school year a date falls in, from September', () => {
+  expect(currentEdition(new Date(2026, 10, 29))).toBe(20);
+  expect(currentEdition(new Date(2027, 4, 1))).toBe(20);
+  expect(currentEdition(new Date(2027, 8, 1))).toBe(21);
 });

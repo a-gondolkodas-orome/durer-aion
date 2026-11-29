@@ -136,3 +136,9 @@ export function suggestedSlug(form: SettingsForm): string {
   const edition = form.edition.trim();
   return slugify([/^\d$/.test(edition) ? `0${edition}` : edition, form.round, form.category].join(' '));
 }
+
+/// The edition held in the school year `now` falls in, which starts in
+/// September: what `editionSchoolYear` reads back.
+export function currentEdition(now = new Date()): number {
+  return now.getFullYear() - (now.getMonth() >= 8 ? 2006 : 2007);
+}
