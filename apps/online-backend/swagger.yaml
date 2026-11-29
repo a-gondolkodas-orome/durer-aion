@@ -242,8 +242,11 @@ paths:
                       description: The one the competition's config gives, which a window set through the route below replaces.
                     storedIn:
                       type: string
-                      enum: [code, database]
-                      description: Where the competition is held. One in code is never written to the database.
+                      enum: [code, database, database-overriding-code]
+                      description: >
+                        Where the competition is served from. One the database
+                        holds a copy of, differing from the code's, is
+                        database-overriding-code, and its copy is the one served.
     post:
       summary: Create a competition in the database, or, with dryRun, say what that would do
       description: >
@@ -434,7 +437,7 @@ paths:
                           type: integer
                         storedIn:
                           type: string
-                          enum: [code, database]
+                          enum: [code, database, database-overriding-code]
                         uses:
                           type: array
                           items:
@@ -454,9 +457,9 @@ paths:
                     description: Every strategy game a competition can name, for the edit form to offer
                     items:
                       type: string
-                  started:
-                    type: boolean
-                    description: Whether a team of the competition has started a match, which locks its relay's problems
+                  startedTeams:
+                    type: integer
+                    description: How many teams of the competition have started a match, which an edit warns about
         "401":
           description: Not an organiser
         "404":
@@ -468,10 +471,12 @@ paths:
         problems its relay brings, which nothing holds yet: written with it in
         one transaction, or not at all. A problem already held changes on its
         own route, never here. One held in the database is written only if it
-        keeps the validator's rules and, once a team of it has started a match,
-        the locks: no language taken away, no match added or taken away, and
-        the relay's problems, their order and points as they are. Its window
-        replaces any set apart from it. Of one held in code only the start
+        keeps the validator's rules. Once a team of it has started a match, a
+        change to its languages, its matches, the game, a duration or the
+        relay's problems is a warning, opening with the count of started teams,
+        not a refusal: a started match keeps the setup it was created with, and
+        the change reaches the matches started after it. Its window replaces
+        any set apart from it. Of one held in code only the start
         window may change: it is stored apart, and the code's own window given
         back takes that away. The answer is the report either way; the
         messages are Hungarian.
@@ -528,9 +533,9 @@ paths:
                     type: array
                     items:
                       type: string
-                  started:
-                    type: boolean
-                    description: Whether a team of the competition has started a match, which the locks follow
+                  startedTeams:
+                    type: integer
+                    description: How many teams of the competition have started a match, which the warnings follow
         "401":
           description: Not an organiser
         "404":
@@ -609,7 +614,7 @@ paths:
           type: string
       responses:
         "200":
-          description: The problem, where it is held, its uses and its lock
+          description: The problem, where it is held, its uses and how many teams have started
           content:
             application/json:
               schema:
@@ -620,7 +625,7 @@ paths:
                     description: The problem, as `Problem` types it
                   storedIn:
                     type: string
-                    enum: [code, database]
+                    enum: [code, database, database-overriding-code]
                   uses:
                     type: array
                     description: Every use a relay makes of the problem, in-code and database competitions alike
@@ -636,9 +641,9 @@ paths:
                           description: 1-based, in play order
                         points:
                           type: integer
-                  answerLocked:
-                    type: boolean
-                    description: Whether a team of a competition using the problem has started a match, which locks the answer
+                  startedTeams:
+                    type: integer
+                    description: How many teams of the competitions using the problem have started a match, which an edit warns about
         "401":
           description: Not an organiser
         "404":
@@ -648,9 +653,11 @@ paths:
       description: >
         The body is the problem whole, its id unchanged. Written only if it
         keeps the validator's rules, still has content in a language of every
-        competition using it, and, once a team of one of those has started a
-        match, keeps its answer. A started match keeps the problems it was
-        created with, so the change reaches the matches started after it. One
+        competition using it. Once a team of one of those has started a match,
+        a changed answer is a warning, opening with the count of started teams,
+        not a refusal: a started match keeps the problems it was created with,
+        so the change reaches the matches started after it, and teams already
+        started are judged against the old answer. One
         held in code changes only with a deploy. The answer is the report
         either way; the messages are Hungarian.
       security:
@@ -698,9 +705,9 @@ paths:
                     type: array
                     items:
                       type: string
-                  answerLocked:
-                    type: boolean
-                    description: Whether a team of a competition using the problem has started a match, which locks the answer
+                  startedTeams:
+                    type: integer
+                    description: How many teams of the competitions using the problem have started a match, which the warnings follow
                   uses:
                     type: array
                     description: Every use a relay makes of the problem, in-code and database competitions alike
