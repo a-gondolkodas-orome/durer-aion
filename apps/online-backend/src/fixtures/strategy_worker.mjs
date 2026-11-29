@@ -1,6 +1,7 @@
 // A stand-in for bot_worker.js, which the suites cannot load: a worker runs a
-// built file, and they run TypeScript source. It speaks the same protocol
-// (bot_pool.ts), and `workerData.mode` picks what it does with a call:
+// built file, and they run TypeScript source. It offers the same methods
+// (`BotWorkerMethods`, bot_pool.ts), and `workerData.mode` picks what it does
+// with a call:
 //
 // - "echo": answers `[[G.n], "echo"]`, or does what `G` says first: busy-waits
 //   `G.sleepMs`, loops for ever on `G.loop`, throws on `G.throw`, and takes
@@ -15,7 +16,8 @@
 // fail loads: each worker adds one to `loads[0]` as it starts, and throws
 // before it is ready while `loads[1]` is 1.
 import { setImmediate } from "node:timers";
-import { parentPort, workerData } from "node:worker_threads";
+import { workerData } from "node:worker_threads";
+import workerpool from "workerpool";
 
 const busyWait = (ms) => {
   const until = Date.now() + ms;
@@ -30,9 +32,9 @@ function echo({ G }) {
   if (G.sleepMs) busyWait(G.sleepMs);
   if (G.throw) throw new Error(G.throw);
   if (G.crash) {
-    // Outside the call's try, so nothing catches it; and no answer.
+    // Outside the call, so nothing catches it; and no answer.
     setImmediate(() => { throw new Error("the worker fell over"); });
-    return undefined;
+    return new Promise(() => undefined);
   }
   return [[G.n], "echo"];
 }
@@ -53,14 +55,12 @@ if (workerData.loads !== undefined) {
   if (Atomics.load(workerData.loads, 1) === 1) throw new Error("this worker cannot load");
 }
 
-parentPort.on("message", ({ id, state, setupData }) => {
-  const started = Date.now();
-  try {
+workerpool.worker({
+  ready: () => true,
+  play(_gameName, state, _botID, setupData) {
+    const started = Date.now();
     const move = strategy(state, setupData);
-    if (move === undefined) return;
-    parentPort.postMessage({ type: "answer", id, answer: { move, strategyMs: Date.now() - started } });
-  } catch (error) {
-    parentPort.postMessage({ type: "threw", id, message: error.message });
-  }
+    if (move instanceof Promise) return move;
+    return { move, strategyMs: Date.now() - started };
+  },
 });
-parentPort.postMessage({ type: "ready" });

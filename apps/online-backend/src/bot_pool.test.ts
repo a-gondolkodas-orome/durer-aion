@@ -1,7 +1,6 @@
 import { join } from "node:path";
 import type { State } from "boardgame.io";
 import { BotPool, BotPoolUnavailable, StrategyWorkerFailure } from "./bot_pool";
-import type { BotPoolOptions } from "./bot_pool";
 
 /** The fixture in its echo mode: what each call does is in its `G`. */
 const FIXTURE = join(__dirname, "fixtures", "strategy_worker.mjs");
@@ -84,34 +83,28 @@ describe("the bot pool", () => {
     expect(answers.map(({ move }) => move)).toStrictEqual([[[0], "echo"], [[1], "echo"], [[2], "echo"]]);
   });
 
-  // A regression test: a call that could not be posted left the worker free
-  // but the next call queued beside it, until another worker answered.
-  it("hands the next call to a worker a call could not be posted to", async () => {
-    const finished: string[] = [];
-    const quick = ask({ n: 1, sleepMs: 50 });
-    const slow = ask({ n: 2, sleepMs: SLOW_MS }).then(() => finished.push("slow"));
-    const notPosted = ask({ n: 3, notData: () => 1 });
-    const next = ask({ n: 4 }).then(() => finished.push("next"));
+  // workerpool leaves a queued call whose post throws pending, and the worker
+  // it took, for ever (bot_pool.ts).
+  it("fails a call it cannot post, even one queued behind busy workers, and keeps both workers", async () => {
+    const busy = [ask({ n: 1, sleepMs: 300 }), ask({ n: 2, sleepMs: 300 })];
 
-    await quick;
-    await expect(notPosted).rejects.toThrow(/could not be cloned/);
-    await Promise.all([slow, next]);
-    expect(finished).toStrictEqual(["next", "slow"]);
+    await expect(ask({ n: 3, notData: () => 1 })).rejects.toThrow(/could not be cloned/);
+    await Promise.all(busy);
+    const answers = await Promise.all([ask({ n: 4 }), ask({ n: 5 })]);
+    expect(answers.map(({ move }) => move)).toStrictEqual([[[4], "echo"], [[5], "echo"]]);
   });
 });
 
-describe("the bot pool, when a replacement worker cannot load", () => {
+describe("the bot pool, when its workers cannot load", () => {
   // loads[0] counts the workers that started loading; loads[1] is 1 while
   // they fail to (fixtures/strategy_worker.mjs).
   const loads = new Int32Array(new SharedArrayBuffer(8));
   let pool: BotPool;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     Atomics.store(loads, 0, 0);
     Atomics.store(loads, 1, 0);
     pool = new BotPool({ worker: FIXTURE, deadlineMs: DEADLINE_MS, workerData: { mode: "echo", loads } });
-    await pool.start();
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
 
   afterEach(async () => {
@@ -121,52 +114,43 @@ describe("the bot pool, when a replacement worker cannot load", () => {
   const ask = (G: Record<string, unknown>) => pool.ask("a game", stateOf(G), "1", undefined);
   const settled = () => new Promise(resolve => setTimeout(resolve, 200));
 
-  // A regression test: each failed load started the next, for ever.
-  it("does not retry a failed load on its own, fails calls once no worker is left, and refills on a call", async () => {
+  // So the image build's sanity check fails on a worker that cannot load.
+  it("rejects a start", async () => {
+    Atomics.store(loads, 1, 1);
+
+    await expect(pool.start()).rejects.toThrow(
+      new StrategyWorkerFailure("crashed its worker (this worker cannot load), which was replaced"));
+  });
+
+  it("fails calls fast as worker failures, does not reload on its own, and recovers once loading works", async () => {
+    await pool.start();
     Atomics.store(loads, 1, 1);
     await expect(ask({ crash: true })).rejects.toBeInstanceOf(StrategyWorkerFailure);
     await settled();
-    const afterFirstCrash = Atomics.load(loads, 0);
+    const afterCrash = Atomics.load(loads, 0);
     await settled();
-    expect(Atomics.load(loads, 0)).toBe(afterFirstCrash);
+    expect(Atomics.load(loads, 0)).toBe(afterCrash);
 
-    await expect(ask({ crash: true })).rejects.toBeInstanceOf(StrategyWorkerFailure);
-    await expect(ask({ n: 1 })).rejects.toThrow(new BotPoolUnavailable("The bot pool found no worker to run on."));
+    // Each lands on the worker still loaded or on one that fails to load:
+    // none waits.
+    const started = Date.now();
+    const results = await Promise.allSettled([ask({ n: 1 }), ask({ n: 2 }), ask({ n: 3 })]);
+    expect(Date.now() - started).toBeLessThan(DEADLINE_MS);
+    for (const result of results) {
+      if (result.status === "rejected") expect(result.reason).toBeInstanceOf(StrategyWorkerFailure);
+    }
 
     Atomics.store(loads, 1, 0);
-    expect((await ask({ n: 2 })).move).toStrictEqual([[2], "echo"]);
-  });
-});
-
-describe("the bot pool, when a replacement worker cannot be created", () => {
-  // A regression test: `new Worker` throwing inside the `exit` listener that
-  // replaces a crashed worker was an uncaught exception, and took the server
-  // down. Data it cannot clone makes the constructor throw, as a thread the
-  // system refuses does.
-  it("fails the replacement as a failed load, and keeps serving from the worker it has", async () => {
-    const options: BotPoolOptions = { worker: FIXTURE, deadlineMs: DEADLINE_MS, workerData: { mode: "echo" } };
-    const pool = new BotPool(options);
-    await pool.start();
-    onTestFinished(() => pool.close());
-    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    options.workerData = { mode: "echo", uncloneable: () => 1 };
-    const ask = (G: Record<string, unknown>) => pool.ask("a game", stateOf(G), "1", undefined);
-
-    await expect(ask({ crash: true })).rejects.toBeInstanceOf(StrategyWorkerFailure);
-    await vi.waitFor(() => {
-      expect(errors).toHaveBeenCalledWith("A replacement bot worker failed to start:", expect.anything());
-    });
-
-    expect((await ask({ n: 1 })).move).toStrictEqual([[1], "echo"]);
+    await settled();
+    const answers = await Promise.all([ask({ n: 4 }), ask({ n: 5 })]);
+    expect(answers.map(({ move }) => move)).toStrictEqual([[[4], "echo"], [[5], "echo"]]);
   });
 });
 
 describe("the bot pool, closed", () => {
-  // A regression test: a worker still loading when the pool closed left
-  // `start` waiting for ever.
-  it("settles a start it closes before, and rejects calls as unavailable", async () => {
+  it("rejects a start it closes before, and every call after, as unavailable", async () => {
     const pool = new BotPool({ worker: FIXTURE, deadlineMs: DEADLINE_MS, workerData: { mode: "echo" } });
-    const starting = expect(pool.start()).rejects.toThrow("The bot pool closed while a worker loaded.");
+    const starting = expect(pool.start()).rejects.toBeInstanceOf(BotPoolUnavailable);
     await pool.close();
 
     await starting;

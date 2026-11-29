@@ -276,9 +276,9 @@ export class SocketIOButBotMoves extends SocketIO {
         console.error(`The bot of match ${name} still had the turn after ${moves} moves.`);
         return;
       }
-      // Only the strategy's own failure is the bot's: a pool with no worker to
-      // run it, like a storage error below, still rejects the job, as any
-      // other does, and the next sync asks again.
+      // Only the strategy's own failure is the bot's: a closed pool, like a
+      // storage error below, still rejects the job, as any other does, and the
+      // next sync asks again.
       const answer = await bot.play(current, BOT_ID, metadata?.setupData)
         .then(played => ({ played }), (error: unknown) => {
           if (error instanceof BotPoolUnavailable) throw error;

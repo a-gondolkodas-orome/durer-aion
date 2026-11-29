@@ -353,9 +353,9 @@ describe("the socket transport a browser talks to", () => {
     expect((await freed).G).not.toHaveProperty("botStuck");
   });
 
-  it("leaves the turn untaken and unnoted when the pool has no worker, and takes it on the next sync", async () => {
+  it("leaves the turn untaken and unnoted when the pool is closed, and takes it on the next sync", async () => {
     await restartServer("stall");
-    strategy = inPlay(() => { throw new BotPoolUnavailable("The bot pool found no worker to run on."); });
+    strategy = inPlay(() => { throw new BotPoolUnavailable("The bot pool is closed."); });
     const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const first = await connectClient();
     await teamTakes(first);
