@@ -27,7 +27,7 @@ it("counts the started teams, and names each change they meet", () => {
   ]);
 });
 
-it("warns of a relay whose problems, order or points change, and not of its duration", () => {
+it("warns of a relay whose problems, order or points change", () => {
   const [first, second] = before.relay?.problems ?? [];
   const relay = (problems: RelayConfig["problems"], durationMinutes = 60) =>
     startedWarnings(before, { ...before, relay: { durationMinutes, problems } }, 1);
@@ -35,5 +35,19 @@ it("warns of a relay whose problems, order or points change, and not of its dura
   expect(relay([second, first])).toContainEqual(changes);
   expect(relay([first, { ...second, points: 5 }])).toContainEqual(changes);
   expect(relay([first])).toContainEqual(changes);
-  expect(relay([first, second], 45)).toEqual([expect.stringMatching(/^1 csapat /)]);
+  expect(relay([first, second])).toEqual([expect.stringMatching(/^1 csapat /)]);
+});
+
+it("warns of a strategy game or a duration that changes", () => {
+  const withGame: CompetitionConfig = { ...before, strategy: { durationMinutes: 30, gameId: "sablon" } };
+  expect(startedWarnings(withGame, {
+    ...withGame,
+    relay: { durationMinutes: 45, problems: withGame.relay?.problems ?? [] },
+    strategy: { durationMinutes: 20, gameId: "masik" },
+  }, 1)).toEqual([
+    expect.stringMatching(/^1 csapat /),
+    "A stratégiás játék változik (sablon → masik): az ezután indulók már az újat játsszák, a már indultak a régit.",
+    "A váltó hossza változik (60 → 45 perc): a már indultak a régi idővel játszanak.",
+    "A stratégiás játék hossza változik (30 → 20 perc): a már indultak a régi idővel játszanak.",
+  ]);
 });

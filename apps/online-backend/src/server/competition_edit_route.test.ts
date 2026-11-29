@@ -160,7 +160,11 @@ it("saves a started competition's matches and relay problems, warning with the c
 
   const allowed = await report({ ...changed, strategy: { durationMinutes: 25, gameId: "minta-ketkupac" } });
   expect(allowed).toMatchObject({ written: true, errors: [], startedTeams: 1 });
-  expect(allowed.warnings).toEqual([expect.stringContaining("a futó meccsek a régi beállításokkal")]);
+  expect(allowed.warnings).toEqual([
+    expect.stringContaining("a futó meccsek a régi beállításokkal"),
+    expect.stringMatching(/^A váltó hossza változik \(\d+ → 45 perc\)/),
+    "A stratégiás játék hossza változik (20 → 25 perc): a már indultak a régi idővel játszanak.",
+  ]);
 });
 
 it("drops a window set apart from the competition, so the one saved with it is the one in force", async () => {

@@ -118,6 +118,9 @@ test('shows the server\'s errors and warnings, and saves nothing while there is 
   expect(within(errors).getByText(/nem pozitív egész számú perc/)).toBeInTheDocument();
   expect(screen.getByRole('region', { name: '1 figyelmeztetés' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
+  // A changed line of the rules says what it was.
+  expect(screen.getByText('Stratégiás játék').nextElementSibling).toHaveTextContent('nincs · eddig: minta-ketkupac, 20 perc');
+  expect(screen.getByText('Nyelv').nextElementSibling).not.toHaveTextContent('eddig');
 
   fireEvent.click(screen.getByRole('button', { name: 'Vissza: beállítások' }));
   expect(screen.getByRole('checkbox', { name: 'Van stratégiás játék' })).not.toBeChecked();

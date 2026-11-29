@@ -55,6 +55,16 @@ export function startedWarnings(before: CompetitionConfig, after: CompetitionCon
       warnings.push(`${name} bekerül: a már végzett csapatok is elindíthatják.`);
     }
   }
+  if (before.strategy !== undefined && after.strategy !== undefined && before.strategy.gameId !== after.strategy.gameId) {
+    warnings.push(`A stratégiás játék változik (${before.strategy.gameId} → ${after.strategy.gameId}): `
+      + 'az ezután indulók már az újat játsszák, a már indultak a régit.');
+  }
+  for (const [match, name] of [['relay', 'A váltó'], ['strategy', 'A stratégiás játék']] as const) {
+    const [was, is] = [before[match]?.durationMinutes, after[match]?.durationMinutes];
+    if (was !== undefined && is !== undefined && was !== is) {
+      warnings.push(`${name} hossza változik (${was} → ${is} perc): a már indultak a régi idővel játszanak.`);
+    }
+  }
   if (before.relay !== undefined && after.relay !== undefined && relayEntries(before.relay) !== relayEntries(after.relay)) {
     warnings.push('A váltó feladatai, sorrendjük vagy pontjuk változik: az ezután indulók más feladatsort kapnak, '
       + 'mint a már indultak, így pontjaik nem összevethetők.');
