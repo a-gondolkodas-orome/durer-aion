@@ -110,13 +110,13 @@ export interface CompetitionWriteResultDto {
 }
 
 /// One problem as `GET /team/admin/problems/:id` serves it, for its editor:
-/// as stored, every use a relay makes of it, and whether a team of a
-/// competition using it has started, which locks its answer.
+/// as stored, every use a relay makes of it, and how many teams of the
+/// competitions using it have started a match, which an edit warns about.
 export interface AdminProblemDto {
   problem: Problem;
   storedIn: 'code' | 'database';
   uses: ProblemUseDto[];
-  answerLocked: boolean;
+  startedTeams: number;
 }
 
 /// What `GET /team/admin/problems` answers, for the relay editor's picker:
@@ -139,7 +139,7 @@ export interface ProblemWriteResultDto {
   written: boolean;
   errors: string[];
   warnings: string[];
-  answerLocked: boolean;
+  startedTeams: number;
   uses: ProblemUseDto[];
 }
 

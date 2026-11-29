@@ -73,11 +73,6 @@ export async function startedTeams(competitionIds: string | string[], transactio
   });
 }
 
-/** Whether a team of any of the competitions has started either match. */
-export async function hasStarted(competitionIds: string | string[], transaction?: Transaction): Promise<boolean> {
-  return await startedTeams(competitionIds, transaction) > 0;
-}
-
 /** The competition as JSON with every object's keys sorted: two configs
  *  compare equal whatever order their keys were written in. */
 function canonical(value: unknown): string {

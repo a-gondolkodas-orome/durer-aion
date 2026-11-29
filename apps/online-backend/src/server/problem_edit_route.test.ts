@@ -103,7 +103,7 @@ it("serves a problem with every use a relay makes of it", async () => {
   expect(await view(SHARED)).toEqual({
     problem: shared,
     storedIn: "database",
-    answerLocked: false,
+    startedTeams: 0,
     uses: [
       { competitionId: RELAY_ONLY, metadata: sample.competitions[RELAY_ONLY].metadata, position: 1, points: 3 },
       { competitionId: FULL, metadata: sample.competitions[FULL].metadata, position: 2, points: 4 },
@@ -144,16 +144,18 @@ it("refuses an image not at an https: URL, and saves one on another host with a 
   });
 });
 
-it("locks the answer once a team of any competition using the problem has started, the text not", async () => {
+it("saves the answer and the text once a team of a competition using the problem has started, warning with the count", async () => {
   await start(RELAY_ONLY);
-  expect((await view(OWN)).answerLocked).toBe(false);
-  expect(await report({ ...shared, answer: 28 })).toMatchObject({
-    written: false, answerLocked: true,
-    errors: [`feladat ${SHARED}: a válasz nem változhat, mert már indult csapat egy versenyben, amely használja (marad: 27)`],
-  });
+  expect((await view(OWN)).startedTeams).toBe(0);
   const text = await report(withText(shared, "Hány kiskockából áll?"));
-  expect(text).toMatchObject({ written: true, answerLocked: true });
-  expect(text.warnings).toEqual([expect.stringContaining("a futó meccsek a régi változattal")]);
+  expect(text).toMatchObject({ written: true, startedTeams: 1 });
+  expect(text.warnings).toEqual([expect.stringMatching(/^1 csapat .*a futó meccsek a régi változattal/)]);
+  const answer = await report({ ...shared, answer: 28 });
+  expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
+  expect(answer.warnings).toEqual([
+    expect.stringMatching(/^1 csapat /),
+    "A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók az újra kapnak pontot.",
+  ]);
 });
 
 it("refuses a problem held in code, and one that changes the id", async () => {
