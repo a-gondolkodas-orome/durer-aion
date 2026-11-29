@@ -92,7 +92,9 @@ export class BotPool {
       // A worker that failed to load is not retried on its own (`replace`): a
       // call tops the pool up, so a broken worker costs one load per call, and
       // the pool refills once loading works again.
-      while (this.slots.size < this.size) this.replace();
+      // Counted, not `while` below size: a worker that cannot be created
+      // adds no slot.
+      for (let missing = this.size - this.slots.size; missing > 0; missing--) this.replace();
       this.dispatch();
     });
   }
@@ -160,7 +162,16 @@ export class BotPool {
    *  ever, each match's queue behind them. */
   private replace(): void {
     if (this.closed) return;
-    this.spawn().catch((error: unknown) => {
+    // `new Worker` can throw before `spawn` returns, out of the timer or the
+    // `exit` listener that called this, where nothing would catch it. It throws
+    // before the slot is added, so it fails as a load that never started.
+    let started: Promise<void>;
+    try {
+      started = this.spawn();
+    } catch (error) {
+      started = Promise.reject(error);
+    }
+    started.catch((error: unknown) => {
       if (this.closed) return;
       console.error("A replacement bot worker failed to start:", error);
       if (this.slots.size > 0) return;

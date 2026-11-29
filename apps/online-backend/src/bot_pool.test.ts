@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import type { State } from "boardgame.io";
 import { BotPool, BotPoolUnavailable, StrategyWorkerFailure } from "./bot_pool";
+import type { BotPoolOptions } from "./bot_pool";
 
 /** The fixture in its echo mode: what each call does is in its `G`. */
 const FIXTURE = join(__dirname, "fixtures", "strategy_worker.mjs");
@@ -134,6 +135,29 @@ describe("the bot pool, when a replacement worker cannot load", () => {
 
     Atomics.store(loads, 1, 0);
     expect((await ask({ n: 2 })).move).toStrictEqual([[2], "echo"]);
+  });
+});
+
+describe("the bot pool, when a replacement worker cannot be created", () => {
+  // A regression test: `new Worker` throwing inside the `exit` listener that
+  // replaces a crashed worker was an uncaught exception, and took the server
+  // down. Data it cannot clone makes the constructor throw, as a thread the
+  // system refuses does.
+  it("fails the replacement as a failed load, and keeps serving from the worker it has", async () => {
+    const options: BotPoolOptions = { worker: FIXTURE, deadlineMs: DEADLINE_MS, workerData: { mode: "echo" } };
+    const pool = new BotPool(options);
+    await pool.start();
+    onTestFinished(() => pool.close());
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    options.workerData = { mode: "echo", uncloneable: () => 1 };
+    const ask = (G: Record<string, unknown>) => pool.ask("a game", stateOf(G), "1", undefined);
+
+    await expect(ask({ crash: true })).rejects.toBeInstanceOf(StrategyWorkerFailure);
+    await vi.waitFor(() => {
+      expect(errors).toHaveBeenCalledWith("A replacement bot worker failed to start:", expect.anything());
+    });
+
+    expect((await ask({ n: 1 })).move).toStrictEqual([[1], "echo"]);
   });
 });
 
