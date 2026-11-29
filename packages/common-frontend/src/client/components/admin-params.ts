@@ -3,4 +3,4 @@
 
 /// The query parameter naming the competition a problem's editor was opened
 /// from, which it goes back to. The problem is shared, so its path is its own.
-export const FROM_COMPETITION_PARAM = 'verseny';
+export const FROM_COMPETITION_PARAM = 'competition';

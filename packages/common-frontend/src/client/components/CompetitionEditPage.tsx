@@ -21,7 +21,7 @@ import { brokenImageWarnings } from './ProblemContentCards';
 import { RelayEditor, type RelayEntriesUpdate } from './RelayEditor';
 import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relayFromForm } from './relay-form';
 
-// A competition's edit page, /admin/verseny/:id/edit: its settings and its
+// A competition's edit page, /admin/competition/:id/edit: its settings and its
 // relay's problems (RelayEditor.tsx), then a review of what the server says
 // of them, then Save. Nothing is written before Save, the new problems the
 // relay brings included, and the draft lives in this page alone. One held in
@@ -49,7 +49,7 @@ function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean }) {
   return (
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href="/admin?tab=versenyek">Versenyek</Link>
+        <Link href="/admin?tab=competitions">Versenyek</Link>
         {' › '}<Link href={competitionPath(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
       </Box>
       {props.dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
