@@ -28,21 +28,21 @@ import { competitionLanguage, loginLanguage, readChosenLanguage, rememberChosenL
 // the entry chunk.
 const Admin = React.lazy(() => import("./Admin").then(module => ({ default: module.Admin })));
 
-/// What an admin path opens: `/admin/verseny/new` the page making a new
+/// What an admin path opens: `/admin/competition/new` the page making a new
 /// competition, which no id can clash with since an id holds `--`,
-/// `/admin/verseny/<id>` a competition's page, `/admin/verseny/<id>/edit` its
-/// edit page, `/admin/feladat/<problemId>` a
-/// problem's editor, with `?verseny=<id>` the competition it was opened from,
+/// `/admin/competition/<id>` a competition's page, `/admin/competition/<id>/edit`
+/// its edit page, `/admin/problem/<problemId>` a problem's editor, with
+/// `?competition=<id>` the competition it was opened from,
 /// `/admin/<teamId>` a team's, anything else the tabs.
 export function adminPath(pathname: string, search = ''):
   { teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true } {
   const [, , first, second, third] = pathname.split('/');
-  if (first === 'feladat') {
+  if (first === 'problem') {
     if (!second) return {};
     const from = new URLSearchParams(search).get(FROM_COMPETITION_PARAM);
     return { problemId: decodeURIComponent(second), ...(from && { competitionId: from }) };
   }
-  if (first === 'verseny') {
+  if (first === 'competition') {
     if (!second) return {};
     if (second === 'new' && third === undefined) return { newCompetition: true };
     return { competitionId: decodeURIComponent(second), ...(third === 'edit' && { edit: true }) };

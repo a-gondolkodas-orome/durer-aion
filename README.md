@@ -154,7 +154,7 @@ touches the `Dockerfile`, nginx or the routes.
 
 The admin pages are at `http://localhost/admin`, user `admin`, password from
 `.env.docker`; `/admin/<teamId>` opens one team directly, and
-`/admin/verseny/<competitionId>` one competition, with its relay's problems and
+`/admin/competition/<competitionId>` one competition, with its relay's problems and
 answers, linked from the **Versenyek** tab. Each problem there opens its editor,
 whose fix reaches every relay using the problem, for the matches started after
 it. Once a team of any of those competitions has started, the answer no longer
@@ -167,7 +167,7 @@ competition on its save, under an id from the same generator as
 holds, by id or slug or by a competition using them: they join by id, so a fix
 to one reaches every relay that picked it. **+ Új verseny** on the
 **Versenyek** tab opens the same page with an empty draft, at
-`/admin/verseny/new`: its id's slug follows the edition, round and category
+`/admin/competition/new`: its id's slug follows the edition, round and category
 until one is typed, and is fixed by the save. The tab shows competitions of the
 `other` kind, practice sets and the like, only once **Egyéb versenyek
 mutatása** is ticked.

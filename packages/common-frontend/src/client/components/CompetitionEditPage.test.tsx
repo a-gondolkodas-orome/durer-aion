@@ -97,7 +97,7 @@ test('fills the form from the competition, and sends the changes on to a dry run
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   // Gone once the saved state renders, which comes after the page is left.
   await waitFor(() => { expect(screen.queryByText('● Mentetlen változások')).not.toBeInTheDocument(); });
-  expect(assign).toHaveBeenCalledWith(`/admin/verseny/${ID}?mentve=1`);
+  expect(assign).toHaveBeenCalledWith(`/admin/competition/${ID}?saved=1`);
   // Asked as the page is left, before React renders the saved state.
   expect(promptedOnSave).toBe(false);
   expect(repo.saveCompetition).toHaveBeenLastCalledWith({ competition: changed, problems: [] }, { dryRun: false });
@@ -379,7 +379,7 @@ describe('a new competition', () => {
     renderNew();
     await screen.findByRole('heading', { name: 'Új verseny' });
     expect(screen.getByRole('navigation', { name: 'Útvonal' })).toHaveTextContent('Versenyek › Új verseny');
-    expect(screen.getByRole('link', { name: 'Mégse' })).toHaveAttribute('href', '/admin?tab=versenyek');
+    expect(screen.getByRole('link', { name: 'Mégse' })).toHaveAttribute('href', '/admin?tab=competitions');
     type('Kiadás', '22');
     type('Kategória', 'C');
     expect(field('Név az azonosítóban')).toHaveValue('22-online-c');
@@ -398,7 +398,7 @@ describe('a new competition', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
-    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/verseny/${competition?.id}?mentve=1`); });
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${competition?.id}?saved=1`); });
     expect(repo.createCompetition).toHaveBeenLastCalledWith({ competition, problems: [] }, { dryRun: false });
   });
 

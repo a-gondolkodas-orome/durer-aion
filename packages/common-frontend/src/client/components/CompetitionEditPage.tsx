@@ -23,13 +23,13 @@ import { brokenImageWarnings } from './ProblemContentCards';
 import { RelayEditor, type RelayEntriesUpdate } from './RelayEditor';
 import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relayFromForm } from './relay-form';
 
-// A competition's edit page, /admin/verseny/:id/edit: its settings and its
+// A competition's edit page, /admin/competition/:id/edit: its settings and its
 // relay's problems (RelayEditor.tsx), then a review of what the server says
 // of them, then Save. Nothing is written before Save, the new problems the
 // relay brings included, and the draft lives in this page alone. One held in
 // code changes only with a deploy, its start window aside: the same form
 // shows it, every field but the window's read-only, so a window is set in one
-// place for both. A new competition, /admin/verseny/new, is made on the same
+// place for both. A new competition, /admin/competition/new, is made on the same
 // page from an empty draft (`NewCompetitionPage`), its id's slug editable
 // until the save.
 
@@ -49,7 +49,7 @@ export function CompetitionEditPage(props: { competitionId: string }) {
   );
 }
 
-const COMPETITIONS_PATH = '/admin?tab=versenyek';
+const COMPETITIONS_PATH = '/admin?tab=competitions';
 
 /// A new competition's draft. Its `id` is empty: the id is the form's to
 /// settle until the save, and an empty one names no competition, so a problem

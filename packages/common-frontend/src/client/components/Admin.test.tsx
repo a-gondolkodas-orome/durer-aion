@@ -432,7 +432,7 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   expect(screen.getByText('Verseny')).toBeVisible();
   expect(screen.getByText('Alpha')).not.toBeVisible();
   expect(screen.getByText('hozzáadás')).not.toBeVisible();
-  expect(window.location.search).toBe('?tab=statisztika');
+  expect(window.location.search).toBe('?tab=stats');
 
   fireEvent.click(screen.getByRole('tab', { name: 'Csapatok' }));
 
@@ -444,7 +444,7 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
 // E+ beside the online round's E would; a competition the server no longer has
 // keeps its id.
 test('the stats have a row per competition, by its name', async () => {
-  window.history.replaceState(null, '', '/admin?tab=statisztika');
+  window.history.replaceState(null, '', '/admin?tab=stats');
   vi.spyOn(repo, 'getAll').mockResolvedValue([
     alpha,
     { ...team('2f9e1c9a-4e5b-4d0f-9a2b-3c4d5e6f7a8b', 'Bravo'), competitionId: 'u4lw7pcca1--20-online-d' },
@@ -456,12 +456,12 @@ test('the stats have a row per competition, by its name', async () => {
   expect(rows.map(cell => cell.textContent)).toEqual(['20 online C', '20 online D', 'zzzzzzzzzz--gone']);
   // Only a competition the server has has a page to open.
   expect(within(rows[0]).getByRole('link', { name: 'Megtekintés: 20 online C' }))
-    .toHaveAttribute('href', `/admin/verseny/${COMPETITION_C}`);
+    .toHaveAttribute('href', `/admin/competition/${COMPETITION_C}`);
   expect(within(rows[2]).queryByRole('link')).not.toBeInTheDocument();
 });
 
 test('the stats say what the numbers in each triple count', async () => {
-  window.history.replaceState(null, '', '/admin?tab=statisztika');
+  window.history.replaceState(null, '', '/admin?tab=stats');
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
@@ -471,7 +471,7 @@ test('the stats say what the numbers in each triple count', async () => {
 });
 
 test('the tab named in the URL is the one that opens', async () => {
-  window.history.replaceState(null, '', '/admin?tab=statisztika');
+  window.history.replaceState(null, '', '/admin?tab=stats');
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
@@ -564,7 +564,7 @@ test('the competitions tab lists the competitions newest first, with what to imp
     .toEqual(['open', 'importAs', 'id', 'edition', 'round', 'category', 'label', 'teams', 'storedIn', 'startWindow']);
   if (row === null) throw new Error('no table row');
   expect(within(row).getByRole('link', { name: 'Megtekintés: 20 online C' }))
-    .toHaveAttribute('href', `/admin/verseny/${COMPETITION_C}`);
+    .toHaveAttribute('href', `/admin/competition/${COMPETITION_C}`);
   fireEvent.click(within(row).getByRole('button', { name: 'Másolás: 20 online C' }));
   await waitFor(() => { expect(writeText).toHaveBeenCalledWith('20 online C'); });
   expect(await screen.findByText('Vágólapra másolva: 20 online C')).toBeInTheDocument();
@@ -602,7 +602,7 @@ test('the import tab links to the competitions tab', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Versenyek fül' }));
 
   expect(screen.getByRole('tab', { name: 'Versenyek' })).toHaveAttribute('aria-selected', 'true');
-  expect(window.location.search).toBe('?tab=versenyek');
+  expect(window.location.search).toBe('?tab=competitions');
   expect(await screen.findByTestId('competitionTable')).toBeVisible();
   expect(screen.getByText('Importálás')).not.toBeVisible();
 });
@@ -621,7 +621,7 @@ test('the competitions tab lists each window, and links it to the competition\'s
   const table = await screen.findByTestId('competitionTable');
   expect(await within(table).findByText(`${windowTimeText('2026-11-20T15:00+01:00')} után (itt megadva)`)).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: 'Indítási ablak módosítása: 20 online C' }))
-    .toHaveAttribute('href', `/admin/verseny/${COMPETITION_C}/edit`);
+    .toHaveAttribute('href', `/admin/competition/${COMPETITION_C}/edit`);
 });
 
 test('the competitions tab opens a new competition, and shows the other kind only on asking', async () => {
@@ -633,7 +633,7 @@ test('the competitions tab opens a new competition, and shows the other kind onl
   renderAdmin();
 
   fireEvent.click(await screen.findByRole('tab', { name: 'Versenyek' }));
-  expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/admin/verseny/new');
+  expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/admin/competition/new');
   const table = await screen.findByTestId('competitionTable');
   await within(table).findByText('20 online C');
   const other = { name: 'Megtekintés: gyak0rl0as--osz' };
