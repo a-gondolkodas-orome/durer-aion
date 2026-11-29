@@ -29,8 +29,8 @@ const uses = [
   { competitionId: '903xajr9et--csomag-valto', metadata: { kind: 'other', label: { hu: 'Gyakorló váltó' } }, position: 1, points: 3 },
   { competitionId: COMPETITION, metadata: { kind: 'competition', edition: 21, round: 'online', category: 'C' }, position: 2, points: 4 },
 ] as const satisfies AdminProblemDto['uses'];
-const stored: AdminProblemDto = { problem, storedIn: 'database', uses: [...uses], answerLocked: false };
-const clean: ProblemWriteResultDto = { written: false, errors: [], warnings: [], answerLocked: false, uses: [...uses] };
+const stored: AdminProblemDto = { problem, storedIn: 'database', uses: [...uses], startedTeams: 0 };
+const clean: ProblemWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0, uses: [...uses] };
 
 let repo: MockClientRepository;
 const assign = vi.fn();
@@ -146,11 +146,11 @@ test('warns of an image that does not load in the preview, on the form and in th
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeEnabled();
 });
 
-test('keeps a locked answer, saying why, and lets the text change', async () => {
-  vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, answerLocked: true });
+test('keeps the answer editable once a team has started, saying how many have', async () => {
+  vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, startedTeams: 2 });
   await renderPage();
-  expect(field('Válasz')).toBeDisabled();
-  expect(screen.getByText('Nem változhat: már indult csapat egy versenyben, amely használja.')).toBeInTheDocument();
+  expect(field('Válasz')).toBeEnabled();
+  expect(field('Válasz')).toHaveAccessibleDescription('Egész szám. 2 csapat már indult a régi válasszal.');
   expect(field('Szöveg (LaTeX), magyar')).toBeEnabled();
 });
 

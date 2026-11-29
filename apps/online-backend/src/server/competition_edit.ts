@@ -16,13 +16,13 @@ import { CompetitionModel, CompetitionWindowModel, ProblemModel, TeamModel } fro
 // are written with it; of one held in code only the start window changes.
 
 /** What an edit did, or, in a dry run, would do: written or not, and why not,
- *  one Hungarian line each. `started` says whether a team of the competition
- *  has started a match, which is what the locks follow. */
+ *  one Hungarian line each. `startedTeams` is how many teams of the
+ *  competition have started a match, which the warnings follow. */
 export interface CompetitionWriteReport {
   written: boolean;
   errors: string[];
   warnings: string[];
-  started: boolean;
+  startedTeams: number;
 }
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'A magyar', en: 'Az angol' };
@@ -34,43 +34,58 @@ const relayEntries = (relay: CompetitionConfig['relay']) =>
 const sameWindow = (before: CompetitionConfig['startWindow'], after: CompetitionConfig['startWindow']) =>
   before?.opensAt === after?.opensAt && before?.closesAt === after?.closesAt;
 
-/** What of `before` a team that has started a match holds `after` to: the
- *  languages it may have chosen, and the matches it has, or can still start,
- *  with the relay's problems in their order and points. A started match keeps
- *  the setup it was created with (`games.ts`), so a duration or the strategy
- *  game's id may change: what changes reaches the matches started after it,
- *  and the placeholder game (#815) is replaced so. */
-export function lockErrors(before: CompetitionConfig, after: CompetitionConfig): string[] {
-  const errors: string[] = [];
-  const lock = 'már indult csapat ebben a versenyben';
+/** What the edit means for the `startedTeams` teams that have started a
+ *  match, as warnings rather than refusals: the teams may be testers, whose
+ *  matches nothing depends on, and the count tells the organiser which. A
+ *  started match keeps the setup it was created with (`games.ts`), so nothing
+ *  stored breaks; what changes reaches the matches started after it, and the
+ *  warnings say where that makes teams of one round play different rounds. */
+export function startedWarnings(before: CompetitionConfig, after: CompetitionConfig, startedTeams: number): string[] {
+  if (startedTeams === 0) return [];
+  const warnings = [`${startedTeams} csapat már elindított meccset ebben a versenyben: a futó meccsek a régi `
+    + 'beállításokkal mennek tovább, a változás az ezután indulókra érvényes.'];
   for (const language of before.languages.filter(each => !after.languages.includes(each))) {
-    errors.push(`${LANGUAGE_NAMES[language]} nyelv nem vehető el: ${lock}.`);
+    warnings.push(`${LANGUAGE_NAMES[language]} nyelv kikerül: aki ezt választotta, a verseny másik nyelvén látja.`);
   }
   for (const [match, name] of [['relay', 'A váltó'], ['strategy', 'A stratégiás játék']] as const) {
-    if (before[match] !== undefined && after[match] === undefined) errors.push(`${name} nem vehető el: ${lock}.`);
-    if (before[match] === undefined && after[match] !== undefined) errors.push(`${name} nem adható hozzá: ${lock}.`);
+    if (before[match] !== undefined && after[match] === undefined) {
+      warnings.push(`${name} kikerül: az ezután indulók már nem kapják meg, a már elindított meccsek megmaradnak.`);
+    }
+    if (before[match] === undefined && after[match] !== undefined) {
+      warnings.push(`${name} bekerül: a már végzett csapatok is elindíthatják.`);
+    }
+  }
+  if (before.strategy !== undefined && after.strategy !== undefined && before.strategy.gameId !== after.strategy.gameId) {
+    warnings.push(`A stratégiás játék változik (${before.strategy.gameId} → ${after.strategy.gameId}): `
+      + 'az ezután indulók már az újat játsszák, a már indultak a régit.');
+  }
+  for (const [match, name] of [['relay', 'A váltó'], ['strategy', 'A stratégiás játék']] as const) {
+    const [was, is] = [before[match]?.durationMinutes, after[match]?.durationMinutes];
+    if (was !== undefined && is !== undefined && was !== is) {
+      warnings.push(`${name} hossza változik (${was} → ${is} perc): a már indultak a régi idővel játszanak.`);
+    }
   }
   if (before.relay !== undefined && after.relay !== undefined && relayEntries(before.relay) !== relayEntries(after.relay)) {
-    errors.push(`A váltó feladatai, sorrendjük és pontjuk nem változhat: ${lock}.`);
+    warnings.push('A váltó feladatai, sorrendjük vagy pontjuk változik: az ezután indulók más feladatsort kapnak, '
+      + 'mint a már indultak, így pontjaik nem összevethetők.');
   }
-  return errors;
+  return warnings;
 }
 
-/** Whether a team of any of the competitions has started either match. */
-export async function hasStarted(competitionIds: string | string[], transaction?: Transaction): Promise<boolean> {
-  const count = await TeamModel.count({
+/** How many teams of the competitions have started either match. */
+export async function startedTeams(competitionIds: string | string[], transaction?: Transaction): Promise<number> {
+  return await TeamModel.count({
     where: {
       competitionId: competitionIds,
       [Op.or]: [{ relayMatchID: { [Op.ne]: null } }, { strategyMatchID: { [Op.ne]: null } }],
     },
     transaction,
   });
-  return count > 0;
 }
 
 /** Replaces the competition `competitionId` with the one `value` holds, as
- *  `{ competition, problems? }`, or, if it breaks the rules or a lock, does
- *  not; with `dryRun`, says what it would do and writes nothing. Undefined for
+ *  `{ competition, problems? }`, or, if it breaks the rules, does not;
+ *  with `dryRun`, says what it would do and writes nothing. Undefined for
  *  an id no one holds.
  *
  *  `problems` are new ones, which the relay uses and nothing holds yet: a
@@ -100,11 +115,11 @@ export async function writeCompetition(
   const inCode = row === null ? competitions.get(competitionId) : undefined;
   const before: CompetitionConfig | undefined = inCode ?? (row === null ? undefined : { ...row.body, id: competitionId });
   if (before === undefined) return undefined;
-  const report = (errors: string[], warnings: string[], started: boolean, written = false) =>
-    ({ written, errors, warnings, started });
+  const report = (errors: string[], warnings: string[], started: number, written = false) =>
+    ({ written, errors, warnings, startedTeams: started });
 
   const shape = readCompetitionBody(competitionId, value);
-  if ('errors' in shape) return report(shape.errors, [], await hasStarted(competitionId));
+  if ('errors' in shape) return report(shape.errors, [], await startedTeams(competitionId));
   const after = shape.competition;
   const newProblems = shape.problems;
 
@@ -118,7 +133,7 @@ export async function writeCompetition(
         ? inCode.startWindow === undefined ? [] : [`${where}: a kódban tárolt verseny indítási ablaka nem hagyható üresen`]
         : validateStartWindow(after.startWindow).map(error => `${where}: ${error}`),
     ];
-    const started = await hasStarted(competitionId);
+    const started = await startedTeams(competitionId);
     if (errors.length > 0 || dryRun) return report(errors, [], started);
     await teams.setCompetitionWindow(competitionId,
       sameWindow(inCode.startWindow, after.startWindow) ? null : after.startWindow ?? null);
@@ -147,23 +162,15 @@ export async function writeCompetition(
   }
 
   return await teams.sequelize.transaction(async (transaction) => {
-    const started = await hasStarted(competitionId, transaction);
+    const started = await startedTeams(competitionId, transaction);
     // Ids are one namespace, as in a bundle (`importBundle`).
     const byId = { attributes: ['id'], where: { id: [...newIds] }, order: [['id', 'ASC']] as [string, string][], transaction };
     const taken = newIds.size === 0 ? [] : [
       ...(await ProblemModel.findAll(byId)).map(({ id }) => `feladat ${id}: ez az azonosító az adatbázisban már egy feladaté`),
       ...(await CompetitionModel.findAll(byId)).map(({ id }) => `feladat ${id}: ez az azonosító az adatbázisban már egy versenyé`),
     ];
-    const allErrors = [
-      ...errors,
-      ...taken,
-      ...(started ? lockErrors(before, after) : []),
-    ];
-    const warnings = [
-      ...started ? ['Már indult csapat ebben a versenyben: a futó meccsek a régi beállításokkal mennek '
-        + 'tovább, a változás az ezután indulókra érvényes.'] : [],
-      ...newProblems.flatMap(problemImageWarnings),
-    ];
+    const allErrors = [...errors, ...taken];
+    const warnings = [...startedWarnings(before, after, started), ...newProblems.flatMap(problemImageWarnings)];
     if (allErrors.length > 0 || dryRun) return report(allErrors, warnings, started);
     const { id, ...body } = after;
     await ProblemModel.bulkCreate(newProblems.map(({ id, ...problem }) => ({ id, body: problem, createdBy: null })),

@@ -25,9 +25,9 @@ const config: CompetitionConfig = {
 };
 const competition: AdminCompetitionDto = {
   id: ID, metadata, storedIn: 'database', startWindow: null, configStartWindow: null,
-  competition: config, relayProblems: [], strategyGameIds: ['minta-ketkupac', 'minta-masik'], started: false,
+  competition: config, relayProblems: [], strategyGameIds: ['minta-ketkupac', 'minta-masik'], startedTeams: 0,
 };
-const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], started: false };
+const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
 let repo: MockClientRepository;
 const assign = vi.fn();
@@ -105,9 +105,9 @@ test('fills the form from the competition, and sends the changes on to a dry run
 
 test('shows the server\'s errors and warnings, and saves nothing while there is an error', async () => {
   vi.spyOn(repo, 'saveCompetition').mockResolvedValue({
-    ...clean, started: true,
-    errors: ['A stratégiás játék nem vehető el: már indult csapat ebben a versenyben.'],
-    warnings: ['Már indult csapat ebben a versenyben.'],
+    ...clean, startedTeams: 1,
+    errors: ['verseny x: a stratégiás játék hossza (0) nem pozitív egész számú perc'],
+    warnings: ['1 csapat már elindított meccset ebben a versenyben.'],
   });
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
@@ -115,9 +115,12 @@ test('shows the server\'s errors and warnings, and saves nothing while there is 
   next();
 
   const errors = await screen.findByRole('region', { name: '1 hiba, ezek miatt még nem menthető' });
-  expect(within(errors).getByText(/nem vehető el/)).toBeInTheDocument();
+  expect(within(errors).getByText(/nem pozitív egész számú perc/)).toBeInTheDocument();
   expect(screen.getByRole('region', { name: '1 figyelmeztetés' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
+  // A changed line of the rules says what it was.
+  expect(screen.getByText('Stratégiás játék').nextElementSibling).toHaveTextContent('nincs · eddig: minta-ketkupac, 20 perc');
+  expect(screen.getByText('Nyelv').nextElementSibling).not.toHaveTextContent('eddig');
 
   fireEvent.click(screen.getByRole('button', { name: 'Vissza: beállítások' }));
   expect(screen.getByRole('checkbox', { name: 'Van stratégiás játék' })).not.toBeChecked();
@@ -352,16 +355,14 @@ describe('composing the relay', () => {
     expect(repo.saveCompetition).not.toHaveBeenCalled();
   });
 
-  test('leaves the relay as it is once a team has started', async () => {
-    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...composed, started: true });
+  test('keeps the relay editable once a team has started, saying how many have', async () => {
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...composed, startedTeams: 3 });
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
-    expect(screen.getByText(/a váltó feladatai, sorrendjük és pontjuk nem változhat/)).toBeInTheDocument();
-    expect(field('Pont, 1. feladat')).toBeDisabled();
-    for (const name of ['+ Új feladat', '+ Meglévő feladat', 'Lejjebb: 1. feladat', 'Másolat: 1. feladat', 'Eltávolítás: 1. feladat']) {
-      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/^3 csapat már elindított meccset/);
+    expect(field('Pont, 1. feladat')).toBeEnabled();
+    for (const name of ['+ Új feladat', '+ Meglévő feladat', 'Eltávolítás: 1. feladat']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    // A problem's own editor is still where its text is fixed.
-    expect(screen.getByRole('link', { name: 'Szerkesztés: 1. feladat' })).toBeInTheDocument();
   });
 });
