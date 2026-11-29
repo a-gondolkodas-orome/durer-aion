@@ -59,12 +59,12 @@ function competitionRow({ id, metadata, startWindow = null, configStartWindow = 
 /// Where a competition's own page is (CompetitionPage.tsx): what `adminPath`
 /// in Main.tsx reads back.
 export function competitionPath(competitionId: string): string {
-  return `/admin/verseny/${encodeURIComponent(competitionId)}`;
+  return `/admin/competition/${encodeURIComponent(competitionId)}`;
 }
 
 /// The query parameter the edit page leaves for the competition's page, to
 /// say the change it was opened by is saved.
-export const SAVED_PARAM = 'mentve';
+export const SAVED_PARAM = 'saved';
 
 /// Where a competition's edit page is (CompetitionEditPage.tsx).
 export function competitionEditPath(competitionId: string): string {
@@ -78,7 +78,7 @@ export function slug(id: string): string {
 
 /// Where a problem's editor is (ProblemEditPage.tsx), opened from a competition's page or not.
 export function problemEditPath(problemId: string, competitionId?: string): string {
-  const path = `/admin/feladat/${encodeURIComponent(problemId)}`;
+  const path = `/admin/problem/${encodeURIComponent(problemId)}`;
   return competitionId === undefined ? path
     : `${path}?${new URLSearchParams({ [FROM_COMPETITION_PARAM]: competitionId }).toString()}`;
 }

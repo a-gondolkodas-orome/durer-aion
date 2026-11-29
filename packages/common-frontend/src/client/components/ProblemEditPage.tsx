@@ -20,7 +20,7 @@ import { type ContentForm, type ProblemForm, problemChanges, problemForm, proble
 // at its first use. A problem held in code is shown read-only.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
-const COMPETITIONS_TAB = '/admin?tab=versenyek';
+const COMPETITIONS_TAB = '/admin?tab=competitions';
 
 export function ProblemEditPage(props: { competitionId?: string, problemId: string }) {
   const errorMessage = useErrorMessage();

@@ -97,7 +97,7 @@ test('fills the form from the competition, and sends the changes on to a dry run
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   // Gone once the saved state renders, which comes after the page is left.
   await waitFor(() => { expect(screen.queryByText('● Mentetlen változások')).not.toBeInTheDocument(); });
-  expect(assign).toHaveBeenCalledWith(`/admin/verseny/${ID}?mentve=1`);
+  expect(assign).toHaveBeenCalledWith(`/admin/competition/${ID}?saved=1`);
   // Asked as the page is left, before React renders the saved state.
   expect(promptedOnSave).toBe(false);
   expect(repo.saveCompetition).toHaveBeenLastCalledWith({ competition: changed, problems: [] }, { dryRun: false });
