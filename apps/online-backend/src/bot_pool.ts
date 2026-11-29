@@ -1,12 +1,12 @@
 import { Worker } from "node:worker_threads";
 import type { State } from "boardgame.io";
+import { STRATEGY_BUDGET_MS } from "game";
 import type { StrategyAnswer } from "game";
 
 /** How long a worker may take to answer one call before the pool gives up on
- *  it, in milliseconds: twenty times `STRATEGY_BUDGET_MS`, so the budget's
- *  warning comes long before a kill, and still short enough that a team only
- *  sees a slow reply (#875). */
-export const STRATEGY_DEADLINE_MS = 2000;
+ *  it, in milliseconds (docs/ARCHITECTURE.md § *How the bot gets its turn*
+ *  says why this multiple). */
+export const STRATEGY_DEADLINE_MS = 20 * STRATEGY_BUDGET_MS;
 
 /** What the pool posts a worker: one call of a game's strategy. A match's
  *  state is plain JSON, so it survives the copy into the worker. */
@@ -30,6 +30,13 @@ export type WorkerMessage =
  *  throws is not this: its call rejects with the message it threw. */
 export class StrategyWorkerFailure extends Error {
   override name = "StrategyWorkerFailure";
+}
+
+/** The pool could not run a call at all: no worker would load, or the pool
+ *  closed. Not the strategy's failure, so the transport does not note it on
+ *  the match; the turn waits for the next sync to ask again. */
+export class BotPoolUnavailable extends Error {
+  override name = "BotPoolUnavailable";
 }
 
 export interface BotPoolOptions {
@@ -79,7 +86,7 @@ export class BotPool {
 
   /** Asks the strategy of `gameName` for the bot's next move. */
   ask(gameName: string, state: State, botID: string, setupData: unknown): Promise<StrategyAnswer<unknown>> {
-    if (this.closed) return Promise.reject(new Error("The bot pool is closed."));
+    if (this.closed) return Promise.reject(new BotPoolUnavailable("The bot pool is closed."));
     return new Promise((resolve, reject) => {
       this.waiting.push({ request: { gameName, state, botID, setupData }, resolve, reject });
       // A worker that failed to load is not retried on its own (`replace`): a
@@ -95,9 +102,9 @@ export class BotPool {
     this.closed = true;
     const slots = [...this.slots];
     this.slots.clear();
-    for (const call of this.waiting.splice(0)) call.reject(new Error("The bot pool closed."));
+    for (const call of this.waiting.splice(0)) call.reject(new BotPoolUnavailable("The bot pool closed."));
     await Promise.all(slots.map(slot => {
-      this.settle(slot)?.reject(new StrategyWorkerFailure("was still thinking when the server stopped"));
+      this.settle(slot)?.reject(new BotPoolUnavailable("The bot pool closed while the strategy was thinking."));
       return slot.worker.terminate();
     }));
   }
@@ -120,19 +127,27 @@ export class BotPool {
         else call?.reject(new Error(message.message));
         this.dispatch();
       });
+      // A reply this thread could not deserialize: the strategy answered,
+      // but with nothing the pool can play.
+      worker.on("messageerror", (error: Error) => {
+        this.settle(slot)?.reject(new StrategyWorkerFailure(`answered with a message that could not be read (${error.message})`));
+        this.dispatch();
+      });
       // A worker that threw outside a strategy call, or ran out of memory, is
       // gone: `error` comes before `exit`, and `exit` alone after process.exit().
       let crash: string | undefined;
       worker.on("error", (error: Error) => { crash = error.message; });
       worker.on("exit", (code: number) => {
-        if (!this.slots.delete(slot)) return;
         const why = crash ?? `exit code ${code}`;
-        // One that never loaded is its starter's to handle: replacing it here
+        // One that never loaded is its starter's to handle, even once `close`
+        // has dropped it, or `start` would never settle: replacing it here
         // would load, fail and replace for ever.
         if (!slot.ready) {
-          reject(new Error(`A bot worker died while it loaded: ${why}.`));
+          this.slots.delete(slot);
+          reject(new Error(this.closed ? "The bot pool closed while a worker loaded." : `A bot worker died while it loaded: ${why}.`));
           return;
         }
+        if (!this.slots.delete(slot)) return;
         this.settle(slot)?.reject(new StrategyWorkerFailure(`crashed its worker (${why}), which was replaced`));
         this.replace();
       });
@@ -146,10 +161,11 @@ export class BotPool {
   private replace(): void {
     if (this.closed) return;
     this.spawn().catch((error: unknown) => {
+      if (this.closed) return;
       console.error("A replacement bot worker failed to start:", error);
       if (this.slots.size > 0) return;
       for (const call of this.waiting.splice(0)) {
-        call.reject(new StrategyWorkerFailure("found no bot worker to run on"));
+        call.reject(new BotPoolUnavailable("The bot pool found no worker to run on."));
       }
     });
   }

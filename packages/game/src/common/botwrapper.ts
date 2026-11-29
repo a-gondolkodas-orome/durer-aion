@@ -21,7 +21,7 @@ export type MatchBot = Bot & {
 
 /// How long one call of a strategy may take before the server warns, in
 /// milliseconds; the live bots take a few milliseconds at worst (#116). The
-/// server's hard limit is a deadline twenty times this (bot_pool.ts).
+/// server's hard limit is `STRATEGY_DEADLINE_MS` (bot_pool.ts).
 export const STRATEGY_BUDGET_MS = 100;
 
 /// What `play` reports beside the move: how long the strategy took, for the

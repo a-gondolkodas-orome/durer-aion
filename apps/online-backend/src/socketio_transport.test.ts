@@ -24,7 +24,7 @@ import { MyGameWrappers } from "game/strategy";
 import { StrategyWrappers } from "game/bot";
 import { strategyGameName } from "schemas";
 import { BOT_ID, SocketIOButBotMoves, type BotFailureMode } from "./socketio_botmoves";
-import { BotPool } from "./bot_pool";
+import { BotPool, BotPoolUnavailable } from "./bot_pool";
 
 const GAME_NAME = strategyGameName("minta-ketkupac");
 const game = { ...gameWrapper(MyGameWrappers["minta-ketkupac"]()), name: GAME_NAME };
@@ -351,6 +351,25 @@ describe("the socket transport a browser talks to", () => {
     await syncAs(reloaded, MATCH_ID, HUMAN_ID);
 
     expect((await freed).G).not.toHaveProperty("botStuck");
+  });
+
+  it("leaves the turn untaken and unnoted when the pool has no worker, and takes it on the next sync", async () => {
+    await restartServer("stall");
+    strategy = inPlay(() => { throw new BotPoolUnavailable("The bot pool found no worker to run on."); });
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const first = await connectClient();
+    await teamTakes(first);
+    await vi.waitFor(() => {
+      expect(errors).toHaveBeenCalledWith(expect.stringMatching(/Reacting to a update .* failed/), expect.any(BotPoolUnavailable));
+    });
+
+    expect(await failureNotes()).toStrictEqual([]);
+    strategy = StrategyWrappers["minta-ketkupac"]();
+    const reloaded = await connectClient();
+    const answered = updateMatching(reloaded, ({ ctx }) => ctx.phase === "play" && ctx.currentPlayer === HUMAN_ID);
+    await syncAs(reloaded, MATCH_ID, HUMAN_ID);
+
+    expect((await answered).G).not.toHaveProperty("botStuck");
   });
 
   it("warns when the strategy takes longer than its budget, and plays its move", async () => {

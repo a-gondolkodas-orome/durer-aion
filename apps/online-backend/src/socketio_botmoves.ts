@@ -12,7 +12,7 @@ import { getBotCredentials } from "./server/common";
 import { SocketGuard, socketClientKey, type GuardLimits } from "./server/socket_guard";
 import type { BotPlayMetadata, MatchBot } from "game";
 import type { CorsOptionsDelegate } from "cors";
-import { StrategyWorkerFailure } from "./bot_pool";
+import { BotPoolUnavailable, StrategyWorkerFailure } from "./bot_pool";
 
 // boardgame.io does not export the types its own transport is written against.
 // Naming them off what it does export keeps this file out of the package's
@@ -276,10 +276,14 @@ export class SocketIOButBotMoves extends SocketIO {
         console.error(`The bot of match ${name} still had the turn after ${moves} moves.`);
         return;
       }
-      // Only the strategy's own failure is the bot's: a storage error below
-      // still rejects the job, as any other does.
+      // Only the strategy's own failure is the bot's: a pool with no worker to
+      // run it, like a storage error below, still rejects the job, as any
+      // other does, and the next sync asks again.
       const answer = await bot.play(current, BOT_ID, metadata?.setupData)
-        .then(played => ({ played }), (error: unknown) => ({ error }));
+        .then(played => ({ played }), (error: unknown) => {
+          if (error instanceof BotPoolUnavailable) throw error;
+          return { error };
+        });
       let failure: string;
       if ("error" in answer && answer.error instanceof StrategyWorkerFailure) {
         failure = answer.error.message;

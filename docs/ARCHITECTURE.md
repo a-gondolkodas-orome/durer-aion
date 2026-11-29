@@ -161,7 +161,9 @@ included. One that takes longer than `STRATEGY_BUDGET_MS` (`botwrapper.ts`) is
 reported, with its move still played; one that misses the deadline,
 `STRATEGY_DEADLINE_MS`, twenty times the budget, has its worker terminated and
 replaced, and fails as a throwing strategy does — as does one whose worker
-crashes. Two workers, so a slow call ties up one while the other serves every
+crashes. A pool that has no worker to run the call on at all is not the
+strategy's failure: the turn is left untaken and unnoted, for the next sync to
+ask again. Two workers, so a slow call ties up one while the other serves every
 other match; a match has at most one call out, as its bot's turn is one job on
 its queue. The 400 ms pause stays on the server's thread, outside the deadline.
 The browser — the dry run, the practice sites — and the suites run a

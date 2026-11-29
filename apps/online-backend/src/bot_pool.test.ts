@@ -1,12 +1,16 @@
 import { join } from "node:path";
 import type { State } from "boardgame.io";
-import { BotPool, StrategyWorkerFailure } from "./bot_pool";
+import { BotPool, BotPoolUnavailable, StrategyWorkerFailure } from "./bot_pool";
 
 /** The fixture in its echo mode: what each call does is in its `G`. */
 const FIXTURE = join(__dirname, "fixtures", "strategy_worker.mjs");
 
-/** Short, so a test of a missed deadline takes a fraction of a second. */
-const DEADLINE_MS = 300;
+/** Short, so a test of a missed deadline takes a second, and long enough
+ *  that a busy runner does not push a call meant to make it past it. */
+const DEADLINE_MS = 1000;
+
+/** A call that thinks for most of the deadline, well clear of either side. */
+const SLOW_MS = 600;
 
 const stateOf = (G: Record<string, unknown>) => ({ G }) as unknown as State;
 
@@ -32,12 +36,12 @@ describe("the bot pool", () => {
   });
 
   it("answers one call while another is still thinking", async () => {
-    const slow = ask({ n: 1, sleepMs: 250 });
+    const slow = ask({ n: 1, sleepMs: SLOW_MS });
     const started = Date.now();
 
     await ask({ n: 2 });
 
-    expect(Date.now() - started).toBeLessThan(150);
+    expect(Date.now() - started).toBeLessThan(SLOW_MS - 200);
     expect((await slow).move).toStrictEqual([[1], "echo"]);
   });
 
@@ -46,7 +50,7 @@ describe("the bot pool", () => {
 
     await expect(ask({ loop: true })).rejects.toThrow(
       new StrategyWorkerFailure(`missed its ${DEADLINE_MS} ms deadline, and its worker was replaced`));
-    expect(Date.now() - started).toBeLessThan(DEADLINE_MS + 200);
+    expect(Date.now() - started).toBeLessThan(DEADLINE_MS + 500);
 
     // Both at once: two workers again, neither of them the one that looped.
     const answers = await Promise.all([ask({ n: 3 }), ask({ n: 4 })]);
@@ -72,8 +76,9 @@ describe("the bot pool", () => {
 
   it("queues calls beyond its workers, each under its own deadline", async () => {
     // Two calls fill both workers; the third waits, and its deadline starts
-    // only once a worker takes it.
-    const answers = await Promise.all([200, 200, 200].map((sleepMs, n) => ask({ n, sleepMs })));
+    // only once a worker takes it: from the queueing, it answers past the
+    // deadline.
+    const answers = await Promise.all([SLOW_MS, SLOW_MS, SLOW_MS].map((sleepMs, n) => ask({ n, sleepMs })));
 
     expect(answers.map(({ move }) => move)).toStrictEqual([[[0], "echo"], [[1], "echo"], [[2], "echo"]]);
   });
@@ -83,7 +88,7 @@ describe("the bot pool", () => {
   it("hands the next call to a worker a call could not be posted to", async () => {
     const finished: string[] = [];
     const quick = ask({ n: 1, sleepMs: 50 });
-    const slow = ask({ n: 2, sleepMs: 250 }).then(() => finished.push("slow"));
+    const slow = ask({ n: 2, sleepMs: SLOW_MS }).then(() => finished.push("slow"));
     const notPosted = ask({ n: 3, notData: () => 1 });
     const next = ask({ n: 4 }).then(() => finished.push("next"));
 
@@ -125,9 +130,22 @@ describe("the bot pool, when a replacement worker cannot load", () => {
     expect(Atomics.load(loads, 0)).toBe(afterFirstCrash);
 
     await expect(ask({ crash: true })).rejects.toBeInstanceOf(StrategyWorkerFailure);
-    await expect(ask({ n: 1 })).rejects.toThrow(new StrategyWorkerFailure("found no bot worker to run on"));
+    await expect(ask({ n: 1 })).rejects.toThrow(new BotPoolUnavailable("The bot pool found no worker to run on."));
 
     Atomics.store(loads, 1, 0);
     expect((await ask({ n: 2 })).move).toStrictEqual([[2], "echo"]);
+  });
+});
+
+describe("the bot pool, closed", () => {
+  // A regression test: a worker still loading when the pool closed left
+  // `start` waiting for ever.
+  it("settles a start it closes before, and rejects calls as unavailable", async () => {
+    const pool = new BotPool({ worker: FIXTURE, deadlineMs: DEADLINE_MS, workerData: { mode: "echo" } });
+    const starting = expect(pool.start()).rejects.toThrow("The bot pool closed while a worker loaded.");
+    await pool.close();
+
+    await starting;
+    await expect(pool.ask("a game", stateOf({ n: 1 }), "1", undefined)).rejects.toBeInstanceOf(BotPoolUnavailable);
   });
 });
