@@ -4,7 +4,10 @@ import type { CompetitionConfig, CompetitionId, CompetitionMetadata, Problem, Pr
 // What the admin page is served of competitions: the Versenyek tab's row of
 // each, and one competition whole, answers included, for its own page.
 
-type StoredIn = 'code' | 'database';
+/** Where a competition or problem is served from. An id both hold is served
+ *  from the database (`openContentSources`): a copy identical to the code's
+ *  counts as held there, one that differs is marked, as it overrides it. */
+export type StoredIn = 'code' | 'database' | 'database-overriding-code';
 
 /** One row of the Versenyek tab: a competition's id and metadata, nothing of
  *  its problems, and its start window — the one in force, and the one its
@@ -21,13 +24,13 @@ export interface CompetitionSummary {
 export function competitionSummary(
   { id, metadata, startWindow }: CompetitionConfig,
   windows: ReadonlyMap<CompetitionId, StartWindow>,
-  inCode: ReadonlyMap<CompetitionId, unknown>,
+  storedIn: StoredIn,
 ): CompetitionSummary {
   return {
     id, metadata,
     startWindow: windows.get(id) ?? startWindow ?? null,
     configStartWindow: startWindow ?? null,
-    storedIn: inCode.has(id) ? 'code' : 'database',
+    storedIn,
   };
 }
 
@@ -68,22 +71,23 @@ export interface AdminCompetitionView extends CompetitionSummary {
   relayProblems: AdminRelayProblem[];
   /** Every strategy game a competition can name: what the edit form offers. */
   strategyGameIds: string[];
-  /** A team of it has started a match, which locks its relay (`lockErrors`). */
-  started: boolean;
+  /** How many teams of it have started a match, which an edit warns about
+   *  (`startedWarnings`). */
+  startedTeams: number;
 }
 
 export function adminCompetitionView(
   summary: CompetitionSummary,
   competition: CompetitionConfig,
   problems: ReadonlyMap<ProblemId, Problem>,
-  problemsInCode: ReadonlyMap<ProblemId, unknown>,
+  problemsStoredIn: ReadonlyMap<ProblemId, StoredIn>,
   uses: ReadonlyMap<ProblemId, ProblemUse[]>,
-  started: boolean,
+  startedTeams: number,
 ): AdminCompetitionView {
   return {
     ...summary,
     competition,
-    started,
+    startedTeams,
     strategyGameIds: Object.keys(strategyGames),
     relayProblems: (competition.relay?.problems ?? []).map(({ problemId, points }) => {
       // The source validates a competition as it reads it, and the validator
@@ -92,7 +96,7 @@ export function adminCompetitionView(
       if (problem === undefined) throw new Error(`The relay refers to the problem ${problemId}, which does not exist`);
       return {
         problem, points,
-        storedIn: problemsInCode.has(problemId) ? 'code' : 'database',
+        storedIn: problemsStoredIn.get(problemId) ?? 'database',
         uses: uses.get(problemId) ?? [],
       };
     }),

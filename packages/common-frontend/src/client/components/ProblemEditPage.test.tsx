@@ -29,8 +29,8 @@ const uses = [
   { competitionId: '903xajr9et--csomag-valto', metadata: { kind: 'other', label: { hu: 'Gyakorló váltó' } }, position: 1, points: 3 },
   { competitionId: COMPETITION, metadata: { kind: 'competition', edition: 21, round: 'online', category: 'C' }, position: 2, points: 4 },
 ] as const satisfies AdminProblemDto['uses'];
-const stored: AdminProblemDto = { problem, storedIn: 'database', uses: [...uses], answerLocked: false };
-const clean: ProblemWriteResultDto = { written: false, errors: [], warnings: [], answerLocked: false, uses: [...uses] };
+const stored: AdminProblemDto = { problem, storedIn: 'database', uses: [...uses], startedTeams: 0 };
+const clean: ProblemWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0, uses: [...uses] };
 
 let repo: MockClientRepository;
 const assign = vi.fn();
@@ -84,7 +84,7 @@ test('fills the form from the problem, lists what it reaches, and saves a fix af
   const reaches = screen.getByRole('region', { name: 'Ezekre a versenyekre hat ki' });
   expect(within(reaches).getByRole('link', { name: 'Gyakorló váltó · 1. feladat · 3 pont' })).toBeInTheDocument();
   expect(within(reaches).getByRole('link', { name: '21 online C · 2. feladat · 4 pont' })).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: '21 online C' })).toHaveAttribute('href', `/admin/verseny/${COMPETITION}`);
+  expect(screen.getByRole('link', { name: '21 online C' })).toHaveAttribute('href', `/admin/competition/${COMPETITION}`);
 
   type('Szöveg (LaTeX), magyar', 'Hány kis kockából áll a nagy kocka?');
   type('Kép címe, angol (nem kötelező)', ' https://durerinfo.hu/cube.png ');
@@ -107,7 +107,7 @@ test('fills the form from the problem, lists what it reaches, and saves a fix af
   let promptedOnSave: boolean | undefined;
   assign.mockImplementation(() => { promptedOnSave = leavePrevented(); });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
-  await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/verseny/${COMPETITION}?mentve=1`); });
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${COMPETITION}?saved=1`); });
   expect(promptedOnSave).toBe(false);
   expect(repo.saveProblem).toHaveBeenLastCalledWith(fixed, { dryRun: false });
 });
@@ -146,19 +146,20 @@ test('warns of an image that does not load in the preview, on the form and in th
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeEnabled();
 });
 
-test('keeps a locked answer, saying why, and lets the text change', async () => {
-  vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, answerLocked: true });
+test('keeps the answer editable once a team has started, saying how many have', async () => {
+  vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, startedTeams: 2 });
   await renderPage();
-  expect(field('Válasz')).toBeDisabled();
-  expect(screen.getByText('Nem változhat: már indult csapat egy versenyben, amely használja.')).toBeInTheDocument();
+  expect(field('Válasz')).toBeEnabled();
+  expect(field('Válasz')).toHaveAccessibleDescription('Egész szám. 2 csapat már indult a régi válasszal.');
   expect(field('Szöveg (LaTeX), magyar')).toBeEnabled();
 });
 
-test('stays on the form while the answer is no whole number', async () => {
+test('names an answer that is no whole number as it is typed, and on Tovább stays, focusing it', async () => {
   await renderPage();
   type('Válasz', '27,5');
+  expect(screen.getByRole('textbox', { name: 'Válasz' })).toHaveAccessibleDescription('Egész számot írj ide.');
   next();
-  expect(await screen.findByText('Egész számot írj ide.')).toBeInTheDocument();
+  await waitFor(() => { expect(screen.getByRole('textbox', { name: 'Válasz' })).toHaveFocus(); });
   expect(repo.saveProblem).not.toHaveBeenCalled();
 });
 
@@ -189,5 +190,5 @@ test('opened from no competition, goes back to the competitions tab', async () =
   next();
   await screen.findByRole('region', { name: 'Változások' });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
-  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=versenyek&mentve=1'); });
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&saved=1'); });
 });

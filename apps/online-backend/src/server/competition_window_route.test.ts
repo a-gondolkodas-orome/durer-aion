@@ -115,7 +115,7 @@ it("refuses a window the rules refuse, any other change, and a competition the s
     headers: { authorization: ADMIN, "content-type": "application/json" },
     body: JSON.stringify({ competition: { ...config, startWindow: FUTURE, advancingPoints: 99 } }),
   });
-  expect(await report(otherChange)).toEqual({ written: false, warnings: [], started: false, errors: [
+  expect(await report(otherChange)).toEqual({ written: false, warnings: [], startedTeams: 0, errors: [
     `verseny ${COMPETITION_ID}: a kódban tárolt versenynek csak az indítási ablaka változhat, a többi csak telepítéssel`,
   ] });
   expect((await setWindow(FUTURE, "nonexistent--competition")).status).toBe(404);

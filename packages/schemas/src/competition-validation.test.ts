@@ -270,11 +270,11 @@ describe('validateCompetition', () => {
 
   it('refuses a label in no language, or an empty one', () => {
     expect(validateCompetition({ ...base, relay, metadata: { kind: 'other', label: {} } }, references)).toEqual([
-      `verseny ${competition.id}: a felirat egyik nyelven sincs megadva`,
+      `verseny ${competition.id}: a címke egyik nyelven sincs megadva`,
     ]);
     const metadata = { kind: 'competition', edition: 19, round: 'online', category: 'E+', label: { en: '' } } as const;
     expect(validateCompetition({ ...base, relay, metadata }, references)).toEqual([
-      `verseny ${competition.id}: a felirat üres (en)`,
+      `verseny ${competition.id}: a címke üres (en)`,
     ]);
   });
 });

@@ -19,7 +19,7 @@ import { ROUND_NAMES, competitionEditPath, competitionPath, competitionTitle, pr
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
 
-// A competition's own admin page, /admin/verseny/:id: its settings, its
+// A competition's own admin page, /admin/competition/:id: its settings, its
 // relay's problems with their answers, and each problem as a team sees it.
 // Read-only, for in-code and database competitions alike, linking to the
 // edit page.
@@ -30,6 +30,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
   code: 'kód (csak telepítéssel változik)',
   database: 'adatbázis (az Import/export fülön került be)',
+  'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
 
 /// A relay's problem held elsewhere than its competition: an icon, named by
@@ -37,7 +38,9 @@ const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
 function StoredElsewhere({ storedIn }: { storedIn: AdminCompetitionDto['storedIn'] }) {
   const Icon = storedIn === 'code' ? Code : Storage;
   return <Icon fontSize="small" sx={{ color: MUTED }}
-    titleAccess={storedIn === 'code' ? 'Kódban tárolt feladat' : 'Adatbázisban tárolt feladat'}/>;
+    titleAccess={storedIn === 'code' ? 'Kódban tárolt feladat'
+      : storedIn === 'database' ? 'Adatbázisban tárolt feladat'
+        : 'Adatbázisban tárolt feladat, a kódban lévő, ettől eltérő változat helyett'}/>;
 }
 
 function describeUse(use: ProblemUseDto): string {
@@ -54,7 +57,7 @@ export function CompetitionPage(props: { competitionId: string }) {
   return (
     <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href="/admin?tab=versenyek">Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
+        <Link href="/admin?tab=competitions">Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}

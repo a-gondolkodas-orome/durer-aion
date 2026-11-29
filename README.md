@@ -154,7 +154,7 @@ touches the `Dockerfile`, nginx or the routes.
 
 The admin pages are at `http://localhost/admin`, user `admin`, password from
 `.env.docker`; `/admin/<teamId>` opens one team directly, and
-`/admin/verseny/<competitionId>` one competition, with its relay's problems and
+`/admin/competition/<competitionId>` one competition, with its relay's problems and
 answers, linked from the **Versenyek** tab. Each problem there opens its editor,
 whose fix reaches every relay using the problem, for the matches started after
 it. Once a team of any of those competitions has started, the answer no longer
@@ -163,7 +163,14 @@ competition's edit page composes its relay: problems added, removed, reordered
 and re-pointed, until a team of it starts. A new problem, or a **Másolat** of a
 shared one, which replaces it in that relay only, is written with the
 competition on its save, under an id from the same generator as
-`npm run new-id`.
+`npm run new-id`. **+ Meglévő feladat** picks problems the database already
+holds, by id or slug or by a competition using them: they join by id, so a fix
+to one reaches every relay that picked it. **+ Új verseny** on the
+**Versenyek** tab opens the same page with an empty draft, at
+`/admin/competition/new`: while its slug field is empty, the id's slug follows
+the edition, round and category, or an `other` one's címke; the save fixes it. The tab shows competitions of the
+`other` kind, practice sets and the like, only once **Egyéb versenyek
+mutatása** is ticked.
 
 Team import has two paths: `npm run teams:import`, which runs
 `scripts/import_teams.sh` inside the container and redirects the export it
@@ -515,9 +522,11 @@ may share a category, and a practice set has none. `CompetitionConfig` in
 
 Competitions and their problems live in code, one bank per file under
 `packages/problem-bank/banks/`, or in the database's `Competitions` and
-`Problems` tables, which the server serves beside them; an id in both stops it
-at start. What follows is the code's way; `edition-20-online.ts` is the one to
-copy for a round of the Dürer, `reference.ts` for anything else.
+`Problems` tables, which the server serves beside them; for an id in both, the
+database's copy is served. One made on the admin page (§ *Admin*) is in the
+database from its save, with no deploy. What follows is the code's way;
+`edition-20-online.ts` is the one to copy for a round of the Dürer,
+`reference.ts` for anything else.
 
 1. **Ids.** `npm run new-id -- <slug>` prints one for each slug: ten random
    characters, `--`, then the slug, such as `mkhi1nnoim--20-online-c`. An id
@@ -558,11 +567,13 @@ competition and problem the database holds, as stored: one the rules have
 since come to refuse is in it too, to be mended before it is imported again.
 A relay that reuses a problem held in code refers to it, as every server's
 code holds it too. It is always the whole database, since two bundles that
-share a stored problem could not both be imported.
+share a stored problem could not both be imported, but for a copy identical to
+the code's of an id the code holds too: every server's code holds that one.
 
 **Moving one between servers.** Export it, then import it in the other
 server's **Import/export** tab. The import writes all of the bundle or none
-of it. A start window set in the **Versenyek** tab stays behind: the bundle
+of it, and refuses an id the code holds: a database copy that differs from the
+code's moves only once the code's is changed to match, or its own is deleted. A start window set in the **Versenyek** tab stays behind: the bundle
 carries the config's, so set it again on the other server.
 
 **From a finished round to a practice set:**
@@ -583,8 +594,14 @@ carries the config's, so set it again on the other server.
    since the export does not check it either, or an id another bank holds.
 4. **Commit it** to the public repo once the round is over (§ *Competition
    secrecy*); before then, to the year's private one.
-5. **Wipe the server's database before that build reaches it**: a server
-   refuses to start while its database holds an id its code holds (#861).
+5. **The database need not be wiped** before that build reaches the server.
+   For an id both hold, the database's copy is the one served, to every relay
+   using a problem, those of competitions in code included; the practice
+   sites serve the code's. The server logs each such id at start, warns of
+   one whose copy differs from the code's, such as one fixed on the admin page
+   after the export, and the **Versenyek** tab marks such a competition
+   *adatbázis, a kód helyett*. Carry such a fix into the bank; the code's copy
+   is served again once the database's is deleted (#823).
 
 # Debugging
 

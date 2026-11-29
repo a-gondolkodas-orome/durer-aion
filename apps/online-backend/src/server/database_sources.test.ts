@@ -14,7 +14,9 @@ import { registry as allBanks } from "problem-bank/all";
 import type { CompetitionConfig, CompetitionSource, Problem } from "schemas";
 import { hostedGames } from "../games";
 import { requireAdmin } from "./admin_session";
-import { openContentSources } from "./database_sources";
+import {
+  competitionsStoredIn, exportBundle, openContentSources, problemsStoredIn, storedInOf,
+} from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { import_teams_from_tsv } from "./team_import";
@@ -75,21 +77,19 @@ describe("openContentSources", () => {
     const { competitionSource, problemSource } = await openContentSources(database.teams, inCode);
     expect(await competitionSource.getCompetition(competition.id)).toEqual(competition);
     expect((await competitionSource.listCompetitions()).map(({ id }) => id))
-      .toEqual(["kkkkkkkkkk--kodban", competition.id]);
+      .toEqual([competition.id, "kkkkkkkkkk--kodban"]);
     expect(await problemSource.getProblems([problem.id, "cccccccccc--kodban"]))
       .toEqual(new Map([[problem.id, problem], ["cccccccccc--kodban", inCode.problems.get("cccccccccc--kodban")]]));
   });
 
   it.each([
-    ["a problem", () => ProblemModel.create({ id: "cccccccccc--kodban", body: { answer: 1, content: { hu: { problemText: "?" } } }, createdBy: null })],
-    ["a competition", () => CompetitionModel.create({ id: "kkkkkkkkkk--kodban", body: competition, createdBy: null })],
-    // A problem and a competition never share an id either (validateRegistry).
     ["a problem under a competition's id", () => ProblemModel.create({ id: "kkkkkkkkkk--kodban", body: problem, createdBy: null })],
-  ])("refuses to open with %s whose id the code holds, naming it", async (_, write) => {
+    ["a competition under a problem's id", () => CompetitionModel.create({ id: "cccccccccc--kodban", body: competition, createdBy: null })],
+  ])("refuses to open with %s the code holds, naming it", async (_, write) => {
+    // A problem and a competition never share an id (validateRegistry).
     const id = (await write()).id;
     await expect(openContentSources(database.teams, inCode)).rejects.toThrow(id);
   });
-
   it("refuses a competition whose stored problem breaks the rules", async () => {
     await writeRows();
     await ProblemModel.update({ body: { ...problem, answer: 1.5 } }, { where: { id: problem.id } });
@@ -115,6 +115,72 @@ describe("openContentSources", () => {
     expect(await competitionSource.listCompetitions()).toEqual(await codeAlone.listCompetitions());
     const ids = [...allBanks.problems.keys()];
     expect(await problemSource.getProblems(ids)).toEqual(await allBanks.problemSource.getProblems(ids));
+  });
+});
+
+describe("an id both the code and the database hold (#861)", () => {
+  const codeProblem = inCode.problems.get("cccccccccc--kodban");
+  const codeCompetition = inCode.competitions.get("kkkkkkkkkk--kodban");
+  if (codeProblem === undefined || codeCompetition?.relay === undefined) throw new Error("The bank above is not as written");
+  const fixedProblem = { ...codeProblem, answer: 8 };
+  const fixedCompetition = { ...codeCompetition, relay: { ...codeCompetition.relay, durationMinutes: 50 } };
+  const store = async (problemCopy: Problem, competitionCopy: CompetitionConfig) => {
+    const { id: problemId, ...problemBody } = problemCopy;
+    const { id: competitionId, ...competitionBody } = competitionCopy;
+    await ProblemModel.create({ id: problemId, body: problemBody, createdBy: null });
+    await CompetitionModel.create({ id: competitionId, body: competitionBody, createdBy: null });
+  };
+
+  it("starts, and serves the database's copy of the competition and of the problem", async () => {
+    await store(fixedProblem, fixedCompetition);
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { competitionSource, problemSource } = await openContentSources(database.teams, inCode);
+    expect(await competitionSource.getCompetition(codeCompetition.id)).toEqual(fixedCompetition);
+    expect((await competitionSource.listCompetitions()).filter(({ id }) => id === codeCompetition.id))
+      .toEqual([fixedCompetition]);
+    expect(await problemSource.getProblems([codeProblem.id])).toEqual(new Map([[codeProblem.id, fixedProblem]]));
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining(codeProblem.id));
+    expect(warned).toHaveBeenCalledWith(expect.stringContaining(codeCompetition.id));
+  });
+
+  it("logs a copy identical to the code's, and warns of none", async () => {
+    await store(codeProblem, codeCompetition);
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const logged = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    await openContentSources(database.teams, inCode);
+    expect(warned).not.toHaveBeenCalled();
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining(codeProblem.id));
+    expect(logged).toHaveBeenCalledWith(expect.stringContaining(codeCompetition.id));
+  });
+
+  it("tells a copy that differs from one that does not, whatever its keys' order", async () => {
+    const reordered = { content: codeProblem.content, answer: codeProblem.answer, id: codeProblem.id };
+    expect(storedInOf(codeProblem, { id: codeProblem.id, body: reordered })).toBe("database");
+    expect(storedInOf(codeProblem, { id: codeProblem.id, body: { ...reordered, answer: 8 } }))
+      .toBe("database-overriding-code");
+    expect(storedInOf(codeProblem, null)).toBe("code");
+    expect(storedInOf(undefined, { id: problem.id, body: problem })).toBe("database");
+  });
+
+  it("marks where each is served from", async () => {
+    await store(fixedProblem, codeCompetition);
+    await writeRows();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const sources = await openContentSources(database.teams, inCode);
+    expect(await problemsStoredIn([codeProblem.id, problem.id], sources))
+      .toEqual(new Map([[codeProblem.id, "database-overriding-code"], [problem.id, "database"]]));
+    expect(await competitionsStoredIn([codeCompetition.id, competition.id], sources))
+      .toEqual(new Map([[codeCompetition.id, "database"], [competition.id, "database"]]));
+    await database.reset();
+    expect(await competitionsStoredIn([codeCompetition.id], sources)).toEqual(new Map([[codeCompetition.id, "code"]]));
+  });
+
+  it("exports the copy that differs, and leaves out the one identical to the code's", async () => {
+    await store(fixedProblem, codeCompetition);
+    const bundle = await exportBundle(inCode);
+    expect(Object.keys(bundle.problems)).toEqual([codeProblem.id]);
+    expect(bundle.competitions).toEqual({});
   });
 });
 

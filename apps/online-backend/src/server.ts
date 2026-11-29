@@ -80,7 +80,8 @@ function serve() {
   server.app.proxy = true;
 
   // The one place that picks where competitions and problems are read from: the
-  // code and the database together. An id both hold stops the server here.
+  // code and the database together, the database's copy of an id both hold
+  // served.
   Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([sources]) => {
     // The organisers' login travels with the admin routes rather than being
     // mounted on the prefix they share — server/admin_session.ts says why.

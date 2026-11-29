@@ -18,11 +18,13 @@ import type { requireAdmin } from './admin_session';
 import { AnyBgioGame, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
 import { TeamModel, appendOtherNote } from './model';
-import { hasStarted, writeCompetition } from './competition_edit';
+import { createCompetition, startedTeams, writeCompetition } from './competition_edit';
 import { adminProblemView, writeProblem } from './problem_edit';
-import { exportBundle, importBundle } from './database_sources';
+import { searchProblems } from './problem_search';
+import { competitionsStoredIn, exportBundle, importBundle, problemsStoredIn } from './database_sources';
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
+import { strategyGames } from 'game/strategy';
 
 /** What the routes use of the socket transport `server.ts` puts on the
  *  context, which koa's context types as `any`. */
@@ -273,12 +275,13 @@ export function configureTeamsRouter(
    * ids the import's Competition column takes: each one's id and metadata,
    * nothing of its problems, and its start window — the one in force, and
    * the one its config gives, which the admin page's replaces — and whether
-   * it is held in the code or in the database.
+   * it is held in the code or in the database, or in both (`StoredIn`).
    */
   router.get("/team/admin/competitions", adminAuth, async (ctx) => {
     const windows = await teams.competitionWindows();
-    ctx.body = (await competitions.listCompetitions())
-      .map(competition => competitionSummary(competition, windows, sources.competitions));
+    const listed = await competitions.listCompetitions();
+    const storedIn = await competitionsStoredIn(listed.map(({ id }) => id), sources);
+    ctx.body = listed.map(competition => competitionSummary(competition, windows, storedIn.get(competition.id) ?? 'database'));
   });
 
   /**
@@ -291,8 +294,24 @@ export function configureTeamsRouter(
     ctx.body = await importBundle(teams, ctx.request.body, sources);
   });
 
+  /**
+   * Create a competition in the database: the body is `{ competition,
+   * problems }`, as `PUT …/:competitionId` takes it, the id a fresh one. It
+   * is written only if it keeps the rules and neither its id nor a new
+   * problem's is taken; the answer is the report either way. `?dryRun=1`
+   * writes nothing and answers what would happen.
+   */
+  router.post("/team/admin/competitions", adminAuth, requireJson, koaBody(), async (ctx) => {
+    ctx.body = await createCompetition(teams, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" });
+  });
+
+  /** Every strategy game a competition can name, for the new competition's form. */
+  router.get("/team/admin/strategy-games", adminAuth, (ctx) => {
+    ctx.body = Object.keys(strategyGames);
+  });
+
   router.get("/team/admin/competitions/export", adminAuth, async (ctx) => {
-    ctx.body = await exportBundle();
+    ctx.body = await exportBundle(sources);
   });
 
   /**
@@ -306,16 +325,19 @@ export function configureTeamsRouter(
     const competition = await competitions.getCompetition(competitionId)
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
     const problemIds = competition.relay?.problems.map(({ problemId }) => problemId) ?? [];
-    const summary = competitionSummary(competition, await teams.competitionWindows(), sources.competitions);
-    ctx.body = adminCompetitionView(summary, competition, await problems.getProblems(problemIds), sources.problems,
-      problemUses(await competitions.listCompetitions()), await hasStarted(competitionId));
+    const storedIn = (await competitionsStoredIn([competitionId], sources)).get(competitionId) ?? 'database';
+    const summary = competitionSummary(competition, await teams.competitionWindows(), storedIn);
+    ctx.body = adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
+      await problemsStoredIn(problemIds, sources),
+      problemUses(await competitions.listCompetitions()), await startedTeams(competitionId));
   });
 
   /**
    * Replace a competition: the body is `{ competition }`, the competition
    * whole, its id the same. One held in the database is written only if it
-   * keeps the rules and, once a team of it has started a match, the locks
-   * (`lockErrors`); of one held in code only the start window may change.
+   * keeps the rules, with a warning for each change a team that has started a
+   * match meets (`startedWarnings`); of one held in code only the start
+   * window may change.
    * The answer is the report either way, as the bundle import's is.
    * `?dryRun=1` writes nothing and answers what would happen.
    *
@@ -325,6 +347,18 @@ export function configureTeamsRouter(
     const { competitionId } = ctx.params;
     ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+  });
+
+  /**
+   * The database's problems for the relay editor's picker
+   * (`ProblemSearchView`): those whose id holds `q`, and, given `competition`,
+   * which that competition's relay uses, in its order.
+   */
+  router.get("/team/admin/problems", adminAuth, async (ctx) => {
+    const text = (value: unknown) => typeof value === 'string' && value !== '' ? value : undefined;
+    const competition = text(ctx.query.competition);
+    ctx.body = await searchProblems({ q: text(ctx.query.q), competition }, sources)
+      ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
   });
 
   /**

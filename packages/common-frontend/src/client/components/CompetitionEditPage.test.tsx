@@ -9,7 +9,7 @@ import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
 import { MockClientRepository } from '../mock-client-repository';
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
 import { Layout } from './Layout';
-import { CompetitionEditPage } from './CompetitionEditPage';
+import { CompetitionEditPage, NewCompetitionPage } from './CompetitionEditPage';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -25,9 +25,9 @@ const config: CompetitionConfig = {
 };
 const competition: AdminCompetitionDto = {
   id: ID, metadata, storedIn: 'database', startWindow: null, configStartWindow: null,
-  competition: config, relayProblems: [], strategyGameIds: ['minta-ketkupac', 'minta-masik'], started: false,
+  competition: config, relayProblems: [], strategyGameIds: ['minta-ketkupac', 'minta-masik'], startedTeams: 0,
 };
-const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], started: false };
+const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
 let repo: MockClientRepository;
 const assign = vi.fn();
@@ -48,12 +48,12 @@ afterEach(() => {
 
 const outerTheme = { palette: { primary: { main: '#11009E', contrastText: '#fff' } } };
 
-const renderPage = () => render(
+const renderPage = (page = <CompetitionEditPage competitionId={ID}/>) => render(
   <ThemeProvider theme={outerTheme}><ClientRepoProvider value={repo}>
     <AdminRepoProvider value={repo}>
       <SWRConfig value={{ provider: () => new Map() }}>
         <Layout>
-          <CompetitionEditPage competitionId={ID}/>
+          {page}
         </Layout>
       </SWRConfig>
     </AdminRepoProvider>
@@ -68,12 +68,16 @@ const leavePrevented = () => {
   window.dispatchEvent(event);
   return event.defaultPrevented;
 };
+const chooseEdition = async (edition: number) => {
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Kiadás' }));
+  fireEvent.click(await screen.findByRole('option', { name: new RegExp(`^${edition}\\. `) }));
+};
 const next = () => { fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' })); };
 
 test('fills the form from the competition, and sends the changes on to a dry run, then a save', async () => {
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
-  expect(field('Kiadás')).toHaveValue('21');
+  expect(screen.getByRole('combobox', { name: 'Kiadás' })).toHaveTextContent('21. (27/28)');
   expect(field('Kategória')).toHaveValue('C');
   expect(screen.queryByText('● Mentetlen változások')).not.toBeInTheDocument();
 
@@ -97,7 +101,7 @@ test('fills the form from the competition, and sends the changes on to a dry run
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   // Gone once the saved state renders, which comes after the page is left.
   await waitFor(() => { expect(screen.queryByText('● Mentetlen változások')).not.toBeInTheDocument(); });
-  expect(assign).toHaveBeenCalledWith(`/admin/verseny/${ID}?mentve=1`);
+  expect(assign).toHaveBeenCalledWith(`/admin/competition/${ID}?saved=1`);
   // Asked as the page is left, before React renders the saved state.
   expect(promptedOnSave).toBe(false);
   expect(repo.saveCompetition).toHaveBeenLastCalledWith({ competition: changed, problems: [] }, { dryRun: false });
@@ -105,9 +109,9 @@ test('fills the form from the competition, and sends the changes on to a dry run
 
 test('shows the server\'s errors and warnings, and saves nothing while there is an error', async () => {
   vi.spyOn(repo, 'saveCompetition').mockResolvedValue({
-    ...clean, started: true,
-    errors: ['A stratégiás játék nem vehető el: már indult csapat ebben a versenyben.'],
-    warnings: ['Már indult csapat ebben a versenyben.'],
+    ...clean, startedTeams: 1,
+    errors: ['verseny x: a stratégiás játék hossza (0) nem pozitív egész számú perc'],
+    warnings: ['1 csapat már elindított meccset ebben a versenyben.'],
   });
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
@@ -115,9 +119,12 @@ test('shows the server\'s errors and warnings, and saves nothing while there is 
   next();
 
   const errors = await screen.findByRole('region', { name: '1 hiba, ezek miatt még nem menthető' });
-  expect(within(errors).getByText(/nem vehető el/)).toBeInTheDocument();
+  expect(within(errors).getByText(/nem pozitív egész számú perc/)).toBeInTheDocument();
   expect(screen.getByRole('region', { name: '1 figyelmeztetés' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
+  // A changed line of the rules says what it was.
+  expect(screen.getByText('Stratégiás játék').nextElementSibling).toHaveTextContent('nincs · eddig: minta-ketkupac, 20 perc');
+  expect(screen.getByText('Nyelv').nextElementSibling).not.toHaveTextContent('eddig');
 
   fireEvent.click(screen.getByRole('button', { name: 'Vissza: beállítások' }));
   expect(screen.getByRole('checkbox', { name: 'Van stratégiás játék' })).not.toBeChecked();
@@ -157,13 +164,28 @@ test('reviews a window the server will refuse, a close with no start, without br
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
 });
 
-test('stays on the form, naming the field, while a number field holds no number', async () => {
+test('names a number field holding no number as it is typed, and on Tovább stays, focusing it', async () => {
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
-  type('Kiadás', 'huszonegy');
+  type('Továbbjutási pontszám (nem kötelező)', 'sok');
+  expect(field('Továbbjutási pontszám (nem kötelező)')).toHaveAccessibleDescription('Egész számot írj ide.');
   next();
-  expect(await screen.findByText('Egész számot írj ide.')).toBeInTheDocument();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Előbb javítsd a pirossal jelölt mezőket.');
+  await waitFor(() => { expect(field('Továbbjutási pontszám (nem kötelező)')).toHaveFocus(); });
   expect(repo.saveCompetition).not.toHaveBeenCalled();
+});
+
+test('names an empty field the form needs only once Tovább is pressed', async () => {
+  renderPage();
+  await screen.findByRole('heading', { name: '21 online C' });
+  const minutes = screen.getAllByRole('textbox', { name: 'Időtartam (perc)' })[0];
+  fireEvent.change(minutes, { target: { value: '' } });
+  expect(minutes).toHaveAttribute('aria-invalid', 'false');
+  next();
+  await waitFor(() => { expect(minutes).toHaveFocus(); });
+  expect(minutes).toHaveAccessibleDescription('Egész számot írj ide.');
+  fireEvent.change(minutes, { target: { value: '45' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('warns before leaving with unsaved changes, and not without', async () => {
@@ -184,7 +206,8 @@ test('of a competition held in code, offers its start window alone, starting fro
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
   expect(screen.getByRole('note')).toHaveTextContent('csak telepítéssel változik');
-  for (const name of ['Kiadás', 'Kategória', 'Továbbjutási pontszám (nem kötelező)']) expect(field(name)).toBeDisabled();
+  for (const name of ['Kategória', 'Továbbjutási pontszám (nem kötelező)']) expect(field(name)).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: 'Kiadás' })).toHaveAttribute('aria-disabled', 'true');
   expect(screen.getByRole('checkbox', { name: 'Van stratégiás játék' })).toBeDisabled();
   expect(field('Indítás ettől')).toHaveValue(setApart.opensAt);
 
@@ -251,8 +274,8 @@ describe('composing the relay', () => {
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
     click('+ Új feladat');
-    // Starts from the points of the one before it.
-    expect(field('Pont, 3. feladat')).toHaveValue('4');
+    // At 3, whatever the one before it is worth.
+    expect(field('Pont, 3. feladat')).toHaveValue('3');
     type('Név az azonosítóban', 'uj-feladat');
     type('Válasz', '42');
     type('Szöveg (LaTeX), magyar', 'Mennyi $6 \\cdot 7$?');
@@ -264,7 +287,7 @@ describe('composing the relay', () => {
     const id = change?.problems[0]?.id ?? '';
     expect(id).toMatch(/^[0-9a-z]{10}--uj-feladat$/);
     expect(change?.problems).toEqual([{ id, answer: 42, content: { hu: { problemText: 'Mennyi $6 \\cdot 7$?' } } }]);
-    expect(change?.competition.relay?.problems.at(-1)).toEqual({ problemId: id, points: 4 });
+    expect(change?.competition.relay?.problems.at(-1)).toEqual({ problemId: id, points: 3 });
 
     fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
     await waitFor(() => { expect(assign).toHaveBeenCalled(); });
@@ -293,6 +316,52 @@ describe('composing the relay', () => {
     expect(change?.competition.relay?.problems).toEqual([{ problemId: id, points: 3 }, { problemId: KOCKAK, points: 4 }]);
   });
 
+  test('adds problems another relay uses, by id, and marks those already in this one', async () => {
+    const HAROMSZOG = '7q1wniz55w--csomag-haromszog';
+    const haromszog = { id: HAROMSZOG, answer: 9, content: { hu: { problemText: 'Hány háromszög van?' } } };
+    const OTHER = 'zzzzzzzzzz--masik';
+    const otherUse = { competitionId: OTHER, metadata: { ...metadata, category: 'D' }, position: 1, points: 2 };
+    vi.spyOn(repo, 'getCompetitions').mockResolvedValue([
+      { id: OTHER, metadata: otherUse.metadata, startWindow: null, configStartWindow: null, storedIn: 'database' },
+    ]);
+    const search = vi.spyOn(repo, 'searchProblems').mockImplementation(({ competition: id }) => Promise.resolve({
+      truncated: false,
+      problems: id === OTHER
+        ? [{ problem: haromszog, storedIn: 'database', uses: [otherUse] },
+          { problem: paros, storedIn: 'database', uses: [use(1, 3), { ...otherUse, position: 2 }] }]
+        : [],
+    }));
+    renderPage();
+    await screen.findByRole('heading', { name: '21 online C' });
+    click('+ Meglévő feladat');
+    const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Verseny' }));
+    fireEvent.click(await screen.findByRole('option', { name: '21 online D' }));
+    await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', competition: OTHER }); });
+
+    const results = await within(dialog).findByRole('list', { name: 'Találatok' });
+    expect(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-paros' })).toBeDisabled();
+    expect(within(results).getByText('már a váltóban')).toBeInTheDocument();
+    fireEvent.click(within(results).getByRole('button', { name: 'Előnézet: csomag-haromszog' }));
+    expect(within(results).getByRole('region', { name: 'Így látja a csapat: csomag-haromszog' })).toBeInTheDocument();
+    fireEvent.click(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-haromszog' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
+    await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+
+    const added = within(relayList()).getByRole('listitem', { name: '3. feladat' });
+    expect(within(added).getByText('hozzáadva')).toBeInTheDocument();
+    expect(within(added).getByText('Hány háromszög van?')).toBeInTheDocument();
+    expect(field('Pont, 3. feladat')).toHaveValue('3');
+    next();
+    const review = await screen.findByRole('region', { name: 'A váltó feladatai a mentés után' });
+    expect(within(review).getByText('· meglévő feladat, hozzáadva')).toBeInTheDocument();
+    expect(lastChange()).toEqual({
+      competition: { ...relayConfig, relay: { durationMinutes: 30,
+        problems: [...relayConfig.relay?.problems ?? [], { problemId: HAROMSZOG, points: 3 }] } },
+      problems: [],
+    });
+  });
+
   test('stays on the form, naming the entry, while a new problem has no slug or answer, or points are no number', async () => {
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
@@ -306,16 +375,101 @@ describe('composing the relay', () => {
     expect(repo.saveCompetition).not.toHaveBeenCalled();
   });
 
-  test('leaves the relay as it is once a team has started', async () => {
-    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...composed, started: true });
+  test('keeps the relay editable once a team has started, saying how many have', async () => {
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...composed, startedTeams: 3 });
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
-    expect(screen.getByText(/a váltó feladatai, sorrendjük és pontjuk nem változhat/)).toBeInTheDocument();
-    expect(field('Pont, 1. feladat')).toBeDisabled();
-    for (const name of ['+ Új feladat', 'Lejjebb: 1. feladat', 'Másolat: 1. feladat', 'Eltávolítás: 1. feladat']) {
-      expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/^3 csapat már elindított meccset/);
+    expect(field('Pont, 1. feladat')).toBeEnabled();
+    for (const name of ['+ Új feladat', '+ Meglévő feladat', 'Eltávolítás: 1. feladat']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
     }
-    // A problem's own editor is still where its text is fixed.
-    expect(screen.getByRole('link', { name: 'Szerkesztés: 1. feladat' })).toBeInTheDocument();
+  });
+});
+
+describe('a new competition', () => {
+  beforeEach(() => {
+    vi.spyOn(repo, 'getStrategyGameIds').mockResolvedValue(['minta-ketkupac', 'minta-masik']);
+    vi.spyOn(repo, 'createCompetition').mockImplementation((_, { dryRun }) =>
+      Promise.resolve(dryRun ? clean : { ...clean, written: true }));
+  });
+  const renderNew = () => renderPage(<NewCompetitionPage/>);
+  const created = () => vi.mocked(repo.createCompetition).mock.lastCall?.[0].competition;
+
+  test('starts from an empty draft, offers the id\'s slug from the settings, and creates it, then opens its page', async () => {
+    renderNew();
+    await screen.findByRole('heading', { name: 'Új verseny' });
+    expect(screen.getByRole('navigation', { name: 'Útvonal' })).toHaveTextContent('Versenyek › Új verseny');
+    expect(screen.getByRole('link', { name: 'Mégse' })).toHaveAttribute('href', '/admin?tab=competitions');
+    await chooseEdition(21);
+    type('Kategória', 'C');
+    expect(field('Név az azonosítóban')).toHaveValue('');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', '21-online-c');
+    expect(screen.getByText(/^Azonosító: [0-9a-z]{10}--21-online-c \(mentés után nem változik\)$/)).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Játék azonosítója' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'minta-masik' }));
+    next();
+
+    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    expect(repo.saveCompetition).not.toHaveBeenCalled();
+    const competition = created();
+    expect(competition?.id).toMatch(/^[0-9a-z]{10}--21-online-c$/);
+    expect(competition).toEqual({
+      id: competition?.id, languages: ['hu'],
+      relay: { durationMinutes: 60, problems: [] }, strategy: { durationMinutes: 30, gameId: 'minta-masik' },
+      metadata: { kind: 'competition', edition: 21, round: 'online', category: 'C' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${competition?.id}?saved=1`); });
+    expect(repo.createCompetition).toHaveBeenLastCalledWith({ competition, problems: [] }, { dryRun: false });
+  });
+
+  test('keeps a typed slug whatever the settings say, and refuses one that is no slug before asking the server', async () => {
+    renderNew();
+    await screen.findByRole('heading', { name: 'Új verseny' });
+    type('Név az azonosítóban', 'Próba verseny');
+    await chooseEdition(21);
+    expect(field('Név az azonosítóban')).toHaveValue('Próba verseny');
+    expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
+    next();
+    expect(await screen.findByText('Kisbetűk és számjegyek, a szavak között egy-egy kötőjel.')).toBeInTheDocument();
+    expect(repo.createCompetition).not.toHaveBeenCalled();
+
+    type('Név az azonosítóban', 'proba-verseny');
+    next();
+    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    expect(created()?.id).toMatch(/^[0-9a-z]{10}--proba-verseny$/);
+  });
+
+  test('makes the slug from the címke while its field is empty, and asks for one or the other without either', async () => {
+    renderNew();
+    await screen.findByRole('heading', { name: 'Új verseny' });
+    fireEvent.click(screen.getByRole('button', { name: 'Egyéb' }));
+    expect(screen.getByText('Üresen a címkéből készül.')).toBeInTheDocument();
+    next();
+    expect(await screen.findByText('Adj meg címkét, vagy írj ide nevet.')).toBeInTheDocument();
+    expect(repo.createCompetition).not.toHaveBeenCalled();
+
+    type('Név az azonosítóban', 'kezzel');
+    type('Név az azonosítóban', '');
+    type('Címke, magyar', 'Téli gyakorló');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', 'teli-gyakorlo');
+    next();
+    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    expect(created()).toMatchObject({ id: expect.stringMatching(/^[0-9a-z]{10}--teli-gyakorlo$/) as unknown,
+      metadata: { kind: 'other', label: { hu: 'Téli gyakorló' } } });
+  });
+
+  test('goes on to the review untouched, for the server to say what the draft lacks', async () => {
+    vi.spyOn(repo, 'createCompetition').mockResolvedValue({ ...clean, errors: ['verseny …: nincs stratégiás játék'] });
+    renderNew();
+    await screen.findByRole('heading', { name: 'Új verseny' });
+    fireEvent.click(screen.getByRole('button', { name: 'Egyéb' }));
+    type('Címke, magyar', 'Őszi gyakorló');
+    expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', 'oszi-gyakorlo');
+    next();
+    expect(await screen.findByRole('region', { name: '1 hiba, ezek miatt még nem menthető' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
   });
 });

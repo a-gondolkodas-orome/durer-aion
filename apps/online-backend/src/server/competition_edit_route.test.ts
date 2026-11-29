@@ -19,8 +19,8 @@ import { startTestDatabase } from "./test_database";
 
 // PUT /team/admin/competitions/:id over HTTP against PGlite (#817, #819): a
 // database competition's settings are replaced whole, with the new problems
-// its relay brings, validated, and locked where a started team needs them to
-// stay.
+// its relay brings, validated, and warned about where a started team meets
+// the change.
 
 const sample = JSON.parse(readFileSync(
   join(__dirname, "..", "..", "..", "..", "packages", "problem-bank", "fixtures", "sample-bundle.json"), "utf8",
@@ -103,7 +103,7 @@ const changed: CompetitionConfig = {
 };
 
 it("writes a changed competition, which the server then serves", async () => {
-  expect(await report(changed)).toEqual({ written: true, errors: [], warnings: [], started: false });
+  expect(await report(changed)).toEqual({ written: true, errors: [], warnings: [], startedTeams: 0 });
   // `toEqual` takes the undefined id for a missing one: the body is stored without it.
   expect(await storedBody()).toEqual({ ...changed, id: undefined });
   const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, { headers: admin });
@@ -111,7 +111,7 @@ it("writes a changed competition, which the server then serves", async () => {
 });
 
 it("writes nothing on a dry run, and answers what the write would do", async () => {
-  expect(await report(changed, { dryRun: true })).toEqual({ written: false, errors: [], warnings: [], started: false });
+  expect(await report(changed, { dryRun: true })).toEqual({ written: false, errors: [], warnings: [], startedTeams: 0 });
   expect(await storedBody()).toEqual(sample.competitions[FULL]);
 });
 
@@ -134,25 +134,37 @@ it("refuses a body that is no competition, or that changes the id", async () => 
     .toEqual([`verseny ${FULL}: az azonosító nem változhat (a kérésben: zzzzzzzzzz--masik)`]);
 });
 
-it("keeps a started competition's languages, matches and relay problems, and lets the rest change", async () => {
+it("saves a started competition's matches and relay problems, warning with the count of teams", async () => {
   await startRelay();
-  const locked = await report({
+  const answer = await report({
     ...stored,
-    languages: ["en"],
     strategy: undefined,
     relay: { ...relay, problems: [...relay.problems].reverse() },
   });
-  expect(locked.written).toBe(false);
-  expect(locked.started).toBe(true);
-  expect(locked.errors).toEqual(expect.arrayContaining([
-    "A magyar nyelv nem vehető el: már indult csapat ebben a versenyben.",
-    "A stratégiás játék nem vehető el: már indult csapat ebben a versenyben.",
-    "A váltó feladatai, sorrendjük és pontjuk nem változhat: már indult csapat ebben a versenyben.",
-  ]));
+  expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
+  expect(answer.warnings).toEqual([
+    "1 csapat már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal mennek tovább, "
+      + "a változás az ezután indulókra érvényes.",
+    "A stratégiás játék kikerül: az ezután indulók már nem kapják meg, a már elindított meccsek megmaradnak.",
+    "A váltó feladatai, sorrendjük vagy pontjuk változik: az ezután indulók más feladatsort kapnak, "
+      + "mint a már indultak, így pontjaik nem összevethetők.",
+  ]);
+
+  // Back to the sample: the strategy game returns, and the relay's order with it.
+  const added = await report(stored);
+  expect(added.warnings).toEqual([
+    expect.stringContaining("1 csapat már elindított meccset"),
+    "A stratégiás játék bekerül: a már végzett csapatok is elindíthatják.",
+    expect.stringContaining("A váltó feladatai, sorrendjük vagy pontjuk változik"),
+  ]);
 
   const allowed = await report({ ...changed, strategy: { durationMinutes: 25, gameId: "minta-ketkupac" } });
-  expect(allowed).toMatchObject({ written: true, errors: [], started: true });
-  expect(allowed.warnings).toEqual([expect.stringContaining("a futó meccsek a régi beállításokkal")]);
+  expect(allowed).toMatchObject({ written: true, errors: [], startedTeams: 1 });
+  expect(allowed.warnings).toEqual([
+    expect.stringContaining("a futó meccsek a régi beállításokkal"),
+    expect.stringMatching(/^A váltó hossza változik \(\d+ → 45 perc\)/),
+    "A stratégiás játék hossza változik (20 → 25 perc): a már indultak a régi idővel játszanak.",
+  ]);
 });
 
 it("drops a window set apart from the competition, so the one saved with it is the one in force", async () => {
@@ -197,7 +209,7 @@ describe("composing the relay", () => {
   it("writes a new problem with the relay that uses it, and nothing of it on a dry run", async () => {
     const competition = withRelay([...relay.problems, { problemId: fresh.id, points: 6 }]);
     expect(await report(competition, { dryRun: true, problems: [fresh] }))
-      .toEqual({ written: false, errors: [], warnings: [], started: false });
+      .toEqual({ written: false, errors: [], warnings: [], startedTeams: 0 });
     expect(await ProblemModel.findByPk(fresh.id)).toBeNull();
 
     expect(await report(competition, { problems: [fresh] })).toMatchObject({ written: true, errors: [] });
@@ -233,15 +245,14 @@ describe("composing the relay", () => {
     expect(await storedBody()).toEqual(sample.competitions[FULL]);
   });
 
-  it("refuses new problems once a team has started, with the relay's lock", async () => {
+  it("writes new problems once a team has started, warning that the relay changes", async () => {
     await startRelay();
-    const answer = await report(withRelay([...relay.problems, { problemId: fresh.id, points: 6 }]), { problems: [fresh] });
-    expect(answer).toMatchObject({ written: false, started: true });
-    expect(answer.errors).toEqual(
-      ["A váltó feladatai, sorrendjük és pontjuk nem változhat: már indult csapat ebben a versenyben."]);
-    expect(await ProblemModel.findByPk(fresh.id)).toBeNull();
     const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, { headers: admin });
-    expect((await served.json() as { started: boolean }).started).toBe(true);
+    expect((await served.json() as { startedTeams: number }).startedTeams).toBe(1);
+    const answer = await report(withRelay([...relay.problems, { problemId: fresh.id, points: 6 }]), { problems: [fresh] });
+    expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
+    expect(answer.warnings).toContainEqual(expect.stringContaining("A váltó feladatai, sorrendjük vagy pontjuk változik"));
+    expect(await ProblemModel.findByPk(fresh.id)).not.toBeNull();
   });
 
   it("refuses new problems that are not a list of objects, or name one id twice", async () => {

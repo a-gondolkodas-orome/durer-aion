@@ -50,7 +50,7 @@ const competition: AdminCompetitionDto = {
       ],
     },
   ],
-  strategyGameIds: ['minta-ketkupac'], started: false,
+  strategyGameIds: ['minta-ketkupac'], startedTeams: 0,
 };
 
 let repo: MockClientRepository;
@@ -113,7 +113,7 @@ test('"Használja" lists every use, linking each other competition to its page',
   await screen.findByRole('heading', { name: '21 online C' });
   const [, second] = relayRows();
   expect(within(second).getByRole('link', { name: 'Csomag: váltó · 1. · 3 pont' }))
-    .toHaveAttribute('href', `/admin/verseny/${OTHER}`);
+    .toHaveAttribute('href', `/admin/competition/${OTHER}`);
   expect(within(second).getByText('21 online C · 2. · 4 pont')).toBeInTheDocument();
   expect(within(second).queryByRole('link', { name: /21 online C/ })).not.toBeInTheDocument();
 });
@@ -135,27 +135,27 @@ test('says so when the server has no such competition', async () => {
   renderPage();
 
   expect(await screen.findByRole('alert')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/admin?tab=versenyek');
+  expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/admin?tab=competitions');
 });
 
 test('links the competition to its edit page, one held in code too', async () => {
   vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'code' });
   renderPage();
-  expect(await screen.findByRole('link', { name: 'Szerkesztés' })).toHaveAttribute('href', `/admin/verseny/${ID}/edit`);
+  expect(await screen.findByRole('link', { name: 'Szerkesztés' })).toHaveAttribute('href', `/admin/competition/${ID}/edit`);
 });
 
 test('links each problem to its editor from its row and its preview, one held in code to read', async () => {
   renderPage();
   const edits = await screen.findAllByRole('link', { name: 'Szerkesztés: csomag-paros' });
   expect(edits).toHaveLength(2);
-  for (const link of edits) expect(link).toHaveAttribute('href', `/admin/feladat/roow9oo75t--csomag-paros?verseny=${ID}`);
+  for (const link of edits) expect(link).toHaveAttribute('href', `/admin/problem/roow9oo75t--csomag-paros?competition=${ID}`);
   for (const link of screen.getAllByRole('link', { name: `Megnyitás: ${SHARED.split('--')[1]}` })) {
-    expect(link).toHaveAttribute('href', `/admin/feladat/${SHARED}?verseny=${ID}`);
+    expect(link).toHaveAttribute('href', `/admin/problem/${SHARED}?competition=${ID}`);
   }
 });
 
 test('says the change the edit page left it for is saved, once', async () => {
-  window.history.replaceState({}, '', `/admin/verseny/${ID}?mentve=1`);
+  window.history.replaceState({}, '', `/admin/competition/${ID}?saved=1`);
   renderPage();
   expect(await screen.findByText('Mentve')).toBeInTheDocument();
   expect(window.location.search).toBe('');

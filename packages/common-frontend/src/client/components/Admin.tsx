@@ -9,7 +9,7 @@ import { TEAM_DIALOG_TITLE_ID, TeamDetailDialog } from './TeamDetailDialog';
 import { ImportExport } from './ImportExport';
 import { CompetitionPageLink, CompetitionTable, competitionTitle } from './CompetitionTable';
 import { CompetitionPage } from './CompetitionPage';
-import { CompetitionEditPage } from './CompetitionEditPage';
+import { CompetitionEditPage, NewCompetitionPage } from './CompetitionEditPage';
 import { ProblemEditPage } from './ProblemEditPage';
 import { useSavedNotice } from './EditPageParts';
 import Form from './form';
@@ -57,17 +57,17 @@ const MATCH_STATE_DESCRIPTION = 'NOT STARTED: még nem kezdte el. IN PROGRESS: f
 
 // The open tab is kept in `?tab=`, so a reload or a shared link opens the same
 // one. Anything else in it is read as the default.
-const TABS = ['csapatok', 'versenyek', 'statisztika', 'import-export'] as const;
+const TABS = ['teams', 'competitions', 'stats', 'import-export'] as const;
 type AdminTab = typeof TABS[number];
 
 function tabFromUrl(): AdminTab {
   const tab = new URLSearchParams(window.location.search).get('tab');
-  return TABS.find(it => it === tab) ?? 'csapatok';
+  return TABS.find(it => it === tab) ?? 'teams';
 }
 
 function tabToUrl(tab: AdminTab) {
   const url = new URL(window.location.href);
-  if (tab === 'csapatok') {
+  if (tab === 'teams') {
     url.searchParams.delete('tab');
   } else {
     url.searchParams.set('tab', tab);
@@ -86,7 +86,10 @@ const panelProps = (panel: AdminTab, open: AdminTab) => ({
   sx: panel === open ? {} : { visibility: 'hidden', height: 0, overflow: 'hidden' },
 });
 
-export function Admin(props: { teamId?: string, competitionId?: string, edit?: true, problemId?: string }) {
+export function Admin(props: {
+  teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
+}) {
+  if (props.newCompetition) return <NewCompetitionPage/>;
   if (props.problemId !== undefined) return <ProblemEditPage competitionId={props.competitionId} problemId={props.problemId}/>;
   if (props.competitionId === undefined) return <AdminTabs teamId={props.teamId}/>;
   return props.edit ? <CompetitionEditPage competitionId={props.competitionId}/>
@@ -173,12 +176,12 @@ function AdminTabs(props: { teamId?: string }) {
         onChange={(_, value: AdminTab) => { openTab(value); }}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab label="Csapatok" value="csapatok" id="admin-tab-csapatok" aria-controls="admin-panel-csapatok"/>
-        <Tab label="Versenyek" value="versenyek" id="admin-tab-versenyek" aria-controls="admin-panel-versenyek"/>
-        <Tab label="Statisztika" value="statisztika" id="admin-tab-statisztika" aria-controls="admin-panel-statisztika"/>
+        <Tab label="Csapatok" value="teams" id="admin-tab-teams" aria-controls="admin-panel-teams"/>
+        <Tab label="Versenyek" value="competitions" id="admin-tab-competitions" aria-controls="admin-panel-competitions"/>
+        <Tab label="Statisztika" value="stats" id="admin-tab-stats" aria-controls="admin-panel-stats"/>
         <Tab label="Import/export" value="import-export" id="admin-tab-import-export" aria-controls="admin-panel-import-export"/>
       </Tabs>
-      <Stack {...panelProps('csapatok', tab)}>
+      <Stack {...panelProps('teams', tab)}>
         <Stack sx={{ height: "635px" }}>
           <DataGrid columns={[
             {
@@ -364,17 +367,17 @@ function AdminTabs(props: { teamId?: string }) {
         </Form>
         </Stack>
       </Stack>
-      <Stack {...panelProps('versenyek', tab)}>
+      <Stack {...panelProps('competitions', tab)}>
         <Stack sx={{ padding: '10px' }}>
           <CompetitionTable competitions={competitions ?? []} teamCounts={teamCounts}/>
         </Stack>
       </Stack>
-      <Stack {...panelProps('statisztika', tab)}>
+      <Stack {...panelProps('stats', tab)}>
         <Stats data={teams} titleOf={titleOf} known={titles}/>
       </Stack>
       <Stack {...panelProps('import-export', tab)}>
         <ImportExport teams={teams} onImported={() => { void mutate(); }}
-          onOpenCompetitions={() => { openTab('versenyek'); }}
+          onOpenCompetitions={() => { openTab('competitions'); }}
           onCompetitionsImported={() => { void refetchCompetitions(); }}/>
       </Stack>
       </>}

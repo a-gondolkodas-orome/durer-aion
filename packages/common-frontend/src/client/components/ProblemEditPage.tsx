@@ -20,7 +20,8 @@ import { type ContentForm, type ProblemForm, problemChanges, problemForm, proble
 // at its first use. A problem held in code is shown read-only.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
-const COMPETITIONS_TAB = '/admin?tab=versenyek';
+const ANSWER_ID = 'problem-answer';
+const COMPETITIONS_TAB = '/admin?tab=competitions';
 
 export function ProblemEditPage(props: { competitionId?: string, problemId: string }) {
   const errorMessage = useErrorMessage();
@@ -46,7 +47,9 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const { enqueueSnackbar } = useSnackbar();
   const [initial] = useState(() => problemForm(data.problem));
   const [form, setForm] = useState(initial);
-  const [answerError, setAnswerError] = useState<string | undefined>();
+  // Whether Tovább has been pressed: from then on an empty answer is an error
+  // too, not only one typed wrong.
+  const [attempted, setAttempted] = useState(false);
   const [review, setReview] = useState<{ problem: Problem, result: ProblemWriteResultDto } | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -58,6 +61,8 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const opener = data.uses.find(use => use.competitionId === competitionId) ?? data.uses[0];
   const broken = (url: string) => url !== '' && loads[url] === false;
   const brokenImages = brokenImageWarnings(form.content, broken);
+  const read = problemFromForm(form, data.problem);
+  const answerError = 'answerError' in read && (attempted || form.answer.trim() !== '') ? read.answerError : undefined;
 
   const send = async (problem: Problem, dryRun: boolean) => {
     setBusy(true);
@@ -72,12 +77,12 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   };
 
   const toReview = async () => {
-    const read = problemFromForm(form, data.problem);
+    setAttempted(true);
     if ('answerError' in read) {
-      setAnswerError(read.answerError);
+      // Focusing scrolls the field into view, should the page be scrolled down.
+      document.getElementById(ANSWER_ID)?.focus();
       return;
     }
-    setAnswerError(undefined);
     const result = await send(read.problem, true);
     if (result !== undefined) setReview({ problem: read.problem, result });
   };
@@ -161,10 +166,10 @@ function ProblemStep(props: {
       </Typography>}
       <Uses uses={data.uses}/>
       <Card title="Válasz">
-        <TextField label="Válasz" value={form.answer} disabled={inCode || data.answerLocked} sx={{ maxWidth: '240px' }}
+        <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={inCode} sx={{ maxWidth: '240px' }}
           error={props.answerError !== undefined}
-          helperText={props.answerError ?? (data.answerLocked
-            ? 'Nem változhat: már indult csapat egy versenyben, amely használja.' : 'Egész szám.')}
+          helperText={props.answerError ?? (data.startedTeams > 0 && !inCode
+            ? `Egész szám. ${data.startedTeams} csapat már indult a régi válasszal.` : 'Egész szám.')}
           onChange={(event) => { const answer = event.target.value; props.setForm(current => ({ ...current, answer })); }}/>
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}

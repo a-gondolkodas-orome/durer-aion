@@ -14,10 +14,12 @@ import type { ContentSources } from "./database_sources";
 import { importBundle, openContentSources } from "./database_sources";
 import { ProblemModel } from "./model";
 import type { AdminProblemView, ProblemWriteReport } from "./problem_edit";
+import type { ProblemSearchView } from "./problem_search";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
 
-// GET and PUT /team/admin/problems/:id over HTTP against PGlite (#818).
+// GET and PUT /team/admin/problems/:id (#818), and the picker's search,
+// GET /team/admin/problems (#820), over HTTP against PGlite.
 
 const sample = JSON.parse(readFileSync(
   join(__dirname, "..", "..", "..", "..", "packages", "problem-bank", "fixtures", "sample-bundle.json"), "utf8",
@@ -101,7 +103,7 @@ it("serves a problem with every use a relay makes of it", async () => {
   expect(await view(SHARED)).toEqual({
     problem: shared,
     storedIn: "database",
-    answerLocked: false,
+    startedTeams: 0,
     uses: [
       { competitionId: RELAY_ONLY, metadata: sample.competitions[RELAY_ONLY].metadata, position: 1, points: 3 },
       { competitionId: FULL, metadata: sample.competitions[FULL].metadata, position: 2, points: 4 },
@@ -118,6 +120,19 @@ it("writes a fixed problem, which the relays then read, and nothing on a dry run
 
   expect(await report(fixed)).toMatchObject({ written: true, errors: [], warnings: [] });
   expect((await sources.problemSource.getProblems([SHARED])).get(SHARED)).toEqual(fixed);
+});
+
+it("serves the database's copy of a problem the code holds too, and writes that one (#861)", async () => {
+  const inCode = registry.problems.get(IN_CODE);
+  if (inCode === undefined) throw new Error(`No ${IN_CODE} in the registry`);
+  const { id, ...body } = withText(inCode, "Elírás nélkül?");
+  await ProblemModel.create({ id, body, createdBy: null });
+  expect(await view(IN_CODE)).toMatchObject({ problem: { ...body, id }, storedIn: "database-overriding-code" });
+  // The relay-only competition, held in the database, uses it.
+  expect((await view(IN_CODE)).uses.map(({ competitionId }) => competitionId)).toContain(RELAY_ONLY);
+  const fixed = withText(inCode, "Most már jó?");
+  expect(await report(fixed, { id: IN_CODE })).toMatchObject({ written: true, errors: [] });
+  expect((await sources.problemSource.getProblems([IN_CODE])).get(IN_CODE)).toEqual(fixed);
 });
 
 it("refuses an invalid problem with the validator's messages, and one leaving a competition without its language", async () => {
@@ -142,16 +157,18 @@ it("refuses an image not at an https: URL, and saves one on another host with a 
   });
 });
 
-it("locks the answer once a team of any competition using the problem has started, the text not", async () => {
+it("saves the answer and the text once a team of a competition using the problem has started, warning with the count", async () => {
   await start(RELAY_ONLY);
-  expect((await view(OWN)).answerLocked).toBe(false);
-  expect(await report({ ...shared, answer: 28 })).toMatchObject({
-    written: false, answerLocked: true,
-    errors: [`feladat ${SHARED}: a válasz nem változhat, mert már indult csapat egy versenyben, amely használja (marad: 27)`],
-  });
+  expect((await view(OWN)).startedTeams).toBe(0);
   const text = await report(withText(shared, "Hány kiskockából áll?"));
-  expect(text).toMatchObject({ written: true, answerLocked: true });
-  expect(text.warnings).toEqual([expect.stringContaining("a futó meccsek a régi változattal")]);
+  expect(text).toMatchObject({ written: true, startedTeams: 1 });
+  expect(text.warnings).toEqual([expect.stringMatching(/^1 csapat .*a futó meccsek a régi változattal/)]);
+  const answer = await report({ ...shared, answer: 28 });
+  expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
+  expect(answer.warnings).toEqual([
+    expect.stringMatching(/^1 csapat /),
+    "A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók az újra kapnak pontot.",
+  ]);
 });
 
 it("refuses a problem held in code, and one that changes the id", async () => {
@@ -166,4 +183,56 @@ it("asks for the organisers' login", async () => {
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ problem: shared }),
   });
   expect(response.status).toBe(401);
+});
+
+async function search(query: Record<string, string>): Promise<ProblemSearchView> {
+  const response = await fetch(`http://127.0.0.1:${port}/team/admin/problems?${new URLSearchParams(query)}`, { headers: admin });
+  expect(response.status).toBe(200);
+  return await response.json() as ProblemSearchView;
+}
+
+const ids = (view: ProblemSearchView) => view.problems.map(({ problem }) => problem.id);
+
+it("searches the database's problems by id or slug, case ignored, by slug", async () => {
+  expect(await search({})).toEqual({ truncated: false, problems: [
+    "7q1wniz55w--csomag-haromszog", SHARED, OWN,
+  ].map(id => ({ problem: { ...sample.problems[id], id }, storedIn: "database", uses: expect.any(Array) as unknown })) });
+  expect(ids(await search({ q: " CSOMAG-KOCKAK " }))).toEqual([SHARED]);
+  expect(ids(await search({ q: OWN.split("--")[0] }))).toEqual([OWN]);
+  // Held in code, so not the picker's to offer.
+  expect(ids(await search({ q: "korongok" }))).toEqual([]);
+  expect((await search({ q: "kockak" })).problems[0].uses.map(({ competitionId }) => competitionId))
+    .toEqual([RELAY_ONLY, FULL]);
+});
+
+it("filters by a competition's relay, in its order, and refuses a competition no one holds", async () => {
+  expect(ids(await search({ competition: FULL }))).toEqual([OWN, SHARED]);
+  expect(ids(await search({ competition: FULL, q: "paros" }))).toEqual([OWN]);
+  // Its in-code problem left out.
+  expect(ids(await search({ competition: RELAY_ONLY }))).toEqual([SHARED, "7q1wniz55w--csomag-haromszog"]);
+  const response = await fetch(`http://127.0.0.1:${port}/team/admin/problems?competition=zzzzzzzzzz--nincs`, { headers: admin });
+  expect(response.status).toBe(404);
+  expect((await fetch(`http://127.0.0.1:${port}/team/admin/problems`)).status).toBe(401);
+});
+
+it("builds one relay from another's problems, and a fix to a shared one reaches both", async () => {
+  const picked = (await search({ competition: FULL, q: "paros" })).problems.map(({ problem }) => problem.id);
+  const before = sample.competitions[RELAY_ONLY];
+  if (before.relay === undefined) throw new Error("The relay-only competition has a relay");
+  const relay = { ...before.relay, problems: [...before.relay.problems, ...picked.map(problemId => ({ problemId, points: 5 }))] };
+  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${RELAY_ONLY}`, {
+    method: "PUT", headers: admin,
+    body: JSON.stringify({ competition: { ...before, id: RELAY_ONLY, relay }, problems: [] }),
+  });
+  expect(await response.json()).toMatchObject({ written: true, errors: [] });
+
+  const own: Problem = { ...sample.problems[OWN], id: OWN };
+  const fixed = withText(own, "Hány páros szám van 1 és 100 között?");
+  expect(await report(fixed, { id: OWN })).toMatchObject({ written: true });
+  expect((await view(OWN)).uses.map(({ competitionId }) => competitionId)).toEqual([RELAY_ONLY, FULL]);
+  for (const competitionId of [RELAY_ONLY, FULL]) {
+    const competition = await sources.competitionSource.getCompetition(competitionId);
+    expect(competition?.relay?.problems.map(({ problemId }) => problemId)).toContain(OWN);
+  }
+  expect((await sources.problemSource.getProblems([OWN])).get(OWN)).toEqual(fixed);
 });

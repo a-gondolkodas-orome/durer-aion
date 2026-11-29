@@ -14,14 +14,19 @@ import type { AdminCompetitionDto } from '../dto/TeamStateDto';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { problemEditPath, slug } from './CompetitionTable';
 import { ProblemContentCards } from './ProblemContentCards';
+import { ProblemPicker } from './ProblemPicker';
 import type { ContentForm } from './problem-form';
-import { type EntryErrors, type RelayEntryForm, copyEntry, entryProblemId, move, newEntry } from './relay-form';
+import { type EntryErrors, type RelayEntryForm, copyEntry, entryProblemId, move, newEntry, pickedEntries } from './relay-form';
 
 // The relay's problems on the competition's edit page: in play order, each
-// one's points, moved up or down, removed, copied, or added as new. A held
+// one's points, moved up or down, removed, copied, added as new, or picked
+// from those the database holds (ProblemPicker.tsx). A held
 // problem's text is changed in its own editor, which reaches every relay
 // using it; a problem this relay brings is written out here, and saved with
 // the competition.
+
+/** What a problem added to the relay starts at, new or picked. */
+const DEFAULT_POINTS = '3';
 
 export type RelayEntriesUpdate = (change: (entries: RelayEntryForm[]) => RelayEntryForm[]) => void;
 
@@ -32,6 +37,7 @@ export function RelayEditor(props: {
 }) {
   const { entries, setEntries, data } = props;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const [picking, setPicking] = useState(false);
   const held = new Map(data.relayProblems.map(each => [each.problem.id, each]));
   const language: Language = data.competition.languages[0] ?? 'hu';
   const toggle = (key: string, opened: boolean) => {
@@ -46,15 +52,16 @@ export function RelayEditor(props: {
     setEntries(current => current.map(each => each.key === key ? change(each) : each));
   };
   const add = () => {
-    const entry = newEntry(entries.at(-1)?.points ?? '1');
+    const entry = newEntry(DEFAULT_POINTS);
     setEntries(current => [...current, entry]);
     toggle(entry.key, true);
   };
 
   return (
     <Stack sx={{ gap: '12px' }}>
-      {props.locked && data.started && <Typography role="note" sx={{ fontSize: '14px' }}>
-        Már indult csapat ebben a versenyben: a váltó feladatai, sorrendjük és pontjuk nem változhat.
+      {!props.locked && data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
+        {data.startedTeams} csapat már elindított meccset ebben a versenyben: aki már indult, a régi feladatsort
+        játssza, a változás csak az ezután indulókra érvényes.
       </Typography>}
       {entries.length === 0 && <Typography sx={{ fontSize: '14px', color: MUTED }}>Még nincs feladata.</Typography>}
       <Stack component="ol" aria-label="A váltó feladatai" sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '8px' }}>
@@ -62,7 +69,7 @@ export function RelayEditor(props: {
           const name = `${index + 1}. feladat`;
           const errors = props.errors[entry.key] ?? {};
           const created = entry.created;
-          const heldProblem = entry.problemId === undefined ? undefined : held.get(entry.problemId);
+          const heldProblem = entry.problemId === undefined ? undefined : held.get(entry.problemId) ?? entry.picked;
           const opened = created !== undefined && (open.has(entry.key) || errors.slug !== undefined
             || errors.answer !== undefined);
           const text = created === undefined ? heldProblem && localizeProblem(heldProblem.problem, language).problemText
@@ -79,6 +86,7 @@ export function RelayEditor(props: {
                     </Box>
                     {created !== undefined && <Chip size="small" color="primary" variant="outlined"
                       label={created.copyOf === undefined ? 'új' : `másolat: ${slug(created.copyOf.id)}`}/>}
+                    {entry.picked !== undefined && <Chip size="small" color="primary" variant="outlined" label="hozzáadva"/>}
                     {heldProblem !== undefined && heldProblem.uses.length > 1 && <Chip size="small" variant="outlined"
                       label={`${heldProblem.uses.length} helyen használt`}
                       title="A javítása minden versenyre kihat, amely használja. A Másolat csak ebben a váltóban cseréli le."/>}
@@ -131,7 +139,16 @@ export function RelayEditor(props: {
           );
         })}
       </Stack>
-      {!props.locked && <Box><Button variant="outlined" onClick={add}>+ Új feladat</Button></Box>}
+      {!props.locked && <Stack sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap' }}>
+        <Button variant="outlined" onClick={add}>+ Új feladat</Button>
+        <Button variant="outlined" onClick={() => { setPicking(true); }}>+ Meglévő feladat</Button>
+      </Stack>}
+      <ProblemPicker open={picking} onClose={() => { setPicking(false); }} language={language} competitionId={data.id}
+        inRelay={new Set(entries.map(entryProblemId))} serial={entries.length + 1} points={Number(DEFAULT_POINTS)}
+        onAdd={(picked) => {
+          setEntries(current => [...current, ...pickedEntries(picked, DEFAULT_POINTS)]);
+          setPicking(false);
+        }}/>
     </Stack>
   );
 }

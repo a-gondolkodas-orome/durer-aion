@@ -258,15 +258,16 @@ test('the admin page carries no tracking note', async () => {
 test.each([
   ['/admin', {}],
   ['/admin/8eae8669-125c-42e5-8b49-89afbac31679', { teamId: '8eae8669-125c-42e5-8b49-89afbac31679' }],
-  ['/admin/verseny/aqvco71pta--csomag-teljes', { competitionId: 'aqvco71pta--csomag-teljes' }],
-  ['/admin/verseny/aqvco71pta--csomag-teljes/edit', { competitionId: 'aqvco71pta--csomag-teljes', edit: true }],
-  ['/admin/feladat/10iqp4vy6b--csomag-kockak', { problemId: '10iqp4vy6b--csomag-kockak' }],
-  ['/admin/verseny', {}],
+  ['/admin/competition/aqvco71pta--csomag-teljes', { competitionId: 'aqvco71pta--csomag-teljes' }],
+  ['/admin/competition/aqvco71pta--csomag-teljes/edit', { competitionId: 'aqvco71pta--csomag-teljes', edit: true }],
+  ['/admin/problem/10iqp4vy6b--csomag-kockak', { problemId: '10iqp4vy6b--csomag-kockak' }],
+  ['/admin/competition', {}],
+  ['/admin/competition/new', { newCompetition: true }],
 ])('the admin path %s opens %o', (pathname, opened) => {
   expect(adminPath(pathname)).toEqual(opened);
 });
 
 test('a problem\'s editor takes the competition it was opened from as a query parameter', () => {
-  expect(adminPath('/admin/feladat/10iqp4vy6b--csomag-kockak', '?verseny=aqvco71pta--csomag-teljes'))
+  expect(adminPath('/admin/problem/10iqp4vy6b--csomag-kockak', '?competition=aqvco71pta--csomag-teljes'))
     .toEqual({ problemId: '10iqp4vy6b--csomag-kockak', competitionId: 'aqvco71pta--csomag-teljes' });
 });
