@@ -262,6 +262,7 @@ test.each([
   ['/admin/competition/aqvco71pta--csomag-teljes/edit', { competitionId: 'aqvco71pta--csomag-teljes', edit: true }],
   ['/admin/problem/10iqp4vy6b--csomag-kockak', { problemId: '10iqp4vy6b--csomag-kockak' }],
   ['/admin/competition', {}],
+  ['/admin/competition/new', { newCompetition: true }],
 ])('the admin path %s opens %o', (pathname, opened) => {
   expect(adminPath(pathname)).toEqual(opened);
 });

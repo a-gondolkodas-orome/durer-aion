@@ -4,18 +4,20 @@ import {
 } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useSWR from 'swr';
 import type { CompetitionConfig, Language, Problem, StartWindow } from 'schemas';
-import { LANGUAGES, ROUNDS, editionSchoolYear, validateStartWindow } from 'schemas';
+import { ENTITY_SLUG_PATTERN, LANGUAGES, ROUNDS, editionSchoolYear, randomIdPart, validateStartWindow } from 'schemas';
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useSaveCompetition } from '../hooks/user-hooks';
+import { useCompetition, useCreateCompetition, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { ROUND_NAMES, SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
-import { type FieldErrors, type SettingsForm, competitionFromForm, settingsForm } from './competition-form';
+import {
+  type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, suggestedSlug,
+} from './competition-form';
 import { Loading } from './Loading';
 import { brokenImageWarnings } from './ProblemContentCards';
 import { RelayEditor, type RelayEntriesUpdate } from './RelayEditor';
@@ -27,7 +29,9 @@ import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relay
 // relay brings included, and the draft lives in this page alone. One held in
 // code changes only with a deploy, its start window aside: the same form
 // shows it, every field but the window's read-only, so a window is set in one
-// place for both.
+// place for both. A new competition, /admin/competition/new, is made on the same
+// page from an empty draft (`NewCompetitionPage`), its id's slug editable
+// until the save.
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'magyar', en: 'angol' };
 
@@ -45,45 +49,109 @@ export function CompetitionEditPage(props: { competitionId: string }) {
   );
 }
 
-function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean }) {
+const COMPETITIONS_PATH = '/admin?tab=competitions';
+
+/// A new competition's draft. Its `id` is empty: the id is the form's to
+/// settle until the save, and an empty one names no competition, so a problem
+/// editor opened from the relay returns to none (`adminPath` in Main.tsx).
+const NEW_DRAFT: CompetitionConfig =
+  { id: '', languages: ['hu'], metadata: { kind: 'competition', edition: 0, round: 'online', category: '' } };
+
+/// The page of a competition not yet saved: the edit page with an empty draft.
+export function NewCompetitionPage() {
+  const errorMessage = useErrorMessage();
+  const getStrategyGameIds = useStrategyGameIds();
+  const { data: strategyGameIds, error } = useSWR('team/admin/strategy-games', getStrategyGameIds,
+    { revalidateOnFocus: false });
+  return (
+    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="newCompetitionPage">
+      {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
+      {strategyGameIds === undefined && error === undefined && <Loading/>}
+      {strategyGameIds !== undefined && <CompetitionEditor creating data={{
+        id: '', metadata: NEW_DRAFT.metadata, storedIn: 'database', startWindow: null, configStartWindow: null,
+        competition: NEW_DRAFT, relayProblems: [], strategyGameIds, startedTeams: 0,
+      }}/>}
+    </Stack>
+  );
+}
+
+function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean, creating: boolean }) {
   return (
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href="/admin?tab=competitions">Versenyek</Link>
-        {' › '}<Link href={competitionPath(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
+        <Link href={COMPETITIONS_PATH}>Versenyek</Link>
+        {props.creating ? ' › Új verseny' : <>
+          {' › '}<Link href={competitionPath(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
+        </>}
       </Box>
       {props.dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
   );
 }
 
-function CompetitionEditor({ data }: { data: AdminCompetitionDto }) {
+const SLUG_RULE = 'Kisbetűk és számjegyek, a szavak között egy-egy kötőjel.';
+const NO_SLUG = 'Adj meg címkét, vagy írj ide nevet.';
+
+function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionDto, creating?: boolean }) {
   const errorMessage = useErrorMessage();
   const saveCompetition = useSaveCompetition();
+  const createCompetition = useCreateCompetition();
   const { enqueueSnackbar } = useSnackbar();
   // The window in force: for one held in code, the one set apart from its
   // config where there is one.
-  const [initial] = useState(() => settingsForm({ ...data.competition, startWindow: data.startWindow ?? undefined }));
+  const [initial] = useState(() => creating ? newSettingsForm()
+    : settingsForm({ ...data.competition, startWindow: data.startWindow ?? undefined }));
   const [form, setForm] = useState(initial);
   const [initialRelay] = useState(() => relayForm(data.competition.relay));
   const [relay, setRelay] = useState(initialRelay);
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [relayErrors, setRelayErrors] = useState<Record<string, EntryErrors>>({});
+  // Whether Tovább has been pressed: from then on an empty field the form
+  // needs is an error too, not only one whose text is wrong.
+  const [attempted, setAttempted] = useState(false);
+  // Bumped by a Tovább the form's own errors stop, to bring the first in view.
+  const [focusRequest, setFocusRequest] = useState(0);
   const [review, setReview] = useState<Review | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  // A new competition's id: a random part drawn once, and a slug that follows
+  // the settings (`suggestedSlug`) while its field is empty.
+  const [random] = useState(randomIdPart);
+  const [typedSlug, setTypedSlug] = useState('');
+  const idSlug = typedSlug.trim() || suggestedSlug(form);
+  const id = creating ? `${random}--${idSlug}` : data.id;
   // Whether each image URL of a new problem loaded in its preview.
   const [loads, setLoads] = useState<Record<string, boolean>>({});
   const broken = (url: string) => url !== '' && loads[url] === false;
-  const dirty = !saved && JSON.stringify([form, relay]) !== JSON.stringify([initial, initialRelay]);
+  const dirty = !saved && (JSON.stringify([form, relay]) !== JSON.stringify([initial, initialRelay]) || typedSlug !== '');
   const leaving = useLeaveWarning(dirty);
 
   const update = (change: Partial<SettingsForm>) => { setForm(current => ({ ...current, ...change })); };
 
+  // What the form reads as, every render, so an error shows as it is typed.
+  // A relay turned off takes the problems it would have brought with it.
+  const relayRead = form.hasRelay ? relayFromForm(relay) : { problems: [], created: [] };
+  const read = competitionFromForm(form, { ...data.competition, id }, 'errors' in relayRead ? [] : relayRead.problems);
+  const slugError = !creating ? undefined : idSlug === '' ? NO_SLUG : ENTITY_SLUG_PATTERN.test(idSlug) ? undefined : SLUG_RULE;
+  const blocked = 'fieldErrors' in read || 'errors' in relayRead || slugError !== undefined;
+  // Before Tovább, only what was typed wrong: an empty field is one not filled in yet.
+  const typed = (text: string) => attempted || text.trim() !== '';
+  const fieldErrors: FieldErrors = Object.fromEntries(Object.entries('fieldErrors' in read ? read.fieldErrors : {})
+    .filter(([field]) => typed(form[field as keyof FieldErrors])));
+  const relayErrors: Record<string, EntryErrors> = Object.fromEntries(relay.flatMap((entry) => {
+    const errors = 'errors' in relayRead ? relayRead.errors[entry.key] : undefined;
+    if (errors === undefined) return [];
+    const shown: EntryErrors = {
+      ...typed(entry.points) && errors.points !== undefined && { points: errors.points },
+      ...typed(entry.created?.slug ?? '') && errors.slug !== undefined && { slug: errors.slug },
+      ...typed(entry.created?.problem.answer ?? '') && errors.answer !== undefined && { answer: errors.answer },
+    };
+    return Object.keys(shown).length === 0 ? [] : [[entry.key, shown]];
+  }));
+  const shownSlugError = slugError === NO_SLUG && !attempted ? undefined : slugError;
+
   const send = async (change: Omit<Review, 'result'>, dryRun: boolean) => {
     setBusy(true);
     try {
-      return await saveCompetition(change, { dryRun });
+      return await (creating ? createCompetition : saveCompetition)(change, { dryRun });
     } catch (e: unknown) {
       enqueueSnackbar(errorMessage(e), { variant: 'error' });
       return undefined;
@@ -93,11 +161,11 @@ function CompetitionEditor({ data }: { data: AdminCompetitionDto }) {
   };
 
   const toReview = async () => {
-    // A relay turned off takes the problems it would have brought with it.
-    const relayRead = form.hasRelay ? relayFromForm(relay) : { problems: [], created: [] };
-    const read = competitionFromForm(form, data.competition, 'errors' in relayRead ? [] : relayRead.problems);
-    setFieldErrors('fieldErrors' in read ? read.fieldErrors : {});
-    setRelayErrors('errors' in relayRead ? relayRead.errors : {});
+    setAttempted(true);
+    if (blocked) {
+      setFocusRequest(current => current + 1);
+      return;
+    }
     if ('fieldErrors' in read || 'errors' in relayRead) return;
     const change = { competition: read.competition, problems: relayRead.created };
     const result = await send(change, true);
@@ -117,15 +185,20 @@ function CompetitionEditor({ data }: { data: AdminCompetitionDto }) {
     leaving.current = true;
     // The competition's page says it was saved: a snackbar here would go with
     // the page it is shown on.
-    window.location.assign(`${competitionPath(data.id)}?${SAVED_PARAM}=1`);
+    window.location.assign(`${competitionPath(review.competition.id)}?${SAVED_PARAM}=1`);
   };
 
   return <>
-    <Breadcrumb data={data} dirty={dirty}/>
-    <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
+    <Breadcrumb data={data} dirty={dirty} creating={creating}/>
+    <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>
+      {creating ? 'Új verseny' : competitionTitle(data)}
+    </Typography>
     <Steps names={['Beállítások', 'Ellenőrzés és mentés']} step={review === null ? 1 : 2}/>
     {review === null
       ? <SettingsStep form={form} update={update} fieldErrors={fieldErrors} data={data} busy={busy} dirty={dirty}
+        focusRequest={focusRequest} blocked={blocked && attempted}
+        idField={creating ? { typed: typedSlug, suggested: suggestedSlug(form), id, error: shownSlugError, onChange: setTypedSlug }
+          : undefined}
         relay={relay} setRelay={setRelay} relayErrors={relayErrors} broken={broken}
         onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}
         onNext={() => { void toReview(); }}/>
@@ -136,16 +209,38 @@ function CompetitionEditor({ data }: { data: AdminCompetitionDto }) {
   </>;
 }
 
+/// The editions the form offers, newest first: up to next year's, and the
+/// one stored, should it be later.
+function editionChoices(stored: string): number[] {
+  const last = Math.max(currentEdition() + 1, Number(stored) || 0);
+  return Array.from({ length: last }, (_, index) => last - index);
+}
+
 const fieldRow = { display: 'grid', gap: '16px', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))',
   md: 'repeat(4, minmax(0, 1fr))' } };
 
 function SettingsStep(props: {
   form: SettingsForm, update: (change: Partial<SettingsForm>) => void, fieldErrors: FieldErrors,
   data: AdminCompetitionDto, busy: boolean, dirty: boolean, onNext: () => void,
+  /** Bumped when Tovább is refused for the form's own errors: the first one is focused. */
+  focusRequest: number,
+  /** Whether such errors keep Tovább from going on, said beside it. */
+  blocked: boolean,
+  /** A new competition's: the slug of its id, which stays editable until the save; empty, the suggested one. */
+  idField?: { typed: string, suggested: string, id: string, error: string | undefined, onChange: (slug: string) => void },
   relay: RelayEntryForm[], setRelay: RelayEntriesUpdate, relayErrors: Record<string, EntryErrors>,
   broken: (url: string) => boolean, onPictureLoad: (url: string, loaded: boolean) => void,
 }) {
-  const { form, update, fieldErrors } = props;
+  const { form, update, fieldErrors, idField } = props;
+  // A new competition has nothing to differ from: its empty draft goes on to
+  // the review too, which says what it lacks.
+  const canGoOn = props.dirty || idField !== undefined;
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (props.focusRequest === 0) return;
+    // Focusing scrolls the field into view, which may be far above the button.
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [props.focusRequest]);
   const example = windowTimeNow();
   // The stored id, should it name a game no longer registered: the validator
   // says so in the review, and the select still shows what is stored.
@@ -166,8 +261,8 @@ function SettingsStep(props: {
   };
 
   return (
-    <Stack component="form" sx={{ gap: '20px' }} noValidate
-      onSubmit={(event) => { event.preventDefault(); if (props.dirty) props.onNext(); }}>
+    <Stack component="form" ref={formRef} sx={{ gap: '20px' }} noValidate
+      onSubmit={(event) => { event.preventDefault(); if (canGoOn) props.onNext(); }}>
       {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
         A kódban tárolt verseny csak telepítéssel változik, az indítási ablaka kivételével: itt csak az módosítható.
@@ -182,14 +277,20 @@ function SettingsStep(props: {
           </ToggleButtonGroup>
         </Stack>
         {form.kind === 'competition' && <Box sx={fieldRow}>
-          <TextField label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
-            helperText={fieldErrors.edition ?? (/^\d+$/.test(form.edition) ? editionSchoolYear(Number(form.edition)) : ' ')}
-            onChange={(event) => { update({ edition: event.target.value }); }}/>
+          <TextField select label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
+            helperText={fieldErrors.edition === undefined ? ' ' : 'Válassz kiadást.'}
+            onChange={(event) => { update({ edition: event.target.value }); }}>
+            <MenuItem value="" disabled>Válassz</MenuItem>
+            {editionChoices(form.edition).map(edition => (
+              <MenuItem key={edition} value={String(edition)}>{edition}. ({editionSchoolYear(edition)})</MenuItem>
+            ))}
+          </TextField>
           <TextField select label="Forduló" value={form.round} disabled={inCode}
             onChange={(event) => { update({ round: event.target.value as SettingsForm['round'] }); }}>
             {ROUNDS.map(round => <MenuItem key={round} value={round}>{ROUND_NAMES[round]}</MenuItem>)}
           </TextField>
-          <TextField label="Kategória" value={form.category} disabled={inCode} onChange={(event) => { update({ category: event.target.value }); }}/>
+          <TextField label="Kategória" value={form.category} disabled={inCode} helperText="A, B, C, D, E, akár C+, D+, E+"
+            onChange={(event) => { update({ category: event.target.value }); }}/>
         </Box>}
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {LANGUAGES.map(language => (
@@ -213,8 +314,15 @@ function SettingsStep(props: {
               ))}
             </FormGroup>
           </Box>
-          <TextField label="Azonosító" value={props.data.id} disabled helperText="Mentés után nem változik."
-            sx={{ flex: '1 1 320px' }} slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}/>
+          {idField === undefined
+            ? <TextField label="Azonosító" value={props.data.id} disabled helperText="Mentés után nem változik."
+              sx={{ flex: '1 1 320px' }} slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}/>
+            : <TextField label="Név az azonosítóban" value={idField.typed} sx={{ flex: '1 1 320px' }}
+              error={idField.error !== undefined} placeholder={idField.suggested}
+              helperText={idField.error ?? (idField.typed.trim() === '' && idField.suggested === '' ? 'Üresen a címkéből készül.'
+                : `Azonosító: ${idField.id} (mentés után nem változik)`)}
+              slotProps={{ inputLabel: { shrink: true }, htmlInput: { style: { fontFamily: 'monospace' } } }}
+              onChange={(event) => { idField.onChange(event.target.value); }}/>}
         </Stack>
       </Card>
 
@@ -284,10 +392,15 @@ function SettingsStep(props: {
       </Card>
 
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-        <Button variant="outlined" href={competitionPath(props.data.id)}>Mégse</Button>
+        <Button variant="outlined" href={idField === undefined ? competitionPath(props.data.id) : COMPETITIONS_PATH}>
+          Mégse
+        </Button>
         <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-          {!props.dirty && <Typography sx={{ fontSize: '13px', color: MUTED }}>Még nincs mit menteni.</Typography>}
-          <Button variant="contained" type="submit" disabled={props.busy || !props.dirty}>Tovább: ellenőrzés</Button>
+          {!canGoOn && <Typography sx={{ fontSize: '13px', color: MUTED }}>Még nincs mit menteni.</Typography>}
+          {props.blocked && <Typography role="alert" sx={{ fontSize: '13px', color: DANGER }}>
+            Előbb javítsd a pirossal jelölt mezőket.
+          </Typography>}
+          <Button variant="contained" type="submit" disabled={props.busy || !canGoOn}>Tovább: ellenőrzés</Button>
         </Stack>
       </Stack>
       <Typography sx={{ fontSize: '12px', color: MUTED }}>

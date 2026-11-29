@@ -58,7 +58,7 @@ function isPositiveInteger(value: number) {
 }
 
 /// `what` names the label with its article, as a sentence's subject.
-function validateLabel(label: LocalizedLabel, where: string, what = 'a felirat'): string[] {
+function validateLabel(label: LocalizedLabel, where: string, what = 'a címke'): string[] {
   const errors: string[] = [];
   const languages = Object.keys(label);
   if (languages.length === 0) {

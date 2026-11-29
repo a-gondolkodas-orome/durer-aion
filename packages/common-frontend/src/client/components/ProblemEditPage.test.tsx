@@ -154,11 +154,12 @@ test('keeps the answer editable once a team has started, saying how many have', 
   expect(field('Szöveg (LaTeX), magyar')).toBeEnabled();
 });
 
-test('stays on the form while the answer is no whole number', async () => {
+test('names an answer that is no whole number as it is typed, and on Tovább stays, focusing it', async () => {
   await renderPage();
   type('Válasz', '27,5');
+  expect(screen.getByRole('textbox', { name: 'Válasz' })).toHaveAccessibleDescription('Egész számot írj ide.');
   next();
-  expect(await screen.findByText('Egész számot írj ide.')).toBeInTheDocument();
+  await waitFor(() => { expect(screen.getByRole('textbox', { name: 'Válasz' })).toHaveFocus(); });
   expect(repo.saveProblem).not.toHaveBeenCalled();
 });
 
