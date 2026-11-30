@@ -151,12 +151,24 @@ clears the mark, so a fixed strategy, deployed, frees the match on the team's
 next reload. `BOT_FAILURE=stall` stalls on every failure: for a test drive,
 where a failure should be impossible to miss.
 
-A strategy is synchronous, and runs on the server's only thread, so no timer
-can stop one: one that takes longer than `STRATEGY_BUDGET_MS` (`botwrapper.ts`)
-is only reported, with its move still played.
+**On the server a strategy runs in a worker thread, under a deadline.** A
+strategy is synchronous, so on the server's own thread a slow one would hold up
+every match, and one that never returns would freeze them all. Two warm workers
+([workerpool](https://github.com/josdejong/workerpool), adapted by
+`bot_pool.ts`; `bot_worker.ts` is the worker) take each call: the match's
+state and setup data, the relay's judge included, all plain JSON. Over
+`STRATEGY_BUDGET_MS` (`botwrapper.ts`) is reported, the move still played. Past
+`STRATEGY_DEADLINE_MS`, twenty times the budget, the worker is replaced and the
+call fails as a throwing strategy does; so does one whose worker crashes or
+cannot load. A closed pool is not the strategy's failure: the turn is left for
+the next sync. A match has at most one call out, so a slow call ties up one
+worker while the other serves the rest. The 400 ms pause stays on the server's
+thread, outside the deadline. The browser and the suites run a strategy
+in-process.
 
-`hostedGames` (`games.ts`) lists each game beside its
-bot, and `server.ts` builds both the game list and the bots from it.
+`hostedStrategies` (`strategies.ts`) holds each game's strategy by the game's
+name, which `hostedGames` (`games.ts`) and the worker both look it up in;
+`server.ts` builds the game list and the bots from `hostedGames`.
 
 ## The two kinds of match
 

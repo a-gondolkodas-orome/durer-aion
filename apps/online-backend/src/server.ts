@@ -3,6 +3,10 @@ import { argv, env, exit } from 'process';
 import { botFailureMode, SocketIOButBotMoves } from './socketio_botmoves';
 import { Server } from 'boardgame.io/server';
 import { hostedGames } from './games';
+import { BotPool } from './bot_pool';
+import { askingBotWrapper } from 'game';
+import { existsSync } from 'fs';
+import { join } from 'path';
 import { strategyGames } from 'game/strategy';
 import { assertValidRegistry } from 'problem-bank';
 import { registry } from 'problem-bank/all';
@@ -20,7 +24,17 @@ assertValidRegistry(registry, strategyGames);
 const hosted = hostedGames();
 const games = hosted.map(({ game }) => game);
 
+// Built beside this file (tsdown.config.mts). Each strategy runs in one of
+// these, under a deadline (docs/ARCHITECTURE.md § *How the bot gets its turn*).
+const workerFile = join(__dirname, 'bot_worker.js');
+
+// The worker requires nothing this file does not, so loading this file checks
+// its dependencies too; only its own file is left to check.
 if (argv[2] === "sanity-check") {
+  if (!existsSync(workerFile)) {
+    console.error(`the bot worker is missing: ${workerFile}`);
+    exit(1);
+  }
   console.log("OK");
   exit(0);
 }
@@ -31,14 +45,12 @@ const botFailure = botFailureMode(env.BOT_FAILURE);
 
 const { db, teams } = getDb();
 
+const pool = new BotPool({ worker: workerFile });
 const botSetup = Object.fromEntries(
-  hosted.map(({ game, bot }) =>
-    [game.name,
-    new bot({
-      enumerate: game.ai?.enumerate,
-      seed: game.seed,
-    })]
-  ));
+  hosted.map(({ game }) => {
+    const bot = askingBotWrapper((state, botID, setupData) => pool.ask(game.name, state, botID, setupData));
+    return [game.name, new bot({ enumerate: game.ai?.enumerate, seed: game.seed })];
+  }));
 
 const socketio = new SocketIOButBotMoves(
   { https: undefined },
@@ -67,7 +79,7 @@ server.app.proxy = true;
 // The one place that picks where competitions and problems are read from: the
 // code and the database together, the database's copy of an id both hold
 // served.
-openContentSources(teams, registry).then(async (sources) => {
+Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([sources]) => {
   // The organisers' login travels with the admin routes rather than being
   // mounted on the prefix they share — server/admin_session.ts says why.
   configureTeamsRouter(server.router, teams, games, requireAdmin(getAdminCredentials()), sources);
