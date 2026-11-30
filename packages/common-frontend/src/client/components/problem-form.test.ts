@@ -29,10 +29,10 @@ test('refuses an answer that is no whole number', () => {
 test('lists the changes field by field, a language added or taken away included', () => {
   const after: Problem = { ...problem, answer: 28, content: { en: { problemText: 'How many?' } } };
   expect(problemChanges(problem, after)).toEqual([
-    { name: 'Válasz', before: '27', after: '28' },
-    { name: 'Szöveg (LaTeX) (magyar)', before: 'Hány?', after: '' },
-    { name: 'Kép címe (magyar)', before: 'https://durerinfo.hu/kocka.png', after: '' },
-    { name: 'Második segítség (magyar)', before: 'Rétegenként.', after: '' },
-    { name: 'Szöveg (LaTeX) (angol)', before: '', after: 'How many?' },
+    { name: 'Válasz', before: '27', after: '28', text: false },
+    { name: 'Szöveg (LaTeX) (magyar)', before: 'Hány?', after: '', text: true },
+    { name: 'Kép címe (magyar)', before: 'https://durerinfo.hu/kocka.png', after: '', text: false },
+    { name: 'Második segítség (magyar)', before: 'Rétegenként.', after: '', text: true },
+    { name: 'Szöveg (LaTeX) (angol)', before: '', after: 'How many?', text: true },
   ]);
 });

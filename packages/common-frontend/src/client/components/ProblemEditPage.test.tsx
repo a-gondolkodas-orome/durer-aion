@@ -101,6 +101,8 @@ test('fills the form from the problem, lists what it reaches, and saves a fix af
   const changes = await screen.findByRole('region', { name: 'Változások' });
   expect(repo.saveProblem).toHaveBeenLastCalledWith(fixed, { dryRun: true });
   expect(within(changes).getByText('Szöveg (LaTeX) (magyar)')).toBeInTheDocument();
+  expect(within(changes).getByRole('deletion')).toHaveTextContent(/^áll\?$/);
+  expect(within(changes).getByRole('insertion')).toHaveTextContent(/^áll a nagy kocka\?$/);
   expect(within(changes).getByText('Kép címe (angol)')).toBeInTheDocument();
   expect(within(changes).queryByText('Válasz')).not.toBeInTheDocument();
 

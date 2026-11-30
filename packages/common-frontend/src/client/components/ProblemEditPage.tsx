@@ -10,6 +10,7 @@ import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
+import { type DiffPart, wordDiff } from '../utils/word-diff';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import { type ContentForm, type ProblemForm, problemChanges, problemForm, problemFromForm } from './problem-form';
@@ -200,19 +201,21 @@ function ReviewStep(props: {
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
       <Card title="Változások">
         <Box component="dl" sx={{ margin: 0 }}>
-          {changes.map(({ name, before, after }) => (
-            <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
+          {changes.map(({ name, before, after, text }) => {
+            // A text added or taken away whole is plain: there is nothing to compare it with.
+            const diff = text && before !== '' && after !== '' ? wordDiff(before, after) : undefined;
+            return <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
               '&:last-child': { borderBottom: 0 } }}>
               <Box component="dt" sx={{ color: MUTED, fontSize: '13px' }}>{name}</Box>
               <Box component="dd" sx={{ margin: 0, display: 'grid', gap: '12px',
                 gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
                 <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Eddig: </Box>
-                  {before === '' ? '(nincs)' : before}</Box>
+                  {before === '' ? '(nincs)' : diff === undefined ? before : <DiffSide parts={diff} side="removed"/>}</Box>
                 <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Ezután: </Box>
-                  {after === '' ? '(nincs)' : after}</Box>
+                  {after === '' ? '(nincs)' : diff === undefined ? after : <DiffSide parts={diff} side="added"/>}</Box>
               </Box>
-            </Stack>
-          ))}
+            </Stack>;
+          })}
         </Box>
       </Card>
       <Uses uses={props.result.uses}/>
@@ -228,4 +231,18 @@ function ReviewStep(props: {
       </Stack>
     </Stack>
   );
+}
+
+const DIFF_STYLE = {
+  removed: { component: 'del', color: DANGER, backgroundColor: '#fde7e7' },
+  added: { component: 'ins', color: '#1b5e20', backgroundColor: '#e8f5e9' },
+} as const;
+
+/// One side of a word diff: the words in common, and those only on this side
+/// coloured, red where removed and green where added.
+function DiffSide({ parts, side }: { parts: DiffPart[], side: 'removed' | 'added' }) {
+  const { component, ...colours } = DIFF_STYLE[side];
+  return parts.filter(part => part.kind !== (side === 'removed' ? 'added' : 'removed')).map((part, index) =>
+    part.kind === 'same' ? <span key={index}>{part.text}</span>
+      : <Box key={index} component={component} sx={{ ...colours, textDecoration: 'none', borderRadius: '2px' }}>{part.text}</Box>);
 }
