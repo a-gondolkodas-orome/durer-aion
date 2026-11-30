@@ -85,6 +85,45 @@ const logListenerFailure = (event: string, matchID: string) => (error: unknown) 
   console.error(`Reacting to a ${event} for match ${JSON.stringify(matchID)} failed:`, error);
 };
 
+/** The match a packet of boardgame.io's names, from where its listener reads
+ *  it; a disconnect names none. */
+const matchIDOf = (event: string, args: unknown[]): unknown => (event === "update" ? args[2] : args[0]);
+
+/** Gives each of the listeners boardgame.io registered on the socket a catch
+ *  that logs, as the transport's own listeners have: they are async functions
+ *  socket.io does not await, so a storage failure inside one is otherwise an
+ *  unhandled rejection that ends the process (#789). A failure costs its one
+ *  packet; the decision is recorded on the issue.
+ *
+ *  Wraps whatever is registered when called rather than a list of events, so a
+ *  listener a boardgame.io upgrade adds is covered too. Re-registered in
+ *  their original order, so they still run before the transport's own. */
+function catchBaseListenerFailures(socket: IOTypes.Socket): void {
+  for (const event of socket.eventNames()) {
+    // boardgame.io names its events; socket.io reads only string ones.
+    if (typeof event !== "string") {
+      continue;
+    }
+    const listeners = socket.listeners(event) as ((...args: unknown[]) => unknown)[];
+    socket.removeAllListeners(event);
+    for (const listener of listeners) {
+      socket.on(event, (...args: unknown[]) => {
+        const log = (error: unknown) => {
+          const match = event === "disconnect" ? "" : ` for match ${JSON.stringify(matchIDOf(event, args))}`;
+          console.error(`boardgame.io's ${event} listener${match} failed:`, error);
+        };
+        // Called synchronously: the update listener puts the player's move on
+        // the match's queue before the transport's own queues the bot's turn.
+        try {
+          void Promise.resolve(listener.apply(socket, args)).catch(log);
+        } catch (error) {
+          log(error);
+        }
+      });
+    }
+  }
+}
+
 /** This is a special transport specifically designed for replacing a player's move
  * with a bot's move.
  *
@@ -133,6 +172,10 @@ export class SocketIOButBotMoves extends SocketIO {
        * See boardgame.io/dist/src/server/transport/socketio.ts
        */
       nsp.on("connection", (socket: IOTypes.Socket) => {
+        // Only boardgame.io's are registered yet: its connection handler, from
+        // super.init, runs before this one.
+        catchBaseListenerFailures(socket);
+
         /** Lets a packet through to boardgame.io only as `socket_guard.ts`
          * decides. A packet middleware rather than a wrapped listener: it is
          * the hook socket.io documents for this, and it does not depend on
