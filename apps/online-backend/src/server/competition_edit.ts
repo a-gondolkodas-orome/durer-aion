@@ -274,10 +274,15 @@ export interface DeleteReport {
 }
 
 /** Deletes the database competition `competitionId`, with any window set
- *  apart for it, unless a team is imported into it or the code holds it;
- *  with `dryRun`, says what it would do and deletes nothing. Undefined for an
- *  id no one holds. Its relay's problems stay: one no relay uses any more is
- *  deleted on its own (`deleteProblem`). */
+ *  apart for it, unless a team is imported into it; with `dryRun`, says what
+ *  it would do and deletes nothing. Undefined for an id no one holds. Its
+ *  relay's problems stay: one no relay uses any more is deleted on its own
+ *  (`deleteProblem`).
+ *
+ *  Of an id the code holds too, the database's copy is deleted, so the
+ *  code's is served again, as it stands in code: a revert, which the teams
+ *  imported into it keep a competition through. One held in code alone is
+ *  not deleted. */
 export async function deleteCompetition(
   teams: TeamsRepository,
   competitionId: string,
@@ -289,11 +294,9 @@ export async function deleteCompetition(
     const inCode = sources.competitions.has(competitionId);
     if (row === null && !inCode) return undefined;
     const where = `verseny ${competitionId}`;
-    // A database copy of an id the code holds is not deleted either: the
-    // code's would be served in its place, which is no delete.
-    const imported = await TeamModel.count({ where: { competitionId }, transaction });
+    const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
     const errors = [
-      ...inCode ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
+      ...row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
       ...imported === 0 ? [] : [`${where}: ${imported} csapat van importálva ebbe a versenybe, így nem törölhető`],
     ];
     if (errors.length > 0 || dryRun) return { deleted: false, errors };

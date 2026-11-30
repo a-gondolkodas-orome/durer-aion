@@ -546,9 +546,10 @@ paths:
       summary: Delete a competition held in the database, or, with dryRun, say what that would do
       description: >
         Deleted only while no team is imported into it, with any start
-        window set apart for it. One held in code, or a database copy of one,
-        is not deleted. Its relay's problems stay. The answer is the report
-        either way; the messages are Hungarian.
+        window set apart for it. Its relay's problems stay. Of an id the code
+        holds too, the database's copy is deleted whatever teams it has, and
+        the code's is served again; one held in code alone is not deleted.
+        The answer is the report either way; the messages are Hungarian.
       security:
       - basicAdminAuth: []
       tags:
@@ -775,9 +776,11 @@ paths:
       summary: Delete a problem held in the database, or, with dryRun, say what that would do
       description: >
         Deleted only while no relay uses it; removing it from a relay leaves
-        it stored. One held in code, or a database copy of one, is not
-        deleted. The answer is the report either way; the messages are
-        Hungarian.
+        it stored. Of an id the code holds too, the database's copy is
+        deleted, used or not, and the code's is served again, unless that
+        leaves a competition using it with no text in its languages; one held
+        in code alone is not deleted. The answer is the report either way;
+        the messages are Hungarian.
       security:
       - basicAdminAuth: []
       tags:

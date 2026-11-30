@@ -115,13 +115,22 @@ describe("deleting a competition", () => {
     expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
   });
 
-  it("refuses one held in code, and a database copy of one", async () => {
-    const [[inCode, inCodeConfig]] = registry.competitions;
+  it("refuses one held in code alone", async () => {
+    const [inCode] = registry.competitions.keys();
     expect(await report("competitions", inCode))
       .toEqual({ deleted: false, errors: [`verseny ${inCode}: a kódban tárolt verseny nem törölhető`] });
-    await CompetitionModel.create({ id: inCode, body: inCodeConfig, createdBy: null });
-    expect((await report("competitions", inCode)).deleted).toBe(false);
+  });
+
+  it("deletes the database's copy of one held in code, teams imported or not, and serves the code's again", async () => {
+    const [[inCode, inCodeConfig]] = registry.competitions;
+    await CompetitionModel.create({ id: inCode, body: { ...inCodeConfig, advancingPoints: 99 }, createdBy: null });
+    await importTeam(inCode);
+    expect(await report("competitions", inCode, { dryRun: true })).toEqual({ deleted: false, errors: [] });
     expect(await CompetitionModel.findByPk(inCode)).not.toBeNull();
+    expect(await report("competitions", inCode)).toEqual({ deleted: true, errors: [] });
+    expect(await CompetitionModel.findByPk(inCode)).toBeNull();
+    const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${inCode}`, { headers: admin });
+    expect(await served.json()).toMatchObject({ storedIn: "code", competition: inCodeConfig });
   });
 
   it("answers 404 for an id no one holds, and asks for the organisers' login", async () => {
@@ -160,10 +169,38 @@ describe("deleting a problem", () => {
     expect(await report("problems", PAROS)).toEqual({ deleted: true, errors: [] });
   });
 
-  it("refuses one held in code", async () => {
-    const [inCode] = registry.problems.keys();
-    expect((await report("problems", inCode)).errors)
-      .toContain(`feladat ${inCode}: a kódban tárolt feladat nem törölhető`);
+  describe("held in code", () => {
+    // Held in Hungarian alone, and used by a relay in code.
+    const inCodeProblem = [...registry.problems.values()].find(problem => problem.content.en === undefined);
+    if (inCodeProblem === undefined) throw new Error("The code holds a problem in Hungarian alone");
+    const { id: inCode, ...body } = inCodeProblem;
+    const copy = { ...body, answer: inCodeProblem.answer + 1 };
+
+    it("refuses one held in code alone", async () => {
+      expect(await report("problems", inCode))
+        .toEqual({ deleted: false, errors: [`feladat ${inCode}: a kódban tárolt feladat nem törölhető`] });
+    });
+
+    it("deletes the database's copy, used or not, and serves the code's again", async () => {
+      await ProblemModel.create({ id: inCode, body: copy, createdBy: null });
+      expect(await report("problems", inCode)).toEqual({ deleted: true, errors: [] });
+      expect(await ProblemModel.findByPk(inCode)).toBeNull();
+      const served = await fetch(`http://127.0.0.1:${port}/team/admin/problems/${inCode}`, { headers: admin });
+      expect(await served.json()).toMatchObject({ storedIn: "code", problem: inCodeProblem });
+    });
+
+    it("refuses to delete the copy where the code's would leave a relay with no text in its languages", async () => {
+      const english = "zzzzzzzzzz--angol";
+      await ProblemModel.create({ id: inCode, body: { ...copy, content: { ...copy.content, en: { problemText: "How many?" } } },
+        createdBy: null });
+      await CompetitionModel.create({
+        id: english, createdBy: null,
+        body: { ...sample.competitions[FULL], languages: ["en"], relay: { ...relay, problems: [{ problemId: inCode, points: 3 }] } },
+      });
+      expect(await report("problems", inCode))
+        .toEqual({ deleted: false, errors: [`feladat ${inCode}: nem maradna szövege a verseny nyelvén (angol): ${english}`] });
+      expect(await ProblemModel.findByPk(inCode)).not.toBeNull();
+    });
   });
 
   it("answers 404 for an id no one holds, and asks for the organisers' login", async () => {
