@@ -81,7 +81,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
     </Stack>
     <Stack sx={{ padding: { xs: '16px', sm: '16px 24px' }, gap: '12px' }}>
       <Stack sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap' }}>
-        <TextField size="small" label="Keresés azonosító vagy név szerint" value={typed} autoFocus
+        <TextField size="small" label="Keresés azonosító, név vagy szöveg szerint" value={typed} autoFocus
           sx={{ flex: '1 1 260px' }} onChange={(event) => { setTyped(event.target.value); }}/>
         <TextField select size="small" label="Verseny" value={competition} sx={{ flex: '1 1 220px' }}
           onChange={(event) => { setCompetition(event.target.value); }}>

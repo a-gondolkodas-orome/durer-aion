@@ -206,6 +206,14 @@ it("searches the database's problems by id or slug, case ignored, by slug", asyn
     .toEqual([RELAY_ONLY, FULL]);
 });
 
+it("searches a problem's text in every language, accents ignored", async () => {
+  expect(ids(await search({ q: "szögeinek" }))).toEqual(["7q1wniz55w--csomag-haromszog"]);
+  expect(ids(await search({ q: "SZOGEINEK" }))).toEqual(["7q1wniz55w--csomag-haromszog"]);
+  expect(ids(await search({ q: "small cubes" }))).toEqual([SHARED]);
+  expect(ids(await search({ q: "Hány" }))).toEqual(["7q1wniz55w--csomag-haromszog", SHARED, OWN]);
+  expect(ids(await search({ competition: FULL, q: "beleértve" }))).toEqual([OWN]);
+});
+
 it("filters by a competition's relay, in its order, and refuses a competition no one holds", async () => {
   expect(ids(await search({ competition: FULL }))).toEqual([OWN, SHARED]);
   expect(ids(await search({ competition: FULL, q: "paros" }))).toEqual([OWN]);
