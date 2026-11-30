@@ -10,7 +10,7 @@
 // `files` patterns take, and `isPathIgnored` for everything it has been told to skip.
 // The SKIP set below is about not walking into large directories, not about what is
 // linted.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ESLint } from 'eslint';
@@ -37,12 +37,15 @@ const SKIP = new Set(['node_modules', '.git', '.turbo', 'dist', 'build', 'covera
 
 // The workspace globs are all `<dir>/*` or a literal path, so one directory level
 // below the glob's parent is the workspace. Read from package.json rather than listed,
-// so a workspace added later is covered the day it lands.
+// so a workspace added later is covered the day it lands. A directory there without a
+// package.json is not a workspace to npm either: it is what a removed package leaves
+// behind in a checkout, its gitignored node_modules or dist still in place.
 const workspaces = rootPackage.workspaces
   .flatMap(pattern => (pattern.endsWith('/*')
     ? readdirSync(join(repoRoot, pattern.slice(0, -2)), { withFileTypes: true })
       .filter(entry => entry.isDirectory())
       .map(entry => posix.join(pattern.slice(0, -2), entry.name))
+      .filter(dir => existsSync(join(repoRoot, dir, 'package.json')))
     : [pattern]))
   .sort();
 
