@@ -46,15 +46,23 @@ export function problemFromForm(form: ProblemForm, original: Problem): { problem
   return { problem: { id: original.id, answer: Number(answer), content } };
 }
 
+export interface ProblemChange {
+  name: string;
+  before: string;
+  after: string;
+  /// Prose, which the review shows as a word diff: the text and the hints.
+  text: boolean;
+}
+
 /// What the save changes, field by field, hints included; '' for none.
-export function problemChanges(before: Problem, after: Problem): { name: string, before: string, after: string }[] {
-  const changes: { name: string, before: string, after: string }[] = [];
-  if (before.answer !== after.answer) changes.push({ name: 'Válasz', before: String(before.answer), after: String(after.answer) });
+export function problemChanges(before: Problem, after: Problem): ProblemChange[] {
+  const changes: ProblemChange[] = [];
+  if (before.answer !== after.answer) changes.push({ name: 'Válasz', before: String(before.answer), after: String(after.answer), text: false });
   for (const language of LANGUAGES) {
     for (const field of Object.keys(FIELD_NAMES) as (keyof ProblemContent)[]) {
       const was = before.content[language]?.[field] ?? '';
       const is = after.content[language]?.[field] ?? '';
-      if (was !== is) changes.push({ name: `${FIELD_NAMES[field]} (${LANGUAGE_NAMES[language]})`, before: was, after: is });
+      if (was !== is) changes.push({ name: `${FIELD_NAMES[field]} (${LANGUAGE_NAMES[language]})`, before: was, after: is, text: field !== 'imageUrl' });
     }
   }
   return changes;
