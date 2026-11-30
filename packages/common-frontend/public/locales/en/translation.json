@@ -87,7 +87,7 @@
     "remainingTime": "Remaining time",
     "warning": {
       "connectionLost": "Connection to the server lost. You can't make a move or submit an answer until it's back.",
-      "timeNotMatch": "Your computer's clock is not synchronised with the server's clock, the displayed remaining time is not perfect, reloading the page may solve the problem",
+      "timeNotMatch": "Your computer's clock differs from the server's. The remaining time shown counts by the server's clock, so you can rely on it, but not on the computer's own clock.",
       "timeNotReal": "The clock is for informational purposes only. You will see a different time on other devices and browsers, but we will still only consider answers received on time."
     },
     "confirmNeeded": "Confirmation needed"
