@@ -1,6 +1,7 @@
 import { Ctx, FnContext, Game, MoveFn, MoveMap, PhaseConfig, PlayerID } from 'boardgame.io';
 import { INVALID_MOVE, TurnOrder } from 'boardgame.io/core';
 import { timestampMoves, type MoveLogMetadata } from './timestamp';
+import { extendTimeMove } from './extend_time';
 import { currentPlayer, GameStateMixin, GameType, GUESSER_PLAYER, isDifficulty, isOwnGameState, JUDGE_PLAYER, PlayerIDType, recordFinish, recordWinner } from './types';
 
 /// What boardgame.io hands a move. The wrapper's own moves read and write only
@@ -217,7 +218,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
     maxPlayers: 2,
     phases: {
       [PHASE.startNewGame]: {
-        moves: { ...timestampMoves(clearingBotStuck({ chooseNewGameType, setStartingPosition, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck({ chooseNewGameType, setStartingPosition, abandonMatch })), getTime: clockPoll, extendTime: extendTimeMove, noteBotFailure: botFailureNote },
         next: PHASE.chooseRole,
         // The team picks the difficulty, the bot answers with the position,
         // and the phase ends with that one round of turns. Coming back for
@@ -233,7 +234,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         start: true,
       },
       [PHASE.chooseRole]: {
-        moves: { ...timestampMoves({ chooseRole, newStartingPosition, abandonMatch }), getTime: clockPoll },
+        moves: { ...timestampMoves({ chooseRole, newStartingPosition, abandonMatch }), getTime: clockPoll, extendTime: extendTimeMove },
         endIf: ({ G }) => { return G.firstPlayer !== null },
         next: PHASE.play,
         turn: {
@@ -241,7 +242,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
       },
       [PHASE.play]: {
-        moves: { ...timestampMoves(clearingBotStuck({ ...game.moves, giveUp, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck({ ...game.moves, giveUp, abandonMatch })), getTime: clockPoll, extendTime: extendTimeMove, noteBotFailure: botFailureNote },
         endIf: ({ G }) => { return G.winner !== null },
         next: PHASE.startNewGame,
         turn: {

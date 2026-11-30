@@ -70,7 +70,8 @@
     "teamNotFound": "Nincs ilyen csapat.",
     "timedOut": "A szerver nem válaszolt időben. Próbáld újra.",
     "unexpected": "Váratlan hiba történt",
-    "viewNotAllowed": "A stratégiás játékot most nem lehet megnézni."
+    "viewNotAllowed": "A stratégiás játékot most nem lehet megnézni.",
+    "waitingOnJudge": "A játék a gép lépésére vár. Próbáld újra egy kicsit később."
   },
   "footer": {
     "tracking": "Névtelen használati statisztikát gyűjtünk, sütik nélkül.",

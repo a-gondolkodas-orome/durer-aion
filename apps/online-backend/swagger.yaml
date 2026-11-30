@@ -65,6 +65,10 @@ paths:
   /game/admin/{matchId}/addminutes/{minutes}:
     post:
       summary: Add extra time to a specific match
+      description: >
+        Made as the games' `extendTime` move on the team's seat, through
+        boardgame.io's Master on the match's queue, so it is logged and pushed
+        to the boards like any move. A negative number takes time away.
       parameters:
         - name: matchId
           in: path
@@ -87,14 +91,23 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AddMinutesResponse"
+        "400":
+          description: INVALID_MINUTES, the minutes are not a whole number
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "404":
           description: Match not found
         "500":
           description: Team not found
         "409":
           description: >
-            STALE_MATCH_ID, the match is not the team's current one; or
-            MATCH_FINISHED, the match is over
+            STALE_MATCH_ID, the match is not the team's current one;
+            MATCH_FINISHED, the match is over; WAITING_ON_JUDGE, it is the
+            judge's turn, and the organiser retries once the judge has moved; or
+            EXTENSION_REFUSED, the game did not take the move. The match is
+            unchanged in each case.
           content:
             application/json:
               schema:
@@ -982,6 +995,7 @@ components:
             - IMPORT_NO_FILE
             - IMPORT_MULTIPLE_FILES
             - IMPORT_NOT_TSV
+            - INVALID_MINUTES
             - NOT_LOGGED_IN
             - START_NOT_ALLOWED
             - NO_SUCH_MATCH
@@ -997,6 +1011,8 @@ components:
             - PROBLEM_NOT_FOUND
             - STALE_MATCH_ID
             - MATCH_FINISHED
+            - WAITING_ON_JUDGE
+            - EXTENSION_REFUSED
             - JSON_REQUIRED
             - TOO_MANY_ATTEMPTS
         message:

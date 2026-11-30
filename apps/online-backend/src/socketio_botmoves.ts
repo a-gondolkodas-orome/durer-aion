@@ -191,12 +191,27 @@ export class SocketIOButBotMoves extends SocketIO {
     }
   }
 
-  /** Sends every board of the match a state written outside a move, as
-   *  `Master` sends one after a move. */
-  publishUpdate(matchID: string, state: State): void {
-    // What `TransportAPI(...).sendAll` does; each board's view is filtered by
-    // the channel's subscriber, which boardgame.io set up for the match's game.
-    this.pubSub.publish(getPubSubChannelId(matchID), { type: "update", args: [matchID, state] });
+  /** Makes a move the server signs for a seat whose credentials it holds, as
+   *  `playBotTurn` makes the judge's: `Master` checks, stores, logs and
+   *  publishes it, so the server has no write of a match's state of its own
+   *  (#862). Callers run it on the match's queue, from the state they read
+   *  there, so the state ID alone says whether the game took the move. */
+  async makeServerMove(
+    { db, auth }: Pick<Server.AppCtx, "db" | "auth">,
+    game: Game,
+    matchID: string,
+    from: State,
+    { playerID, credentials, type, args }: { playerID: PlayerIDType, credentials: string, type: string, args: unknown[] },
+  ): Promise<{ state: State, taken: boolean } | undefined> {
+    const master = new Master(game, db, TransportAPI(matchID, null, getFilterPlayerView(game), this.pubSub), auth);
+    await master.onUpdate(
+      { type: "MAKE_MOVE", payload: { type, args, playerID, credentials } },
+      from._stateID,
+      matchID,
+      playerID
+    );
+    const { state: after } = await fetch(db, matchID, { state: true } as const);
+    return after === undefined ? undefined : { state: after, taken: after._stateID !== from._stateID };
   }
 
   /** Has the bot answer a player's move. The arguments are stale: boardgame.io's
@@ -241,28 +256,14 @@ export class SocketIOButBotMoves extends SocketIO {
     if (state === undefined || !isBotsTurn(state)) {
       return;
     }
-    const master = new Master(
-      game,
-      db,
-      TransportAPI(matchID, null, getFilterPlayerView(game), this.pubSub),
-      auth
-    );
-
     /** Sends one of the bot's moves and reads back what it left; the state
      *  ID alone says whether the game took it, which holds because every
      *  write of a match runs on its queue, and this whole turn is one job on
      *  it. A write from outside the queue that landed in the bot's pause
      *  would look exactly like its move (#655). */
-    const send = async (from: State, payload: BotMove): Promise<{ state: State, taken: boolean } | undefined> => {
-      await master.onUpdate(
-        { type: "MAKE_MOVE", payload: { type: payload.type, args: payload.args ?? [], playerID: BOT_ID, credentials: getBotCredentials() } },
-        from._stateID,
-        matchID,
-        BOT_ID
-      );
-      const { state: after } = await fetch(db, matchID, { state: true } as const);
-      return after === undefined ? undefined : { state: after, taken: after._stateID !== from._stateID };
-    };
+    const send = (from: State, payload: BotMove) => this.makeServerMove({ db, auth }, game, matchID, from, {
+      playerID: BOT_ID, credentials: getBotCredentials(), type: payload.type, args: payload.args ?? [],
+    });
     const name = JSON.stringify(matchID);
 
     // The bot's whole turn, each move stored and pushed on its own, as long as

@@ -1,5 +1,6 @@
 import type { Server } from 'boardgame.io';
 import type IOTypes from 'socket.io';
+import { isServerOnlyMove } from 'game';
 import { clientKey } from './rate_limit';
 import {
   FAILED_PACKET_LIMIT, KeyedPacketBudget, PacketBudget, SOCKET_PACKET_LIMIT, TEAM_PACKET_LIMIT, type PacketLimit,
@@ -44,6 +45,10 @@ import {
  * connection lost. A packet whose credentials were read and failed is refused
  * and the socket kept. Every `chat` is refused: no client of ours sends one,
  * and boardgame.io's listener reads storage for it without awaiting.
+ *
+ * An `update` making a move only the server makes (`isServerOnlyMove`) is
+ * refused unread, whoever sends it: the server signs such a move with the
+ * team's own credentials (#862), which the team's board holds too.
  */
 
 export type Verdict =
@@ -141,6 +146,9 @@ export class SocketGuard {
   private async judge([event, ...args]: unknown[], address: string): Promise<Verdict> {
     if (event === 'chat') return refuse('chat is not used');
     if (event !== 'sync' && event !== 'update') return PASS;
+    if (event === 'update' && isServerOnlyMove((args[0] as { payload?: { type?: unknown } } | null | undefined)?.payload?.type)) {
+      return refuse('a move only the server makes');
+    }
     const claim = claimOf(event, args);
     if (typeof claim === 'string') return refuse(claim);
 

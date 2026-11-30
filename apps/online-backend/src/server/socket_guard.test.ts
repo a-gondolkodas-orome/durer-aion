@@ -47,6 +47,19 @@ describe("the socket guard", () => {
     expect(lookUp).toHaveBeenCalledTimes(2);
   });
 
+  // The server signs an extension with the team's credentials, which the
+  // team's board holds too (#862).
+  it("refuses a move only the server makes, from the match's own player too", async () => {
+    const { guard: g, lookUp } = guard();
+    const judge = g.forSocket("192.0.2.1");
+    expect(await judge(sync())).toEqual({ pass: true });
+
+    const extension = ["update", { type: "MAKE_MOVE", payload: { type: "extendTime", args: [60], credentials: SECRET } }, 0, MATCH, "0"];
+    expect(await judge(extension)).toEqual({ pass: false, disconnect: false, reason: "a move only the server makes" });
+    expect(await judge(update())).toEqual({ pass: true });
+    expect(lookUp).toHaveBeenCalledTimes(1);
+  });
+
   it("passes what boardgame.io does not read, and refuses every chat", async () => {
     const judge = guard().guard.forSocket("192.0.2.1");
     expect(await judge(["unknown"])).toEqual({ pass: true });

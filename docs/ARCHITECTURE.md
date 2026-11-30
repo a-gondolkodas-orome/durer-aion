@@ -241,8 +241,12 @@ drawn by `Admin.tsx`:
 
 - **Read** a team list with both matches' status, or one match's state, log or
   metadata.
-- **Add minutes** to a running match: it moves `G.end` in storage, then pushes
-  the new state to the team's open socket through the transport's `sendAll`.
+- **Add minutes** to a running match: the server makes the games' `extendTime`
+  move on the team's seat, signed with the team's stored credentials, through
+  `Master` on the match's queue, as it makes the judge's moves — so it is
+  checked, logged and pushed like any move, and nothing else writes a match's
+  state (#862). It does not use up the team's move. In the judge's turn it is
+  refused with a 409, and the socket guard refuses it from any client.
 - **Reset** a team's relay or strategy: the match id goes back to null, so the
   team may start that match afresh. The old id is kept in the team's `other`
   notes.

@@ -3,6 +3,7 @@ import { INVALID_MOVE, TurnOrder } from "boardgame.io/core";
 import { RELAY_GAME_NAME } from "schemas";
 import type { Localizable, RelayProblemResult } from "schemas";
 import { timestampMoves } from "../../common/timestamp";
+import { extendTimeMove } from "../../common/extend_time";
 import { GameStateTimer, GUESSER_PLAYER, JUDGE_PLAYER, otherPlayer, PlayerIDType, recordFinish } from "../../common/types";
 
 interface Answer {
@@ -150,7 +151,7 @@ export function RelayWrapper(
     phases:
     {
       startNewGame: {
-        moves: timestampMoves<MyGameState>({
+        moves: { extendTime: extendTimeMove, ...timestampMoves<MyGameState>({
           startGame: ({ G, _ctx, playerID, events }) => {
             if (playerID !== GUESSER_PLAYER || G.numberOfTry !== 0) {
               return INVALID_MOVE;
@@ -169,7 +170,7 @@ export function RelayWrapper(
             G.numberOfTry = 1;
             events.endTurn();
           },
-        }),
+        }) },
         turn: {
           order: TurnOrder.ONCE,
           onMove: ({ G, _ctx, playerID, events }) => {
@@ -222,7 +223,7 @@ export function RelayWrapper(
         onEnd: ({ G, ctx, _playerID, _events, _random, _log }) => {
           sendRelayFunction({ component: "relay", phase: "end", G: G, ctx: ctx });
         },
-        moves: { getTime, ...timestampMoves<MyGameState>({
+        moves: { getTime, extendTime: extendTimeMove, ...timestampMoves<MyGameState>({
           newProblem({ G, _ctx, playerID, events }, problemText: Localizable<string>, correctnessPreviousAnswer: boolean, imageUrl: Localizable<string>) {
             if (playerID !== JUDGE_PLAYER || G.answer === null) {
               // Only the judge serves problems, and only once an answer is in

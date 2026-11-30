@@ -4,5 +4,6 @@
 // helpers in the public types. gamewrapper.test.ts imports it by its own path
 // instead.
 export * from './gamewrapper';
+export * from './extend_time';
 export * from './types';
 export * from './botwrapper';

@@ -15,7 +15,7 @@ import { readStartWindowBody, withCompetitionWindow } from './start_window';
 import { TeamState, clearTeamCookie, requireJson, requireTeam, setTeamCookie } from './team_session';
 import { JOIN_ATTEMPT_LIMIT, JOIN_ATTEMPT_WINDOW_SECONDS, rateLimit } from './rate_limit';
 import type { requireAdmin } from './admin_session';
-import { AnyBgioGame, PlayerIDType } from 'game';
+import { AnyBgioGame, currentPlayer, EXTEND_TIME_MOVE, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
 import { TeamModel, appendOtherNote } from './model';
 import { createCompetition, startedTeams, writeCompetition } from './competition_edit';
@@ -29,7 +29,7 @@ import { strategyGames } from 'game/strategy';
 
 /** What the routes use of the socket transport `server.ts` puts on the
  *  context, which koa's context types as `any`. */
-type MatchTransport = Pick<SocketIOButBotMoves, "getMatchQueue" | "publishUpdate">;
+type MatchTransport = Pick<SocketIOButBotMoves, "getMatchQueue" | "makeServerMove">;
 
 /**
  *
@@ -121,20 +121,23 @@ export function configureTeamsRouter(
   });
 
   /**
- * Add extra timeto a specific match.
- *
- * @param {string} matchId - The ID of the match.
- * @param {integer} minutes - How many minutes to add
- * @returns {State<any>} - A match state object object.
- */
+   * Add extra time to a specific match, as the server's `extendTime` move on
+   * the team's seat: `Master` checks, stores, logs and publishes it like any
+   * move, so it is not a second writer of the match's state (#655, #862).
+   *
+   * @param {string} matchId - The ID of the match.
+   * @param {integer} minutes - How many minutes to add; a negative number takes some away.
+   */
   router.post("/game/admin/:matchId/addminutes/:minutes", adminAuth, async (ctx) => {
     const matchID = ctx.params.matchId;
     const minutes = Number(ctx.params.minutes);
-    // The read, the checks, the write and the team's note are one job on the
-    // match's queue, which every move and bot turn also runs on: built from a
-    // state a move then replaced, the write would drop that move or itself
-    // (#655). The queue is per process, so this holds only while one backend
-    // serves a match; with several, the extension would have to go through Master.
+    if (!Number.isInteger(minutes)) {
+      refuse(ctx, 400, "INVALID_MINUTES", `${ctx.params.minutes} is not a whole number of minutes.`);
+    }
+    // The read, the checks, the move and the team's note are one job on the
+    // match's queue, which every move and bot turn also runs on: a bot turn
+    // queued before it has finished, and the state ID the move is sent with
+    // is the stored one.
     const transport = ctx.durer_transport as MatchTransport;
     const { team, newEndDate } = await transport.getMatchQueue(matchID).add(async () => {
       const { state, metadata } = await (ctx.db as StorageAPI.Async).fetch(
@@ -147,7 +150,8 @@ export function configureTeamsRouter(
       if (!state) {
         refuse(ctx, 404, "MATCH_NOT_FOUND", "Match " + matchID + " not found");
       }
-      const teamId = metadata.players[0].name;
+      const teamSeat = metadata.players[0];
+      const teamId = teamSeat.name;
       const team = await teams.getTeam({ teamId });
 
       if (!team) {
@@ -162,30 +166,32 @@ export function configureTeamsRouter(
         refuse(ctx, 409, "MATCH_FINISHED", 'Restarting an already finished match is not supported right now.');
       }
 
-      // Before the state is written, so a match no hosted game plays (one
-      // stored under a game name the server no longer hosts) is refused
-      // unchanged, and a retry does not add the minutes twice.
-      if (!games.some(g => g.name === metadata.gameName)) {
+      // A match stored under a game name the server no longer hosts is
+      // refused unchanged.
+      const game = games.find(g => g.name === metadata.gameName);
+      if (game === undefined) {
         refuse(ctx, 404, "GAME_NOT_FOUND", `Match found, but game ${metadata.gameName} was not found.`);
       }
 
-      const new_state = {
-        ...state,
-        _stateID: state._stateID + 1
+      // The move is the team's, and `Master` takes it only in the team's turn.
+      // A judge's turn still open here is one nobody is taking (#133): the
+      // queue has already run every bot turn asked for.
+      if (currentPlayer(state.ctx) !== PlayerIDType.GUESSER_PLAYER) {
+        refuse(ctx, 409, "WAITING_ON_JUDGE", `Match ${matchID} is waiting on the judge; try again once the judge has moved.`);
       }
-
-      const newEndDate = new Date(state.G.end)
-      newEndDate.setMinutes(newEndDate.getMinutes() + minutes)
-      new_state.G.end = newEndDate.toISOString();
-      new_state.G.millisecondsRemaining = newEndDate.getTime() - new Date().getTime();
-
-      await ctx.db.setState(matchID, new_state);
-      // The boards learn the new end the way they learn of another player's move.
-      transport.publishUpdate(matchID, new_state);
+      if (teamSeat.credentials === undefined) {
+        throw ctx.throw(500, `Match ${matchID} has no credentials on the team's seat.`);
+      }
+      const result = await transport.makeServerMove(ctx, game, matchID, state, {
+        playerID: PlayerIDType.GUESSER_PLAYER, credentials: teamSeat.credentials, type: EXTEND_TIME_MOVE, args: [minutes],
+      });
+      if (!result?.taken) {
+        refuse(ctx, 409, "EXTENSION_REFUSED", `The game did not take the extension of match ${matchID}; its state is unchanged.`);
+      }
 
       team.other = appendOtherNote(team.other, `te[${matchID}]:${minutes}`);
       await team.save();
-      return { team, newEndDate };
+      return { team, newEndDate: new Date((result.state.G as { end: string }).end) };
     });
 
     ctx.body = { updatedEndTime: newEndDate, matchID: matchID, team: await adminTeamView(ctx.db, team) };

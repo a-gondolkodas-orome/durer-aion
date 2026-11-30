@@ -33,6 +33,7 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   IMPORT_NO_FILE: t("error.importNoFile"),
   IMPORT_MULTIPLE_FILES: t("error.importMultipleFiles"),
   IMPORT_NOT_TSV: t("error.importNotTsv"),
+  INVALID_MINUTES: t("error.unexpected"),
   NOT_LOGGED_IN: t("error.notLoggedIn"),
   START_NOT_ALLOWED: t("error.startNotAllowed"),
   NO_SUCH_MATCH: t("error.noSuchMatch"),
@@ -48,6 +49,8 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   PROBLEM_NOT_FOUND: t("error.problemNotFound"),
   STALE_MATCH_ID: t("error.staleMatchId"),
   MATCH_FINISHED: t("error.matchFinished"),
+  WAITING_ON_JUDGE: t("error.waitingOnJudge"),
+  EXTENSION_REFUSED: t("error.unexpected"),
   JSON_REQUIRED: t("error.unexpected"),
   TOO_MANY_ATTEMPTS: t("login.error.tooManyAttempts"),
 };
