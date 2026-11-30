@@ -40,6 +40,8 @@ beforeEach(() => {
   vi.spyOn(repo, 'getProblem').mockResolvedValue(stored);
   vi.spyOn(repo, 'saveProblem').mockImplementation((_, { dryRun }) =>
     Promise.resolve(dryRun ? clean : { ...clean, written: true }));
+  vi.spyOn(repo, 'deleteProblem').mockImplementation((_, { dryRun }) =>
+    Promise.resolve({ deleted: !dryRun, errors: [], revertsToCode: false }));
   vi.stubGlobal('location', { ...window.location, assign });
 });
 
@@ -191,4 +193,41 @@ test('opened from no competition, goes back to the competitions tab', async () =
   await screen.findByRole('region', { name: 'Változások' });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&saved=1'); });
+});
+
+describe('deleting', () => {
+  test('deletes a problem no relay uses after asking, and goes back where it was opened from', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, uses: [] });
+    await renderPage();
+    const button = screen.getByRole('button', { name: 'Törlés' });
+    await waitFor(() => { expect(button).toBeEnabled(); });
+
+    fireEvent.click(button);
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'A feladat törlése' })).getByRole('button', { name: 'Törlés' }));
+
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${COMPETITION}?deleted=1`); });
+    expect(repo.deleteProblem).toHaveBeenCalledWith(ID, { dryRun: false });
+  });
+
+  test('disables the button with the dry run\'s reason, the relays using it', async () => {
+    const reason = `feladat ${ID}: ezek a versenyek használják, így nem törölhető: 903xajr9et--csomag-valto, ${COMPETITION}`;
+    vi.spyOn(repo, 'deleteProblem').mockResolvedValue({ deleted: false, errors: [reason], revertsToCode: false });
+    await renderPage();
+
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Törlés' })).toBeDisabled();
+  });
+
+  test('offers no delete over an unsaved change', async () => {
+    await renderPage();
+    type('Válasz', '28');
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+  });
+
+  test('offers no delete for a problem held in code alone', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'code' });
+    await renderPage();
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+    expect(repo.deleteProblem).not.toHaveBeenCalled();
+  });
 });

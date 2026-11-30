@@ -71,6 +71,12 @@ export const NEW_COMPETITION_PATH = '/admin/competition/new';
 /// say the change it was opened by is saved.
 export const SAVED_PARAM = 'saved';
 
+/// The query parameters a delete leaves for the page it goes on to: one for
+/// an entity gone, one for the database's copy of an id the code holds gone,
+/// the code's served again.
+export const DELETED_PARAM = 'deleted';
+export const REVERTED_PARAM = 'reverted';
+
 /// Where a competition's edit page is (CompetitionEditPage.tsx).
 export function competitionEditPath(competitionId: string): string {
   return `${competitionPath(competitionId)}/edit`;

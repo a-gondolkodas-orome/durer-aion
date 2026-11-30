@@ -5,11 +5,12 @@ import { useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
-import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
+import { DeleteButton } from './DeleteButton';
+import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning, useSavedNotice } from './EditPageParts';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import { type ContentForm, type ProblemForm, problemChanges, problemForm, problemFromForm } from './problem-form';
@@ -17,13 +18,16 @@ import { type ContentForm, type ProblemForm, problemChanges, problemForm, proble
 // A problem's edit page: each language's LaTeX beside what a team sees, then
 // the server's review, then Save. Opened from a competition's page, it goes
 // back there and previews the problem at its place in that relay; otherwise
-// at its first use. A problem held in code is shown read-only.
+// at its first use. A problem held in code is shown read-only. One held in the
+// database is deleted here while it has no unsaved change.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
 const COMPETITIONS_TAB = '/admin?tab=competitions';
 
 export function ProblemEditPage(props: { competitionId?: string, problemId: string }) {
+  // A revert reloads the page.
+  useSavedNotice();
   const errorMessage = useErrorMessage();
   const getProblem = useProblem();
   const { data, error } = useSWR(['team/admin/problems', props.problemId],
@@ -44,6 +48,7 @@ function describeUse(use: ProblemUseDto): string {
 function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competitionId?: string }) {
   const errorMessage = useErrorMessage();
   const saveProblem = useSaveProblem();
+  const deleteProblem = useDeleteProblem();
   const { enqueueSnackbar } = useSnackbar();
   const [initial] = useState(() => problemForm(data.problem));
   const [form, setForm] = useState(initial);
@@ -111,9 +116,15 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
-    <Stack>
-      <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
-      <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
+    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+      <Stack>
+        <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
+        <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
+      </Stack>
+      {/* Not over an unsaved change, which leaving the page would warn about */}
+      {data.storedIn !== 'code' && review === null && !dirty && <DeleteButton swrKey={['problem', data.problem.id]}
+        noun="feladat" name={slug(data.problem.id)}
+        remove={options => deleteProblem(data.problem.id, options)} after={back}/>}
     </Stack>
     <Steps names={STEPS} step={review === null ? 1 : 2}/>
     {review === null

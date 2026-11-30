@@ -1,6 +1,6 @@
 import type { AdminClientRepository, ClientRepository } from "./api-repository-interface";
 import type { Problem } from "schemas";
-import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
+import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
 
 // Tests only: the package entry does not export this, so it stays out of the
 // build the apps bundle.
@@ -111,6 +111,12 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
     throw Error("NOT call this");
   }
   saveProblem(_problem: Problem, _options: { dryRun: boolean }): Promise<ProblemWriteResultDto> {
+    throw Error("NOT call this");
+  }
+  deleteCompetition(_competitionId: string, _options: { dryRun: boolean }): Promise<DeleteResultDto> {
+    throw Error("NOT call this");
+  }
+  deleteProblem(_problemId: string, _options: { dryRun: boolean }): Promise<DeleteResultDto> {
     throw Error("NOT call this");
   }
   importTeams(_file: File): Promise<TeamImportResultDto> {

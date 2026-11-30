@@ -127,9 +127,10 @@ export async function deleteProblem(
       : inCode !== undefined ? missingLanguageErrors(inCode, stored.using)
         : stored.using.length === 0 ? []
           : [`${where}: ezek a versenyek használják, így nem törölhető: ${stored.using.map(({ id }) => id).join(', ')}`];
-    if (errors.length > 0 || dryRun) return { deleted: false, errors };
+    const revertsToCode = inCode !== undefined;
+    if (errors.length > 0 || dryRun) return { deleted: false, errors, revertsToCode };
     await ProblemModel.destroy({ where: { id: problemId }, transaction });
-    return { deleted: true, errors: [] };
+    return { deleted: true, errors: [], revertsToCode };
   });
 }
 

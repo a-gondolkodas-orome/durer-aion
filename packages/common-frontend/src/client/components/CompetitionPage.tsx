@@ -10,19 +10,20 @@ import useSWR from 'swr';
 import { editionSchoolYear, localizeProblem } from 'schemas';
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { AdminCompetitionDto, ProblemUseDto } from '../dto/TeamStateDto';
-import { useCompetition } from '../hooks/user-hooks';
+import { useCompetition, useDeleteCompetition } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { BORDER, MUTED } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
 import { ROUND_NAMES, competitionEditPath, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
+import { DeleteButton } from './DeleteButton';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
 
 // A competition's own admin page, /admin/competition/:id: its settings, its
 // relay's problems with their answers, and each problem as a team sees it.
 // Read-only, for in-code and database competitions alike, linking to the
-// edit page.
+// edit page; one held in the database is deleted here.
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 
@@ -69,10 +70,16 @@ export function CompetitionPage(props: { competitionId: string }) {
 function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
   const { competition } = data;
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
+  const deleteCompetition = useDeleteCompetition();
   return <>
-    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
-      <Button variant="contained" href={competitionEditPath(data.id)}>Szerkesztés</Button>
+      <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'flex-start' }}>
+        {data.storedIn !== 'code' && <DeleteButton swrKey={['competition', data.id]}
+          noun="verseny" name={competitionTitle(data)}
+          remove={options => deleteCompetition(data.id, options)} after="/admin?tab=competitions"/>}
+        <Button variant="contained" href={competitionEditPath(data.id)}>Szerkesztés</Button>
+      </Stack>
     </Stack>
     <Settings data={data}/>
     {competition.relay !== undefined && <>

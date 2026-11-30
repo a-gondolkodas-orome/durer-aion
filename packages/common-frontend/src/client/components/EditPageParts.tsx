@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { type ReactNode, useEffect, useRef } from 'react';
-import { SAVED_PARAM } from './CompetitionTable';
+import { DELETED_PARAM, REVERTED_PARAM, SAVED_PARAM } from './CompetitionTable';
 import { BORDER, DANGER, DANGER_BORDER, MUTED } from './adminStyles';
 
 // What the admin page's edit pages share.
@@ -23,18 +23,26 @@ export function useLeaveWarning(dirty: boolean) {
   return leaving;
 }
 
-/** Says "Mentve" where an edit page's save left the page for, once: the
- *  parameter is dropped, so a reload does not say it again. */
+/** Says "Mentve", or what a delete did, where an edit page's save or a
+ *  delete left the page for, once: the parameter is dropped, so a reload does
+ *  not say it again. */
 export function useSavedNotice() {
   const { enqueueSnackbar } = useSnackbar();
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (!url.searchParams.has(SAVED_PARAM)) return;
-    enqueueSnackbar('Mentve', { variant: 'success' });
-    url.searchParams.delete(SAVED_PARAM);
+    const param = NOTICES.find(([name]) => url.searchParams.has(name));
+    if (param === undefined) return;
+    enqueueSnackbar(param[1], { variant: 'success' });
+    url.searchParams.delete(param[0]);
     window.history.replaceState(window.history.state, '', url);
   }, [enqueueSnackbar]);
 }
+
+const NOTICES: [string, string][] = [
+  [SAVED_PARAM, 'Mentve'],
+  [DELETED_PARAM, 'Törölve'],
+  [REVERTED_PARAM, 'Visszaállítva a kódban lévő változatra'],
+];
 
 export function Steps({ names, step }: { names: readonly string[], step: number }) {
   return (

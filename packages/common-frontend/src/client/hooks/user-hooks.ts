@@ -245,3 +245,13 @@ export const useSaveProblem = () => {
   const repo = useAdminRepo();
   return async (problem: Problem, options: { dryRun: boolean }) => await repo.saveProblem(problem, options);
 };
+
+export const useDeleteCompetition = () => {
+  const repo = useAdminRepo();
+  return async (competitionId: string, options: { dryRun: boolean }) => await repo.deleteCompetition(competitionId, options);
+};
+
+export const useDeleteProblem = () => {
+  const repo = useAdminRepo();
+  return async (problemId: string, options: { dryRun: boolean }) => await repo.deleteProblem(problemId, options);
+};

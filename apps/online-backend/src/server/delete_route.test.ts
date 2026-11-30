@@ -93,7 +93,7 @@ async function importTeam(competitionId: string) {
 describe("deleting a competition", () => {
   it("deletes one no team is imported into, with its window, and keeps its relay's problems", async () => {
     await database.teams.setCompetitionWindow(FULL, { opensAt: "2099-02-01T14:00+01:00" });
-    expect(await report("competitions", FULL)).toEqual({ deleted: true, errors: [] });
+    expect(await report("competitions", FULL)).toEqual({ deleted: true, errors: [], revertsToCode: false });
     expect(await CompetitionModel.findByPk(FULL)).toBeNull();
     expect((await database.teams.competitionWindows()).has(FULL)).toBe(false);
     expect(await ProblemModel.findByPk(PAROS)).not.toBeNull();
@@ -101,7 +101,7 @@ describe("deleting a competition", () => {
   });
 
   it("deletes nothing on a dry run, and answers what the delete would do", async () => {
-    expect(await report("competitions", FULL, { dryRun: true })).toEqual({ deleted: false, errors: [] });
+    expect(await report("competitions", FULL, { dryRun: true })).toEqual({ deleted: false, errors: [], revertsToCode: false });
     expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
   });
 
@@ -110,6 +110,7 @@ describe("deleting a competition", () => {
     for (const dryRun of [true, false]) {
       expect(await report("competitions", FULL, { dryRun })).toEqual({
         deleted: false, errors: [`verseny ${FULL}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`],
+        revertsToCode: false,
       });
     }
     expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
@@ -118,16 +119,16 @@ describe("deleting a competition", () => {
   it("refuses one held in code alone", async () => {
     const [inCode] = registry.competitions.keys();
     expect(await report("competitions", inCode))
-      .toEqual({ deleted: false, errors: [`verseny ${inCode}: a kódban tárolt verseny nem törölhető`] });
+      .toEqual({ deleted: false, errors: [`verseny ${inCode}: a kódban tárolt verseny nem törölhető`], revertsToCode: true });
   });
 
   it("deletes the database's copy of one held in code, teams imported or not, and serves the code's again", async () => {
     const [[inCode, inCodeConfig]] = registry.competitions;
     await CompetitionModel.create({ id: inCode, body: { ...inCodeConfig, advancingPoints: 99 }, createdBy: null });
     await importTeam(inCode);
-    expect(await report("competitions", inCode, { dryRun: true })).toEqual({ deleted: false, errors: [] });
+    expect(await report("competitions", inCode, { dryRun: true })).toEqual({ deleted: false, errors: [], revertsToCode: true });
     expect(await CompetitionModel.findByPk(inCode)).not.toBeNull();
-    expect(await report("competitions", inCode)).toEqual({ deleted: true, errors: [] });
+    expect(await report("competitions", inCode)).toEqual({ deleted: true, errors: [], revertsToCode: true });
     expect(await CompetitionModel.findByPk(inCode)).toBeNull();
     const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${inCode}`, { headers: admin });
     expect(await served.json()).toMatchObject({ storedIn: "code", competition: inCodeConfig });
@@ -146,6 +147,7 @@ describe("deleting a problem", () => {
     for (const dryRun of [true, false]) {
       expect(await report("problems", KOCKAK, { dryRun })).toEqual({
         deleted: false, errors: [`feladat ${KOCKAK}: ezek a versenyek használják, így nem törölhető: ${RELAY_ONLY}, ${FULL}`],
+        revertsToCode: false,
       });
     }
     expect(await ProblemModel.findByPk(KOCKAK)).not.toBeNull();
@@ -157,16 +159,16 @@ describe("deleting a problem", () => {
       { where: { id: FULL } });
     expect(await ProblemModel.findByPk(PAROS)).not.toBeNull();
 
-    expect(await report("problems", PAROS, { dryRun: true })).toEqual({ deleted: false, errors: [] });
+    expect(await report("problems", PAROS, { dryRun: true })).toEqual({ deleted: false, errors: [], revertsToCode: false });
     expect(await ProblemModel.findByPk(PAROS)).not.toBeNull();
-    expect(await report("problems", PAROS)).toEqual({ deleted: true, errors: [] });
+    expect(await report("problems", PAROS)).toEqual({ deleted: true, errors: [], revertsToCode: false });
     expect(await ProblemModel.findByPk(PAROS)).toBeNull();
     expect((await fetch(`http://127.0.0.1:${port}/team/admin/problems/${PAROS}`, { headers: admin })).status).toBe(404);
   });
 
   it("deletes one whose competition is deleted", async () => {
     expect((await report("competitions", FULL)).deleted).toBe(true);
-    expect(await report("problems", PAROS)).toEqual({ deleted: true, errors: [] });
+    expect(await report("problems", PAROS)).toEqual({ deleted: true, errors: [], revertsToCode: false });
   });
 
   describe("held in code", () => {
@@ -178,12 +180,12 @@ describe("deleting a problem", () => {
 
     it("refuses one held in code alone", async () => {
       expect(await report("problems", inCode))
-        .toEqual({ deleted: false, errors: [`feladat ${inCode}: a kódban tárolt feladat nem törölhető`] });
+        .toEqual({ deleted: false, errors: [`feladat ${inCode}: a kódban tárolt feladat nem törölhető`], revertsToCode: true });
     });
 
     it("deletes the database's copy, used or not, and serves the code's again", async () => {
       await ProblemModel.create({ id: inCode, body: copy, createdBy: null });
-      expect(await report("problems", inCode)).toEqual({ deleted: true, errors: [] });
+      expect(await report("problems", inCode)).toEqual({ deleted: true, errors: [], revertsToCode: true });
       expect(await ProblemModel.findByPk(inCode)).toBeNull();
       const served = await fetch(`http://127.0.0.1:${port}/team/admin/problems/${inCode}`, { headers: admin });
       expect(await served.json()).toMatchObject({ storedIn: "code", problem: inCodeProblem });
@@ -198,7 +200,7 @@ describe("deleting a problem", () => {
         body: { ...sample.competitions[FULL], languages: ["en"], relay: { ...relay, problems: [{ problemId: inCode, points: 3 }] } },
       });
       expect(await report("problems", inCode))
-        .toEqual({ deleted: false, errors: [`feladat ${inCode}: nem maradna szövege a verseny nyelvén (angol): ${english}`] });
+        .toEqual({ deleted: false, errors: [`feladat ${inCode}: nem maradna szövege a verseny nyelvén (angol): ${english}`], revertsToCode: true });
       expect(await ProblemModel.findByPk(inCode)).not.toBeNull();
     });
   });

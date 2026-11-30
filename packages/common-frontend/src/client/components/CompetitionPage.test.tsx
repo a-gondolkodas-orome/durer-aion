@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { SWRConfig } from 'swr';
@@ -58,6 +58,8 @@ let repo: MockClientRepository;
 beforeEach(() => {
   repo = new MockClientRepository();
   vi.spyOn(repo, 'getCompetition').mockResolvedValue(competition);
+  vi.spyOn(repo, 'deleteCompetition').mockImplementation((_, { dryRun }) =>
+    Promise.resolve({ deleted: !dryRun, errors: [], revertsToCode: false }));
 });
 
 afterEach(() => {
@@ -159,4 +161,65 @@ test('says the change the edit page left it for is saved, once', async () => {
   renderPage();
   expect(await screen.findByText('Mentve')).toBeInTheDocument();
   expect(window.location.search).toBe('');
+});
+
+describe('deleting', () => {
+  const assign = vi.fn();
+  beforeEach(() => {
+    vi.stubGlobal('location', { ...window.location, pathname: `/admin/competition/${ID}`, assign });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    assign.mockReset();
+  });
+  const deleteButton = async (name: string) => {
+    const button = await screen.findByRole('button', { name });
+    await waitFor(() => { expect(repo.deleteCompetition).toHaveBeenCalledWith(ID, { dryRun: true }); });
+    return button;
+  };
+
+  test('deletes a database competition after asking, and goes to the Versenyek tab', async () => {
+    renderPage();
+    const button = await deleteButton('Törlés');
+    await waitFor(() => { expect(button).toBeEnabled(); });
+
+    fireEvent.click(button);
+    const dialog = screen.getByRole('dialog', { name: 'A verseny törlése' });
+    expect(repo.deleteCompetition).not.toHaveBeenCalledWith(ID, { dryRun: false });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Törlés' }));
+
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&deleted=1'); });
+    expect(repo.deleteCompetition).toHaveBeenCalledWith(ID, { dryRun: false });
+  });
+
+  test('disables the button with the dry run\'s reason, a team imported say', async () => {
+    const reason = `verseny ${ID}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`;
+    vi.spyOn(repo, 'deleteCompetition').mockResolvedValue({ deleted: false, errors: [reason], revertsToCode: false });
+    renderPage();
+
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Törlés' })).toBeDisabled();
+  });
+
+  test('offers a revert where the code holds the id too, and stays on the page', async () => {
+    vi.spyOn(repo, 'deleteCompetition').mockImplementation((_, { dryRun }) =>
+      Promise.resolve({ deleted: !dryRun, errors: [], revertsToCode: true }));
+    renderPage();
+    const button = await screen.findByRole('button', { name: 'Visszaállítás a kódban lévőre' });
+
+    fireEvent.click(button);
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'A verseny visszaállítása' }))
+      .getByRole('button', { name: 'Visszaállítás a kódban lévőre' }));
+
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${ID}?reverted=1`); });
+  });
+
+  test('offers no delete for a competition held in code alone', async () => {
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'code' });
+    renderPage();
+
+    await screen.findByRole('heading', { name: '21 online C' });
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+    expect(repo.deleteCompetition).not.toHaveBeenCalled();
+  });
 });

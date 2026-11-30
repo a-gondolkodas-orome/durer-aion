@@ -262,6 +262,22 @@ describe("the admin routes", () => {
     ]);
   });
 
+  test("a competition and a problem are deleted, or the delete dry-run, by a DELETE of their id", async () => {
+    const calls = fakeAxios(() => Promise.resolve({ status: 200, data: { deleted: false, errors: [] } }));
+
+    await new RealClientRepository().deleteCompetition("aqvco71pta--csomag-teljes", { dryRun: true });
+    await new RealClientRepository().deleteCompetition("aqvco71pta--csomag-teljes", { dryRun: false });
+    await new RealClientRepository().deleteProblem("10iqp4vy6b--csomag-kockak", { dryRun: true });
+    await new RealClientRepository().deleteProblem("10iqp4vy6b--csomag-kockak", { dryRun: false });
+
+    expect(calls).toStrictEqual([
+      { method: "delete", url: "/team/admin/competitions/aqvco71pta--csomag-teljes?dryRun=1" },
+      { method: "delete", url: "/team/admin/competitions/aqvco71pta--csomag-teljes" },
+      { method: "delete", url: "/team/admin/problems/10iqp4vy6b--csomag-kockak?dryRun=1" },
+      { method: "delete", url: "/team/admin/problems/10iqp4vy6b--csomag-kockak" },
+    ]);
+  });
+
   test("a team's own start window is a PUT of the window as JSON", async () => {
     const calls = fakeAxios(ok);
     const window = { opensAt: "2026-11-21T15:00+01:00", closesAt: null };
