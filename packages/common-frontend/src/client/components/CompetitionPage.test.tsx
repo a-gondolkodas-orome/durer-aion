@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { SWRConfig } from 'swr';
@@ -58,6 +58,7 @@ let repo: MockClientRepository;
 beforeEach(() => {
   repo = new MockClientRepository();
   vi.spyOn(repo, 'getCompetition').mockResolvedValue(competition);
+  vi.spyOn(repo, 'deleteCompetition').mockResolvedValue({ deleted: true, errors: [] });
 });
 
 afterEach(() => {
@@ -159,4 +160,42 @@ test('says the change the edit page left it for is saved, once', async () => {
   renderPage();
   expect(await screen.findByText('Mentve')).toBeInTheDocument();
   expect(window.location.search).toBe('');
+});
+
+describe('deleting', () => {
+  const assign = vi.fn();
+  beforeEach(() => { vi.stubGlobal('location', { ...window.location, assign }); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    assign.mockReset();
+  });
+
+  test('deletes a database competition once confirmed, and goes to the Versenyek tab', async () => {
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Törlés' }));
+    expect(repo.deleteCompetition).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'A verseny törlése' })).getByRole('button', { name: 'Törlés' }));
+
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions'); });
+    expect(repo.deleteCompetition).toHaveBeenCalledWith(ID);
+  });
+
+  test('stays on the page when the server refuses', async () => {
+    vi.spyOn(repo, 'deleteCompetition')
+      .mockResolvedValue({ deleted: false, errors: [`verseny ${ID}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`] });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Törlés' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Törlés' }));
+
+    expect(await screen.findByText(/1 csapat van importálva/)).toBeInTheDocument();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  test('offers no delete for a competition held in code', async () => {
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'code' });
+    renderPage();
+
+    await screen.findByRole('heading', { name: '21 online C' });
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+  });
 });

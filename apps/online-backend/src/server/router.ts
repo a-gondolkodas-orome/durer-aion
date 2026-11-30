@@ -18,8 +18,8 @@ import type { requireAdmin } from './admin_session';
 import { AnyBgioGame, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
 import { TeamModel, appendOtherNote } from './model';
-import { createCompetition, startedTeams, writeCompetition } from './competition_edit';
-import { adminProblemView, writeProblem } from './problem_edit';
+import { createCompetition, deleteCompetition, startedTeams, writeCompetition } from './competition_edit';
+import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
 import { importBundle } from './bundle_import';
 import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database_sources';
@@ -353,6 +353,20 @@ export function configureTeamsRouter(
   });
 
   /**
+   * Delete a competition held in the database, while no team is imported
+   * into it; one held in code is not deleted. Its relay's problems stay.
+   * The answer is the report either way (`DeleteReport`); `?dryRun=1`
+   * deletes nothing and answers what would happen.
+   *
+   * @param {string} competitionId - The id of the competition.
+   */
+  router.delete("/team/admin/competitions/:competitionId", adminAuth, async (ctx) => {
+    const { competitionId } = ctx.params;
+    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: ctx.query.dryRun === "1" })
+      ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+  });
+
+  /**
    * The problems, the database's and the code's, for the relay editor's picker
    * (`ProblemSearchView`): those whose id or text holds `q`, and, given `competition`,
    * which that competition's relay uses, in its order; given `stored`
@@ -390,6 +404,19 @@ export function configureTeamsRouter(
   router.put("/team/admin/problems/:problemId", adminAuth, requireJson, koaBody(), async (ctx) => {
     const { problemId } = ctx.params;
     ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" })
+      ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
+  });
+
+  /**
+   * Delete a problem held in the database, while no relay uses it; one held
+   * in code is not deleted. The answer is the report either way
+   * (`DeleteReport`); `?dryRun=1` deletes nothing.
+   *
+   * @param {string} problemId - The id of the problem.
+   */
+  router.delete("/team/admin/problems/:problemId", adminAuth, async (ctx) => {
+    const { problemId } = ctx.params;
+    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: ctx.query.dryRun === "1" })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 

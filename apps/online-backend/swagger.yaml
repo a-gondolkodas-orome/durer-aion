@@ -542,6 +542,49 @@ paths:
           description: No competition with this id
         "415":
           description: The body is not JSON
+    delete:
+      summary: Delete a competition held in the database, or, with dryRun, say what that would do
+      description: >
+        Deleted only while no team is imported into it, with any start
+        window set apart for it. Its relay's problems stay. Of an id the code
+        holds too, the database's copy is deleted whatever teams it has, and
+        the code's is served again; one held in code alone is not deleted.
+        The answer is the report either way; the messages are Hungarian.
+      security:
+      - basicAdminAuth: []
+      tags:
+      - admin
+      parameters:
+      - name: competitionId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: dryRun
+        in: query
+        required: false
+        description: "1: delete nothing, answer what the delete would do"
+        schema:
+          type: string
+          enum: ["1"]
+      responses:
+        "200":
+          description: The report, deleted or not
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: string
+        "401":
+          description: Not an organiser
+        "404":
+          description: No competition with this id
   /team/admin/problems:
     get:
       summary: Search the database's problems, for the relay editor's picker
@@ -729,6 +772,50 @@ paths:
           description: No problem with this id
         "415":
           description: The body is not JSON
+    delete:
+      summary: Delete a problem held in the database, or, with dryRun, say what that would do
+      description: >
+        Deleted only while no relay uses it; removing it from a relay leaves
+        it stored. Of an id the code holds too, the database's copy is
+        deleted, used or not, and the code's is served again, unless that
+        leaves a competition using it with no text in its languages; one held
+        in code alone is not deleted. The answer is the report either way;
+        the messages are Hungarian.
+      security:
+      - basicAdminAuth: []
+      tags:
+      - admin
+      parameters:
+      - name: problemId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: dryRun
+        in: query
+        required: false
+        description: "1: delete nothing, answer what the delete would do"
+        schema:
+          type: string
+          enum: ["1"]
+      responses:
+        "200":
+          description: The report, deleted or not
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: string
+        "401":
+          description: Not an organiser
+        "404":
+          description: No problem with this id
   /team/admin/import:
     put:
       summary: Import teams from a TSV file

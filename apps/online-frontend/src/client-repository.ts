@@ -1,7 +1,7 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
 import { I18nError, apiRefusal } from "common-frontend/core";
-import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, ProblemWriteResultDto } from "common-frontend";
+import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
 
@@ -195,6 +195,16 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
   async saveProblem(problem: Problem, { dryRun }: { dryRun: boolean }): Promise<ProblemWriteResultDto> {
     const url = urlcat('/team/admin/problems/:problemId', { problemId: problem.id, ...(dryRun && { dryRun: 1 }) });
     return await request(api => api.put<ProblemWriteResultDto>(url, { problem }));
+  }
+
+  async deleteCompetition(competitionId: string): Promise<DeleteResultDto> {
+    const url = urlcat('/team/admin/competitions/:competitionId', { competitionId });
+    return await request(api => api.delete<DeleteResultDto>(url));
+  }
+
+  async deleteProblem(problemId: string): Promise<DeleteResultDto> {
+    const url = urlcat('/team/admin/problems/:problemId', { problemId });
+    return await request(api => api.delete<DeleteResultDto>(url));
   }
 
 

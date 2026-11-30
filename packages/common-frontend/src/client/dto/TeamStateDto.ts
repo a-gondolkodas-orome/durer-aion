@@ -148,6 +148,13 @@ export interface ProblemWriteResultDto {
   uses: ProblemUseDto[];
 }
 
+/// What `DELETE /team/admin/competitions/:id` or `…/problems/:id` did:
+/// deleted or not, and why not, in Hungarian.
+export interface DeleteResultDto {
+  deleted: boolean;
+  errors: string[];
+}
+
 /// What an import does with one id of a bundle: creates it, leaves the
 /// database's copy as it is, or overwrites `before`, the database's copy.
 /// `startedTeams` is how many teams that copy reaches have started a match.

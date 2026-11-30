@@ -52,6 +52,7 @@ beforeEach(() => {
   vi.spyOn(repo, 'getCompetition').mockResolvedValue(competition);
   vi.spyOn(repo, 'saveProblem').mockImplementation((_, { dryRun }) =>
     Promise.resolve(dryRun ? clean : { ...clean, written: true }));
+  vi.spyOn(repo, 'deleteProblem').mockResolvedValue({ deleted: true, errors: [] });
   vi.stubGlobal('location', { ...window.location, assign });
 });
 
@@ -206,6 +207,44 @@ test('opened from no competition, goes back to the competitions tab', async () =
   await screen.findByRole('region', { name: 'Változások' });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&saved=1'); });
+});
+
+describe('deleting', () => {
+  const confirmDelete = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Törlés' }));
+    const dialog = screen.getByRole('dialog', { name: 'A feladat törlése' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Törlés' }));
+    return dialog;
+  };
+
+  test('deletes a problem no relay uses once confirmed, and goes back where it was opened from', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, uses: [] });
+    await renderPage();
+    confirmDelete();
+
+    await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${COMPETITION}`); });
+    expect(repo.deleteProblem).toHaveBeenCalledWith(ID);
+  });
+
+  test('warns in the dialog that a problem in use is not deleted', async () => {
+    await renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Törlés' }));
+
+    expect(within(screen.getByRole('dialog')).getByText(/^Nem törölhető, amíg ezek a versenyek használják: Gyakorló váltó/))
+      .toBeInTheDocument();
+  });
+
+  test('offers no delete over an unsaved change', async () => {
+    await renderPage();
+    type('Válasz', '28');
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+  });
+
+  test('offers no delete for a problem held in code', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'code' });
+    await renderPage();
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+  });
 });
 
 describe('stepping through the relay', () => {

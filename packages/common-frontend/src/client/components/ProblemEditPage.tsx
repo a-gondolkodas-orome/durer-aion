@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useCompetition, useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
+import { DeleteButton } from './DeleteButton';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { type DiffPart, wordDiff } from '../utils/word-diff';
 import { Loading } from './Loading';
@@ -23,7 +24,7 @@ import {
 // back there and previews the problem at its place in that relay; otherwise
 // at its first use, and steps to the relay's previous and next problem,
 // keeping an unsaved draft (problem-form.ts says how). A problem held in code
-// is shown read-only.
+// is shown read-only; one held in the database can be deleted here.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
@@ -50,6 +51,7 @@ function describeUse(use: ProblemUseDto): string {
 function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competitionId?: string }) {
   const errorMessage = useErrorMessage();
   const saveProblem = useSaveProblem();
+  const deleteProblem = useDeleteProblem();
   const { enqueueSnackbar } = useSnackbar();
   const [initial] = useState(() => problemForm(data.problem));
   const [form, setForm] = useState(() => readDraft(data.problem.id, initial) ?? initial);
@@ -123,11 +125,18 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
         <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
       </Stack>
-      {competitionId !== undefined && <RelaySteps competitionId={competitionId} problemId={data.problem.id}
-        onStep={() => {
-          // Kept, the draft needs no warning; not kept, leaving warns as any other way out does.
-          if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
-        }}/>}
+      <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
+        {competitionId !== undefined && <RelaySteps competitionId={competitionId} problemId={data.problem.id}
+          onStep={() => {
+            // Kept, the draft needs no warning; not kept, leaving warns as any other way out does.
+            if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
+          }}/>}
+        {/* Not over an unsaved change, which leaving the page would warn about */}
+        {data.storedIn !== 'code' && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
+          warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
+            data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
+          remove={() => deleteProblem(data.problem.id)} after={back}/>}
+      </Stack>
     </Stack>
     <Steps names={STEPS} step={review === null ? 1 : 2}/>
     {review === null

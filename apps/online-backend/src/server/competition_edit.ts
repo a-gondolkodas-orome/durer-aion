@@ -265,3 +265,43 @@ function readCompetitionBody(competitionId: string, value: unknown):
     problems: problems as unknown as Problem[],
   };
 }
+
+/** What a delete did, or, in a dry run, would do: deleted or not, and why
+ *  not, one Hungarian line each. */
+export interface DeleteReport {
+  deleted: boolean;
+  errors: string[];
+}
+
+/** Deletes the database competition `competitionId`, with any window set
+ *  apart for it, unless a team is imported into it; with `dryRun`, says what
+ *  it would do and deletes nothing. Undefined for an id no one holds. Its
+ *  relay's problems stay: one no relay uses any more is deleted on its own
+ *  (`deleteProblem`).
+ *
+ *  Of an id the code holds too, the database's copy is deleted, so the
+ *  code's is served again, as it stands in code: a revert, which the teams
+ *  imported into it keep a competition through. One held in code alone is
+ *  not deleted. */
+export async function deleteCompetition(
+  teams: TeamsRepository,
+  competitionId: string,
+  sources: Pick<ContentSources, 'competitions'>,
+  { dryRun }: { dryRun: boolean },
+): Promise<DeleteReport | undefined> {
+  return await teams.sequelize.transaction(async (transaction) => {
+    const row = await CompetitionModel.findByPk(competitionId, { transaction });
+    const inCode = sources.competitions.has(competitionId);
+    if (row === null && !inCode) return undefined;
+    const where = `verseny ${competitionId}`;
+    const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
+    const errors = [
+      ...row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
+      ...imported === 0 ? [] : [`${where}: ${imported} csapat van importálva ebbe a versenybe, így nem törölhető`],
+    ];
+    if (errors.length > 0 || dryRun) return { deleted: false, errors };
+    await CompetitionModel.destroy({ where: { id: competitionId }, transaction });
+    await CompetitionWindowModel.destroy({ where: { competitionId }, transaction });
+    return { deleted: true, errors: [] };
+  });
+}

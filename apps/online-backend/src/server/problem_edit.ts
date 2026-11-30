@@ -1,7 +1,7 @@
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
-import { startedTeams } from './competition_edit';
+import { type DeleteReport, startedTeams } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
@@ -103,6 +103,33 @@ export async function writeProblem(
     const { id, ...body } = after;
     await ProblemModel.update({ body }, { where: { id }, transaction });
     return report([], warnings, true);
+  });
+}
+
+/** Deletes the database problem `problemId` unless a relay uses it; with
+ *  `dryRun`, says what it would do and deletes nothing. Undefined for an id
+ *  no one holds. A relay drops a problem in its own editor
+ *  (`writeCompetition`), which leaves the problem stored.
+ *
+ *  Of an id the code holds too, the database's copy is deleted, so the
+ *  code's is served again: a revert, which the relays using it keep a problem
+ *  through, unless the code's copy leaves one with no text in its languages.
+ *  One held in code alone is not deleted. */
+export async function deleteProblem(
+  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun }: { dryRun: boolean },
+): Promise<DeleteReport | undefined> {
+  return await teams.sequelize.transaction(async (transaction) => {
+    const stored = await readStored(problemId, sources, transaction);
+    if (stored === undefined) return undefined;
+    const where = `feladat ${problemId}`;
+    const inCode = sources.problems.get(problemId);
+    const errors = stored.storedIn === 'code' ? [`${where}: a kódban tárolt feladat nem törölhető`]
+      : inCode !== undefined ? missingLanguageErrors(inCode, stored.using)
+        : stored.using.length === 0 ? []
+          : [`${where}: ezek a versenyek használják, így nem törölhető: ${stored.using.map(({ id }) => id).join(', ')}`];
+    if (errors.length > 0 || dryRun) return { deleted: false, errors };
+    await ProblemModel.destroy({ where: { id: problemId }, transaction });
+    return { deleted: true, errors: [] };
   });
 }
 
