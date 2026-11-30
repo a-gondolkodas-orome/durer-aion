@@ -354,7 +354,7 @@ export function configureTeamsRouter(
 
   /**
    * The database's problems for the relay editor's picker
-   * (`ProblemSearchView`): those whose id holds `q`, and, given `competition`,
+   * (`ProblemSearchView`): those whose id or text holds `q`, and, given `competition`,
    * which that competition's relay uses, in its order.
    */
   router.get("/team/admin/problems", adminAuth, async (ctx) => {
