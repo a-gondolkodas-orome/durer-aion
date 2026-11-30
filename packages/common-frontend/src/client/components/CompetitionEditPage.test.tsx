@@ -337,7 +337,9 @@ describe('composing the relay', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
     fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Verseny' }));
     fireEvent.click(await screen.findByRole('option', { name: '21 online D' }));
+    // A competition's problems wherever they are stored.
     await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', competition: OTHER }); });
+    expect(within(dialog).getByRole('combobox', { name: 'Tárolás' })).toHaveTextContent('Bármelyik');
 
     const results = await within(dialog).findByRole('list', { name: 'Találatok' });
     expect(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-paros' })).toBeDisabled();
@@ -360,6 +362,36 @@ describe('composing the relay', () => {
         problems: [...relayConfig.relay?.problems ?? [], { problemId: HAROMSZOG, points: 3 }] } },
       problems: [],
     });
+  });
+
+  test('adds a problem held in code, marked "kód", to be opened read-only or copied (#831)', async () => {
+    const KORONGOK = 'k5g58wuf6h--minta-korongok';
+    const korongok = { id: KORONGOK, answer: 7, content: { hu: { problemText: 'Hány korong van?' } } };
+    const search = vi.spyOn(repo, 'searchProblems').mockImplementation(({ stored }) => Promise.resolve({
+      truncated: false, problems: stored === 'database' ? [] : [{ problem: korongok, storedIn: 'code', uses: [] }],
+    }));
+    renderPage();
+    await screen.findByRole('heading', { name: '21 online C' });
+    click('+ Meglévő feladat');
+    const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+    // Among the database's problems first, the most common reuse.
+    await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', stored: 'database' }); });
+    expect(await within(dialog).findByText('Nincs ilyen feladat.')).toBeInTheDocument();
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Tárolás' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Kód' }));
+    await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', stored: 'code' }); });
+    const result = await within(dialog).findByRole('listitem', { name: 'minta-korongok' });
+    expect(within(result).getByText('kód')).toBeInTheDocument();
+    fireEvent.click(within(result).getByRole('checkbox', { name: 'Kiválasztás: minta-korongok' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
+    await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+
+    const added = within(relayList()).getByRole('listitem', { name: '3. feladat' });
+    expect(within(added).queryByRole('link', { name: 'Szerkesztés: 3. feladat' })).not.toBeInTheDocument();
+    expect(within(added).getByRole('link', { name: 'Megnyitás: 3. feladat' })).toBeInTheDocument();
+    click('Másolat: 3. feladat');
+    expect(within(relayList()).getByText('másolat: minta-korongok')).toBeInTheDocument();
+    expect(field('Név az azonosítóban')).toHaveValue('minta-korongok');
   });
 
   test('stays on the form, naming the entry, while a new problem has no slug or answer, or points are no number', async () => {

@@ -233,7 +233,7 @@ export const useStrategyGameIds = () => {
 
 export const useSearchProblems = () => {
   const repo = useAdminRepo();
-  return async (query: { q: string, competition?: string }) => await repo.searchProblems(query);
+  return async (query: { q: string, competition?: string, stored?: 'database' | 'code' }) => await repo.searchProblems(query);
 };
 
 export const useProblem = () => {

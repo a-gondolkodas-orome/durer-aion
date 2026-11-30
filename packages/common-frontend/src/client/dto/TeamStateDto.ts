@@ -125,7 +125,7 @@ export interface AdminProblemDto {
 }
 
 /// What `GET /team/admin/problems` answers, for the relay editor's picker:
-/// the database's problems that match, at most 50, `truncated` saying
+/// the problems that match, the database's and the code's, at most 50, `truncated` saying
 /// whether more do.
 export interface ProblemSearchDto {
   problems: AdminProblemSearchResultDto[];
