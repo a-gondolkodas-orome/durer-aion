@@ -265,3 +265,40 @@ function readCompetitionBody(competitionId: string, value: unknown):
     problems: problems as unknown as Problem[],
   };
 }
+
+/** What a delete did, or, in a dry run, would do: deleted or not, and why
+ *  not, one Hungarian line each. */
+export interface DeleteReport {
+  deleted: boolean;
+  errors: string[];
+}
+
+/** Deletes the database competition `competitionId`, with any window set
+ *  apart for it, unless a team is imported into it or the code holds it;
+ *  with `dryRun`, says what it would do and deletes nothing. Undefined for an
+ *  id no one holds. Its relay's problems stay: one no relay uses any more is
+ *  deleted on its own (`deleteProblem`). */
+export async function deleteCompetition(
+  teams: TeamsRepository,
+  competitionId: string,
+  sources: Pick<ContentSources, 'competitions'>,
+  { dryRun }: { dryRun: boolean },
+): Promise<DeleteReport | undefined> {
+  return await teams.sequelize.transaction(async (transaction) => {
+    const row = await CompetitionModel.findByPk(competitionId, { transaction });
+    const inCode = sources.competitions.has(competitionId);
+    if (row === null && !inCode) return undefined;
+    const where = `verseny ${competitionId}`;
+    // A database copy of an id the code holds is not deleted either: the
+    // code's would be served in its place, which is no delete.
+    const imported = await TeamModel.count({ where: { competitionId }, transaction });
+    const errors = [
+      ...inCode ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
+      ...imported === 0 ? [] : [`${where}: ${imported} csapat van importálva ebbe a versenybe, így nem törölhető`],
+    ];
+    if (errors.length > 0 || dryRun) return { deleted: false, errors };
+    await CompetitionModel.destroy({ where: { id: competitionId }, transaction });
+    await CompetitionWindowModel.destroy({ where: { competitionId }, transaction });
+    return { deleted: true, errors: [] };
+  });
+}

@@ -1,7 +1,7 @@
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
-import { startedTeams } from './competition_edit';
+import { type DeleteReport, startedTeams } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
@@ -103,6 +103,30 @@ export async function writeProblem(
     const { id, ...body } = after;
     await ProblemModel.update({ body }, { where: { id }, transaction });
     return report([], warnings, true);
+  });
+}
+
+/** Deletes the database problem `problemId` unless a relay uses it or the
+ *  code holds it; with `dryRun`, says what it would do and deletes nothing.
+ *  Undefined for an id no one holds. A relay drops a problem in its own
+ *  editor (`writeCompetition`), which leaves the problem stored. */
+export async function deleteProblem(
+  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun }: { dryRun: boolean },
+): Promise<DeleteReport | undefined> {
+  return await teams.sequelize.transaction(async (transaction) => {
+    const stored = await readStored(problemId, sources, transaction);
+    if (stored === undefined) return undefined;
+    const where = `feladat ${problemId}`;
+    // A database copy of an id the code holds is not deleted either: the
+    // code's would be served in its place, which is no delete.
+    const errors = [
+      ...stored.storedIn === 'database' ? [] : [`${where}: a kódban tárolt feladat nem törölhető`],
+      ...stored.using.length === 0 ? []
+        : [`${where}: ezek a versenyek használják, így nem törölhető: ${stored.using.map(({ id }) => id).join(', ')}`],
+    ];
+    if (errors.length > 0 || dryRun) return { deleted: false, errors };
+    await ProblemModel.destroy({ where: { id: problemId }, transaction });
+    return { deleted: true, errors: [] };
   });
 }
 
