@@ -353,7 +353,7 @@ export function configureTeamsRouter(
   });
 
   /**
-   * The database's problems for the relay editor's picker
+   * The problems, the database's and the code's, for the relay editor's picker
    * (`ProblemSearchView`): those whose id or text holds `q`, and, given `competition`,
    * which that competition's relay uses, in its order.
    */

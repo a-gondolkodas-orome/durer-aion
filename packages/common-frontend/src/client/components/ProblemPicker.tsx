@@ -14,9 +14,11 @@ import { competitionTitle, slug } from './CompetitionTable';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
 
-// The relay editor's picker: the database's problems, found by id or slug or
-// by a competition using them, to add to this relay by id. A problem added so
-// is shared: a fix to it reaches every relay using it.
+// The relay editor's picker: every problem held, the database's and the
+// code's, found by id or slug or by a competition using them, to add to this
+// relay by id. A problem added so is shared: a fix to it reaches every relay
+// using it. One held in code is marked "kód": it is added read-only, and the
+// relay editor's Másolat makes an editable copy of it.
 
 const TITLE_ID = 'problem-picker-title';
 /** The search waits for the typing to pause. */
@@ -76,7 +78,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       borderBottom: `1px solid ${BORDER}`, borderRadius: '12px 12px 0 0' }}>
       <Box component="h2" id={TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Meglévő feladat hozzáadása</Box>
       <Typography sx={{ fontSize: '13px', color: MUTED }}>
-        Az adatbázisban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat, amely használja.
+        Az adatbázisban és a kódban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat,
+        amely használja. A kódban tárolt nem szerkeszthető, a Másolat szerkeszthető példányt készít belőle.
       </Typography>
     </Stack>
     <Stack sx={{ padding: { xs: '16px', sm: '16px 24px' }, gap: '12px' }}>
@@ -96,7 +99,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
       {data !== undefined && data.problems.length === 0 &&
-        <Typography sx={{ fontSize: '14px', color: MUTED }}>Nincs ilyen feladat az adatbázisban.</Typography>}
+        <Typography sx={{ fontSize: '14px', color: MUTED }}>Nincs ilyen feladat.</Typography>}
       {data !== undefined && data.problems.length > 0 &&
         <Stack component="ul" aria-label="Találatok" sx={{ margin: 0, padding: 0, listStyle: 'none', gap: '6px',
           maxHeight: '55vh', overflowY: 'auto' }}>
@@ -117,6 +120,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
                     <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Box component="span" sx={{ fontWeight: 500 }}>{name}</Box>
                       <Box component="span" sx={{ fontSize: '12px', color: MUTED, fontFamily: 'monospace' }}>{problem.id}</Box>
+                      {result.storedIn === 'code' && <Chip size="small" variant="outlined" label="kód"
+                        title="Kódban tárolt feladat: csak telepítéssel változik. A Másolat szerkeszthető példányt készít belőle."/>}
                       {present && <Chip size="small" label="már a váltóban"/>}
                     </Stack>
                     <Box sx={{ fontSize: '12px', color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>

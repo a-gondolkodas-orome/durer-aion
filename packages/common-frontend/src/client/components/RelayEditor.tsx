@@ -20,7 +20,7 @@ import { type EntryErrors, type RelayEntryForm, copyEntry, entryProblemId, move,
 
 // The relay's problems on the competition's edit page: in play order, each
 // one's points, moved up or down, removed, copied, added as new, or picked
-// from those the database holds (ProblemPicker.tsx). A held
+// from those the database or the code holds (ProblemPicker.tsx). A held
 // problem's text is changed in its own editor, which reaches every relay
 // using it; a problem this relay brings is written out here, and saved with
 // the competition.
