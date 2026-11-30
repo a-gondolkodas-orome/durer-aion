@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { SWRConfig } from 'swr';
@@ -7,7 +7,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import type { Problem } from 'schemas';
 import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
 import { MockClientRepository } from '../mock-client-repository';
-import type { AdminProblemDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
+import type { AdminCompetitionDto, AdminProblemDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
 import { Layout } from './Layout';
 import { ProblemEditPage } from './ProblemEditPage';
 
@@ -30,6 +30,17 @@ const uses = [
   { competitionId: COMPETITION, metadata: { kind: 'competition', edition: 21, round: 'online', category: 'C' }, position: 2, points: 4 },
 ] as const satisfies AdminProblemDto['uses'];
 const stored: AdminProblemDto = { problem, storedIn: 'database', uses: [...uses], startedTeams: 0 };
+const BEFORE = 'roow9oo75t--csomag-paros';
+const AFTER = 'w1d3mkb8xa--csomag-utolso';
+// The competition it is opened from, its relay holding it second of three.
+const competition: AdminCompetitionDto = {
+  id: COMPETITION, metadata: uses[1].metadata, storedIn: 'database',
+  competition: {
+    id: COMPETITION, languages: ['hu', 'en'], metadata: uses[1].metadata,
+    relay: { durationMinutes: 30, problems: [{ problemId: BEFORE, points: 3 }, { problemId: ID, points: 4 }, { problemId: AFTER, points: 5 }] },
+  },
+  relayProblems: [], strategyGameIds: [], startedTeams: 0,
+};
 const clean: ProblemWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0, uses: [...uses] };
 
 let repo: MockClientRepository;
@@ -38,12 +49,14 @@ const assign = vi.fn();
 beforeEach(() => {
   repo = new MockClientRepository();
   vi.spyOn(repo, 'getProblem').mockResolvedValue(stored);
+  vi.spyOn(repo, 'getCompetition').mockResolvedValue(competition);
   vi.spyOn(repo, 'saveProblem').mockImplementation((_, { dryRun }) =>
     Promise.resolve(dryRun ? clean : { ...clean, written: true }));
   vi.stubGlobal('location', { ...window.location, assign });
 });
 
 afterEach(() => {
+  sessionStorage.clear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   assign.mockReset();
@@ -193,4 +206,66 @@ test('opened from no competition, goes back to the competitions tab', async () =
   await screen.findByRole('region', { name: 'Változások' });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
   await waitFor(() => { expect(assign).toHaveBeenCalledWith('/admin?tab=competitions&saved=1'); });
+});
+
+describe('stepping through the relay', () => {
+  // jsdom cannot navigate: the link's own handler runs, the navigation does not.
+  const stopNavigation = (event: Event) => { event.preventDefault(); };
+  beforeEach(() => { document.addEventListener('click', stopNavigation); });
+  afterEach(() => { document.removeEventListener('click', stopNavigation); });
+
+  const steps = () => within(screen.getByRole('navigation', { name: 'Lépés a váltó feladatai között' }));
+
+  test('links the previous and next problem of the relay it was opened from', async () => {
+    await renderPage();
+    await screen.findByRole('navigation', { name: 'Lépés a váltó feladatai között' });
+    expect(steps().getByRole('link', { name: '‹ Előző feladat' }))
+      .toHaveAttribute('href', `/admin/problem/${BEFORE}?competition=${COMPETITION}`);
+    expect(steps().getByRole('link', { name: 'Következő feladat ›' }))
+      .toHaveAttribute('href', `/admin/problem/${AFTER}?competition=${COMPETITION}`);
+    expect(steps().getByText('2. / 3')).toBeInTheDocument();
+  });
+
+  test('offers no step past the end of the relay', async () => {
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, competition: {
+      ...competition.competition, relay: { durationMinutes: 30, problems: [{ problemId: ID, points: 4 }] },
+    } });
+    await renderPage();
+    await screen.findByText('1. / 1');
+    expect(steps().getByRole('button', { name: '‹ Előző feladat' })).toBeDisabled();
+    expect(steps().getByRole('button', { name: 'Következő feladat ›' })).toBeDisabled();
+  });
+
+  test('opened from no competition, offers no steps', async () => {
+    await renderPage(null);
+    expect(repo.getCompetition).not.toHaveBeenCalled();
+    expect(screen.queryByRole('navigation', { name: 'Lépés a váltó feladatai között' })).not.toBeInTheDocument();
+  });
+
+  test('keeps the draft across a step, without the leave warning, and gives it back once', async () => {
+    await renderPage();
+    type('Válasz', '28');
+    fireEvent.click(await screen.findByRole('link', { name: 'Következő feladat ›' }));
+    expect(leavePrevented()).toBe(false);
+    cleanup();
+
+    await renderPage();
+    expect(field('Válasz')).toHaveValue('28');
+    expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
+    cleanup();
+
+    await renderPage();
+    expect(field('Válasz')).toHaveValue('27');
+  });
+
+  test('drops a draft typed over a problem that has been saved since', async () => {
+    await renderPage();
+    type('Válasz', '28');
+    fireEvent.click(await screen.findByRole('link', { name: '‹ Előző feladat' }));
+    cleanup();
+
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, problem: { ...problem, answer: 30 } });
+    await renderPage();
+    expect(field('Válasz')).toHaveValue('30');
+  });
 });

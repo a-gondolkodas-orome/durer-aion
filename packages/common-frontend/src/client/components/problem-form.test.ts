@@ -1,5 +1,5 @@
 import type { Problem } from 'schemas';
-import { problemChanges, problemForm, problemFromForm } from './problem-form';
+import { problemChanges, problemForm, problemFromForm, relayNeighbours } from './problem-form';
 
 const problem: Problem = {
   id: '10iqp4vy6b--csomag-kockak', answer: 27,
@@ -35,4 +35,11 @@ test('lists the changes field by field, a language added or taken away included'
     { name: 'Második segítség (magyar)', before: 'Rétegenként.', after: '', text: true },
     { name: 'Szöveg (LaTeX) (angol)', before: '', after: 'How many?', text: true },
   ]);
+});
+
+test('finds a problem\'s neighbours in its relay, none past either end', () => {
+  expect(relayNeighbours(['a', 'b', 'c'], 'b')).toEqual({ previous: 'a', next: 'c', position: 2, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'a')).toEqual({ next: 'b', position: 1, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'c')).toEqual({ previous: 'b', position: 3, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'd')).toBeUndefined();
 });
