@@ -14,9 +14,8 @@ describe("a socket's packet budget", () => {
   });
 
   // What a board sends over a three-hour match, at its busiest: the connect
-  // and load packets, a burst of moves made as fast as a person clicks every
-  // ten seconds, and the clock's once-a-second poll for the whole of it — far
-  // more polling than the last second's worth Countdown.tsx asks for.
+  // packets and a burst of moves made as fast as a person clicks every ten
+  // seconds, with a packet a second for the whole of it on top, as headroom.
   it("is not spent by a real client's traffic over a whole match", () => {
     const budget = new PacketBudget(SOCKET_PACKET_LIMIT);
     const sent: number[] = [0, 0];

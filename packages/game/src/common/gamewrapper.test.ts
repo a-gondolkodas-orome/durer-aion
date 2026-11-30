@@ -1,5 +1,5 @@
 import type { MockInstance } from "vitest";
-import { BOT_FAILURE_REASON_MAX_LENGTH, gameWrapper, isMakeMovePayloadReadOnly, LATE_MOVE_GRACE_MS } from "./gamewrapper";
+import { BOT_FAILURE_REASON_MAX_LENGTH, gameWrapper, LATE_MOVE_GRACE_MS } from "./gamewrapper";
 import { Client } from "boardgame.io/client";
 import {
   createGameWithWinAndLose,
@@ -310,75 +310,6 @@ describe("gameWrapper high-level logic", () => {
   });
 });
 
-describe("gameWrapper clock", () => {
-  const wrappedGame = gameWrapper(createGameWithWinAndLose(() => ({ data: "asd" })));
-
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  // The client polls this move for the countdown it shows. It carries no time
-  // of its own: the server recomputes what is left from the match's own end,
-  // so a client cannot buy itself extra minutes by reporting a longer one.
-  test("the time left is recomputed from the match's end on every poll", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-03-21T10:00:00Z"));
-    const client = Client({ game: wrappedGame, numPlayers: 2 });
-    client.start();
-
-    vi.setSystemTime(new Date("2026-03-21T10:05:00Z"));
-    client.moves.getTime();
-
-    expect(client.getState()?.G.millisecondsRemaining).toStrictEqual(25 * 60 * 1000);
-    expect(client.getState()?.G.end).toStrictEqual("2026-03-21T10:30:00.000Z");
-  });
-
-  test("only the team may ask for the time", () => {
-    // boardgame.io reports every move it rejects on the console, and this test
-    // provokes one, so it takes the message rather than leaving it in the report.
-    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-03-21T10:00:00Z"));
-    const client = Client({ game: wrappedGame, numPlayers: 2 });
-    client.start();
-    client.moves.chooseNewGameType("live"); // hands the turn to the judge
-
-    vi.setSystemTime(new Date("2026-03-21T10:05:00Z"));
-    client.moves.getTime();
-
-    expect(client.getState()?.G.millisecondsRemaining).toStrictEqual(30 * 60 * 1000);
-    expect(rejected).toHaveBeenCalledOnce();
-  });
-
-  // The server reacts to a team's move by letting the bot move. A clock poll is
-  // not a move of the game, so the bot must not answer one.
-  test("a clock poll is not something the bot should answer", () => {
-    expect(isMakeMovePayloadReadOnly("getTime")).toBe(true);
-    expect(isMakeMovePayloadReadOnly("chooseRole")).toBe(false);
-  });
-});
-
-test("polling the clock does not spend a limited turn's move", () => {
-  const oneMovePerTurn: GameType<{ data: string }> = {
-    setup: () => ({ data: "setup" }),
-    possibleMoves: () => [{ move: "step" }],
-    moves: { step: ({ G }) => { G.data = "stepped"; } },
-    turn: { minMoves: 1, maxMoves: 1 },
-  };
-  const client = Client({ game: gameWrapper(oneMovePerTurn), numPlayers: 2 });
-  client.start();
-  client.moves.chooseNewGameType("live");
-  client.moves.setStartingPosition({ data: "startingPosition" });
-  client.moves.chooseRole(GUESSER_PLAYER);
-
-  client.moves.getTime();
-  client.moves.getTime();
-
-  expect(client.getState()?.ctx.numMoves).toStrictEqual(0);
-  expect(client.getState()?.ctx.currentPlayer).toStrictEqual(GUESSER_PLAYER);
-});
-
 /// A game whose one move ends its own turn without ending the match, so the
 /// play phase stays open and both sides get a turn.
 function steppingGame(turnEnd = vi.fn()): GameType<{ data: string }> {
@@ -448,15 +379,6 @@ describe("gameWrapper deadline", () => {
     expect(client.getState()?.ctx.gameover).toBe(true);
   });
 
-  test("a team's clock poll past the allowance ends the match", () => {
-    const client = playing(steppingGame());
-
-    at(LATE_MOVE_GRACE_MS + 1000);
-    client.moves.getTime();
-
-    expect(client.getState()?.ctx.gameover).toBe(true);
-  });
-
   // A team that has left the page sends no move, so only the end of the bot's
   // turn can close the match.
   test("the bot answering past the allowance ends the match", () => {
@@ -490,7 +412,7 @@ describe("gameWrapper deadline", () => {
     const client = playing(steppingGame());
 
     at(LATE_MOVE_GRACE_MS + 1000);
-    client.moves.getTime();
+    client.moves.step();
 
     expect(client.getState()?.ctx.gameover).toBe(true);
     expect(client.getState()?.G.finishedAt).toBeUndefined();
@@ -641,16 +563,6 @@ describe("gameWrapper move log", () => {
       ["win", { time: timeOfMoves.toISOString() }],
     ]);
   });
-
-  test("a clock poll is logged without a time", () => {
-    const client = Client({ game: wrappedGame, numPlayers: 2 });
-    client.start();
-    client.moves.getTime();
-
-    const [poll] = client.getState()?.log ?? [];
-    expect(poll?.action.payload.type).toStrictEqual("getTime");
-    expect(poll?.metadata).toBeUndefined();
-  });
 });
 
 describe("gameWrapper bot failure note", () => {
@@ -784,7 +696,6 @@ describe("gameWrapper duration", () => {
     const client = Client({ game, numPlayers: 2 });
 
     const G = client.getState()?.G;
-    expect(G?.millisecondsRemaining).toStrictEqual(expectedMinutes * 60 * 1000);
     expect(G && new Date(G.end).getTime() - new Date(G.start).getTime()).toStrictEqual(expectedMinutes * 60 * 1000);
   });
 });

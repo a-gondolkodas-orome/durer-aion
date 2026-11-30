@@ -107,6 +107,24 @@ describe("the team routes", () => {
     expect(state?.clockOffsetMs).toBe(3600_000);
   });
 
+  // The countdown runs on this offset: a slow answer must not make it read
+  // that much less time than the server has.
+  test("a slow answer is measured against the middle of its round trip", async () => {
+    vi.useFakeTimers({ now: new Date("2026-10-20T12:00:00Z") });
+    fakeAxios(() => new Promise(resolve => setTimeout(() => resolve({ data: {
+      relayMatch: { state: "NOT STARTED" }, strategyMatch: { state: "NOT STARTED" },
+      // Read by the server halfway through the four seconds.
+      serverTime: "2026-10-20T12:00:02.000Z",
+    } }), 4000)));
+
+    const pending = new RealClientRepository().getTeamState();
+    await vi.advanceTimersByTimeAsync(4000);
+    const state = await pending;
+
+    vi.useRealTimers();
+    expect(state?.clockOffsetMs).toBe(0);
+  });
+
   // A school network's first request shares the line with the page's own
   // JavaScript, and a timed-out `team/me` stays on screen until a reload (#715).
   test.each([

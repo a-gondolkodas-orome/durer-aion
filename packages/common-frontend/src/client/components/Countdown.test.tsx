@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { StrictMode } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Countdown, useMsRemaining } from './Countdown';
+import { forgetTeamState, setTeamState } from '../hooks/team-state-store';
+import type { TeamModelDto } from '../dto/TeamStateDto';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -11,17 +12,15 @@ vi.mock('react-i18next', () => ({
 const HOUR = 3600 * 1000;
 const START = new Date('2026-11-14T15:00:00Z');
 
-// A board as boardWrapper and InProgressRelay hold it: the server's figure
-// feeds useMsRemaining, and Countdown counts it down in between.
-function Board(props: { end: number, serverMs: number, getServerTimer?: () => void }) {
-  const [msRemaining, setMsRemaining] = useMsRemaining(props.serverMs);
-  return <Countdown
-    msRemaining={msRemaining}
-    setMsRemaining={setMsRemaining}
-    getServerTimer={props.getServerTimer ?? (() => undefined)}
-    endTime={new Date(props.end)}
-    serverRemainingMs={props.serverMs}
-  />;
+// A board as boardWrapper and InProgressRelay hold it: the match's end feeds
+// useMsRemaining, and Countdown shows what it reads.
+function Board(props: { end: number }) {
+  return <Countdown msRemaining={useMsRemaining(new Date(props.end).toISOString())} />;
+}
+
+/// The page's team as `/team/me` answered, its clock that far behind the server's.
+function serverAhead(clockOffsetMs: number) {
+  setTeamState({ clockOffsetMs } as TeamModelDto);
 }
 
 beforeEach(() => {
@@ -31,81 +30,71 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  // Unmounted first: the store is module state, and a board still mounted
+  // would re-render as it is cleared.
+  cleanup();
+  forgetTeamState();
 });
 
-// One act per second: act holds renders back until it ends, and each tick reads
-// the count the previous one rendered, as it does in a browser.
-function advanceSeconds(seconds: number) {
-  for (let i = 0; i < seconds; i++) {
-    act(() => { vi.advanceTimersByTime(1000); });
-  }
-}
-
 test('shows the remaining time from the first render', () => {
-  render(<Board end={START.getTime() + 2 * HOUR} serverMs={2 * HOUR} />);
+  render(<Board end={START.getTime() + 2 * HOUR} />);
   expect(screen.getByText('02:00:00')).toBeInTheDocument();
 });
 
 test('counts down once a second', () => {
-  render(<Board end={START.getTime() + 2 * HOUR} serverMs={2 * HOUR} />);
+  render(<Board end={START.getTime() + 2 * HOUR} />);
   act(() => { vi.advanceTimersByTime(1000); });
   expect(screen.getByText('01:59:59')).toBeInTheDocument();
   act(() => { vi.advanceTimersByTime(60 * 1000); });
   expect(screen.getByText('01:58:59')).toBeInTheDocument();
 });
 
-test('a new reading from the server replaces the local count', () => {
-  const { rerender } = render(<Board end={START.getTime() + 2 * HOUR} serverMs={2 * HOUR} />);
+test('a later end, as an organiser adds minutes, shows at once', () => {
+  const { rerender } = render(<Board end={START.getTime() + 2 * HOUR} />);
   act(() => { vi.advanceTimersByTime(5000); });
   expect(screen.getByText('01:59:55')).toBeInTheDocument();
-  // Ten minutes added by an admin, as the server reports it.
-  rerender(<Board end={START.getTime() + 2 * HOUR + 10 * 60 * 1000} serverMs={2 * HOUR + 10 * 60 * 1000 - 5000} />);
+  rerender(<Board end={START.getTime() + 2 * HOUR + 10 * 60 * 1000} />);
   expect(screen.getByText('02:09:55')).toBeInTheDocument();
 });
 
-test('near zero, holds the count and asks the server', () => {
-  const getServerTimer = vi.fn();
-  render(<Board end={START.getTime() + 3000} serverMs={3000} getServerTimer={getServerTimer} />);
-  advanceSeconds(2);
-  expect(getServerTimer).not.toHaveBeenCalled();
-  advanceSeconds(2);
-  expect(getServerTimer).toHaveBeenCalled();
-  expect(screen.getByText('00:00:01')).toBeInTheDocument();
+// The match ends by the server's clock; a browser an hour slow would otherwise
+// show an hour too much.
+test('counts by the server\'s clock when the browser\'s is off, and says so', () => {
+  serverAhead(HOUR);
+  render(<Board end={START.getTime() + 2 * HOUR} />);
+  expect(screen.getByText('01:00:00')).toBeInTheDocument();
+  expect(screen.getByTestId('ReportIcon')).toBeInTheDocument();
 });
 
-// InProgressRelay passes a fresh getServerTimer each render, and only the
-// latest knows whether the judge has the turn (#628).
-test('near zero, asks the server through the latest callback', () => {
-  const first = vi.fn();
-  const latest = vi.fn();
-  const { rerender } = render(<Board end={START.getTime() + 3000} serverMs={3000} getServerTimer={first} />);
-  rerender(<Board end={START.getTime() + 3000} serverMs={3000} getServerTimer={latest} />);
-  advanceSeconds(4);
-  expect(first).not.toHaveBeenCalled();
-  expect(latest).toHaveBeenCalled();
+test('says nothing of a clock off by only a few seconds', () => {
+  serverAhead(3000);
+  render(<Board end={START.getTime() + 2 * HOUR} />);
+  expect(screen.getByText('01:59:57')).toBeInTheDocument();
+  expect(screen.queryByTestId('ReportIcon')).not.toBeInTheDocument();
 });
 
-// StrictMode runs a state updater twice, so a sync request made from inside one
-// went out twice per tick.
-test('near zero, asks the server once per tick under StrictMode', () => {
-  const getServerTimer = vi.fn();
-  render(<StrictMode>
-    <Board end={START.getTime() + 3000} serverMs={3000} getServerTimer={getServerTimer} />
-  </StrictMode>);
-  advanceSeconds(3);
-  expect(getServerTimer).toHaveBeenCalledOnce();
-  advanceSeconds(1);
-  expect(getServerTimer).toHaveBeenCalledTimes(2);
+// The local apps have no team state from a server: their match runs by the
+// browser's clock.
+test('counts by the browser\'s clock with no offset measured', () => {
+  render(<Board end={START.getTime() + 2 * HOUR} />);
+  expect(screen.getByText('02:00:00')).toBeInTheDocument();
+  expect(screen.queryByTestId('ReportIcon')).not.toBeInTheDocument();
 });
 
 // Regression: from 5 to 10 s past the end the time was formatted as a negative
 // number, "-1:-1:-7".
-test.each([0, -1000, -7000, -9999])('shows zero at %i ms, inside the grace for late answers', (serverMs) => {
-  render(<Board end={START.getTime() + serverMs} serverMs={serverMs} />);
+test.each([0, -1000, -7000, -9999])('shows zero at %i ms, inside the grace for late answers', (msRemaining) => {
+  render(<Board end={START.getTime() + msRemaining} />);
   expect(screen.getByText('00:00:00')).toBeInTheDocument();
 });
 
 test('shows that the time is over once the grace is', () => {
-  render(<Board end={START.getTime() - 10000} serverMs={-10000} />);
+  render(<Board end={START.getTime() - 10000} />);
+  expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+});
+
+test('runs past the end without a reading from the server', () => {
+  render(<Board end={START.getTime() + 2000} />);
+  act(() => { vi.advanceTimersByTime(13000); });
   expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
 });

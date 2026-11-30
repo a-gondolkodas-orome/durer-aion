@@ -53,7 +53,6 @@ export interface GameStateMixin extends GameStateTimer {
 // `satisfies` makes this list exhaustive and exact: a key added to the mixin
 // and missing here, or one here that the mixin lacks, fails the typecheck.
 const GAME_STATE_MIXIN_KEYS: ReadonlySet<string> = new Set(Object.keys({
-  millisecondsRemaining: true,
   start: true,
   end: true,
   firstPlayer: true,
@@ -87,7 +86,6 @@ export function strategyPoints(numberOfLoss: number): number {
 }
 
 export interface GameStateTimer {
-  millisecondsRemaining: number;
   start: string;
   end: string;
   // When the match ended, if that was before `end`: absent while it runs, in a

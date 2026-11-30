@@ -92,8 +92,7 @@ transport. It adds two things to each game's namespace:
   re-reads the match and, if it is now the bot's turn in the `startNewGame` or
   `play` phase, asks the bot and submits its answer through a `Master` of its own,
   with the bot's credentials. The match's queue keeps this in order with the
-  team's moves. The clock poll `getTime` is a read-only move, so it never wakes
-  the bot (`isMakeMovePayloadReadOnly`).
+  team's moves.
 
 One team move, and the bot's answer to it:
 
@@ -108,7 +107,6 @@ sequenceDiagram
     T->>Q: boardgame.io's listener
     Q->>S: apply the team's move, write state
     Q-->>B: push the new state
-    Note over T: second listener — stops here for getTime
     T->>Q: second listener
     Q->>S: re-read the match
     loop while it is the bot's turn, in startNewGame or play
@@ -233,6 +231,13 @@ Nothing about a match is stored on the team row except its id.
 `FINISHED`, with the score, off the match's own game state, every time it is
 asked. `/team/me`, `allowedToStart`, `allowedToViewStrategy`, `gohome` and
 every admin view use it.
+
+A board counts down to `G.end` by the server's clock: the browser's, corrected
+by the offset the page measures from `/team/me`'s `serverTime`
+(`clockOffsetMs`), which the start window reads too. Nothing asks the match for
+the time, so whose turn it is does not matter, and only moves and "add minutes"
+change the state. The offline apps run the match in the browser, so their
+offset is 0.
 
 ## What the organisers can do
 

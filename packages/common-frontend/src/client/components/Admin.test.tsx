@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { SWRConfig } from 'swr';
@@ -202,9 +202,9 @@ test('a countdown that has reached zero follows the minutes added to it', async 
   openTeamWithRelay({ state: 'IN PROGRESS', matchID: 'relay-match', startAt: new Date(EARLIER), endAt: end });
 
   const remaining = await screen.findByTestId('relayRemaining');
-  // Past its last second Countdown stops counting by itself.
   await waitFor(() => expect(remaining).toHaveTextContent('00:00:00'), { timeout: 3000 });
-  await new Promise(resolve => setTimeout(resolve, 1200));
+  // The clock ticks on meanwhile, so the wait is inside act.
+  await act(() => new Promise(resolve => setTimeout(resolve, 1200)));
 
   vi.spyOn(repo, 'getMatchState').mockResolvedValue(gameState(0, new Date(end.getTime() + 60 * 60 * 1000)));
   vi.spyOn(repo, 'addMinutes').mockResolvedValue('');

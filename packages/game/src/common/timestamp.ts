@@ -15,8 +15,7 @@ function timestamp<G>(move: MoveFn<G>): MoveFn<G> {
 }
 
 /// Wraps each move so its log entry carries the time it was made. A move that
-/// sets log metadata of its own replaces this. Leave clock polls out: they are
-/// not steps of the match, and stamping them only floods the log.
+/// sets log metadata of its own replaces this.
 export function timestampMoves<G>(moves: MoveMap<G>): MoveMap<G> {
   return Object.fromEntries(Object.entries(moves).map(([name, move]) => [
     name,

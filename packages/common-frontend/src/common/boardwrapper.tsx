@@ -87,7 +87,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
   return (props: StrategyBoardProps<G>) => {
     const { G, ctx } = props;
     const moves = useMemo(() => asStrategyWrapperMoves(props.moves), [props.moves]);
-    const [msRemaining, setMsRemaining] = useMsRemaining(G.millisecondsRemaining); // asked from the server
+    const msRemaining = useMsRemaining(G.end);
     const backToHome = useBackToHome();
     // A team that comes back to a match already over has seen its result: it
     // finds the board, and the result behind the ribbon's button.
@@ -152,11 +152,6 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
       ).finished.then(done, done);
     };
 
-    useEffect(() => {
-      if (!ctx.gameover) {
-        moves.getTime();
-      }
-    }, [ctx.gameover, moves]);
     // ctx.gameover is whatever the game passed to events.endGame(); this wrapper
     // only ever asks whether it is `true`.
     const finished = msRemaining < - 5000 || ctx.gameover === true;
@@ -364,12 +359,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
                 <TimerOutlinedIcon fontSize="small" titleAccess={t('general.remainingTime')} sx={{ color: MUTED }} />
                 {finished
                   ? ENDED_CLOCK
-                  : <Countdown
-                    msRemaining={msRemaining ?? null}
-                    setMsRemaining={setMsRemaining}
-                    getServerTimer={moves.getTime}
-                    endTime={new Date(G.end)}
-                    serverRemainingMs={G.millisecondsRemaining} />}
+                  : <Countdown msRemaining={msRemaining} />}
                 {isOffline && <OfflineClockNote />}
               </Stack>
               {/* There from the start, under the first dialog, so the dialog

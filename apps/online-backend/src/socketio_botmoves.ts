@@ -7,7 +7,7 @@ import type { Game, Server, State, StorageAPI } from "boardgame.io";
 import { getFilterPlayerView, Sync as SyncStorage } from "boardgame.io/internal";
 import { Master } from "boardgame.io/master";
 import { GenericPubSub, SocketIO } from "boardgame.io/server";
-import { isMakeMovePayloadReadOnly, currentPlayer, PHASE, PlayerIDType, STRATEGY_BUDGET_MS } from "game";
+import { currentPlayer, PHASE, PlayerIDType, STRATEGY_BUDGET_MS } from "game";
 import { getBotCredentials } from "./server/common";
 import { SocketGuard, socketClientKey, type GuardLimits } from "./server/socket_guard";
 import type { BotPlayMetadata, MatchBot } from "game";
@@ -251,7 +251,7 @@ export class SocketIOButBotMoves extends SocketIO {
     [actionData, , matchID, stalePlayerID]: Parameters<Master['onUpdate']>
   ): Promise<void> {
     // Typed as boardgame.io's action, but it is whatever the client sent.
-    if (actionData?.type !== "MAKE_MOVE" || isMakeMovePayloadReadOnly(actionData.payload?.type)) {
+    if (actionData?.type !== "MAKE_MOVE") {
       return;
     }
     if (stalePlayerID === BOT_ID) {

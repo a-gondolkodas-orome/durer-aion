@@ -112,23 +112,6 @@ function isPastGrace(G: GameStateMixin) {
   return Date.now() - new Date(G.end).getTime() > LATE_MOVE_GRACE_MS;
 }
 
-// This is *very important*, so as not to spam
-export function isMakeMovePayloadReadOnly(payload_type: string) {
-  return payload_type === "getTime";
-}
-
-
-function getTime({ G, playerID }: MoveContext) {
-  if (playerID !== GUESSER_PLAYER) {
-    return INVALID_MOVE;
-  }
-  G.millisecondsRemaining = new Date(G.end).getTime() - new Date().getTime();
-}
-
-/// boardgame.io counts a move against the turn's move limit unless the move
-/// says otherwise, and a clock poll is not a step of the game.
-const clockPoll = { move: getTime, noLimit: true };
-
 /// What the wrapper reports after each step and at the end of a match; hosts
 /// accept a superset of this shape (the offline frontend's SendGameDataParams).
 /// The match's move log is not in here: a move context carries boardgame.io's
@@ -194,7 +177,6 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
       const now = Date.now();
       return {
         ...game.setup(),
-        millisecondsRemaining: durationMs,
         start: new Date(now).toISOString(),
         end: new Date(now + durationMs).toISOString(),
         firstPlayer: null,
@@ -217,7 +199,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
     maxPlayers: 2,
     phases: {
       [PHASE.startNewGame]: {
-        moves: { ...timestampMoves(clearingBotStuck({ chooseNewGameType, setStartingPosition, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck({ chooseNewGameType, setStartingPosition, abandonMatch })), noteBotFailure: botFailureNote },
         next: PHASE.chooseRole,
         // The team picks the difficulty, the bot answers with the position,
         // and the phase ends with that one round of turns. Coming back for
@@ -233,7 +215,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         start: true,
       },
       [PHASE.chooseRole]: {
-        moves: { ...timestampMoves({ chooseRole, newStartingPosition, abandonMatch }), getTime: clockPoll },
+        moves: timestampMoves<T_SpecificGameState & GameStateMixin>({ chooseRole, newStartingPosition, abandonMatch }),
         endIf: ({ G }) => { return G.firstPlayer !== null },
         next: PHASE.play,
         turn: {
@@ -241,7 +223,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
       },
       [PHASE.play]: {
-        moves: { ...timestampMoves(clearingBotStuck({ ...game.moves, giveUp, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck({ ...game.moves, giveUp, abandonMatch })), noteBotFailure: botFailureNote },
         endIf: ({ G }) => { return G.winner !== null },
         next: PHASE.startNewGame,
         turn: {
@@ -259,10 +241,9 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
           }),
           ...game.turn,
           // The end-of-time rule for every strategy game, in this phase only.
-          // boardgame.io runs these hooks after the move. The team's clock poll
-          // is a move too, but the board stops polling at the first reading
-          // past the end, well inside the grace, so a match nobody moves in
-          // after its time stays open: deriveMatchStatus reads it as finished.
+          // boardgame.io runs these hooks after the move. A match nobody moves
+          // in after its time stays open: deriveMatchStatus reads it as
+          // finished.
           onMove: (context) => {
             game.turn?.onMove?.(context);
             if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) context.events.endGame();

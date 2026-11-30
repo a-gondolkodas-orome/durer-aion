@@ -4,7 +4,6 @@ import { boardState, chosenRole, matchStage } from './match-stage';
 
 function state(game: Partial<GameStateMixin> = {}): GameStateMixin {
   return {
-    millisecondsRemaining: 0,
     start: '',
     end: '',
     firstPlayer: null,

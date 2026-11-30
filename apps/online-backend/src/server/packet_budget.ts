@@ -9,11 +9,9 @@ export interface PacketLimit {
 
 /** Packets one socket may send, whoever it is.
  *
- * What a real board sends is far below it: a `sync` when it connects, a
- * `getTime` when the page loads, one `update` per move, which a person makes at
- * most a few times a second for a few seconds, and in the clock's last second
- * a `getTime` once a second (`Countdown.tsx`). The suite plays a whole match of
- * that against it. It has to sit that far above: a board the server
+ * What a real board sends is far below it: a `sync` when it connects and one
+ * `update` per move, which a person makes at most a few times a second for a
+ * few seconds. The suite plays a whole match of that against it. It has to sit that far above: a board the server
  * disconnects stays disconnected until the team reloads the page, since
  * socket.io does not reconnect after a disconnect the server made.
  */

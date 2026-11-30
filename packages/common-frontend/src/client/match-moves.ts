@@ -6,19 +6,14 @@ import type { Difficulty, PlayerIDType } from 'game';
 // offline — and boardgame.io has absorbed that difference by the time a move
 // is called.
 
-/** The clock move every match has, relay and strategy alike. */
-export interface MatchTimeMoves {
-  getTime: () => void;
-}
-
 /** The relay board's moves. */
-export interface RelayMoves extends MatchTimeMoves {
+export interface RelayMoves {
   submitAnswer: (answer: number) => void;
   startGame: () => void;
 }
 
 /** The moves gameWrapper adds to every strategy game, for its wrapper board. */
-export interface StrategyWrapperMoves extends MatchTimeMoves {
+export interface StrategyWrapperMoves {
   chooseNewGameType: (difficulty: Difficulty) => void;
   chooseRole: (firstPlayer: PlayerIDType) => void;
   newStartingPosition: () => void;
@@ -27,9 +22,9 @@ export interface StrategyWrapperMoves extends MatchTimeMoves {
 }
 
 // One key per move, so the compiler holds each list to its interface.
-const RELAY_MOVES = { submitAnswer: true, startGame: true, getTime: true } satisfies Record<keyof RelayMoves, true>;
+const RELAY_MOVES = { submitAnswer: true, startGame: true } satisfies Record<keyof RelayMoves, true>;
 const STRATEGY_WRAPPER_MOVES = {
-  chooseNewGameType: true, chooseRole: true, newStartingPosition: true, giveUp: true, abandonMatch: true, getTime: true,
+  chooseNewGameType: true, chooseRole: true, newStartingPosition: true, giveUp: true, abandonMatch: true,
 } satisfies Record<keyof StrategyWrapperMoves, true>;
 
 // boardgame.io types `moves` as a record of `any` functions, so a renamed move

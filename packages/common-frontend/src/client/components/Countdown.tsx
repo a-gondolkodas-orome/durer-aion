@@ -1,68 +1,45 @@
-import { Dispatch, PropsWithoutRef, SetStateAction, useEffect, useEffectEvent, useState } from "react";
+import { PropsWithoutRef, useEffect, useState } from "react";
 import ReportIcon from '@mui/icons-material/Report';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { IconButton, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { useTeamStateValue } from "../hooks/team-state-store";
 
-// The remaining time a board shows: counted down locally by Countdown, and reset
-// to the server's figure whenever a new one arrives.
-export function useMsRemaining(serverMs: number) {
-    const [msRemaining, setMsRemaining] = useState(serverMs);
-    const [lastServerMs, setLastServerMs] = useState(serverMs);
-    if (lastServerMs !== serverMs) {
-        setLastServerMs(serverMs);
-        setMsRemaining(serverMs);
-    }
-    return [msRemaining, setMsRemaining] as const;
+/// How far the server's clock is ahead of the browser's, as `/team/me`
+/// measured it on this page load. The local apps have none: their match runs
+/// in the browser, by its clock.
+function useClockOffsetMs(): number {
+    return useTeamStateValue()?.clockOffsetMs ?? 0;
 }
 
-export function Countdown(
-  props: PropsWithoutRef<{
-    msRemaining: number | null,
-    setMsRemaining: Dispatch<SetStateAction<number>>,
-    endTime: Date,
-    getServerTimer: () => void,
-    serverRemainingMs: number;
-  }>
-) {
-    const { msRemaining, setMsRemaining, endTime, getServerTimer, serverRemainingMs } = props
-    const { t } = useTranslation();
-    const endMs = new Date(endTime).getTime();
-    // How far our clock is from the server's, measured once per server reading:
-    // re-measuring on every render would fold the time elapsed since the reading
-    // into it.
-    const [clock, setClock] = useState(() => measureClock(endMs, serverRemainingMs));
-    if (clock.serverRemainingMs !== serverRemainingMs) {
-        setClock(measureClock(endMs, serverRemainingMs));
-    }
-    const { offset } = clock;
-    const tick = useEffectEvent(() => {
-        const diff = endMs - new Date().getTime() - (offset > 5000 || offset < -5000 ? offset : 0);
-        // displayed remaining ms is not updated below 100, only the backend sets it below 0 ms
-        if (msRemaining !== null && msRemaining > 1100) {
-            setMsRemaining(Math.max(diff, 100));
-            return;
-        }
-        // if it is set below 0 we can continue the normal operation
-        if (msRemaining !== null && msRemaining < 0) {
-            setMsRemaining(diff);
-            return;
-        }
-        // when displayed ms remaining is between 1100 and 0 sync with server timer
-        getServerTimer();
-    });
-    // A new server reading restarts the timer, so the first tick after it is a
-    // full second later.
+/// What is left of a match that ends at `end`, by the server's clock: the
+/// browser's, corrected by the offset, recomputed once a second. Read off
+/// `G.end` alone, so an organiser's "add minutes" shows at once, and a board
+/// loaded on the bot's or the judge's turn is as right as one loaded on the
+/// team's.
+export function useMsRemaining(end: string): number {
+    const offset = useClockOffsetMs();
+    const [now, setNow] = useState(() => Date.now());
     useEffect(() => {
-        const handle = setInterval(tick, 1000);
+        const handle = setInterval(() => { setNow(Date.now()); }, 1000);
         return () => clearInterval(handle);
-    }, [clock]);
-
-    return (<><span className="fs-3 mb-3"><code className="mb-2">
-        {msRemaining === null ? "??:??:??" : formatCountdown(msRemaining)}
-    </code></span>
-    {(offset > 5000 || offset < -5000) && <Tooltip title={t('general.warning.timeNotMatch')}><ReportIcon color="warning"/></Tooltip>}</>);
+    }, []);
+    return new Date(end).getTime() - (now + offset);
 }
+
+/// The clock itself, with a warning beside it when the browser's clock is far
+/// enough off the server's that a team reading the computer's own time would
+/// be misled.
+export function Countdown(props: PropsWithoutRef<{ msRemaining: number }>) {
+    const { t } = useTranslation();
+    const offset = useClockOffsetMs();
+    return (<><span className="fs-3 mb-3"><code className="mb-2">
+        {formatCountdown(props.msRemaining)}
+    </code></span>
+    {Math.abs(offset) > CLOCK_WARNING_MS && <Tooltip title={t('general.warning.timeNotMatch')}><ReportIcon color="warning"/></Tooltip>}</>);
+}
+
+const CLOCK_WARNING_MS = 5000;
 
 /// The dry run's note that its clock is only the browser's, behind an icon
 /// beside the clock: in full it would take more of the screen than the clock.
@@ -80,14 +57,9 @@ export function OfflineClockNote() {
 /// XX:XX:XX from ten seconds past the end.
 export const ENDED_CLOCK = <code>00:00:00</code>;
 
-function measureClock(endMs: number, serverRemainingMs: number) {
-    return { serverRemainingMs, offset: endMs - new Date().getTime() - serverRemainingMs };
-}
-
 function formatCountdown(msRemaining: number) {
-    // add some seconds: the server is the single point of truth, do not let the frontend
-    // stop the player from submitting! The zero holds through the games' 10 s
-    // grace for late answers, until the time is shown as over.
+    // The zero holds through the games' 10 s grace for late answers, until the
+    // time is shown as over: the server decides whether a move is late.
     if (msRemaining <= 0 && msRemaining > -10000) {
         return "00:00:00";
     }
