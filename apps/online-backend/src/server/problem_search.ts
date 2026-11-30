@@ -24,6 +24,10 @@ export interface ProblemSearchView {
 
 export const PROBLEM_SEARCH_LIMIT = 50;
 
+/** Which problems a search is among: those the database holds, a copy of one
+ *  the code holds included, or those only the code holds. */
+export type SearchedStorage = 'database' | 'code';
+
 const slugOf = (id: string) => id.split('--').slice(1).join('--');
 
 /** Lower case without accents: a slug has none, and `paros` is to find `páros`. */
@@ -41,13 +45,13 @@ function searchedText({ id, body }: { id: string, body: object }): string[] {
 }
 
 /** The problems, the database's and the code's, whose id or text, in any language, holds `q`,
- *  ignoring case and accents, and, with
+ *  ignoring case and accents, with `stored` among those stored so only, and, with
  *  `competition`, which that competition's relay uses: in its relay's order
  *  then, by slug otherwise. Everything as stored, unvalidated, as the problem
  *  editor reads it: the competition's save says what a broken one breaks.
  *  Undefined for a competition no one holds. */
 export async function searchProblems(
-  { q = '', competition }: { q?: string, competition?: string },
+  { q = '', competition, stored: storage }: { q?: string, competition?: string, stored?: SearchedStorage },
   sources: Pick<ContentSources, 'competitions' | 'problems'>,
 ): Promise<ProblemSearchView | undefined> {
   const all = await competitionsAsStored(sources);
@@ -60,8 +64,9 @@ export async function searchProblems(
   const stored = new Set(rows.map(({ id }) => id));
   // The database's copy of an id the code holds too is the one served.
   const candidates: { id: string, body: object, row?: ProblemModel }[] = [
-    ...rows.map(row => ({ id: row.id, body: row.body, row })),
-    ...[...sources.problems.values()].filter(({ id }) => !stored.has(id)).map(problem => ({ id: problem.id, body: problem })),
+    ...storage === 'code' ? [] : rows.map(row => ({ id: row.id, body: row.body, row })),
+    ...storage === 'database' ? [] : [...sources.problems.values()].filter(({ id }) => !stored.has(id))
+      .map(problem => ({ id: problem.id, body: problem })),
   ];
   const found = candidates
     .filter(row => searchedText(row).some(text => folded(text).includes(needle)))

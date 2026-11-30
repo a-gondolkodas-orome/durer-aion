@@ -205,6 +205,10 @@ it("searches the problems by id or slug, case ignored, by slug", async () => {
   // Every problem held in code is offered too, so an empty search finds more than one page.
   expect((await search({})).truncated).toBe(true);
   expect(ids(await search({ q: "korongok" }))).toEqual([IN_CODE]);
+  expect(ids(await search({ q: "korongok", stored: "database" }))).toEqual([]);
+  expect(ids(await search({ q: "korongok", stored: "code" }))).toEqual([IN_CODE]);
+  expect(await search({ stored: "database" })).toEqual(await search({ q: "--csomag-" }));
+  expect((await search({ stored: "code" })).problems.every(({ storedIn }) => storedIn === "code")).toBe(true);
   expect((await search({ q: "csomag-kockak" })).problems[0].uses.map(({ competitionId }) => competitionId))
     .toEqual([RELAY_ONLY, FULL]);
 });
@@ -275,4 +279,7 @@ it("lists a problem the database holds a changed copy of once, as that copy", as
   expect((await search({ q: "korongok" })).problems).toEqual([
     { problem: { ...body, id }, storedIn: "database-overriding-code", uses: expect.any(Array) as unknown },
   ]);
+  // Held in the database, so among the database's problems, not the code's.
+  expect(ids(await search({ q: "korongok", stored: "database" }))).toEqual([IN_CODE]);
+  expect(ids(await search({ q: "korongok", stored: "code" }))).toEqual([]);
 });

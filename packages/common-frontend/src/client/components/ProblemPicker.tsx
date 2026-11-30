@@ -18,11 +18,16 @@ import { Loading } from './Loading';
 // code's, found by id or slug or by a competition using them, to add to this
 // relay by id. A problem added so is shared: a fix to it reaches every relay
 // using it. One held in code is marked "kód": it is added read-only, and the
-// relay editor's Másolat makes an editable copy of it.
+// relay editor's Másolat makes an editable copy of it. The search starts among
+// the database's problems, what a relay most often reuses; the competition
+// filter widens it to both, as an in-code competition's problems are in code.
 
 const TITLE_ID = 'problem-picker-title';
 /** The search waits for the typing to pause. */
 const SEARCH_DELAY_MS = 250;
+
+type Storage = 'any' | 'database' | 'code';
+const STORAGE_LABEL: Record<Storage, string> = { any: 'Bármelyik', database: 'Adatbázis', code: 'Kód' };
 
 export function ProblemPicker(props: {
   open: boolean, onClose: () => void, onAdd: (picked: AdminProblemSearchResultDto[]) => void,
@@ -49,6 +54,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
   const [typed, setTyped] = useState('');
   const [q, setQ] = useState('');
   const [competition, setCompetition] = useState('');
+  const [stored, setStored] = useState<Storage>('database');
   const [selected, setSelected] = useState<ReadonlyMap<ProblemId, AdminProblemSearchResultDto>>(new Map());
   const [previewed, setPreviewed] = useState<ProblemId | null>(null);
   useEffect(() => {
@@ -56,8 +62,10 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
     return () => { clearTimeout(timer); };
   }, [typed]);
   const { data: competitions } = useSWR('team/admin/competitions', getCompetitions);
-  const { data, error } = useSWR(['team/admin/problems', q, competition],
-    ([, query, id]) => searchProblems({ q: query, ...(id !== '' && { competition: id }) }), { revalidateOnFocus: false });
+  const { data, error } = useSWR(['team/admin/problems', q, competition, stored],
+    ([, query, id, storage]) => searchProblems({
+      q: query, ...(id !== '' && { competition: id }), ...(storage !== 'any' && { stored: storage }),
+    }), { revalidateOnFocus: false });
 
   const toggle = (result: AdminProblemSearchResultDto, on: boolean) => {
     setSelected((current) => {
@@ -87,13 +95,20 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
         <TextField size="small" label="Keresés azonosító, név vagy szöveg szerint" value={typed} autoFocus
           sx={{ flex: '1 1 260px' }} onChange={(event) => { setTyped(event.target.value); }}/>
         <TextField select size="small" label="Verseny" value={competition} sx={{ flex: '1 1 220px' }}
-          onChange={(event) => { setCompetition(event.target.value); }}>
+          onChange={(event) => {
+            setCompetition(event.target.value);
+            if (event.target.value !== '') setStored('any');
+          }}>
           <MenuItem value="">Bármelyik</MenuItem>
           {(competitions ?? []).map(each => (
             <MenuItem key={each.id} value={each.id}>
               {competitionTitle(each)}{each.id === props.competitionId ? ' (ez a verseny)' : ''}
             </MenuItem>
           ))}
+        </TextField>
+        <TextField select size="small" label="Tárolás" value={stored} sx={{ flex: '0 1 150px' }}
+          onChange={(event) => { setStored(event.target.value as Storage); }}>
+          {(['database', 'code', 'any'] as const).map(each => <MenuItem key={each} value={each}>{STORAGE_LABEL[each]}</MenuItem>)}
         </TextField>
       </Stack>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}

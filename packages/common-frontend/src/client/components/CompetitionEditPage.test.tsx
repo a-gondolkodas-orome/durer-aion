@@ -337,7 +337,9 @@ describe('composing the relay', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
     fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Verseny' }));
     fireEvent.click(await screen.findByRole('option', { name: '21 online D' }));
+    // A competition's problems wherever they are stored.
     await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', competition: OTHER }); });
+    expect(within(dialog).getByRole('combobox', { name: 'Tárolás' })).toHaveTextContent('Bármelyik');
 
     const results = await within(dialog).findByRole('list', { name: 'Találatok' });
     expect(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-paros' })).toBeDisabled();
@@ -365,13 +367,19 @@ describe('composing the relay', () => {
   test('adds a problem held in code, marked "kód", to be opened read-only or copied (#831)', async () => {
     const KORONGOK = 'k5g58wuf6h--minta-korongok';
     const korongok = { id: KORONGOK, answer: 7, content: { hu: { problemText: 'Hány korong van?' } } };
-    vi.spyOn(repo, 'searchProblems').mockResolvedValue({
-      truncated: false, problems: [{ problem: korongok, storedIn: 'code', uses: [] }],
-    });
+    const search = vi.spyOn(repo, 'searchProblems').mockImplementation(({ stored }) => Promise.resolve({
+      truncated: false, problems: stored === 'database' ? [] : [{ problem: korongok, storedIn: 'code', uses: [] }],
+    }));
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
     click('+ Meglévő feladat');
     const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+    // Among the database's problems first, the most common reuse.
+    await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', stored: 'database' }); });
+    expect(await within(dialog).findByText('Nincs ilyen feladat.')).toBeInTheDocument();
+    fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Tárolás' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Kód' }));
+    await waitFor(() => { expect(search).toHaveBeenLastCalledWith({ q: '', stored: 'code' }); });
     const result = await within(dialog).findByRole('listitem', { name: 'minta-korongok' });
     expect(within(result).getByText('kód')).toBeInTheDocument();
     fireEvent.click(within(result).getByRole('checkbox', { name: 'Kiválasztás: minta-korongok' }));

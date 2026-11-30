@@ -355,12 +355,14 @@ export function configureTeamsRouter(
   /**
    * The problems, the database's and the code's, for the relay editor's picker
    * (`ProblemSearchView`): those whose id or text holds `q`, and, given `competition`,
-   * which that competition's relay uses, in its order.
+   * which that competition's relay uses, in its order; given `stored`
+   * (`database` or `code`), only those stored so.
    */
   router.get("/team/admin/problems", adminAuth, async (ctx) => {
     const text = (value: unknown) => typeof value === 'string' && value !== '' ? value : undefined;
     const competition = text(ctx.query.competition);
-    ctx.body = await searchProblems({ q: text(ctx.query.q), competition }, sources)
+    const stored = ctx.query.stored === 'database' || ctx.query.stored === 'code' ? ctx.query.stored : undefined;
+    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, stored }, sources)
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
   });
 
