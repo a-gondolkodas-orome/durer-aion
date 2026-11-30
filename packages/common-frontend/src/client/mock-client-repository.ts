@@ -116,7 +116,7 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
   importTeams(_file: File): Promise<TeamImportResultDto> {
     throw Error("NOT call this");
   }
-  importCompetitions(_bundle: unknown): Promise<BundleImportResultDto> {
+  importCompetitions(_bundle: unknown, _options: { dryRun: boolean }): Promise<BundleImportResultDto> {
     throw Error("NOT call this");
   }
   exportCompetitions(): Promise<object> {

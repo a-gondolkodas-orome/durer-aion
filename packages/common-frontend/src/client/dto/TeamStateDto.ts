@@ -148,14 +148,27 @@ export interface ProblemWriteResultDto {
   uses: ProblemUseDto[];
 }
 
-/// What `POST /team/admin/competitions/import` answers: every competition and
-/// problem of the bundle written, or none, with `errors` saying why, one
-/// Hungarian line each.
+/// What an import does with one id of a bundle: creates it, leaves the
+/// database's copy as it is, or overwrites `before`, the database's copy.
+/// `startedTeams` is how many teams that copy reaches have started a match.
+export interface BundleEntryDto<T> {
+  id: string;
+  status: 'new' | 'same' | 'changed';
+  before?: T;
+  startedTeams: number;
+}
+
+/// What `POST /team/admin/competitions/import` answers, with `?dryRun=1` too:
+/// every competition and problem of the bundle written, or none, with
+/// `errors` saying why, one Hungarian line each, and what the import does
+/// with each id, in id order. The entries are empty for a bundle refused
+/// before the database is read.
 export interface BundleImportResultDto {
   written: boolean;
-  competitions: string[];
-  problems: string[];
   errors: string[];
+  warnings: string[];
+  competitions: BundleEntryDto<CompetitionConfig>[];
+  problems: BundleEntryDto<Problem>[];
 }
 
 /// What `PUT /team/admin/import` answers: the import goes row by row, so some

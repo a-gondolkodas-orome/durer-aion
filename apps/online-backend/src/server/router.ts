@@ -21,7 +21,8 @@ import { TeamModel, appendOtherNote } from './model';
 import { createCompetition, startedTeams, writeCompetition } from './competition_edit';
 import { adminProblemView, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
-import { competitionsStoredIn, exportBundle, importBundle, problemsStoredIn } from './database_sources';
+import { importBundle } from './bundle_import';
+import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database_sources';
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
@@ -286,12 +287,14 @@ export function configureTeamsRouter(
 
   /**
    * Write the competitions and problems of a bundle to the database: the body
-   * is the bundle, as `readBundle` reads it. All of it is written, or, if any
-   * part breaks the rules or has an id already taken, none; the answer is the
-   * report either way, as the team import's is.
+   * is the bundle, as `readBundle` reads it. A new id is created, one stored
+   * as the bundle has it left as it is, one stored differently overwritten.
+   * All of it is written, or, if any part breaks the rules or has an id the
+   * code holds, none; the answer is the report either way (`BundleImportReport`).
+   * `?dryRun=1` writes nothing and answers what would happen.
    */
   router.post("/team/admin/competitions/import", adminAuth, requireJson, koaBody(), async (ctx) => {
-    ctx.body = await importBundle(teams, ctx.request.body, sources);
+    ctx.body = await importBundle(teams, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" });
   });
 
   /**

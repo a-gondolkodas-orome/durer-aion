@@ -11,7 +11,8 @@ import { hostedGames } from "../games";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
 import type { AdminCompetitionView } from "./competition_view";
 import { problemUses } from "./competition_view";
-import { importBundle, openContentSources } from "./database_sources";
+import { importBundle } from "./bundle_import";
+import { openContentSources } from "./database_sources";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
 

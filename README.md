@@ -566,15 +566,19 @@ exported first.
 competition and problem the database holds, as stored: one the rules have
 since come to refuse is in it too, to be mended before it is imported again.
 A relay that reuses a problem held in code refers to it, as every server's
-code holds it too. It is always the whole database, since two bundles that
-share a stored problem could not both be imported, but for a copy identical to
-the code's of an id the code holds too: every server's code holds that one.
+code holds it too. It is always the whole database, but for a copy identical
+to the code's of an id the code holds too: every server's code holds that one.
 
 **Moving one between servers.** Export it, then import it in the other
-server's **Import/export** tab. The import writes all of the bundle or none
-of it, and refuses an id the code holds: a database copy that differs from the
-code's moves only once the code's is changed to match, or its own is deleted. A start window set in the **Versenyek** tab stays behind: the bundle
-carries the config's, so set it again on the other server.
+server's **Import/export** tab. The import is a dry run first, whose review
+says what it creates, what it leaves as it is, as the server already holds it
+the same way, and what it overwrites, with the stored copy beside the
+bundle's and a warning where teams have started; it also takes each
+competition's start window for this server, which the file's usually is not.
+Save writes all of the bundle or none of it. So a changed copy imports over
+the one before it, and a bundle imported twice changes nothing. It refuses an
+id the code holds: a database copy that differs from the code's moves only
+once the code's is changed to match, or its own is deleted.
 
 **From a finished round to a practice set:**
 

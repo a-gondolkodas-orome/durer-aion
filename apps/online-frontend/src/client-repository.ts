@@ -205,8 +205,9 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
       { timeoutMs: IMPORT_TIMEOUT_MS, timedOutKey: 'error.importTimedOut' });
   }
 
-  async importCompetitions(bundle: unknown): Promise<BundleImportResultDto> {
-    return await request(api => api.post<BundleImportResultDto>('/team/admin/competitions/import', bundle));
+  async importCompetitions(bundle: unknown, { dryRun }: { dryRun: boolean }): Promise<BundleImportResultDto> {
+    const url = urlcat('/team/admin/competitions/import', { ...(dryRun && { dryRun: 1 }) });
+    return await request(api => api.post<BundleImportResultDto>(url, bundle));
   }
 
   async exportCompetitions(): Promise<object> {

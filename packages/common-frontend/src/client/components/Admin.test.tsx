@@ -7,7 +7,9 @@ import { SWRConfig } from 'swr';
 import { ThemeProvider } from '@mui/material/styles';
 import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
 import { MockClientRepository } from '../mock-client-repository';
-import { MatchStateDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
+import { BundleImportResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
+import type { CompetitionConfig } from 'schemas';
+import type { ReviewedBundle } from './bundle-review';
 import { Layout } from './Layout';
 import { Admin } from './Admin';
 import { windowTimeNow, windowTimeText } from '../utils/window-time';
@@ -663,42 +665,123 @@ test('the import tab lists the server\'s errors and warnings', async () => {
   expect(saved).toEqual([]);
 });
 
-/** Picks a bundle file on the import tab and starts the competition import. */
+/** Picks a bundle file on the import tab and starts the competition import's dry run. */
 const importBundleFile = async (text: string) => {
   fireEvent.click(await screen.findByRole('tab', { name: 'Import/export' }));
   fireEvent.change(screen.getByTestId('importCompetitionsFile'),
     { target: { files: [new File([text], 'csomag.json')] } });
-  fireEvent.click(screen.getByRole('button', { name: 'Versenyek importálása' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
 };
 
-test('the competition import sends the bundle, and lists the competitions anew once it is in', async () => {
+const FULL = 'aqvco71pta--csomag-teljes';
+const PROBLEM = 'roow9oo75t--csomag-paros';
+const bundle: ReviewedBundle & { competitions: Record<string, Omit<CompetitionConfig, 'id'>> } = {
+  format: 'durer-competitions', version: 1,
+  competitions: {
+    [FULL]: {
+      languages: ['hu'], relay: { durationMinutes: 30, problems: [{ problemId: PROBLEM, points: 3 }] },
+      metadata: { kind: 'other', label: { hu: 'Csomag: teljes forduló' } },
+      startWindow: { opensAt: '2026-11-20T15:00+01:00' },
+    },
+  },
+  problems: { [PROBLEM]: { answer: 50, content: { hu: { problemText: 'Hány páros szám van 1 és 100 között?' } } } },
+};
+const withoutWindow = { ...bundle.competitions[FULL] };
+delete withoutWindow.startWindow;
+const dryRun: BundleImportResultDto = {
+  written: false, errors: [], warnings: [],
+  competitions: [{ id: FULL, status: 'changed' as const, startedTeams: 1,
+    before: { ...withoutWindow, id: FULL, advancingPoints: 10 } }],
+  problems: [{ id: PROBLEM, status: 'changed' as const, startedTeams: 1,
+    before: { id: PROBLEM, answer: 51, content: { hu: { problemText: 'Hány páros szám van 1 és 100 között?' } } } }],
+};
+
+test('the competition import reviews a dry run, shows what it overwrites, and writes it on Save', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   const getCompetitions = vi.spyOn(repo, 'getCompetitions');
-  const importCompetitions = vi.spyOn(repo, 'importCompetitions').mockResolvedValue({
-    written: true, competitions: ['aqvco71pta--csomag-teljes'], problems: ['roow9oo75t--csomag-paros'], errors: [],
-  });
+  const importCompetitions = vi.spyOn(repo, 'importCompetitions')
+    .mockResolvedValueOnce({ ...dryRun, warnings: ['1 csapat már elindított meccset'] })
+    .mockResolvedValueOnce({ ...dryRun, written: true });
   renderAdmin();
 
-  await importBundleFile('{"format":"durer-competitions"}');
+  await importBundleFile(JSON.stringify(bundle));
 
-  expect(await screen.findByText('1 verseny és 1 feladat került be.')).toBeInTheDocument();
-  expect(importCompetitions).toHaveBeenCalledWith({ format: 'durer-competitions' });
+  const dialog = await screen.findByRole('dialog', { name: 'Versenycsomag ellenőrzése: csomag.json' });
+  expect(importCompetitions).toHaveBeenLastCalledWith(bundle, { dryRun: true });
+  expect(within(dialog).getByText('0 új, 1 felülírt, 0 változatlan verseny; 0 új, 1 felülírt, 0 változatlan feladat.'))
+    .toBeInTheDocument();
+  expect(within(dialog).getByText('1 csapat már elindított meccset')).toBeInTheDocument();
+  const competition = within(dialog).getByRole('region', { name: 'Csomag: teljes forduló' });
+  expect(competition).toHaveTextContent('felülírja a szerveren lévőt, 1 csapat már elindított meccset');
+  expect(competition).toHaveTextContent('nem írja ki · eddig: 10 ponttól');
+  const problem = within(dialog).getByRole('region', { name: 'csomag-paros' });
+  expect(problem).toHaveTextContent('eddig: 51');
+  expect(problem).toHaveTextContent('most: 50');
+  expect(problem).not.toHaveTextContent('Szöveg');
+
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mentés' }));
+
+  expect(await screen.findByText('Mentve: 0 új, 1 felülírt, 0 változatlan verseny; 0 új, 1 felülírt, 0 változatlan feladat.'))
+    .toBeInTheDocument();
+  expect(importCompetitions).toHaveBeenLastCalledWith(bundle, { dryRun: false });
+  await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
   await waitFor(() => { expect(getCompetitions).toHaveBeenCalledTimes(2); });
 });
 
-test('the competition import lists why nothing went in', async () => {
+test('the competition import\'s review takes a start window for this server, checked again before Save', async () => {
+  vi.spyOn(repo, 'getAll').mockResolvedValue([]);
+  const importCompetitions = vi.spyOn(repo, 'importCompetitions').mockResolvedValue(dryRun);
+  renderAdmin();
+
+  await importBundleFile(JSON.stringify(bundle));
+  const dialog = await screen.findByRole('dialog');
+  const opens = within(dialog).getByRole('textbox', { name: 'Indítás ettől' });
+  expect(opens).toHaveValue('2026-11-20T15:00+01:00');
+
+  // The stored copy has none.
+  fireEvent.click(within(dialog).getByRole('button', { name: 'A szerveren lévő ablak' }));
+  expect(opens).toHaveValue('');
+  expect(within(dialog).getByRole('button', { name: 'Mentés' })).toBeDisabled();
+  expect(within(dialog).getByText('Az indítási ablak változott: ellenőrizd újra.')).toBeInTheDocument();
+
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Újraellenőrzés' }));
+
+  await waitFor(() => { expect(within(dialog).getByRole('button', { name: 'Mentés' })).toBeEnabled(); });
+  expect(importCompetitions).toHaveBeenLastCalledWith(
+    { ...bundle, competitions: { [FULL]: withoutWindow } }, { dryRun: true });
+});
+
+test('the competition import\'s review blocks Save while the dry run has errors', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   vi.spyOn(repo, 'importCompetitions').mockResolvedValue({
-    written: false, competitions: [], problems: [],
-    errors: ['feladat roow9oo75t--csomag-paros: ez az azonosító az adatbázisban már egy feladaté'],
+    ...dryRun, errors: [`feladat ${PROBLEM}: nem maradna szövege a verseny nyelvén (angol): mas`],
+  });
+  renderAdmin();
+
+  await importBundleFile(JSON.stringify(bundle));
+
+  const dialog = await screen.findByRole('dialog');
+  expect(within(dialog).getByText(`feladat ${PROBLEM}: nem maradna szövege a verseny nyelvén (angol): mas`))
+    .toBeInTheDocument();
+  expect(within(dialog).getByRole('button', { name: 'Mentés' })).toBeDisabled();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Mégse' }));
+  await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+});
+
+test('the competition import lists why a bundle it cannot review is refused', async () => {
+  vi.spyOn(repo, 'getAll').mockResolvedValue([]);
+  vi.spyOn(repo, 'importCompetitions').mockResolvedValue({
+    written: false, competitions: [], problems: [], warnings: [],
+    errors: ['feladat k5g58wuf6h--minta-korongok: ez az azonosító a kódban már egy feladaté'],
   });
   renderAdmin();
 
   await importBundleFile('{}');
 
-  expect(await screen.findByText('feladat roow9oo75t--csomag-paros: ez az azonosító az adatbázisban már egy feladaté'))
+  expect(await screen.findByText('feladat k5g58wuf6h--minta-korongok: ez az azonosító a kódban már egy feladaté'))
     .toBeInTheDocument();
   expect(screen.getByText('Semmi sem került be.')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
 test('the competition import says a file is not JSON without sending it', async () => {
