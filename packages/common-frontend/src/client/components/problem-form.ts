@@ -46,15 +46,23 @@ export function problemFromForm(form: ProblemForm, original: Problem): { problem
   return { problem: { id: original.id, answer: Number(answer), content } };
 }
 
+export interface ProblemChange {
+  name: string;
+  before: string;
+  after: string;
+  /// Prose, which the review shows as a word diff: the text and the hints.
+  text: boolean;
+}
+
 /// What the save changes, field by field, hints included; '' for none.
-export function problemChanges(before: Problem, after: Problem): { name: string, before: string, after: string }[] {
-  const changes: { name: string, before: string, after: string }[] = [];
-  if (before.answer !== after.answer) changes.push({ name: 'Válasz', before: String(before.answer), after: String(after.answer) });
+export function problemChanges(before: Problem, after: Problem): ProblemChange[] {
+  const changes: ProblemChange[] = [];
+  if (before.answer !== after.answer) changes.push({ name: 'Válasz', before: String(before.answer), after: String(after.answer), text: false });
   for (const language of LANGUAGES) {
     for (const field of Object.keys(FIELD_NAMES) as (keyof ProblemContent)[]) {
       const was = before.content[language]?.[field] ?? '';
       const is = after.content[language]?.[field] ?? '';
-      if (was !== is) changes.push({ name: `${FIELD_NAMES[field]} (${LANGUAGE_NAMES[language]})`, before: was, after: is });
+      if (was !== is) changes.push({ name: `${FIELD_NAMES[field]} (${LANGUAGE_NAMES[language]})`, before: was, after: is, text: field !== 'imageUrl' });
     }
   }
   return changes;
@@ -68,3 +76,59 @@ export const FIELD_NAMES: Record<keyof ProblemContent, string> = {
   help1: 'Első segítség',
   help2: 'Második segítség',
 };
+
+/// The problems before and after `problemId` in a relay, in play order, and
+/// where it stands: what the editor steps through. A relay holds a problem
+/// at most once (`validateCompetition`).
+export function relayNeighbours(problemIds: readonly string[], problemId: string):
+  { previous?: string, next?: string, position: number, count: number } | undefined {
+  const index = problemIds.indexOf(problemId);
+  if (index === -1) return undefined;
+  return {
+    ...(index > 0 && { previous: problemIds[index - 1] }),
+    ...(index + 1 < problemIds.length && { next: problemIds[index + 1] }),
+    position: index + 1,
+    count: problemIds.length,
+  };
+}
+
+// A draft is kept in the tab's sessionStorage only when the editor steps to
+// another problem, and taken back, once, when that problem's editor next opens.
+// It is kept with the form it was typed over, and dropped if the stored
+// problem has changed since, so that it never silently undoes someone's save.
+
+const draftKey = (problemId: string) => `problem-draft:${problemId}`;
+
+interface StoredDraft { base: ProblemForm, form: ProblemForm }
+
+/// Whether the draft was kept: with storage blocked or full it was not, and
+/// leaving the page should warn as any other way out does.
+export function keepDraft(problemId: string, base: ProblemForm, form: ProblemForm): boolean {
+  try {
+    sessionStorage.setItem(draftKey(problemId), JSON.stringify({ base, form } satisfies StoredDraft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/// The draft kept for the problem whose form is now `base`, if any. Reading
+/// leaves it in place, so that a render may call it twice; `dropDraft` removes it.
+export function readDraft(problemId: string, base: ProblemForm): ProblemForm | undefined {
+  try {
+    const stored = sessionStorage.getItem(draftKey(problemId));
+    if (stored === null) return undefined;
+    const draft = JSON.parse(stored) as StoredDraft;
+    return JSON.stringify(draft.base) === JSON.stringify(base) ? draft.form : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function dropDraft(problemId: string): void {
+  try {
+    sessionStorage.removeItem(draftKey(problemId));
+  } catch {
+    // Nothing was kept, then.
+  }
+}

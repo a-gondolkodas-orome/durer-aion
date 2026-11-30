@@ -1,25 +1,30 @@
 import { Box, Button, Link, TextField, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useCompetition, useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
-import { SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
+import { SAVED_PARAM, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
 import { DeleteButton } from './DeleteButton';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
+import { type DiffPart, wordDiff } from '../utils/word-diff';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
-import { type ContentForm, type ProblemForm, problemChanges, problemForm, problemFromForm } from './problem-form';
+import {
+  type ContentForm, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
+  relayNeighbours,
+} from './problem-form';
 
 // A problem's edit page: each language's LaTeX beside what a team sees, then
 // the server's review, then Save. Opened from a competition's page, it goes
 // back there and previews the problem at its place in that relay; otherwise
-// at its first use. A problem held in code is shown read-only; one held in
-// the database can be deleted here.
+// at its first use, and steps to the relay's previous and next problem,
+// keeping an unsaved draft (problem-form.ts says how). A problem held in code
+// is shown read-only; one held in the database can be deleted here.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
@@ -49,7 +54,8 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const deleteProblem = useDeleteProblem();
   const { enqueueSnackbar } = useSnackbar();
   const [initial] = useState(() => problemForm(data.problem));
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(() => readDraft(data.problem.id, initial) ?? initial);
+  useEffect(() => { dropDraft(data.problem.id); }, [data.problem.id]);
   // Whether Tovább has been pressed: from then on an empty answer is an error
   // too, not only one typed wrong.
   const [attempted, setAttempted] = useState(false);
@@ -114,26 +120,59 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
-    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+    <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
       <Stack>
         <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
       </Stack>
-      {/* Not over an unsaved change, which leaving the page would warn about */}
-      {data.storedIn !== 'code' && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
-        warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
-          data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
-        remove={() => deleteProblem(data.problem.id)} after={back}/>}
+      <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
+        {competitionId !== undefined && <RelaySteps competitionId={competitionId} problemId={data.problem.id}
+          onStep={() => {
+            // Kept, the draft needs no warning; not kept, leaving warns as any other way out does.
+            if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
+          }}/>}
+        {/* Not over an unsaved change, which leaving the page would warn about */}
+        {data.storedIn !== 'code' && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
+          warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
+            data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
+          remove={() => deleteProblem(data.problem.id)} after={back}/>}
+      </Stack>
     </Stack>
     <Steps names={STEPS} step={review === null ? 1 : 2}/>
     {review === null
       ? <ProblemStep form={form} setForm={setForm} answerError={answerError} data={data} busy={busy} dirty={dirty}
-        back={back} opener={opener} broken={broken}
+        back={back} stepping={competitionId !== undefined} opener={opener} broken={broken}
         onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}
         onNext={() => { void toReview(); }}/>
       : <ReviewStep before={data.problem} after={review.problem} result={review.result} brokenImages={brokenImages}
         busy={busy} onBack={() => { setReview(null); }} onSave={() => { void save(); }}/>}
   </>;
+}
+
+/// "Előző / Következő feladat" through the relay of the competition the
+/// editor was opened from. Nothing shows until the relay has loaded, nor when
+/// the problem has left it since.
+function RelaySteps(props: { competitionId: string, problemId: string, onStep: () => void }) {
+  const getCompetition = useCompetition();
+  const { data } = useSWR(['team/admin/competitions', props.competitionId],
+    ([, id]) => getCompetition(id), { revalidateOnFocus: false });
+  const steps = data?.competition.relay === undefined ? undefined
+    : relayNeighbours(data.competition.relay.problems.map(({ problemId }) => problemId), props.problemId);
+  if (steps === undefined) return null;
+  const step = (problemId?: string) => problemId === undefined ? {}
+    : { href: problemEditPath(problemId, props.competitionId), onClick: props.onStep };
+  return (
+    <Stack component="nav" aria-label="Lépés a váltó feladatai között"
+      sx={{ flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+      <Button variant="outlined" size="small" disabled={steps.previous === undefined} {...step(steps.previous)}>
+        ‹ Előző feladat
+      </Button>
+      <Typography sx={{ fontSize: '14px', color: MUTED }}>{steps.position}. / {steps.count}</Typography>
+      <Button variant="outlined" size="small" disabled={steps.next === undefined} {...step(steps.next)}>
+        Következő feladat ›
+      </Button>
+    </Stack>
+  );
 }
 
 function Uses({ uses }: { uses: ProblemUseDto[] }) {
@@ -156,7 +195,7 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
 
 function ProblemStep(props: {
   form: ProblemForm, setForm: (change: (current: ProblemForm) => ProblemForm) => void, answerError?: string,
-  data: AdminProblemDto, busy: boolean, dirty: boolean, back: string, opener?: ProblemUseDto, broken: (url: string) => boolean,
+  data: AdminProblemDto, busy: boolean, dirty: boolean, back: string, stepping: boolean, opener?: ProblemUseDto, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, onNext: () => void,
 }) {
   const { form, data } = props;
@@ -193,7 +232,8 @@ function ProblemStep(props: {
         </Stack>}
       </Stack>
       {!inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        Semmi nem kerül az adatbázisba a mentésig. A félkész változtatás csak ezen az oldalon marad meg.
+        Semmi nem kerül az adatbázisba a mentésig. A félkész változtatás csak ezen az oldalon
+        {props.stepping && ', és az előző vagy következő feladatra lépve'} marad meg.
       </Typography>}
     </Stack>
   );
@@ -210,19 +250,21 @@ function ReviewStep(props: {
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
       <Card title="Változások">
         <Box component="dl" sx={{ margin: 0 }}>
-          {changes.map(({ name, before, after }) => (
-            <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
+          {changes.map(({ name, before, after, text }) => {
+            // A text added or taken away whole is plain: there is nothing to compare it with.
+            const diff = text && before !== '' && after !== '' ? wordDiff(before, after) : undefined;
+            return <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
               '&:last-child': { borderBottom: 0 } }}>
               <Box component="dt" sx={{ color: MUTED, fontSize: '13px' }}>{name}</Box>
               <Box component="dd" sx={{ margin: 0, display: 'grid', gap: '12px',
                 gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
                 <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Eddig: </Box>
-                  {before === '' ? '(nincs)' : before}</Box>
+                  {before === '' ? '(nincs)' : diff === undefined ? before : <DiffSide parts={diff} side="removed"/>}</Box>
                 <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Ezután: </Box>
-                  {after === '' ? '(nincs)' : after}</Box>
+                  {after === '' ? '(nincs)' : diff === undefined ? after : <DiffSide parts={diff} side="added"/>}</Box>
               </Box>
-            </Stack>
-          ))}
+            </Stack>;
+          })}
         </Box>
       </Card>
       <Uses uses={props.result.uses}/>
@@ -238,4 +280,18 @@ function ReviewStep(props: {
       </Stack>
     </Stack>
   );
+}
+
+const DIFF_STYLE = {
+  removed: { component: 'del', color: DANGER, backgroundColor: '#fde7e7' },
+  added: { component: 'ins', color: '#1b5e20', backgroundColor: '#e8f5e9' },
+} as const;
+
+/// One side of a word diff: the words in common, and those only on this side
+/// coloured, red where removed and green where added.
+function DiffSide({ parts, side }: { parts: DiffPart[], side: 'removed' | 'added' }) {
+  const { component, ...colours } = DIFF_STYLE[side];
+  return parts.filter(part => part.kind !== (side === 'removed' ? 'added' : 'removed')).map((part, index) =>
+    part.kind === 'same' ? <span key={index}>{part.text}</span>
+      : <Box key={index} component={component} sx={{ ...colours, textDecoration: 'none', borderRadius: '2px' }}>{part.text}</Box>);
 }

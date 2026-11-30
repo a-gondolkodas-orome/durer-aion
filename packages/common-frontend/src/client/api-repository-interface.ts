@@ -55,9 +55,10 @@ export interface AdminClientRepository {
   createCompetition(change: CompetitionChangeDto, options: { dryRun: boolean }): Promise<CompetitionWriteResultDto>
   /** Every strategy game a competition can name. */
   getStrategyGameIds(): Promise<string[]>
-  /** The database's problems whose id holds `q`, and, given `competition`,
-   *  which its relay uses: what the relay editor's picker offers. */
-  searchProblems(query: { q: string, competition?: string }): Promise<ProblemSearchDto>
+  /** The problems whose id or text holds `q`, given `competition` which its
+   *  relay uses, and given `stored` only those the database or the code
+   *  holds: what the relay editor's picker offers. */
+  searchProblems(query: { q: string, competition?: string, stored?: 'database' | 'code' }): Promise<ProblemSearchDto>
   /** One problem as stored, answer included, with its uses and its lock. */
   getProblem(problemId: string): Promise<AdminProblemDto>
   /** Replaces a problem held in the database with `problem`, or, with

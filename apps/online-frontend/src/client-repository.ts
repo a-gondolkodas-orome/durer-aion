@@ -180,8 +180,10 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.get<string[]>('/team/admin/strategy-games'));
   }
 
-  async searchProblems({ q, competition }: { q: string, competition?: string }): Promise<ProblemSearchDto> {
-    const url = urlcat('/team/admin/problems', { q, ...(competition !== undefined && { competition }) });
+  async searchProblems({ q, competition, stored }: { q: string, competition?: string, stored?: 'database' | 'code' }): Promise<ProblemSearchDto> {
+    const url = urlcat('/team/admin/problems', {
+      q, ...(competition !== undefined && { competition }), ...(stored !== undefined && { stored }),
+    });
     return await request(api => api.get<ProblemSearchDto>(url));
   }
 

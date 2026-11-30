@@ -193,24 +193,39 @@ async function search(query: Record<string, string>): Promise<ProblemSearchView>
 }
 
 const ids = (view: ProblemSearchView) => view.problems.map(({ problem }) => problem.id);
+/** The ones the database holds: past problems held in code may match a word too. */
+const stored = (view: ProblemSearchView) => view.problems.filter(({ storedIn }) => storedIn !== "code").map(({ problem }) => problem.id);
 
-it("searches the database's problems by id or slug, case ignored, by slug", async () => {
-  expect(await search({})).toEqual({ truncated: false, problems: [
+it("searches the problems by id or slug, case ignored, by slug", async () => {
+  expect(await search({ q: "--csomag-" })).toEqual({ truncated: false, problems: [
     "7q1wniz55w--csomag-haromszog", SHARED, OWN,
   ].map(id => ({ problem: { ...sample.problems[id], id }, storedIn: "database", uses: expect.any(Array) as unknown })) });
   expect(ids(await search({ q: " CSOMAG-KOCKAK " }))).toEqual([SHARED]);
   expect(ids(await search({ q: OWN.split("--")[0] }))).toEqual([OWN]);
-  // Held in code, so not the picker's to offer.
-  expect(ids(await search({ q: "korongok" }))).toEqual([]);
-  expect((await search({ q: "kockak" })).problems[0].uses.map(({ competitionId }) => competitionId))
+  // Every problem held in code is offered too, so an empty search finds more than one page.
+  expect((await search({})).truncated).toBe(true);
+  expect(ids(await search({ q: "korongok" }))).toEqual([IN_CODE]);
+  expect(ids(await search({ q: "korongok", stored: "database" }))).toEqual([]);
+  expect(ids(await search({ q: "korongok", stored: "code" }))).toEqual([IN_CODE]);
+  expect(await search({ stored: "database" })).toEqual(await search({ q: "--csomag-" }));
+  expect((await search({ stored: "code" })).problems.every(({ storedIn }) => storedIn === "code")).toBe(true);
+  expect((await search({ q: "csomag-kockak" })).problems[0].uses.map(({ competitionId }) => competitionId))
     .toEqual([RELAY_ONLY, FULL]);
+});
+
+it("searches a problem's text in every language, accents ignored", async () => {
+  expect(stored(await search({ q: "szögeinek" }))).toEqual(["7q1wniz55w--csomag-haromszog"]);
+  expect(stored(await search({ q: "SZOGEINEK" }))).toEqual(["7q1wniz55w--csomag-haromszog"]);
+  expect(stored(await search({ q: "small cubes" }))).toEqual([SHARED]);
+  expect(stored(await search({ q: "Hány", competition: RELAY_ONLY }))).toEqual([SHARED, "7q1wniz55w--csomag-haromszog"]);
+  expect(stored(await search({ competition: FULL, q: "beleértve" }))).toEqual([OWN]);
 });
 
 it("filters by a competition's relay, in its order, and refuses a competition no one holds", async () => {
   expect(ids(await search({ competition: FULL }))).toEqual([OWN, SHARED]);
   expect(ids(await search({ competition: FULL, q: "paros" }))).toEqual([OWN]);
-  // Its in-code problem left out.
-  expect(ids(await search({ competition: RELAY_ONLY }))).toEqual([SHARED, "7q1wniz55w--csomag-haromszog"]);
+  expect(ids(await search({ competition: RELAY_ONLY })))
+    .toEqual([SHARED, "7q1wniz55w--csomag-haromszog", IN_CODE]);
   const response = await fetch(`http://127.0.0.1:${port}/team/admin/problems?competition=zzzzzzzzzz--nincs`, { headers: admin });
   expect(response.status).toBe(404);
   expect((await fetch(`http://127.0.0.1:${port}/team/admin/problems`)).status).toBe(401);
@@ -236,4 +251,35 @@ it("builds one relay from another's problems, and a fix to a shared one reaches 
     expect(competition?.relay?.problems.map(({ problemId }) => problemId)).toContain(OWN);
   }
   expect((await sources.problemSource.getProblems([OWN])).get(OWN)).toEqual(fixed);
+});
+
+it("offers a problem held in code as such, and adds it to a database relay by id (#831)", async () => {
+  const [found] = (await search({ q: "korongok" })).problems;
+  expect(found).toMatchObject({ problem: registry.problems.get(IN_CODE), storedIn: "code" });
+  expect(found.uses.map(({ competitionId }) => competitionId)).toContain(RELAY_ONLY);
+
+  const before = sample.competitions[FULL];
+  if (before.relay === undefined) throw new Error("The full competition has a relay");
+  const relay = { ...before.relay, problems: [...before.relay.problems, { problemId: IN_CODE, points: 5 }] };
+  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, {
+    method: "PUT", headers: admin, body: JSON.stringify({ competition: { ...before, id: FULL, relay }, problems: [] }),
+  });
+  expect(await response.json()).toMatchObject({ written: true, errors: [] });
+  const competition = await sources.competitionSource.getCompetition(FULL);
+  expect(competition?.relay?.problems.map(({ problemId }) => problemId)).toContain(IN_CODE);
+  // Added by id only: the database holds no copy of it.
+  expect(await ProblemModel.findByPk(IN_CODE)).toBeNull();
+});
+
+it("lists a problem the database holds a changed copy of once, as that copy", async () => {
+  const inCode = registry.problems.get(IN_CODE);
+  if (inCode === undefined) throw new Error(`No ${IN_CODE} in the registry`);
+  const { id, ...body } = withText(inCode, "Elírás nélkül?");
+  await ProblemModel.create({ id, body, createdBy: null });
+  expect((await search({ q: "korongok" })).problems).toEqual([
+    { problem: { ...body, id }, storedIn: "database-overriding-code", uses: expect.any(Array) as unknown },
+  ]);
+  // Held in the database, so among the database's problems, not the code's.
+  expect(ids(await search({ q: "korongok", stored: "database" }))).toEqual([IN_CODE]);
+  expect(ids(await search({ q: "korongok", stored: "code" }))).toEqual([]);
 });

@@ -1,5 +1,5 @@
 import type { Problem } from 'schemas';
-import { problemChanges, problemForm, problemFromForm } from './problem-form';
+import { problemChanges, problemForm, problemFromForm, relayNeighbours } from './problem-form';
 
 const problem: Problem = {
   id: '10iqp4vy6b--csomag-kockak', answer: 27,
@@ -29,10 +29,17 @@ test('refuses an answer that is no whole number', () => {
 test('lists the changes field by field, a language added or taken away included', () => {
   const after: Problem = { ...problem, answer: 28, content: { en: { problemText: 'How many?' } } };
   expect(problemChanges(problem, after)).toEqual([
-    { name: 'Válasz', before: '27', after: '28' },
-    { name: 'Szöveg (LaTeX) (magyar)', before: 'Hány?', after: '' },
-    { name: 'Kép címe (magyar)', before: 'https://durerinfo.hu/kocka.png', after: '' },
-    { name: 'Második segítség (magyar)', before: 'Rétegenként.', after: '' },
-    { name: 'Szöveg (LaTeX) (angol)', before: '', after: 'How many?' },
+    { name: 'Válasz', before: '27', after: '28', text: false },
+    { name: 'Szöveg (LaTeX) (magyar)', before: 'Hány?', after: '', text: true },
+    { name: 'Kép címe (magyar)', before: 'https://durerinfo.hu/kocka.png', after: '', text: false },
+    { name: 'Második segítség (magyar)', before: 'Rétegenként.', after: '', text: true },
+    { name: 'Szöveg (LaTeX) (angol)', before: '', after: 'How many?', text: true },
   ]);
+});
+
+test('finds a problem\'s neighbours in its relay, none past either end', () => {
+  expect(relayNeighbours(['a', 'b', 'c'], 'b')).toEqual({ previous: 'a', next: 'c', position: 2, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'a')).toEqual({ next: 'b', position: 1, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'c')).toEqual({ previous: 'b', position: 3, count: 3 });
+  expect(relayNeighbours(['a', 'b', 'c'], 'd')).toBeUndefined();
 });

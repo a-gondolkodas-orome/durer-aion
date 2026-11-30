@@ -104,7 +104,7 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
   getStrategyGameIds(): Promise<string[]> {
     return Promise.resolve([]);
   }
-  searchProblems(_query: { q: string, competition?: string }): Promise<ProblemSearchDto> {
+  searchProblems(_query: { q: string, competition?: string, stored?: 'database' | 'code' }): Promise<ProblemSearchDto> {
     return Promise.resolve({ problems: [], truncated: false });
   }
   getProblem(_problemId: string): Promise<AdminProblemDto> {
