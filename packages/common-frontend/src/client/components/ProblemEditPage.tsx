@@ -1,23 +1,28 @@
 import { Box, Button, Link, TextField, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useCompetition, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
-import { SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
+import { SAVED_PARAM, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
-import { type ContentForm, type ProblemForm, problemChanges, problemForm, problemFromForm } from './problem-form';
+import {
+  type ContentForm, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
+  relayNeighbours,
+} from './problem-form';
 
 // A problem's edit page: each language's LaTeX beside what a team sees, then
 // the server's review, then Save. Opened from a competition's page, it goes
 // back there and previews the problem at its place in that relay; otherwise
-// at its first use. A problem held in code is shown read-only.
+// at its first use, and steps to the relay's previous and next problem,
+// keeping an unsaved draft (problem-form.ts says how). A problem held in code
+// is shown read-only.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
@@ -46,7 +51,8 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const saveProblem = useSaveProblem();
   const { enqueueSnackbar } = useSnackbar();
   const [initial] = useState(() => problemForm(data.problem));
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(() => readDraft(data.problem.id, initial) ?? initial);
+  useEffect(() => { dropDraft(data.problem.id); }, [data.problem.id]);
   // Whether Tovább has been pressed: from then on an empty answer is an error
   // too, not only one typed wrong.
   const [attempted, setAttempted] = useState(false);
@@ -111,19 +117,52 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
-    <Stack>
-      <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
-      <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
+    <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Stack>
+        <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
+        <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
+      </Stack>
+      {competitionId !== undefined && <RelaySteps competitionId={competitionId} problemId={data.problem.id}
+        onStep={() => {
+          // Kept, the draft needs no warning; not kept, leaving warns as any other way out does.
+          if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
+        }}/>}
     </Stack>
     <Steps names={STEPS} step={review === null ? 1 : 2}/>
     {review === null
       ? <ProblemStep form={form} setForm={setForm} answerError={answerError} data={data} busy={busy} dirty={dirty}
-        back={back} opener={opener} broken={broken}
+        back={back} stepping={competitionId !== undefined} opener={opener} broken={broken}
         onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}
         onNext={() => { void toReview(); }}/>
       : <ReviewStep before={data.problem} after={review.problem} result={review.result} brokenImages={brokenImages}
         busy={busy} onBack={() => { setReview(null); }} onSave={() => { void save(); }}/>}
   </>;
+}
+
+/// "Előző / Következő feladat" through the relay of the competition the
+/// editor was opened from. Nothing shows until the relay has loaded, nor when
+/// the problem has left it since.
+function RelaySteps(props: { competitionId: string, problemId: string, onStep: () => void }) {
+  const getCompetition = useCompetition();
+  const { data } = useSWR(['team/admin/competitions', props.competitionId],
+    ([, id]) => getCompetition(id), { revalidateOnFocus: false });
+  const steps = data?.competition.relay === undefined ? undefined
+    : relayNeighbours(data.competition.relay.problems.map(({ problemId }) => problemId), props.problemId);
+  if (steps === undefined) return null;
+  const step = (problemId?: string) => problemId === undefined ? {}
+    : { href: problemEditPath(problemId, props.competitionId), onClick: props.onStep };
+  return (
+    <Stack component="nav" aria-label="Lépés a váltó feladatai között"
+      sx={{ flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+      <Button variant="outlined" size="small" disabled={steps.previous === undefined} {...step(steps.previous)}>
+        ‹ Előző feladat
+      </Button>
+      <Typography sx={{ fontSize: '14px', color: MUTED }}>{steps.position}. / {steps.count}</Typography>
+      <Button variant="outlined" size="small" disabled={steps.next === undefined} {...step(steps.next)}>
+        Következő feladat ›
+      </Button>
+    </Stack>
+  );
 }
 
 function Uses({ uses }: { uses: ProblemUseDto[] }) {
@@ -146,7 +185,7 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
 
 function ProblemStep(props: {
   form: ProblemForm, setForm: (change: (current: ProblemForm) => ProblemForm) => void, answerError?: string,
-  data: AdminProblemDto, busy: boolean, dirty: boolean, back: string, opener?: ProblemUseDto, broken: (url: string) => boolean,
+  data: AdminProblemDto, busy: boolean, dirty: boolean, back: string, stepping: boolean, opener?: ProblemUseDto, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, onNext: () => void,
 }) {
   const { form, data } = props;
@@ -183,7 +222,8 @@ function ProblemStep(props: {
         </Stack>}
       </Stack>
       {!inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        Semmi nem kerül az adatbázisba a mentésig. A félkész változtatás csak ezen az oldalon marad meg.
+        Semmi nem kerül az adatbázisba a mentésig. A félkész változtatás csak ezen az oldalon
+        {props.stepping && ', és az előző vagy következő feladatra lépve'} marad meg.
       </Typography>}
     </Stack>
   );
