@@ -22,6 +22,7 @@ const strategyG = (fields: object = {}) => ({
   points: 0,
   difficulty: "live",
   winner: null,
+  numberOfTries: 3,
   liveResults: ["lost", "won"],
   ...fields,
 });
@@ -75,8 +76,37 @@ describe("deriveMatchStatus", () => {
   });
 
   it("carries a strategy match's results as the game recorded them", () => {
-    expect(deriveMatchStatus("STRATEGY", "m1", { G: strategyG(), ctx: ctx() }, at(1000)))
+    const betweenGames = strategyG({ numberOfTries: 2 });
+    expect(deriveMatchStatus("STRATEGY", "m1", { G: betweenGames, ctx: ctx({ phase: "startNewGame" }) }, at(1000)))
       .toMatchObject({ state: "FINISHED", score: 0, strategyResults: ["lost", "won"] });
+  });
+
+  // #741: the game records it only for a move past the grace, which a team
+  // whose board shows the time up, or that closed the tab, does not make.
+  it.each(["play", "chooseRole", "startNewGame"])(
+    "counts a live game the time ran out in, in the %s phase, as unfinished",
+    (phase) => {
+      expect(deriveMatchStatus("STRATEGY", "m1", { G: strategyG(), ctx: ctx({ phase }) }, at(1000)))
+        .toMatchObject({ state: "FINISHED", strategyResults: ["lost", "won", "unfinished"] });
+    },
+  );
+
+  it("adds nothing to a match a move ended, which recorded its games itself", () => {
+    const pastGrace = strategyG({ liveResults: ["lost", "won", "unfinished"] });
+    expect(deriveMatchStatus("STRATEGY", "m1", { G: pastGrace, ctx: ctx({ gameover: true }) }, at(30 * 1000)))
+      .toMatchObject({ strategyResults: ["lost", "won", "unfinished"] });
+  });
+
+  it("gives no results for a match played before the game recorded them", () => {
+    const before611 = strategyG({ liveResults: undefined });
+    expect(deriveMatchStatus("STRATEGY", "m1", { G: before611, ctx: ctx() }, at(1000)))
+      .toMatchObject({ state: "FINISHED", strategyResults: undefined });
+  });
+
+  it("does not count a practice game the time ran out in", () => {
+    const practice = strategyG({ difficulty: "test", numberOfTries: 2 });
+    expect(deriveMatchStatus("STRATEGY", "m1", { G: practice, ctx: ctx() }, at(1000)))
+      .toMatchObject({ strategyResults: ["lost", "won"] });
   });
 });
 

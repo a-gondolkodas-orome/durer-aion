@@ -365,6 +365,22 @@ test('the team dialog says which live strategy game is still being played', asyn
   expect(await screen.findByText('A 4. játszma most tart, a táblázatba a végén kerül be.')).toBeInTheDocument();
 });
 
+// The state has no entry for the game the time ran out in unless a move ended
+// the match; the finished status does.
+test('the team dialog shows a finished strategy match\'s games as its status has them', async () => {
+  vi.spyOn(repo, 'getMatchState').mockResolvedValue({
+    ...gameState(0, LATER),
+    G: { points: 0, end: LATER, numberOfTries: 2, liveResults: ['lost'] } as MatchStateDto['G'],
+  });
+  vi.spyOn(repo, 'getAll').mockResolvedValue([{
+    ...alpha,
+    strategyMatch: { state: 'FINISHED', matchID: 'strategy-match', startAt: new Date(EARLIER), endAt: new Date(LATER), score: 0, strategyResults: ['lost', 'unfinished'] },
+  }]);
+  renderAdmin(alpha.teamId);
+
+  expect(await screen.findByRole('img', { name: 'strategy.endTable.unfinished' })).toBeInTheDocument();
+});
+
 test('a team\'s own tab is titled with its name and links back to the list', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin(alpha.teamId);
