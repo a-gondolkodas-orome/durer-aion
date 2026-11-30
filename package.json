@@ -72,6 +72,9 @@
     },
     "@lingual/i18n-check": {
       "@types/node": "26"
+    },
+    "sequelize": {
+      "uuid": "^11"
     }
   },
   "workspaces": [
