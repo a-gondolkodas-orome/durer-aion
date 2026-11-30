@@ -353,6 +353,46 @@ describe("the socket transport", () => {
     expect(rejections).toEqual([]);
     expect(hookFailures()).toEqual([]);
   });
+
+  // boardgame.io's own listeners leave a storage failure unhandled, which
+  // ends the process with every match on it (#789).
+  it.each([
+    ["update", (socket: Socket) => {
+      socket.emit("update", { type: "MAKE_MOVE", payload: { type: "noop", args: [], playerID: "0", credentials: TEAM_SECRET } }, 0, KNOWN_MATCH, "0");
+    }],
+    ["sync", (socket: Socket) => { socket.emit("sync", KNOWN_MATCH, "0", TEAM_SECRET, 2); }],
+  ])("logs a storage failure inside boardgame.io's %s and keeps answering", async (event, send) => {
+    const rejections = watchForUnhandledRejections();
+    const { db, client, drained } = await serve();
+    createKnownMatch(db);
+    const failed = vi.mocked(console.error);
+    let storageDown = false;
+    let failures = 0;
+    const fetch = db.fetch.bind(db);
+    vi.spyOn(db, "fetch").mockImplementation((matchID, opts) => {
+      // The guard reads only the metadata, so the packet still gets through.
+      if (storageDown && opts.state) {
+        failures++;
+        throw new Error("storage down");
+      }
+      return fetch(matchID, opts);
+    });
+
+    const player = client();
+    await syncBehind(player);
+    storageDown = true;
+    send(player);
+    // The guard's check is asynchronous, so the queue may not exist yet.
+    await vi.waitFor(() => { expect(failures).toBeGreaterThan(0); });
+    await drained(KNOWN_MATCH);
+    storageDown = false;
+
+    expect(rejections).toEqual([]);
+    expect(failed.mock.calls.map(([line]) => String(line))).toContain(
+      `boardgame.io's ${event} listener for match "${KNOWN_MATCH}" failed:`
+    );
+    expect(await syncBehind(client("192.0.2.2"))).toBe(KNOWN_MATCH);
+  });
 });
 
 describe("botFailureMode", () => {
