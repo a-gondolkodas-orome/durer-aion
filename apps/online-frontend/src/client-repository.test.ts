@@ -262,18 +262,14 @@ describe("the admin routes", () => {
     ]);
   });
 
-  test("a competition and a problem are deleted, or the delete dry-run, by a DELETE of their id", async () => {
-    const calls = fakeAxios(() => Promise.resolve({ status: 200, data: { deleted: false, errors: [] } }));
+  test("a competition and a problem are deleted by a DELETE of their id", async () => {
+    const calls = fakeAxios(() => Promise.resolve({ status: 200, data: { deleted: true, errors: [] } }));
 
-    await new RealClientRepository().deleteCompetition("aqvco71pta--csomag-teljes", { dryRun: true });
-    await new RealClientRepository().deleteCompetition("aqvco71pta--csomag-teljes", { dryRun: false });
-    await new RealClientRepository().deleteProblem("10iqp4vy6b--csomag-kockak", { dryRun: true });
-    await new RealClientRepository().deleteProblem("10iqp4vy6b--csomag-kockak", { dryRun: false });
+    await new RealClientRepository().deleteCompetition("aqvco71pta--csomag-teljes");
+    await new RealClientRepository().deleteProblem("10iqp4vy6b--csomag-kockak");
 
     expect(calls).toStrictEqual([
-      { method: "delete", url: "/team/admin/competitions/aqvco71pta--csomag-teljes?dryRun=1" },
       { method: "delete", url: "/team/admin/competitions/aqvco71pta--csomag-teljes" },
-      { method: "delete", url: "/team/admin/problems/10iqp4vy6b--csomag-kockak?dryRun=1" },
       { method: "delete", url: "/team/admin/problems/10iqp4vy6b--csomag-kockak" },
     ]);
   });

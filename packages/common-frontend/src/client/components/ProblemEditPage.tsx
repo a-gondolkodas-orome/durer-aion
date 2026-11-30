@@ -10,7 +10,7 @@ import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
 import { DeleteButton } from './DeleteButton';
-import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning, useSavedNotice } from './EditPageParts';
+import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import { type ContentForm, type ProblemForm, problemChanges, problemForm, problemFromForm } from './problem-form';
@@ -18,16 +18,14 @@ import { type ContentForm, type ProblemForm, problemChanges, problemForm, proble
 // A problem's edit page: each language's LaTeX beside what a team sees, then
 // the server's review, then Save. Opened from a competition's page, it goes
 // back there and previews the problem at its place in that relay; otherwise
-// at its first use. A problem held in code is shown read-only. One held in the
-// database is deleted here while it has no unsaved change.
+// at its first use. A problem held in code is shown read-only; one held in
+// the database can be deleted here.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
 const COMPETITIONS_TAB = '/admin?tab=competitions';
 
 export function ProblemEditPage(props: { competitionId?: string, problemId: string }) {
-  // A revert reloads the page.
-  useSavedNotice();
   const errorMessage = useErrorMessage();
   const getProblem = useProblem();
   const { data, error } = useSWR(['team/admin/problems', props.problemId],
@@ -116,15 +114,16 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
-    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Stack>
         <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
       </Stack>
       {/* Not over an unsaved change, which leaving the page would warn about */}
-      {data.storedIn !== 'code' && review === null && !dirty && <DeleteButton swrKey={['problem', data.problem.id]}
-        noun="feladat" name={slug(data.problem.id)}
-        remove={options => deleteProblem(data.problem.id, options)} after={back}/>}
+      {data.storedIn !== 'code' && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
+        warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
+          data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
+        remove={() => deleteProblem(data.problem.id)} after={back}/>}
     </Stack>
     <Steps names={STEPS} step={review === null ? 1 : 2}/>
     {review === null

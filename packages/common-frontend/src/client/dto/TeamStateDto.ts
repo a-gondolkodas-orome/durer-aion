@@ -148,13 +148,11 @@ export interface ProblemWriteResultDto {
   uses: ProblemUseDto[];
 }
 
-/// What `DELETE /team/admin/competitions/:id` or `…/problems/:id` did, or, in
-/// a dry run, would do: deleted or not, and why not, in Hungarian.
-/// `revertsToCode`: the code holds the id too, and is served again.
+/// What `DELETE /team/admin/competitions/:id` or `…/problems/:id` did:
+/// deleted or not, and why not, in Hungarian.
 export interface DeleteResultDto {
   deleted: boolean;
   errors: string[];
-  revertsToCode: boolean;
 }
 
 /// What an import does with one id of a bundle: creates it, leaves the

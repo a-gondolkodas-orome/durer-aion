@@ -267,12 +267,10 @@ function readCompetitionBody(competitionId: string, value: unknown):
 }
 
 /** What a delete did, or, in a dry run, would do: deleted or not, and why
- *  not, one Hungarian line each. `revertsToCode` says the code holds the id
- *  too, so the delete serves the code's copy again rather than removing it. */
+ *  not, one Hungarian line each. */
 export interface DeleteReport {
   deleted: boolean;
   errors: string[];
-  revertsToCode: boolean;
 }
 
 /** Deletes the database competition `competitionId`, with any window set
@@ -301,9 +299,9 @@ export async function deleteCompetition(
       ...row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
       ...imported === 0 ? [] : [`${where}: ${imported} csapat van importálva ebbe a versenybe, így nem törölhető`],
     ];
-    if (errors.length > 0 || dryRun) return { deleted: false, errors, revertsToCode: inCode };
+    if (errors.length > 0 || dryRun) return { deleted: false, errors };
     await CompetitionModel.destroy({ where: { id: competitionId }, transaction });
     await CompetitionWindowModel.destroy({ where: { competitionId }, transaction });
-    return { deleted: true, errors: [], revertsToCode: inCode };
+    return { deleted: true, errors: [] };
   });
 }

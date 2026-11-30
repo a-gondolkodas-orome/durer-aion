@@ -113,10 +113,10 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
   saveProblem(_problem: Problem, _options: { dryRun: boolean }): Promise<ProblemWriteResultDto> {
     throw Error("NOT call this");
   }
-  deleteCompetition(_competitionId: string, _options: { dryRun: boolean }): Promise<DeleteResultDto> {
+  deleteCompetition(_competitionId: string): Promise<DeleteResultDto> {
     throw Error("NOT call this");
   }
-  deleteProblem(_problemId: string, _options: { dryRun: boolean }): Promise<DeleteResultDto> {
+  deleteProblem(_problemId: string): Promise<DeleteResultDto> {
     throw Error("NOT call this");
   }
   importTeams(_file: File): Promise<TeamImportResultDto> {

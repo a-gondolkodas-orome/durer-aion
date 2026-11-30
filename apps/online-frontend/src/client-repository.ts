@@ -195,13 +195,13 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.put<ProblemWriteResultDto>(url, { problem }));
   }
 
-  async deleteCompetition(competitionId: string, { dryRun }: { dryRun: boolean }): Promise<DeleteResultDto> {
-    const url = urlcat('/team/admin/competitions/:competitionId', { competitionId, ...(dryRun && { dryRun: 1 }) });
+  async deleteCompetition(competitionId: string): Promise<DeleteResultDto> {
+    const url = urlcat('/team/admin/competitions/:competitionId', { competitionId });
     return await request(api => api.delete<DeleteResultDto>(url));
   }
 
-  async deleteProblem(problemId: string, { dryRun }: { dryRun: boolean }): Promise<DeleteResultDto> {
-    const url = urlcat('/team/admin/problems/:problemId', { problemId, ...(dryRun && { dryRun: 1 }) });
+  async deleteProblem(problemId: string): Promise<DeleteResultDto> {
+    const url = urlcat('/team/admin/problems/:problemId', { problemId });
     return await request(api => api.delete<DeleteResultDto>(url));
   }
 

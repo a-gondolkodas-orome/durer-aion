@@ -63,13 +63,10 @@ export interface AdminClientRepository {
   /** Replaces a problem held in the database with `problem`, or, with
    *  `dryRun`, only says what that would do. */
   saveProblem(problem: Problem, options: { dryRun: boolean }): Promise<ProblemWriteResultDto>
-  /** Deletes a database competition no team is imported into, or the
-   *  database's copy of one held in code, or, with `dryRun`, only says what
-   *  that would do. */
-  deleteCompetition(competitionId: string, options: { dryRun: boolean }): Promise<DeleteResultDto>
-  /** Deletes a database problem no relay uses, or the database's copy of one
-   *  held in code, or, with `dryRun`, only says what that would do. */
-  deleteProblem(problemId: string, options: { dryRun: boolean }): Promise<DeleteResultDto>
+  /** Deletes a database competition no team is imported into. */
+  deleteCompetition(competitionId: string): Promise<DeleteResultDto>
+  /** Deletes a database problem no relay uses. */
+  deleteProblem(problemId: string): Promise<DeleteResultDto>
   importTeams(file: File): Promise<TeamImportResultDto>
   /** Writes a bundle's competitions and problems to the database, all or
    *  none, or, with `dryRun`, only says what that would do. The bundle is sent

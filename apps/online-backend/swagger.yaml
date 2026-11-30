@@ -581,9 +581,6 @@ paths:
                     type: array
                     items:
                       type: string
-                  revertsToCode:
-                    type: boolean
-                    description: The code holds the id too, so the delete serves its copy again
         "401":
           description: Not an organiser
         "404":
@@ -815,9 +812,6 @@ paths:
                     type: array
                     items:
                       type: string
-                  revertsToCode:
-                    type: boolean
-                    description: The code holds the id too, so the delete serves its copy again
         "401":
           description: Not an organiser
         "404":

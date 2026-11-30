@@ -72,12 +72,11 @@ function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
   return <>
-    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' }}>
+    <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
-      <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'flex-start' }}>
-        {data.storedIn !== 'code' && <DeleteButton swrKey={['competition', data.id]}
-          noun="verseny" name={competitionTitle(data)}
-          remove={options => deleteCompetition(data.id, options)} after="/admin?tab=competitions"/>}
+      <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
+        {data.storedIn !== 'code' && <DeleteButton title="A verseny törlése" name={competitionTitle(data)}
+          remove={() => deleteCompetition(data.id)} after="/admin?tab=competitions"/>}
         <Button variant="contained" href={competitionEditPath(data.id)}>Szerkesztés</Button>
       </Stack>
     </Stack>

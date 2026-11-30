@@ -248,10 +248,10 @@ export const useSaveProblem = () => {
 
 export const useDeleteCompetition = () => {
   const repo = useAdminRepo();
-  return async (competitionId: string, options: { dryRun: boolean }) => await repo.deleteCompetition(competitionId, options);
+  return async (competitionId: string) => await repo.deleteCompetition(competitionId);
 };
 
 export const useDeleteProblem = () => {
   const repo = useAdminRepo();
-  return async (problemId: string, options: { dryRun: boolean }) => await repo.deleteProblem(problemId, options);
+  return async (problemId: string) => await repo.deleteProblem(problemId);
 };
