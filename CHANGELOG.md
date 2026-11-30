@@ -45,16 +45,6 @@ comes first, not the earliest merged.
   is worth, enlarges a task's image, and says that three wrong tries gives a
   problem up (#759, #756, #867, #757, #774, #747, #743, #749, #771, #761, #727,
   #726)
-- **The admin page**, all in Hungarian, has tabs for teams, stats and
-  competitions, grouped by competition, with a quick search. Teams are imported
-  there, by column header, into the competition each row names, and a
-  re-imported row updates its team; results export per competition, and wrong
-  password attempts are limited (#698, #694, #786, #787, #770, #701, #738, #753,
-  #780, #788, #724)
-- **The practice sites and the dry run**: `/valto/` takes its sets from the
-  problem bank, with a round and year filter; a login expires after a day
-  without use; the footer says usage is tracked, and umami now records device
-  size and the live competition too (#748, #750, #676, #751, #752, #806, #781)
 
 ### For developers
 
@@ -63,14 +53,6 @@ comes first, not the earliest merged.
   is a second source beside it (#730, #740, #745, #754, #843)
 - Reference competitions with their own games, at `/minta-verseny/`, are the
   test bed and the new-game example instead of a released game (#803)
-- A strategy game's client builds to `dist/gated/`, and the build fails if its
-  code lands elsewhere; a game and its bot share one entry, and the relay's
-  judge is `game/relay-judge` (#860, #854, #707, #870)
-- ESLint pins the entry boundaries with import allowlists, catches hard-coded
-  JSX text, and lints against the dependencies' built types; the Pages site is
-  smoke-tested in a browser before it is published (#690, #801, #850, #686)
-- Node 26 LTS everywhere; npm resolves only releases at least a week old and no
-  git dependencies; Sentry is removed (#671, #679, #683)
 
 ## October 2026, as of 2026-10-31
 
