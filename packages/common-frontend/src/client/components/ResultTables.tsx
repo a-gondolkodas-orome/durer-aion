@@ -272,11 +272,11 @@ export function RelayProgressTable(props: { problems: RelayProblemResult[], curr
 /// the square of the live game being played.
 export const LIVE_COLOUR = '#c2410c';
 
-/// One live game as the strategy screens show it: a ✓, ✗ or – square, or a
+/// One live game as the strategy screens show it: a ✓ or ✗ square, or a
 /// dashed one for a game still to play, outlined in the live colour if it is
 /// the one being played. A win is green only once it has `scored`, so no square
-/// turns back from green; a loss is always a muted red, an unfinished game
-/// plain. `label` names it for a screen reader.
+/// turns back from green; a loss is always a muted red. `label` names it for a
+/// screen reader.
 export function LiveGameCell(props: { kind: LiveGameResult | 'next', n: number, label: string, scored?: boolean, current?: boolean }) {
   const { kind, n, label } = props;
   return (
@@ -289,7 +289,7 @@ export function LiveGameCell(props: { kind: LiveGameResult | 'next', n: number, 
         : kind === 'next' ? { border: '2px dashed #8c959f', color: '#8c959f' }
         : { backgroundColor: '#fff', border: '1px solid #d0d7de', color: '#57606a' }),
     }}>
-      {kind === 'won' ? '✓' : kind === 'lost' ? '✗' : kind === 'unfinished' ? '–' : `${n}.`}
+      {kind === 'won' ? '✓' : kind === 'lost' ? '✗' : `${n}.`}
     </Box>
   );
 }
@@ -340,7 +340,6 @@ export function StrategyGamesTable(props: { results: LiveGameResult[], points?: 
   const label: Record<LiveGameResult, string> = {
     won: t('strategy.endTable.won'),
     lost: t('strategy.endTable.lost'),
-    unfinished: t('strategy.endTable.unfinished'),
   };
   const cell = (result: LiveGameResult, i: number) =>
     <Numbered key={i} n={i + 1}><LiveGameCell kind={result} n={i + 1} label={label[result]} scored={i >= runStart && run > 0} /></Numbered>;

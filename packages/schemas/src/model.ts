@@ -50,11 +50,16 @@ export interface RelayProblemResult {
   trySeconds: number[];
 }
 
-/// How one live (not practice) strategy game ended, from the team's side:
-/// `unfinished` is the game the time ran out in: in the game's own state only
-/// when a move ended the match past its time (gameWrapper's play phase), and
-/// in a finished match's status and on its board always (`liveResultsAtEnd`).
-export type LiveGameResult = 'won' | 'lost' | 'unfinished';
+/// How one live (not practice) strategy game ended, from the team's side. A
+/// game the time ran out in has no result: it scores nothing either way, and
+/// whether one was under way at the buzzer is the move log's to say.
+export type LiveGameResult = 'won' | 'lost';
+
+/// Stored states and the dry run's saved results may still hold an
+/// `'unfinished'` entry, which readers drop with this.
+export function isLiveGameResult(value: unknown): value is LiveGameResult {
+  return value === 'won' || value === 'lost';
+}
 
 export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | FinishedMatchStatus;
 

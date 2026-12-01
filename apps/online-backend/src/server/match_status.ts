@@ -1,7 +1,7 @@
 import type { State, StorageAPI } from "boardgame.io";
 import { PostgresStore } from "bgio-postgres";
-import { liveResultsAtEnd, relayProblemResults, type GameStateMixin, type MyGameState } from "game";
-import type { FinishedMatchStatus, GameType, InProgressMatchStatus, MatchStatus } from "schemas";
+import { relayProblemResults, type GameStateMixin, type MyGameState } from "game";
+import { isLiveGameResult, type FinishedMatchStatus, type GameType, type InProgressMatchStatus, type MatchStatus } from "schemas";
 import type { TeamModel } from "./model";
 
 /** The team row's two match columns. Each holds the id of the team's current
@@ -42,10 +42,9 @@ export function deriveMatchStatus(
   if (gameType === "RELAY")
     return { ...finished, relayResults: relayProblemResults(G as MyGameState) };
   // Stored states may predate #611's `liveResults`: those have none, and get
-  // none. A match a move ended is as the game left it: a won streak, the
-  // team's own end, or a move past the grace, which recorded the game itself.
-  const stored = G as Partial<Pick<GameStateMixin, "numberOfTries" | "liveResults">>;
-  return { ...finished, strategyResults: liveResultsAtEnd(stored, ctx.gameover === undefined) };
+  // none. Older ones may hold an `"unfinished"` entry, which has no result.
+  const stored = (G as Partial<Pick<GameStateMixin, "liveResults">>).liveResults as unknown[] | undefined;
+  return { ...finished, strategyResults: stored?.filter(isLiveGameResult) };
 }
 
 type Storage = StorageAPI.Async | StorageAPI.Sync;

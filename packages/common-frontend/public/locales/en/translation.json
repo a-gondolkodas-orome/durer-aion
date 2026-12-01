@@ -210,7 +210,6 @@
       "lost": "Loss",
       "reminder": "Don't forget to do the relay too!",
       "title": "Strategy game results",
-      "unfinished": "Unfinished: the time ran out",
       "won": "Win"
     },
     "ended": {
@@ -295,7 +294,6 @@
       "lost": "Live game {{n}}: lost",
       "next": "Live game {{n}}",
       "total": "→ {{points}}",
-      "unfinished": "Live game {{n}}: unfinished",
       "won": "Live game {{n}}: won"
     },
     "status": {

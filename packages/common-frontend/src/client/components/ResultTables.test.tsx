@@ -116,7 +116,7 @@ test("after the match the strategy points are explained on the team's own run", 
 });
 
 test("a match without two wins in a row says why it scored nothing", () => {
-  render(<StrategyOutcome results={['lost', 'unfinished']} points={0}/>);
+  render(<StrategyOutcome results={['lost', 'lost']} points={0}/>);
 
   expect(screen.getByText('strategy.points.outcomeNone')).toBeInTheDocument();
 });

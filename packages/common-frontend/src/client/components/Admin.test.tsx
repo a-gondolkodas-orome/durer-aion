@@ -365,24 +365,11 @@ test('the team dialog says which live strategy game is still being played', asyn
   expect(await screen.findByText('A 4. játszma most tart, a táblázatba a végén kerül be.')).toBeInTheDocument();
 });
 
-// The state has no entry for the game the time ran out in unless a move ended
-// the match; the finished status does.
-test('the team dialog shows a finished strategy match\'s games as its status has them', async () => {
+test('the team dialog leaves out the unfinished entry an older strategy state holds', async () => {
   vi.spyOn(repo, 'getMatchState').mockResolvedValue({
     ...gameState(0, LATER),
-    G: { points: 0, end: LATER, numberOfTries: 2, liveResults: ['lost'] } as MatchStateDto['G'],
+    G: { points: 0, end: LATER, numberOfTries: 2, liveResults: ['lost', 'unfinished'] } as unknown as MatchStateDto['G'],
   });
-  vi.spyOn(repo, 'getAll').mockResolvedValue([{
-    ...alpha,
-    strategyMatch: { state: 'FINISHED', matchID: 'strategy-match', startAt: new Date(EARLIER), endAt: new Date(LATER), score: 0, strategyResults: ['lost', 'unfinished'] },
-  }]);
-  renderAdmin(alpha.teamId);
-
-  expect(await screen.findByRole('img', { name: 'strategy.endTable.unfinished' })).toBeInTheDocument();
-});
-
-test('the team dialog shows a finished strategy match\'s games from a state that lacks them', async () => {
-  vi.spyOn(repo, 'getMatchState').mockResolvedValue(gameState(0, LATER));
   vi.spyOn(repo, 'getAll').mockResolvedValue([{
     ...alpha,
     strategyMatch: { state: 'FINISHED', matchID: 'strategy-match', startAt: new Date(EARLIER), endAt: new Date(LATER), score: 0, strategyResults: ['lost'] },
@@ -390,6 +377,7 @@ test('the team dialog shows a finished strategy match\'s games from a state that
   renderAdmin(alpha.teamId);
 
   expect(await screen.findByRole('img', { name: 'strategy.endTable.lost' })).toBeInTheDocument();
+  expect(screen.getAllByRole('img', { name: /^strategy\.endTable\./ })).toHaveLength(1);
 });
 
 test('a team\'s own tab is titled with its name and links back to the list', async () => {

@@ -248,7 +248,7 @@ describe("gameWrapper high-level logic", () => {
     expect(client.getState()?.G.points).toStrictEqual(6);
   });
 
-  test("records the live game the time ran out in as unfinished", () => {
+  test("gives the live game the time ran out in no result", () => {
     const client = Client({ game: wrappedGame, numPlayers: 2 });
     client.start();
     startGame(client, "live");
@@ -257,7 +257,7 @@ describe("gameWrapper high-level logic", () => {
 
     client.events.endGame?.();
 
-    expect(client.getState()?.G.liveResults).toStrictEqual(["lost", "unfinished"]);
+    expect(client.getState()?.G.liveResults).toStrictEqual(["lost"]);
   });
 
   test("a live game the team gives up is lost, and the next one can start", () => {

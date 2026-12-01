@@ -206,7 +206,6 @@
       "lost": "Vereség",
       "reminder": "Ne feledkezzetek meg a váltóról sem!",
       "title": "A stratégiás játék eredménye",
-      "unfinished": "Befejezetlen: lejárt közben az idő",
       "won": "Győzelem"
     },
     "ended": {
@@ -291,7 +290,6 @@
       "lost": "{{n}}. éles játszma: vereség",
       "next": "{{n}}. éles játszma",
       "total": "→ {{points}}",
-      "unfinished": "{{n}}. éles játszma: befejezetlen",
       "won": "{{n}}. éles játszma: győzelem"
     },
     "status": {
