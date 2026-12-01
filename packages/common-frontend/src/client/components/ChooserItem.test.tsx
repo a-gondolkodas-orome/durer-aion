@@ -85,8 +85,9 @@ test('explains the strategy game in short lines, the details in sight', () => {
   expect(screen.getByText('chooser.strategy.intro')).toBeInTheDocument();
   expect(screen.getByText(/strategy\.points\.cleanRun/)).toBeInTheDocument();
   expect(screen.getByText('chooser.strategy.practiceHint')).toBeInTheDocument();
-  // No ⓘ: the card's buttons are the fold toggle and the start.
-  expect(screen.getAllByRole('button')).toHaveLength(2);
+  // No ⓘ: the card's buttons are the fold toggle and the start. `hidden`, as
+  // the toggle is for phones and jsdom's window is a fixed 1024px wide.
+  expect(screen.getAllByRole('button', { hidden: true })).toHaveLength(2);
   expect(screen.getByText('chooser.strategy.giveUp')).toBeInTheDocument();
 });
 
@@ -102,7 +103,9 @@ test('explains the relay the same way', () => {
 // the button as well would fold and unfold in one click.
 test('the fold button folds the description once per click', () => {
   render(<ChooserItem type="relay" status={{ state: 'NOT STARTED' }} />);
-  const fold = screen.getByRole('button', { name: 'relay.name' });
+  // By label, not role: the toggle is for phones, jsdom's window is a fixed
+  // 1024px wide, and a hidden element has no accessible name.
+  const fold = screen.getByLabelText('relay.name');
 
   expect(fold).toHaveAttribute('aria-expanded', 'true');
   fireEvent.click(fold);

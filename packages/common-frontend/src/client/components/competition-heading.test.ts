@@ -3,7 +3,7 @@ import type { PublicCompetition } from 'schemas';
 import { competitionHeading } from './competition-heading';
 
 // The key, with what was filled in, so a test sees both.
-const t = ((key: string, options?: object) => options ? `${key} ${JSON.stringify(options)}` : key) as TFunction;
+const t = ((key: string, options?: object) => options ? `${key} ${JSON.stringify(options)}` : key) as unknown as TFunction;
 
 const competition = (metadata: PublicCompetition['metadata']): PublicCompetition =>
   ({ id: 'aaaaaaaaaa--x', languages: ['hu', 'en'], metadata });
