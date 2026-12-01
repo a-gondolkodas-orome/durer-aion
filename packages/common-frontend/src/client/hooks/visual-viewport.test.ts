@@ -42,7 +42,8 @@ function panToInput(viewport: FakeVisualViewport) {
 }
 
 function placement(box: HTMLElement) {
-  const [left, top] = box.style.transform.match(/\d+/g)?.map(Number) ?? [];
+  // A zero second argument may be dropped: `translate(0px, 0px)` reads back as `translate(0px)`.
+  const [left, top = 0] = box.style.transform.match(/\d+/g)?.map(Number) ?? [];
   return { left, top, width: parseFloat(box.style.width), height: parseFloat(box.style.height) };
 }
 

@@ -59,11 +59,12 @@ export function apiRefusal(body: unknown, cause?: unknown): I18nError | null {
   return new I18nError(API_ERROR_KEYS[body.code], { cause, code: body.code });
 }
 
-/** A translation function: react-i18next's `t`, or i18next's own. */
-export type Translate = (key: string, params?: Record<string, unknown>) => string;
+/** A translation function: react-i18next's `t`, or i18next's own. The params
+ *  are not optional: i18next's `t` takes no `undefined` for its options. */
+export type Translate = (key: string, params: Record<string, unknown>) => string;
 
 /** The text to show for a failure: its own message when it carries one,
  *  otherwise the unexpected error's. */
 export function errorMessage(e: unknown, t: Translate): string {
-  return e instanceof I18nError ? t(e.i18nKey, e.params) : t("error.unexpected");
+  return e instanceof I18nError ? t(e.i18nKey, e.params ?? {}) : t("error.unexpected", {});
 }

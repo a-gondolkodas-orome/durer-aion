@@ -18,11 +18,11 @@
     "boardgame.io": "0.50.2",
     "common-frontend": "*",
     "game": "*",
-    "i18next": "26.7.2",
+    "i18next": "27.2.6",
     "notistack": "3.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-i18next": "17.1.13",
+    "react-i18next": "18.0.3",
     "problem-bank": "*",
     "schemas": "*"
   },

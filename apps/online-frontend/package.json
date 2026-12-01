@@ -19,7 +19,7 @@
     "axios": "1.21.1",
     "common-frontend": "*",
     "game": "*",
-    "i18next": "26.7.2",
+    "i18next": "27.2.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "urlcat": "3.2.0"
