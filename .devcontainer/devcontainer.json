@@ -7,7 +7,7 @@
     // warnings on install. Pin it here instead, to the version in .nvmrc —
     // `npm test` fails on a mismatch (check-versions.test.mjs). Listed first
     // so the features below that install global npm packages run against this Node.
-    "ghcr.io/devcontainers/features/node:1": { "version": "26.13.0" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "26.14.0" },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {
       "moby": false
     },

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { StrictMode } from 'react';
+import { StrictMode } from 'react';
 import { act, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Countdown, useMsRemaining } from './Countdown';

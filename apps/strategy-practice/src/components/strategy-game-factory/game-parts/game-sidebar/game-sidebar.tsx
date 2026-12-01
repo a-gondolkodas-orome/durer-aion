@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import { Input } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 import { ModeSelector, DifficultySelector } from '../common/game-controls';
@@ -20,7 +20,7 @@ export interface SidebarMoves {
 
 interface GameSidebarProps {
   roleLabels?: [Label, Label]
-  stepDescription: React.ReactNode
+  stepDescription: ReactNode
   ctx: Ctx
   playerNames: string[]
   moves: SidebarMoves

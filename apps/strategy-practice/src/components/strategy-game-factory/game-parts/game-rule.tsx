@@ -1,8 +1,8 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import { Disclosure, DisclosureButton, DisclosurePanel } from '@headlessui/react';
 import { useTranslation } from 'react-i18next';
 
-export const GameRule = ({ ruleDescription }: { ruleDescription: React.ReactNode }) => {
+export const GameRule = ({ ruleDescription }: { ruleDescription: ReactNode }) => {
   const { t } = useTranslation('factory');
   return <section className="flex justify-center mb-4 mt-1 max-w-[100ch]">
     <Disclosure defaultOpen>

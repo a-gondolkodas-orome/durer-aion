@@ -42,7 +42,7 @@
     "site:build": "node scripts/assemble-site.mjs",
     "site:serve": "node scripts/serve-site.mjs",
     "site:smoke": "node scripts/smoke-site.mjs",
-    "db:up": "docker run -it --rm -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 postgres:17.11",
+    "db:up": "docker run -it --rm -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:5432:5432 postgres:17.12",
     "i18n:check": "i18n-check --format i18next --source hu --locales packages/common-frontend/public/locales apps/strategy-practice/src/locales --exclude \"apps/strategy-practice/src/locales/*/catalog.json\" --unused ./**/src && i18n-check --format i18next --source hu --locales apps/strategy-practice/src/locales --only missingKeys invalidKeys"
   },
   "browserslist": {
@@ -58,7 +58,7 @@
     ]
   },
   "engines": {
-    "node": ">=26.13.0 <27"
+    "node": ">=26.14.0 <27"
   },
   "devEngines": {
     "packageManager": {
@@ -103,7 +103,7 @@
     "tsdown": "0.23.7",
     "turbo": "2.11.13",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.73.0",
+    "typescript-eslint": "8.74.0",
     "vitest": "5.1.1"
   }
 }
