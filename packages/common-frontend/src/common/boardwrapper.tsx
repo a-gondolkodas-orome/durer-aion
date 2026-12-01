@@ -20,7 +20,7 @@ import { useBackToHome, useTeamState } from "../client/hooks/user-hooks";
 import { useClientRepo } from "../client/client-repo-context";
 import { asStrategyWrapperMoves } from "../client/match-moves";
 import type { StrategyWrapperMoves } from "../client/match-moves";
-import { GUESSER_PLAYER, JUDGE_PLAYER, PHASE, STRATEGY_POINTS_BY_LOSSES, strategyPoints } from "game";
+import { GUESSER_PLAYER, JUDGE_PLAYER, PHASE, STRATEGY_POINTS_BY_LOSSES, liveResultsAtEnd, strategyPoints } from "game";
 import type { Difficulty, GamePresentation, GameStateMixin } from "game";
 import type { LiveGameResult, MatchStatus } from "schemas";
 import type { BoardProps } from "boardgame.io/react";
@@ -160,6 +160,9 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     // ctx.gameover is whatever the game passed to events.endGame(); this wrapper
     // only ever asks whether it is `true`.
     const finished = msRemaining < - 5000 || ctx.gameover === true;
+    // The game the time ran out in, which the state has only if a move past the
+    // grace ended the match, as the finished match's status has it.
+    const liveResults = liveResultsAtEnd(G, finished && !ctx.gameover);
     const stage = matchStage(G, ctx, finished);
     const teamToMove = 'teamToMove' in stage && stage.teamToMove;
     // A game is under way once its role is being chosen, and still is while
@@ -342,7 +345,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     return (
       <>
         <EndDialog open={finished && !resultClosed} onClose={() => setResultClosed(true)}>
-          <StrategyEndTable allPoints={G.points} liveResults={G.liveResults} onViewBoard={() => setResultClosed(true)} />
+          <StrategyEndTable allPoints={G.points} liveResults={liveResults} onViewBoard={() => setResultClosed(true)} />
         </EndDialog>
         <Stack sx={{
           padding: { xs: '10px', md: '16px 20px' },
@@ -358,7 +361,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
           }}>
             <Box sx={{ fontSize: '18px', fontWeight: 700 }}>{t('strategy.name')}</Box>
             <Box sx={{ order: { xs: 2, md: 0 }, width: { xs: '100%', md: 'auto' } }}>
-              <Series G={G} ended={finished} playing={difficulty === 'live' && inGame} />
+              <Series G={G} results={liveResults} ended={finished} playing={difficulty === 'live' && inGame} />
             </Box>
             <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: { xs: '8px', md: '14px' } }}>
               <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: 600 }}>
@@ -479,11 +482,11 @@ const SHOWN_BEFORE_RUN = 2;
 /// last loss and the games it still needs, is grouped with its points. That
 /// is the one place the streak and the stake are shown.
 /// `playing` while a live game is under way: the first empty slot is that
-/// game's, as `liveResults` gets a game only once it is over.
-function Series(props: { G: GameStateMixin, ended: boolean, playing: boolean }) {
+/// game's, as `liveResults` gets a game only once it is over. `results` are
+/// the live games as `liveResultsAtEnd` gives them.
+function Series(props: { G: GameStateMixin, results: LiveGameResult[], ended: boolean, playing: boolean }) {
   const { t } = useTranslation();
-  const { G } = props;
-  const results = G.liveResults;
+  const { G, results } = props;
   const streak = Math.min(G.winningStreak, 2);
   // A match over without two wins in a row has no run left to finish: only
   // the games played show, with no empty slots and nothing at stake.

@@ -281,7 +281,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         onEnd: ({ G, ctx }) => {
           // A game with no winner yet is one the time ran out in, ended by a
           // move past the allowance. A match no move ends after its time gets
-          // no entry here; deriveMatchStatus adds it. A second win in a row
+          // no entry here; liveResultsAtEnd adds it. A second win in a row
           // ends the match from inside the move, and boardgame.io still ends
           // this phase first.
           if (G.difficulty === "live") {

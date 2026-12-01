@@ -86,6 +86,22 @@ export function strategyPoints(numberOfLoss: number): number {
   return STRATEGY_POINTS_BY_LOSSES[Math.min(numberOfLoss, STRATEGY_POINTS_BY_LOSSES.length - 1)];
 }
 
+/**
+ * A match's live games, with the one the time ran out in when `timedOut` says
+ * the match is over by its time and no move ended it. The game records that
+ * one only when a move lands past the grace (gameWrapper's play phase), which a
+ * team whose board shows the time up, or which has closed the tab, never makes.
+ * A live game is counted in `numberOfTries` when it starts and has a result
+ * once it ends, so one more try than results is a game still being played.
+ */
+export function liveResultsAtEnd<G extends Partial<Pick<GameStateMixin, "numberOfTries" | "liveResults">>>(
+  G: G,
+  timedOut: boolean,
+): G["liveResults"] {
+  if (!timedOut || G.liveResults === undefined || G.numberOfTries === undefined) return G.liveResults;
+  return G.numberOfTries > G.liveResults.length ? [...G.liveResults, "unfinished"] : G.liveResults;
+}
+
 export interface GameStateTimer {
   millisecondsRemaining: number;
   start: string;

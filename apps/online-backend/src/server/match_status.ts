@@ -1,7 +1,7 @@
 import type { State, StorageAPI } from "boardgame.io";
 import { PostgresStore } from "bgio-postgres";
-import { relayProblemResults, type GameStateMixin, type MyGameState } from "game";
-import type { FinishedMatchStatus, GameType, InProgressMatchStatus, LiveGameResult, MatchStatus } from "schemas";
+import { liveResultsAtEnd, relayProblemResults, type GameStateMixin, type MyGameState } from "game";
+import type { FinishedMatchStatus, GameType, InProgressMatchStatus, MatchStatus } from "schemas";
 import type { TeamModel } from "./model";
 
 /** The team row's two match columns. Each holds the id of the team's current
@@ -41,28 +41,11 @@ export function deriveMatchStatus(
   };
   if (gameType === "RELAY")
     return { ...finished, relayResults: relayProblemResults(G as MyGameState) };
-  return { ...finished, strategyResults: strategyResults(timer, ctx) };
-}
-
-/**
- * A finished strategy match's live games, the one its time ran out in
- * included. The game records that one only when a move lands past the grace
- * (gameWrapper's play phase), which a team whose board shows the time up, or
- * which has closed the tab, never makes. A live game is counted in
- * `numberOfTries` when it starts and has a result once it ends, so one more try
- * than results is a game still being played as the time ran out.
- */
-function strategyResults(
-  // Stored states, so possibly from before #611 added `liveResults`: those
-  // have none, and get none.
-  G: Partial<Pick<GameStateMixin, "numberOfTries" | "liveResults">>,
-  ctx: State["ctx"],
-): LiveGameResult[] | undefined {
-  if (G.liveResults === undefined || G.numberOfTries === undefined) return G.liveResults;
-  // A match a move ended is as the game left it: a won streak or the team's
-  // own end, or a move past the grace, which recorded the game itself.
-  const cutOff = ctx.gameover === undefined && G.numberOfTries > G.liveResults.length;
-  return cutOff ? [...G.liveResults, "unfinished"] : G.liveResults;
+  // Stored states may predate #611's `liveResults`: those have none, and get
+  // none. A match a move ended is as the game left it: a won streak, the
+  // team's own end, or a move past the grace, which recorded the game itself.
+  const stored = G as Partial<Pick<GameStateMixin, "numberOfTries" | "liveResults">>;
+  return { ...finished, strategyResults: liveResultsAtEnd(stored, ctx.gameover === undefined) };
 }
 
 type Storage = StorageAPI.Async | StorageAPI.Sync;

@@ -53,7 +53,7 @@ export interface RelayProblemResult {
 /// How one live (not practice) strategy game ended, from the team's side:
 /// `unfinished` is the game the time ran out in: in the game's own state only
 /// when a move ended the match past its time (gameWrapper's play phase), and
-/// in a finished match's status always (`deriveMatchStatus`).
+/// in a finished match's status and on its board always (`liveResultsAtEnd`).
 export type LiveGameResult = 'won' | 'lost' | 'unfinished';
 
 export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | FinishedMatchStatus;

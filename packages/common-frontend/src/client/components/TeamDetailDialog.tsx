@@ -342,9 +342,10 @@ function MatchDetails(props: { kind: MatchKind, status: Exclude<MatchStatus, { s
         current={inProgress ? relayG.currentProblem : undefined}/>
       <RelayKey/>
     </Stack>}
-    {strategyG && (liveResults.length > 0 || gameInPlay) && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px' }}>
-      <StrategyGamesTable results={liveResults} points={strategyG.points}/>
-      {gameInPlay && <Box sx={{ fontSize: 13, color: MUTED }}>
+    {/* Not gated on the state: a finished match's games are its status's. */}
+    {props.kind === 'strategy' && (liveResults.length > 0 || gameInPlay) && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px' }}>
+      <StrategyGamesTable results={liveResults} points={data.G.points}/>
+      {gameInPlay && strategyG && <Box sx={{ fontSize: 13, color: MUTED }}>
         A {strategyG.numberOfTries}. játszma most tart, a táblázatba a végén kerül be.
       </Box>}
     </Stack>}

@@ -368,6 +368,18 @@ describe('during a game', () => {
     expect(within(series).queryByText('strategy.series.total')).not.toBeInTheDocument();
   });
 
+  // The state has no entry for it until a move past the grace, which a board
+  // showing the time up does not make.
+  test('counts the live game the time ran out in as unfinished, in the strip and the result', () => {
+    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER },
+      { liveResults: ['lost'], numberOfLoss: 1, numberOfTries: 2, millisecondsRemaining: -6000 });
+
+    const series = screen.getAllByRole('group', { name: 'strategy.series.label', hidden: true })
+      .find(group => group.closest('[role="dialog"]') === null) as HTMLElement;
+    expect(within(series).getByRole('img', { name: 'strategy.series.unfinished', hidden: true })).toBeInTheDocument();
+    expect(within(screen.getByRole('dialog')).getByRole('img', { name: 'strategy.endTable.unfinished' })).toBeInTheDocument();
+  });
+
   test('locks the board and offers nothing once the time ran out', () => {
     renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER }, { millisecondsRemaining: -6000 });
 

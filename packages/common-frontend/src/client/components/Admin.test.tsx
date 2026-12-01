@@ -381,6 +381,17 @@ test('the team dialog shows a finished strategy match\'s games as its status has
   expect(await screen.findByRole('img', { name: 'strategy.endTable.unfinished' })).toBeInTheDocument();
 });
 
+test('the team dialog shows a finished strategy match\'s games from a state that lacks them', async () => {
+  vi.spyOn(repo, 'getMatchState').mockResolvedValue(gameState(0, LATER));
+  vi.spyOn(repo, 'getAll').mockResolvedValue([{
+    ...alpha,
+    strategyMatch: { state: 'FINISHED', matchID: 'strategy-match', startAt: new Date(EARLIER), endAt: new Date(LATER), score: 0, strategyResults: ['lost'] },
+  }]);
+  renderAdmin(alpha.teamId);
+
+  expect(await screen.findByRole('img', { name: 'strategy.endTable.lost' })).toBeInTheDocument();
+});
+
 test('a team\'s own tab is titled with its name and links back to the list', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin(alpha.teamId);
