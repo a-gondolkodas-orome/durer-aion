@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import React from 'react';
 import { MockTeamState } from '../hooks/mock-user-hooks';
 import { render } from '@testing-library/react';
 // `toBeInTheDocument` and friends.

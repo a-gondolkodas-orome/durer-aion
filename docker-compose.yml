@@ -71,7 +71,7 @@ services:
     # got. Staying on 17 is deliberate: 18 moved PGDATA to
     # /var/lib/postgresql/18/docker and its volume to /var/lib/postgresql, so
     # the mount below would have to move with it.
-    image: postgres:17.11
+    image: postgres:17.12
     restart: unless-stopped
     volumes:
       - postgresdb:/var/lib/postgresql/data

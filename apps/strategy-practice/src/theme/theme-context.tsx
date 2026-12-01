@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import { type ReactNode, createContext, useContext, useState, useEffect } from 'react';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -18,7 +18,7 @@ const ThemeContext = createContext<ThemeContextValue>({
 export const storedTheme = (stored: string | null): Theme =>
   stored === 'light' || stored === 'dark' ? stored : 'system';
 
-export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setThemeState] = useState<Theme>(() => storedTheme(localStorage.getItem('theme')));
 
   useEffect(() => {

@@ -3,7 +3,7 @@
 # Docker Desktop's built-in one lags behind.
 
 # check-versions.test.mjs holds this to .nvmrc.
-ARG NODE_VERSION=26.13.0
+ARG NODE_VERSION=26.14.0
 
 FROM node:${NODE_VERSION} AS deps
 

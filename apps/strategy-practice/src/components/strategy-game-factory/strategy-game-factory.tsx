@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import { type FC, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { GameHeader } from './game-parts/game-header';
 import { GameFooter } from './game-parts/game-footer';
 import { GameRule } from './game-parts/game-rule';
@@ -21,7 +21,7 @@ import { resolvePlayerNames, useDefaultPlayerNames } from './game-parts/common/p
 // The game component carries the headless half of its own configuration — what
 // `runMatch` needs to play it with no browser, so the catalog-wide conformance
 // spec reaches every registered game without a second registry to keep in step.
-export type StrategyGame<TBoard, TTurnState = unknown> = React.FC & {
+export type StrategyGame<TBoard, TTurnState = unknown> = FC & {
   gameplay: Gameplay<TBoard, TTurnState>
   variants: VariantInput<TBoard>[]
 }

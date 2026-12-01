@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { InProgressMatchStatus, TeamModelDto } from "../../dto/TeamStateDto";
 import { useGame } from "./GameContext";
 import { Loading } from "../Loading";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 
 const testId = "relayRoot";
 
