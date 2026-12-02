@@ -1,6 +1,5 @@
-import { isLiveGameResult } from "schemas";
 import { dryRunCompetition } from "./rehearsed-round";
-import { teamStateStorageKey, TeamModelDto, MatchStatus, FinishedMatchStatus, RelayProblemResult, isPageState, relayResultsStorageKey, strategyResultsStorageKey } from "common-frontend/core";
+import { teamStateStorageKey, TeamModelDto, MatchStatus, FinishedMatchStatus, LiveGameResult, RelayProblemResult, isPageState, relayResultsStorageKey, strategyResultsStorageKey } from "common-frontend/core";
 
 // The one place the stored team state is parsed (#367): every read goes through
 // this validation instead of trusting JSON.parse's `any`. Anything that does
@@ -33,9 +32,11 @@ function parseRelayResults(value: unknown): FinishedMatchStatus['relayResults'] 
   return Array.isArray(value) && value.every(isRelayProblemResult) ? value : undefined;
 }
 
-// An older save's `'unfinished'` entry has no result and is dropped.
+const isLiveGameResult = (value: unknown): value is LiveGameResult =>
+  value === 'won' || value === 'lost';
+
 function parseStrategyResults(value: unknown): FinishedMatchStatus['strategyResults'] {
-  return Array.isArray(value) && value.every(v => isLiveGameResult(v) || v === 'unfinished') ? value.filter(isLiveGameResult) : undefined;
+  return Array.isArray(value) && value.every(isLiveGameResult) ? value : undefined;
 }
 
 // What `JSON.parse` makes of a stored value, or undefined if there is none

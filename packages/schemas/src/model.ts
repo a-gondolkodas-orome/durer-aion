@@ -55,12 +55,6 @@ export interface RelayProblemResult {
 /// whether one was under way at the buzzer is the move log's to say.
 export type LiveGameResult = 'won' | 'lost';
 
-/// Stored states and the dry run's saved results may still hold an
-/// `'unfinished'` entry, which readers drop with this.
-export function isLiveGameResult(value: unknown): value is LiveGameResult {
-  return value === 'won' || value === 'lost';
-}
-
 export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | FinishedMatchStatus;
 
 /// Every screen a team can be on. The list is here, not just the type, because

@@ -1,6 +1,6 @@
 import { Box, Stack } from '@mui/system';
 import { useAddMinutes, useCompetitions, useGetLogs, useMatchState, useResetRelay, useResetStrategy, useSetStartWindow } from '../hooks/user-hooks';
-import { isLiveGameResult, validateStartWindow } from 'schemas';
+import { validateStartWindow } from 'schemas';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { Button, IconButton, Tooltip } from '@mui/material';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
@@ -320,8 +320,6 @@ function MatchDetails(props: { kind: MatchKind, status: Exclude<MatchStatus, { s
   // A live game is counted when it starts and recorded when it ends, so while
   // one is being played there is one try more than there are results.
   const gameInPlay = inProgress && strategyG !== null && strategyG.numberOfTries > strategyG.liveResults.length;
-  // An older state may hold an "unfinished" entry, which has no result.
-  const liveResults = strategyG?.liveResults.filter(isLiveGameResult) ?? [];
   return <>
     <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', margin: 0 }}>
       <Fact label="Kezdés">{formatTime(status.startAt)}</Fact>
@@ -341,8 +339,8 @@ function MatchDetails(props: { kind: MatchKind, status: Exclude<MatchStatus, { s
         current={inProgress ? relayG.currentProblem : undefined}/>
       <RelayKey/>
     </Stack>}
-    {strategyG && (liveResults.length > 0 || gameInPlay) && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px' }}>
-      <StrategyGamesTable results={liveResults} points={strategyG.points}/>
+    {strategyG && (strategyG.liveResults.length > 0 || gameInPlay) && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px' }}>
+      <StrategyGamesTable results={strategyG.liveResults} points={strategyG.points}/>
       {gameInPlay && <Box sx={{ fontSize: 13, color: MUTED }}>
         A {strategyG.numberOfTries}. játszma most tart, a táblázatba a végén kerül be.
       </Box>}
