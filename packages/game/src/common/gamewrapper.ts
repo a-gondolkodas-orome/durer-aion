@@ -104,12 +104,29 @@ export const STRATEGY_DEFAULT_DURATION_MINUTES = 30;
 
 /// How long past its end a match stays open, in milliseconds, so that a team
 /// clicking as the clock hits zero does not lose the move to the round trip.
-/// The first move after that is still applied, and then ends the match. The
-/// bot's answer is held to the same allowance.
+/// After that the server refuses the team's moves in the game, whatever the
+/// board shows: a board whose clock was set back still offers them. The bot's
+/// answer is held to the same allowance.
 export const LATE_MOVE_GRACE_MS = 10 * 1000;
 
 function isPastGrace(G: GameStateMixin) {
   return Date.now() - new Date(G.end).getTime() > LATE_MOVE_GRACE_MS;
+}
+
+/// Wraps a game's own moves so that the team's are refused past the
+/// allowance: applied, a late winning move would still score. The bot's are
+/// not, so its answer to a move made in time still closes the match. A refused
+/// move changes nothing and runs no hook; under boardgame.io's client the
+/// server decides, as the client sends every move whatever its own copy says.
+function refusingLateTeamMoves<G extends GameStateMixin>(moves: MoveMap<G>): MoveMap<G> {
+  const refusing = (move: MoveFn<G>): MoveFn<G> => (context, ...args) => {
+    if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) return INVALID_MOVE;
+    return move(context, ...args);
+  };
+  return Object.fromEntries(Object.entries(moves).map(([name, move]) => [
+    name,
+    typeof move === 'function' ? refusing(move) : { ...move, move: refusing(move.move) },
+  ]));
 }
 
 // This is *very important*, so as not to spam
@@ -241,7 +258,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
       },
       [PHASE.play]: {
-        moves: { ...timestampMoves(clearingBotStuck({ ...game.moves, giveUp, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck({ ...refusingLateTeamMoves(game.moves ?? {}), giveUp, abandonMatch })), getTime: clockPoll, noteBotFailure: botFailureNote },
         endIf: ({ G }) => { return G.winner !== null },
         next: PHASE.startNewGame,
         turn: {

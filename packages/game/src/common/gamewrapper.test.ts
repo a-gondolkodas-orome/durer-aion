@@ -437,15 +437,49 @@ describe("gameWrapper deadline", () => {
     expect(client.getState()?.G.data).toStrictEqual("stepped");
   });
 
-  // The one late move is played, then the match ends.
-  test("a team's move past the allowance is applied and ends the match", () => {
+  // A board whose clock was set back still offers the move.
+  test("a team's move past the allowance is refused", () => {
+    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const client = playing(steppingGame());
 
     at(LATE_MOVE_GRACE_MS + 1000);
     client.moves.step();
 
-    expect(client.getState()?.G.data).toStrictEqual("stepped");
-    expect(client.getState()?.ctx.gameover).toBe(true);
+    expect(rejected).toHaveBeenCalledOnce();
+    expect(client.getState()?.G.data).not.toStrictEqual("stepped");
+    expect(client.getState()?.ctx.currentPlayer).toStrictEqual(GUESSER_PLAYER);
+  });
+
+  // Applied, the move would win the game and, as the second live win in a
+  // row, score the match.
+  test("a winning move past the allowance scores nothing", () => {
+    const client = Client({ game: gameWrapper(createGameWithWinAndLose(() => ({ data: "" }))), numPlayers: 2 });
+    client.start();
+    vi.setSystemTime(new Date(START.getTime() + 5 * 60 * 1000));
+    client.moves.chooseNewGameType("live");
+    client.moves.setStartingPosition({ data: "startingPosition" });
+    client.moves.chooseRole(GUESSER_PLAYER);
+    client.moves.win();
+    client.moves.chooseNewGameType("live");
+    client.moves.setStartingPosition({ data: "startingPosition" });
+    client.moves.chooseRole(GUESSER_PLAYER);
+
+    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    at(LATE_MOVE_GRACE_MS + 1000);
+    client.moves.win();
+
+    expect(rejected).toHaveBeenCalledOnce();
+    expect(client.getState()?.G.winner).toBeNull();
+    expect(client.getState()?.G.points).toStrictEqual(0);
+  });
+
+  test("a team may still give up past the allowance", () => {
+    const client = playing(steppingGame());
+
+    at(LATE_MOVE_GRACE_MS + 1000);
+    client.moves.giveUp();
+
+    expect(client.getState()?.G.winner).toStrictEqual(JUDGE_PLAYER);
   });
 
   test("a team's clock poll past the allowance ends the match", () => {
