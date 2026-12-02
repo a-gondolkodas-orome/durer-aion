@@ -81,6 +81,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
   async getTeamState(): Promise<TeamModelDto | null> {
     let data;
     const sentAt = Date.now();
+    const sentAtMonotonic = performance.now();
     try {
       data = await request(api => api.get<TeamModelDto & { serverTime?: string }>('team/me'), { timeoutMs: LOGIN_TIMEOUT_MS });
     } catch (e: unknown) {
@@ -102,7 +103,11 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     // arriving, so against the middle of the two, which is off by at most half
     // the round trip: on a slow school network that can be seconds (#715).
     if (typeof data.serverTime === 'string') {
-      state.clockOffsetMs = Date.parse(data.serverTime) - (sentAt + Date.now()) / 2;
+      const serverTime = Date.parse(data.serverTime);
+      const arrivedAtMonotonic = performance.now();
+      state.clockOffsetMs = serverTime - (sentAt + Date.now()) / 2;
+      state.monotonicOffsetMs = serverTime - (sentAtMonotonic + arrivedAtMonotonic) / 2;
+      state.clockMeasuredAt = arrivedAtMonotonic;
     }
     this.tracker?.observe(state);
     return state;

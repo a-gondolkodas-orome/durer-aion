@@ -121,8 +121,11 @@ describe("the team routes", () => {
     await vi.advanceTimersByTimeAsync(4000);
     const state = await pending;
 
-    vi.useRealTimers();
     expect(state?.clockOffsetMs).toBe(0);
+    // The countdown's own clock, measured the same way.
+    expect(performance.now() + (state?.monotonicOffsetMs ?? NaN)).toBe(Date.now());
+    expect(state?.clockMeasuredAt).toBe(performance.now());
+    vi.useRealTimers();
   });
 
   // A school network's first request shares the line with the page's own

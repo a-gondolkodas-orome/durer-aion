@@ -4,6 +4,8 @@ import '@testing-library/jest-dom';
 import { Countdown, useMsRemaining } from './Countdown';
 import { forgetTeamState, setTeamState } from '../hooks/team-state-store';
 import type { TeamModelDto } from '../dto/TeamStateDto';
+import { ClientRepoProvider } from '../client-repo-context';
+import type { ClientRepository } from '../api-repository-interface';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -21,6 +23,25 @@ function Board(props: { end: number }) {
 /// The page's team as `/team/me` answered, its clock that far behind the server's.
 function serverAhead(clockOffsetMs: number) {
   setTeamState({ clockOffsetMs } as TeamModelDto);
+}
+
+/// A measurement as `/team/me` takes it now, the server that far ahead.
+function measured(serverAheadMs = 0): TeamModelDto {
+  return {
+    clockOffsetMs: serverAheadMs,
+    monotonicOffsetMs: Date.now() + serverAheadMs - performance.now(),
+    clockMeasuredAt: performance.now(),
+  } as TeamModelDto;
+}
+
+/// The online board: a repository to measure the server's time with again,
+/// answering each time with what `answer` gives.
+function renderOnline(end: number, answer: () => Promise<TeamModelDto | null>) {
+  const getTeamState = vi.fn(answer);
+  render(<ClientRepoProvider value={{ getTeamState } as unknown as ClientRepository}>
+    <Board end={end} />
+  </ClientRepoProvider>);
+  return getTeamState;
 }
 
 beforeEach(() => {
@@ -97,4 +118,79 @@ test('runs past the end without a reading from the server', () => {
   render(<Board end={START.getTime() + 2000} />);
   act(() => { vi.advanceTimersByTime(13000); });
   expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+});
+
+// The wall clock can be set while the page is open, by a time sync or by
+// hand; the count must not jump with it.
+test('a browser clock set after the measurement moves neither the count nor the end', () => {
+  setTeamState(measured());
+  render(<Board end={START.getTime() + 2 * HOUR} />);
+  // Fake timers set the wall clock alone, as a time sync does.
+  vi.setSystemTime(START.getTime() + HOUR);
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(screen.getByText('01:59:59')).toBeInTheDocument();
+  // The computer's own clock is now an hour off the server's.
+  expect(screen.getByTestId('ReportIcon')).toBeInTheDocument();
+});
+
+describe('at the end, online', () => {
+  test('holds at zero until a fresh measurement agrees the time is up', async () => {
+    setTeamState(measured());
+    let agree: (team: TeamModelDto) => void = () => undefined;
+    const getTeamState = renderOnline(START.getTime() + 2 * 60 * 1000,
+      () => new Promise(resolve => { agree = resolve; }));
+
+    act(() => { vi.advanceTimersByTime(2 * 60 * 1000 + 15000); });
+    expect(screen.getByText('00:00:00')).toBeInTheDocument();
+    expect(getTeamState).toHaveBeenCalledOnce();
+
+    await act(async () => { agree(measured()); });
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+  });
+
+  test('counts on if the fresh measurement finds time left', async () => {
+    setTeamState(measured());
+    renderOnline(START.getTime() + 2 * 60 * 1000, () => Promise.resolve(measured(-HOUR)));
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(2 * 60 * 1000 + 1000); });
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText('00:59:58')).toBeInTheDocument();
+  });
+
+  test('tries a failed measurement again, a few seconds apart', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    setTeamState(measured());
+    const getTeamState = renderOnline(START.getTime() + 2 * 60 * 1000, () => Promise.reject(new Error('offline')));
+
+    act(() => { vi.advanceTimersByTime(2 * 60 * 1000); });
+    // One act per second: act holds renders back until it ends, and each
+    // tick is a render that may try again.
+    for (let i = 0; i < 12; i++) {
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    }
+    expect(screen.getByText('00:00:00')).toBeInTheDocument();
+    expect(getTeamState).toHaveBeenCalledTimes(3);
+  });
+
+  // A board loaded after the end measured on its load: nothing to wait for.
+  test('a page whose measurement is fresh ends at once', () => {
+    setTeamState(measured());
+    const getTeamState = renderOnline(START.getTime() - 15000, () => Promise.resolve(measured()));
+    expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+    expect(getTeamState).not.toHaveBeenCalled();
+  });
+});
+
+// The monotonic clock may stand still while the computer sleeps.
+test('a page shown again measures the server\'s time again', async () => {
+  setTeamState(measured());
+  const getTeamState = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(measured(-HOUR)));
+
+  await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+  act(() => { vi.advanceTimersByTime(1000); });
+
+  expect(getTeamState).toHaveBeenCalledOnce();
+  // The server an hour behind what the page had measured.
+  expect(screen.getByText('02:59:59')).toBeInTheDocument();
 });

@@ -26,6 +26,12 @@ export interface TeamModelDto {
   /// state arrived: the page judges the start window by the server's clock,
   /// since a school computer's may be off by hours. The local apps have none.
   clockOffsetMs?: number;
+  /// The server's clock less the page's monotonic one, `performance.now()`,
+  /// measured with `clockOffsetMs`. The countdown runs on it: a time sync or
+  /// a hand set the browser's clock while the page is open, never this one.
+  monotonicOffsetMs?: number;
+  /// When the two offsets were measured, by `performance.now()`.
+  clockMeasuredAt?: number;
   /// The team's own window, in place of its competition's, which the admin
   /// routes serve as the row holds it.
   startOpensAt?: string | null;
