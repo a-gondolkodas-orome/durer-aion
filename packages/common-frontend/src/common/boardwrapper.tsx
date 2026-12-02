@@ -213,7 +213,6 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
           status = t('strategy.result.abandoned');
         } else {
           status = t('strategy.result.timeUp');
-          sub = stage.unfinished ? t('strategy.result.unfinished') : '';
         }
         break;
       case 'stuck':

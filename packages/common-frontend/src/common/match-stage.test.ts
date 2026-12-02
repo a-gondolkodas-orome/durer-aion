@@ -28,10 +28,10 @@ describe('matchStage', () => {
       .toStrictEqual({ kind: 'ended', by: 'liveWon' });
   });
 
-  test('the clock ending a match says whether it cut a game short', () => {
-    expect(matchStage(state(), { phase: PHASE.play, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time', unfinished: true });
-    expect(matchStage(state(), { phase: PHASE.chooseRole, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time', unfinished: true });
-    expect(matchStage(state(), { phase: PHASE.startNewGame, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time', unfinished: false });
+  test('the clock ends a match in any phase', () => {
+    expect(matchStage(state(), { phase: PHASE.play, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time' });
+    expect(matchStage(state(), { phase: PHASE.chooseRole, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time' });
+    expect(matchStage(state(), { phase: PHASE.startNewGame, ...team }, true)).toStrictEqual({ kind: 'ended', by: 'time' });
   });
 
   // The state's type allows `undefined` as well as `null` for no mode.
@@ -60,7 +60,7 @@ describe('matchStage', () => {
   test('a stuck bot, in a game or placing its opening, until the clock ends the match', () => {
     expect(matchStage(state({ botStuck: true }), { phase: PHASE.play, ...bot }, false)).toStrictEqual({ kind: 'stuck' });
     expect(matchStage(state({ botStuck: true }), { phase: PHASE.startNewGame, ...bot }, false)).toStrictEqual({ kind: 'stuck' });
-    expect(matchStage(state({ botStuck: true }), { phase: PHASE.play, ...bot }, true)).toStrictEqual({ kind: 'ended', by: 'time', unfinished: true });
+    expect(matchStage(state({ botStuck: true }), { phase: PHASE.play, ...bot }, true)).toStrictEqual({ kind: 'ended', by: 'time' });
   });
 });
 
@@ -69,7 +69,7 @@ test('the board is live on the team\'s turn and shows a position it may not move
   expect(boardState({ kind: 'play', teamToMove: false })).toBe('waiting');
   expect(boardState({ kind: 'chooseRole', teamToMove: true })).toBe('locked');
   expect(boardState({ kind: 'result', teamToMove: true, practice: true, won: false })).toBe('locked');
-  expect(boardState({ kind: 'ended', by: 'time', unfinished: true })).toBe('locked');
+  expect(boardState({ kind: 'ended', by: 'time' })).toBe('locked');
   expect(boardState({ kind: 'nextGame', teamToMove: false })).toBe('empty');
   expect(boardState({ kind: 'intro', teamToMove: true })).toBe('empty');
 });
@@ -79,5 +79,5 @@ test('the role chip shows only while a game is played', () => {
   expect(chosenRole({ kind: 'play', teamToMove: true }, { firstPlayer: GUESSER_PLAYER }, labels)).toBe('first');
   expect(chosenRole({ kind: 'play', teamToMove: false }, { firstPlayer: JUDGE_PLAYER }, labels)).toBe('second');
   expect(chosenRole({ kind: 'chooseRole', teamToMove: true }, { firstPlayer: GUESSER_PLAYER }, labels)).toBeNull();
-  expect(chosenRole({ kind: 'ended', by: 'time', unfinished: true }, { firstPlayer: GUESSER_PLAYER }, labels)).toBeNull();
+  expect(chosenRole({ kind: 'ended', by: 'time' }, { firstPlayer: GUESSER_PLAYER }, labels)).toBeNull();
 });
