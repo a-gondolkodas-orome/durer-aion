@@ -260,8 +260,9 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
           ...game.turn,
           // The end-of-time rule for every strategy game, in this phase only.
           // boardgame.io runs these hooks after the move. The team's clock poll
-          // is a move too, so a team still on the page ends a match it has run
-          // out of by asking for the time.
+          // is a move too, but the board stops polling at the first reading
+          // past the end, well inside the grace, so a match nobody moves in
+          // after its time stays open: deriveMatchStatus reads it as finished.
           onMove: (context) => {
             game.turn?.onMove?.(context);
             if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) context.events.endGame();
@@ -279,12 +280,12 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
         onEnd: ({ G, ctx }) => {
           // A game with no winner yet is one the time ran out in, ended by a
-          // move past the allowance: the team's, its clock poll or the bot's.
-          // A match the server closes on time has no entry for it. A second win in a row ends the match from
-          // inside the move, and boardgame.io still ends this phase first.
-          if (G.difficulty === "live") {
+          // move past the allowance: it has no result (LiveGameResult). A
+          // second win in a row ends the match from inside the move, and
+          // boardgame.io still ends this phase first.
+          if (G.difficulty === "live" && G.winner !== null) {
             // No game ends in a draw, so one with a winner is won or lost.
-            G.liveResults.push(G.winner === null ? "unfinished" : G.winner === GUESSER_PLAYER ? "won" : "lost");
+            G.liveResults.push(G.winner === GUESSER_PLAYER ? "won" : "lost");
           }
           sendStrategyFunction({ component: "strategy", phase: "end", G: G, ctx: ctx });
         }

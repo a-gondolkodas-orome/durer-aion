@@ -11,7 +11,7 @@ export type MatchStage =
   // short.
   | { kind: 'ended', by: 'liveWon' }
   | { kind: 'ended', by: 'abandoned' }
-  | { kind: 'ended', by: 'time', unfinished: boolean }
+  | { kind: 'ended', by: 'time' }
   // The bot failed to move and the server played nothing in its place, so
   // the match waits on it until an organiser steps in or a fixed bot moves.
   | { kind: 'stuck' }
@@ -36,7 +36,7 @@ export function matchStage(G: GameStateMixin, ctx: Pick<Ctx, 'phase' | 'currentP
   if (finished) {
     if (G.winningStreak >= 2) return { kind: 'ended', by: 'liveWon' };
     if (G.abandoned) return { kind: 'ended', by: 'abandoned' };
-    return { kind: 'ended', by: 'time', unfinished: ctx.phase === PHASE.play || ctx.phase === PHASE.chooseRole };
+    return { kind: 'ended', by: 'time' };
   }
   if (G.botStuck === true) return { kind: 'stuck' };
   const teamToMove = ctx.currentPlayer !== JUDGE_PLAYER;

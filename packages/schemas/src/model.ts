@@ -50,10 +50,10 @@ export interface RelayProblemResult {
   trySeconds: number[];
 }
 
-/// How one live (not practice) strategy game ended, from the team's side:
-/// `unfinished` is the game the time ran out in (gameWrapper's play phase
-/// says when that is recorded).
-export type LiveGameResult = 'won' | 'lost' | 'unfinished';
+/// How one live (not practice) strategy game ended, from the team's side. A
+/// game the time ran out in has no result: it scores nothing either way, and
+/// whether one was under way at the buzzer is the move log's to say.
+export type LiveGameResult = 'won' | 'lost';
 
 export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | FinishedMatchStatus;
 

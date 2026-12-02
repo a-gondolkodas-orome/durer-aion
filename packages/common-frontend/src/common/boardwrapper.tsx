@@ -213,7 +213,6 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
           status = t('strategy.result.abandoned');
         } else {
           status = t('strategy.result.timeUp');
-          sub = stage.unfinished ? t('strategy.result.unfinished') : '';
         }
         break;
       case 'stuck':
@@ -525,7 +524,6 @@ function SeriesCell(props: { kind: LiveGameResult | 'next', n: number, scored?: 
   const { kind, n } = props;
   const label = kind === 'won' ? t('strategy.series.won', { n })
     : kind === 'lost' ? t('strategy.series.lost', { n })
-    : kind === 'unfinished' ? t('strategy.series.unfinished', { n })
     : props.current ? t('strategy.series.current', { n })
     : t('strategy.series.next', { n });
   return <LiveGameCell kind={kind} n={n} label={label} scored={props.scored} current={props.current} />;

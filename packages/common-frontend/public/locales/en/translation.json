@@ -210,7 +210,6 @@
       "lost": "Loss",
       "reminder": "Don't forget to do the relay too!",
       "title": "Strategy game results",
-      "unfinished": "Unfinished: the time ran out",
       "won": "Win"
     },
     "ended": {
@@ -270,7 +269,6 @@
       "practiceNoteStart": "This does not count towards your score, and live games may start from a different position.",
       "practiceWon": "You won the practice game.",
       "timeUp": "Time is up.",
-      "unfinished": "This game was left unfinished.",
       "abandoned": "You ended the strategy game."
     },
     "role": {
@@ -295,7 +293,6 @@
       "lost": "Live game {{n}}: lost",
       "next": "Live game {{n}}",
       "total": "→ {{points}}",
-      "unfinished": "Live game {{n}}: unfinished",
       "won": "Live game {{n}}: won"
     },
     "status": {

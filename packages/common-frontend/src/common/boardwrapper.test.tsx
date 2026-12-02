@@ -372,7 +372,6 @@ describe('during a game', () => {
 
     // Behind the end dialog, which hides the page from the accessibility tree.
     expect(screen.getByRole('status', { hidden: true })).toHaveTextContent('strategy.result.timeUp');
-    expect(screen.getByText('strategy.result.unfinished')).toBeInTheDocument();
     expect(boardArea()).toHaveAttribute('data-state', 'locked');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     // The countdown would show XX:XX:XX ten seconds past the end.

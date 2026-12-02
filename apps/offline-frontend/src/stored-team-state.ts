@@ -33,7 +33,7 @@ function parseRelayResults(value: unknown): FinishedMatchStatus['relayResults'] 
 }
 
 const isLiveGameResult = (value: unknown): value is LiveGameResult =>
-  value === 'won' || value === 'lost' || value === 'unfinished';
+  value === 'won' || value === 'lost';
 
 function parseStrategyResults(value: unknown): FinishedMatchStatus['strategyResults'] {
   return Array.isArray(value) && value.every(isLiveGameResult) ? value : undefined;
