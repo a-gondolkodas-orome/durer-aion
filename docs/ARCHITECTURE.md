@@ -215,7 +215,9 @@ On its own turn in any phase, the team may also end the whole match
 playing counts as lost. The header's rounds menu offers it (`end-round.tsx`).
 
 A `live` sub-game's result is pushed to `G.liveResults`. In the `play` phase, a
-move past the end plus `LATE_MOVE_GRACE_MS` ends the match. What a game folder
+move past the end plus `LATE_MOVE_GRACE_MS` ends the match; a team's game move
+that late is refused rather than played, and a concession then loses nothing,
+since the game the time ran out in has no result. What a game folder
 provides is [`README.md`](../README.md) § *Creating a new game*.
 
 **A relay match** is `RelayWrapper` (`packages/game/src/games/relay/game.ts`).

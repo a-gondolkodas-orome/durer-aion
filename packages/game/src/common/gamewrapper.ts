@@ -38,11 +38,14 @@ function newStartingPosition({ G, playerID, events }: MoveContext) {
 
 /// The team concedes the game it is playing (#595), on its own turn: scored as
 /// the bot's win, so a live one is a loss like any other, and the phase's
-/// `endIf` takes the match to the next game. The bot never concedes.
+/// `endIf` takes the match to the next game. The bot never concedes. Past the
+/// allowance the game is one the time ran out in, which has no result
+/// (LiveGameResult): the concession only closes the match, as any late move.
 function giveUp({ G, playerID }: MoveContext) {
   if (playerID !== GUESSER_PLAYER) {
     return INVALID_MOVE;
   };
+  if (isPastGrace(G)) return;
   recordWinner(G, JUDGE_PLAYER);
 };
 
@@ -105,22 +108,34 @@ export const STRATEGY_DEFAULT_DURATION_MINUTES = 30;
 /// How long past its end a match stays open, in milliseconds, so that a team
 /// clicking as the clock hits zero does not lose the move to the round trip.
 /// After that the server refuses the team's moves in the game, whatever the
-/// board shows: a board whose clock was set back still offers them. The bot's
-/// answer is held to the same allowance.
+/// board shows: a board whose clock was set back still offers them. The first
+/// one closes the match. The bot's answer is held to the same allowance.
 export const LATE_MOVE_GRACE_MS = 10 * 1000;
 
 function isPastGrace(G: GameStateMixin) {
   return Date.now() - new Date(G.end).getTime() > LATE_MOVE_GRACE_MS;
 }
 
+/// What a refused late move adds to its entry in the match log, beside the
+/// time: the entry names the move, which was not played.
+export interface LateMoveLogMetadata extends MoveLogMetadata {
+  refusedLate: true;
+}
+
 /// Wraps a game's own moves so that the team's are refused past the
 /// allowance: applied, a late winning move would still score. The bot's are
 /// not, so its answer to a move made in time still closes the match. A refused
-/// move changes nothing and runs no hook; under boardgame.io's client the
-/// server decides, as the client sends every move whatever its own copy says.
+/// move changes nothing, but is not INVALID_MOVE: it is taken as a no-op, so
+/// that the play phase's `onMove` closes the match on it and the board learns
+/// the match is over, rather than seeing its move undone and nothing else.
+/// Under boardgame.io's client the server decides, as the client sends every
+/// move whatever its own copy says.
 function refusingLateTeamMoves<G extends GameStateMixin>(moves: MoveMap<G>): MoveMap<G> {
   const refusing = (move: MoveFn<G>): MoveFn<G> => (context, ...args) => {
-    if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) return INVALID_MOVE;
+    if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) {
+      context.log.setMetadata({ time: new Date().toISOString(), refusedLate: true } satisfies LateMoveLogMetadata);
+      return;
+    }
     return move(context, ...args);
   };
   return Object.fromEntries(Object.entries(moves).map(([name, move]) => [
@@ -189,7 +204,8 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
                                                 ): Game<T_SpecificGameState & GameStateMixin> {
   /// The team ends its strategy round for good (#111), on its own turn in any
   /// phase. It keeps the points it has, which are 0: a second win in a row
-  /// would have ended the match already. A game being played is lost with it.
+  /// would have ended the match already. A game being played is lost with it,
+  /// unless it is past the allowance.
   /// The play phase's `onEnd` reports the end; outside it, nothing would.
   function abandonMatch({ G, ctx, playerID, events }: MoveContext) {
     if (playerID !== GUESSER_PLAYER) {
@@ -197,7 +213,8 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
     };
     G.abandoned = true;
     if (ctx.phase === PHASE.play) {
-      recordWinner(G, JUDGE_PLAYER);
+      // Past the allowance the game being played has no result, as in `giveUp`.
+      if (!isPastGrace(G)) recordWinner(G, JUDGE_PLAYER);
     } else {
       sendStrategyFunction({ component: "strategy", phase: "end", G: G as T_SpecificGameState & GameStateMixin, ctx });
     }
@@ -280,9 +297,14 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
           // is a move too, but the board stops polling at the first reading
           // past the end, well inside the grace, so a match nobody moves in
           // after its time stays open: deriveMatchStatus reads it as finished.
+          // A team's late game move was refused as a no-op, so the game's own
+          // hook does not see it.
           onMove: (context) => {
+            if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) {
+              context.events.endGame();
+              return;
+            }
             game.turn?.onMove?.(context);
-            if (context.playerID === GUESSER_PLAYER && isPastGrace(context.G)) context.events.endGame();
           },
           onEnd: ({ G, ctx, events, random, log }) => {
             // boardgame.io attaches `playerID` to `turn.onMove` and to nothing
@@ -297,7 +319,8 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
         onEnd: ({ G, ctx }) => {
           // A game with no winner yet is one the time ran out in, ended by a
-          // move past the allowance: it has no result (LiveGameResult). A
+          // move past the allowance (the team's, refused, or the bot's
+          // answer): it has no result (LiveGameResult). A
           // second win in a row ends the match from inside the move, and
           // boardgame.io still ends this phase first.
           if (G.difficulty === "live" && G.winner !== null) {

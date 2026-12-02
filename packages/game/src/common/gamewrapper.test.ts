@@ -437,17 +437,19 @@ describe("gameWrapper deadline", () => {
     expect(client.getState()?.G.data).toStrictEqual("stepped");
   });
 
-  // A board whose clock was set back still offers the move.
-  test("a team's move past the allowance is refused", () => {
-    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  // A board whose clock was set back still offers the move: it is refused,
+  // and closes the match.
+  test("a team's move past the allowance is refused and ends the match", () => {
     const client = playing(steppingGame());
 
     at(LATE_MOVE_GRACE_MS + 1000);
     client.moves.step();
 
-    expect(rejected).toHaveBeenCalledOnce();
     expect(client.getState()?.G.data).not.toStrictEqual("stepped");
-    expect(client.getState()?.ctx.currentPlayer).toStrictEqual(GUESSER_PLAYER);
+    expect(client.getState()?.ctx.gameover).toBe(true);
+    expect(client.getState()?.G.liveResults).toStrictEqual([]);
+    const steps = client.getState()?.log.filter(entry => entry.action.type === "MAKE_MOVE") ?? [];
+    expect(steps[steps.length - 1]?.metadata).toStrictEqual({ time: new Date(END.getTime() + LATE_MOVE_GRACE_MS + 1000).toISOString(), refusedLate: true });
   });
 
   // Applied, the move would win the game and, as the second live win in a
@@ -464,22 +466,37 @@ describe("gameWrapper deadline", () => {
     client.moves.setStartingPosition({ data: "startingPosition" });
     client.moves.chooseRole(GUESSER_PLAYER);
 
-    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
     at(LATE_MOVE_GRACE_MS + 1000);
     client.moves.win();
 
-    expect(rejected).toHaveBeenCalledOnce();
+    expect(client.getState()?.ctx.gameover).toBe(true);
     expect(client.getState()?.G.winner).toBeNull();
     expect(client.getState()?.G.points).toStrictEqual(0);
+    expect(client.getState()?.G.liveResults).toStrictEqual(["won"]);
   });
 
-  test("a team may still give up past the allowance", () => {
+  // The game is one the time ran out in, which has no result.
+  test("a team giving up past the allowance ends the match and loses nothing", () => {
     const client = playing(steppingGame());
 
     at(LATE_MOVE_GRACE_MS + 1000);
     client.moves.giveUp();
 
-    expect(client.getState()?.G.winner).toStrictEqual(JUDGE_PLAYER);
+    expect(client.getState()?.ctx.gameover).toBe(true);
+    expect(client.getState()?.G.winner).toBeNull();
+    expect(client.getState()?.G.numberOfLoss).toStrictEqual(0);
+    expect(client.getState()?.G.liveResults).toStrictEqual([]);
+  });
+
+  test("a team abandoning past the allowance loses no game", () => {
+    const client = playing(steppingGame());
+
+    at(LATE_MOVE_GRACE_MS + 1000);
+    client.moves.abandonMatch();
+
+    expect(client.getState()?.ctx.gameover).toBe(true);
+    expect(client.getState()?.G.abandoned).toBe(true);
+    expect(client.getState()?.G.liveResults).toStrictEqual([]);
   });
 
   test("a team's clock poll past the allowance ends the match", () => {
