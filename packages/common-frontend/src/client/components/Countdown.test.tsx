@@ -224,3 +224,31 @@ test('measures again when the two clocks move apart', async () => {
   expect(screen.getByText('01:49:58')).toBeInTheDocument();
   expect(screen.queryByTestId('ReportIcon')).not.toBeInTheDocument();
 });
+
+// Regression: after a sleep the count ran on the monotonic clock that had
+// stood still, showing the sleep's length as time left, until a measurement
+// got through.
+test('counts the lesser of the two clocks until a measurement says which moved', async () => {
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  setTeamState(measured());
+  renderOnline(START.getTime() + 2 * HOUR, () => Promise.reject(new Error('offline')));
+
+  vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+
+  expect(screen.getByText('01:49:59')).toBeInTheDocument();
+});
+
+// Regression: with the session gone, the clocks stayed apart and the page
+// asked `/team/me` every few seconds for as long as it was open.
+test('measures once when the clocks move apart and the session is gone', async () => {
+  setTeamState(measured());
+  const getTeamState = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(null));
+
+  vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+  for (let i = 0; i < 30; i++) {
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  }
+
+  expect(getTeamState).toHaveBeenCalledOnce();
+});

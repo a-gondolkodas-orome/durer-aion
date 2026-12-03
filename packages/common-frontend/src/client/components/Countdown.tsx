@@ -51,13 +51,26 @@ async function remeasure(repo: { getTeamState(): Promise<TeamModelDto | null> })
     if (!current) {
         return;
     }
-    // A session gone by the end gives nothing to measure against; the local
-    // reading stands, so the clock does not wait on it for ever.
+    if (fresh?.monotonicOffsetMs !== undefined) {
+        setTeamState({
+            ...current,
+            clockOffsetMs: fresh.clockOffsetMs,
+            monotonicOffsetMs: fresh.monotonicOffsetMs,
+            clockMeasuredAt: fresh.clockMeasuredAt,
+        });
+        return;
+    }
+    // A session gone gives nothing to measure against, now or later, so the
+    // monotonic reading stands, and the wall clock's offset is taken from it:
+    // otherwise the clocks would count as apart, and be measured again, for
+    // as long as the page is open.
+    const clocks = readClocks();
     setTeamState({
         ...current,
-        clockOffsetMs: fresh?.clockOffsetMs ?? current.clockOffsetMs,
-        monotonicOffsetMs: fresh?.monotonicOffsetMs ?? current.monotonicOffsetMs,
-        clockMeasuredAt: fresh?.clockMeasuredAt ?? performance.now(),
+        clockOffsetMs: current.monotonicOffsetMs === undefined
+            ? current.clockOffsetMs
+            : current.monotonicOffsetMs + clocks.monotonic - clocks.wall,
+        clockMeasuredAt: clocks.monotonic,
     });
 }
 
@@ -100,19 +113,27 @@ export function useMsRemaining(end: string): number {
         document.addEventListener('visibilitychange', onVisible);
         return () => document.removeEventListener('visibilitychange', onVisible);
     }, []);
-    const msRemaining = new Date(end).getTime() - nowMs;
-    const fresh = measuredAt !== undefined && clocks.monotonic - measuredAt <= MEASUREMENT_FRESH_MS;
+    // The wall clock less the monotonic one, now and as measured.
+    const drifted = team?.monotonicOffsetMs !== undefined && team.clockOffsetMs !== undefined
+        && Math.abs(clocks.wall - clocks.monotonic - (team.monotonicOffsetMs - team.clockOffsetMs)) > CLOCK_JUMP_MS;
+    const endMs = new Date(end).getTime();
+    // Until a measurement says which clock moved, the lesser of the two
+    // counts, and no reading is fresh: the clock neither shows time the team
+    // does not have, after the monotonic clock stood still in a sleep, nor
+    // passes zero on a wall clock set forward. A page with nothing to measure
+    // with keeps the monotonic count.
+    const measurable = repo !== null && measuredAt !== undefined;
+    const msRemaining = drifted && measurable
+        ? Math.min(endMs - nowMs, endMs - (clocks.wall + (team?.clockOffsetMs ?? 0)))
+        : endMs - nowMs;
+    const fresh = !drifted && measuredAt !== undefined && clocks.monotonic - measuredAt <= MEASUREMENT_FRESH_MS;
     // The end a fresh measurement has agreed is past: from then on the
     // measurement ageing does not hold the clock at zero again.
     const [confirmedEnd, setConfirmedEnd] = useState<string | null>(null);
     if (msRemaining <= 0 && fresh && confirmedEnd !== end) {
         setConfirmedEnd(end);
     }
-    const unconfirmed = repo !== null && measuredAt !== undefined
-        && msRemaining <= 0 && !fresh && confirmedEnd !== end;
-    // The wall clock less the monotonic one, now and as measured.
-    const drifted = team?.monotonicOffsetMs !== undefined && team.clockOffsetMs !== undefined
-        && Math.abs(clocks.wall - clocks.monotonic - (team.monotonicOffsetMs - team.clockOffsetMs)) > CLOCK_JUMP_MS;
+    const unconfirmed = measurable && msRemaining <= 0 && !fresh && confirmedEnd !== end;
     useEffect(() => {
         if (unconfirmed || drifted) {
             measure(false);
