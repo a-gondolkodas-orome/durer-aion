@@ -214,10 +214,12 @@ On its own turn in any phase, the team may also end the whole match
 (`abandonMatch`): it keeps the points it has, which are 0, and a game it is
 playing counts as lost. The header's rounds menu offers it (`end-round.tsx`).
 
-A `live` sub-game's result is pushed to `G.liveResults`. In the `play` phase, a
-move past the end plus `LATE_MOVE_GRACE_MS` ends the match; a team's game move
-that late is refused rather than played, and a concession then loses nothing,
-since the game the time ran out in has no result. What a game folder
+A `live` sub-game's result is pushed to `G.liveResults`. Past the end plus
+`LATE_MOVE_GRACE_MS`, every team move but the clock poll is refused rather than
+played, in every phase, and the first one ends the match: a late concession
+loses nothing and a late choice starts no game, since the game the time ran out
+in has no result. The bot's answer is still played, and in the `play` phase the
+end of its turn ends the match too. What a game folder
 provides is [`README.md`](../README.md) § *Creating a new game*.
 
 **A relay match** is `RelayWrapper` (`packages/game/src/games/relay/game.ts`).
