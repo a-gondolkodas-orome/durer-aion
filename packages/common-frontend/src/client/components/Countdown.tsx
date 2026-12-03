@@ -37,6 +37,10 @@ function useServerTime() {
 const MEASUREMENT_FRESH_MS = 60 * 1000;
 /// How often a failed measurement is tried again while the clock waits on it.
 const REMEASURE_RETRY_MS = 5000;
+/// How far the browser's two clocks may move apart before the page measures
+/// again. Either moved: the wall clock was set, or the monotonic one stood
+/// still while the computer slept, and only the server can say which.
+const CLOCK_JUMP_MS = 5000;
 
 /// Asks `/team/me` for the server's time again and takes its clock fields
 /// alone: the rest of the team state is the pages' to refresh, and a clock
@@ -97,13 +101,23 @@ export function useMsRemaining(end: string): number {
         return () => document.removeEventListener('visibilitychange', onVisible);
     }, []);
     const msRemaining = new Date(end).getTime() - nowMs;
+    const fresh = measuredAt !== undefined && clocks.monotonic - measuredAt <= MEASUREMENT_FRESH_MS;
+    // The end a fresh measurement has agreed is past: from then on the
+    // measurement ageing does not hold the clock at zero again.
+    const [confirmedEnd, setConfirmedEnd] = useState<string | null>(null);
+    if (msRemaining <= 0 && fresh && confirmedEnd !== end) {
+        setConfirmedEnd(end);
+    }
     const unconfirmed = repo !== null && measuredAt !== undefined
-        && msRemaining <= 0 && clocks.monotonic - measuredAt > MEASUREMENT_FRESH_MS;
+        && msRemaining <= 0 && !fresh && confirmedEnd !== end;
+    // The wall clock less the monotonic one, now and as measured.
+    const drifted = team?.monotonicOffsetMs !== undefined && team.clockOffsetMs !== undefined
+        && Math.abs(clocks.wall - clocks.monotonic - (team.monotonicOffsetMs - team.clockOffsetMs)) > CLOCK_JUMP_MS;
     useEffect(() => {
-        if (unconfirmed) {
+        if (unconfirmed || drifted) {
             measure(false);
         }
-    }, [unconfirmed, clocks]);
+    }, [unconfirmed, drifted, clocks]);
     return unconfirmed ? 0 : msRemaining;
 }
 

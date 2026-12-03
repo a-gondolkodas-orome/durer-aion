@@ -194,3 +194,33 @@ test('a page shown again measures the server\'s time again', async () => {
   // The server an hour behind what the page had measured.
   expect(screen.getByText('02:59:59')).toBeInTheDocument();
 });
+
+// Regression: a minute after the measurement that confirmed the end, the
+// clock held at zero again, and the board reopened as if time were left.
+test('stays over once a fresh measurement has confirmed the end', async () => {
+  setTeamState(measured());
+  const getTeamState = renderOnline(START.getTime() - 15000, () => Promise.resolve(measured()));
+  expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+
+  for (let i = 0; i < 180; i++) {
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  }
+  expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+  expect(getTeamState).not.toHaveBeenCalled();
+});
+
+// The monotonic clock may stand still while the computer sleeps, with the
+// tab visible throughout; its wall clock moving away from it says so.
+test('measures again when the two clocks move apart', async () => {
+  setTeamState(measured());
+  const getTeamState = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(measured()));
+
+  // Ten minutes of sleep: the wall clock moved, the monotonic one did not.
+  vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+
+  expect(getTeamState).toHaveBeenCalledOnce();
+  expect(screen.getByText('01:49:58')).toBeInTheDocument();
+  expect(screen.queryByTestId('ReportIcon')).not.toBeInTheDocument();
+});
