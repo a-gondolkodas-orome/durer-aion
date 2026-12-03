@@ -1,19 +1,27 @@
 import { createRegistry } from "problem-bank";
-import * as rehearsedRound from "problem-bank/banks/edition-20-online";
-import * as reference from "problem-bank/banks/reference";
+import { judgeProblems } from "game/relay-judge";
+import { referenceBanks, rehearsedRoundBanks } from "./rehearsed-round";
 import { referenceTeams } from "./reference-teams";
 import { teamData } from "./teamData";
 
 // A test team whose competition its build's round does not have could not log
-// in. The two builds' rounds are rehearsed-round.ts's two banks.
+// in, and one whose relay names a problem the round's banks lack could not
+// start it. The two builds' rounds are rehearsed-round.ts's.
 describe.each([
-  ["the rehearsed round", teamData, rehearsedRound],
-  ["the reference competitions", referenceTeams, reference],
-])("%s", (_, teams, bank) => {
-  const { competitions } = createRegistry([bank]);
+  ["the rehearsed round", teamData, rehearsedRoundBanks],
+  ["the reference competitions", referenceTeams, referenceBanks],
+])("%s", (_, teams, banks) => {
+  const { competitions, problems } = createRegistry(banks);
 
   test.each(teams)("$teamname enters a competition of the round", ({ competitionId }) => {
     expect(competitions.has(competitionId)).toBe(true);
+  });
+
+  test.each(teams)("$teamname's relay has every problem it names", ({ competitionId }) => {
+    const competition = competitions.get(competitionId);
+    const relay = competition?.relay;
+    if (competition === undefined || relay === undefined) return;
+    expect(() => judgeProblems(relay, competition.languages, problems)).not.toThrow();
   });
 });
 

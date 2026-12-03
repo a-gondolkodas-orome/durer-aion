@@ -596,6 +596,10 @@ Either use `npm run deploy` or the `dry-run-deploy` GitHub Action, there is
 no automatic deploy partly because the site's only protection is that its `github.io`
 URL is unguessable.
 
+It serves the round its build names in `rehearsed-round.ts`. A round made on
+the admin page gets there as a bank: README § *In the database, and back into
+code*, *Into the dry run*.
+
 ---
 
 The public practice site (`gyakorlo.durerinfo.hu`) is a different thing entirely: built and
