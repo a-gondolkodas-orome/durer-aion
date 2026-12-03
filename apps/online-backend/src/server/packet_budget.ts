@@ -11,9 +11,10 @@ export interface PacketLimit {
  *
  * What a real board sends is far below it: a `sync` when it connects and one
  * `update` per move, which a person makes at most a few times a second for a
- * few seconds. The suite plays a whole match of that against it. It has to sit that far above: a board the server
- * disconnects stays disconnected until the team reloads the page, since
- * socket.io does not reconnect after a disconnect the server made.
+ * few seconds. The suite plays a whole match of that against it. It has to
+ * sit that far above: a board the server disconnects stays disconnected until
+ * the team reloads the page, since socket.io does not reconnect after a
+ * disconnect the server made.
  */
 export const SOCKET_PACKET_LIMIT: PacketLimit = { limit: 40, windowMs: 10_000 };
 

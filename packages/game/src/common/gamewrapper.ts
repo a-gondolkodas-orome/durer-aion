@@ -104,10 +104,10 @@ export const STRATEGY_DEFAULT_DURATION_MINUTES = 30;
 
 /// How long past its end a match stays open, in milliseconds, so that a team
 /// clicking as the clock hits zero does not lose the move to the round trip.
-/// After that the server refuses every move of the team's, in every
-/// phase, whatever the board shows: a board whose clock was set back
-/// still offers them. The first one closes the match. The bot's answer is
-/// still taken, and the end of its turn closes the match too.
+/// After that the server refuses every move of the team's, in every phase,
+/// whatever the board shows: a board whose clock was set back still offers
+/// them. The first one closes the match. The bot's answer is still taken, and
+/// the end of its turn closes the match too.
 export const LATE_MOVE_GRACE_MS = 10 * 1000;
 
 function isPastGrace(G: GameStateMixin) {

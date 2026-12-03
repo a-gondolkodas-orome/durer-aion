@@ -81,7 +81,6 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
   async getTeamState(): Promise<TeamModelDto | null> {
     let data;
     const sentAt = Date.now();
-    const sentAtMonotonic = performance.now();
     try {
       data = await request(api => api.get<TeamModelDto & { serverTime?: string }>('team/me'), { timeoutMs: LOGIN_TIMEOUT_MS });
     } catch (e: unknown) {
@@ -98,16 +97,13 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
       strategyMatch: withDates(data.strategyMatch),
     };
     // Taken on arrival, not when a page reads it: the state can be held for
-    // hours, and the browser's clock is what the offset corrects. The server
-    // read its clock somewhere between the request leaving and the answer
-    // arriving, so against the middle of the two, which is off by at most half
-    // the round trip: on a slow school network that can be seconds (#715).
+    // hours. The server read its clock between the request leaving and the
+    // answer arriving, so against the middle of the two: off by at most half
+    // the round trip, which on a slow school network can be seconds (#715).
     if (typeof data.serverTime === 'string') {
-      const serverTime = Date.parse(data.serverTime);
-      const arrivedAtMonotonic = performance.now();
-      state.clockOffsetMs = serverTime - (sentAt + Date.now()) / 2;
-      state.monotonicOffsetMs = serverTime - (sentAtMonotonic + arrivedAtMonotonic) / 2;
-      state.clockMeasuredAt = arrivedAtMonotonic;
+      const arrivedAt = Date.now();
+      state.clockOffsetMs = Date.parse(data.serverTime) - (sentAt + arrivedAt) / 2;
+      state.clockMeasuredAt = arrivedAt;
     }
     this.tracker?.observe(state);
     return state;

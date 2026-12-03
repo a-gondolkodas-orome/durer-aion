@@ -107,8 +107,6 @@ describe("the team routes", () => {
     expect(state?.clockOffsetMs).toBe(3600_000);
   });
 
-  // The countdown runs on this offset: a slow answer must not make it read
-  // that much less time than the server has.
   test("a slow answer is measured against the middle of its round trip", async () => {
     vi.useFakeTimers({ now: new Date("2026-10-20T12:00:00Z") });
     fakeAxios(() => new Promise(resolve => setTimeout(() => resolve({ data: {
@@ -122,9 +120,6 @@ describe("the team routes", () => {
     const state = await pending;
 
     expect(state?.clockOffsetMs).toBe(0);
-    // The countdown's own clock, measured the same way.
-    expect(performance.now() + (state?.monotonicOffsetMs ?? NaN)).toBe(Date.now());
-    expect(state?.clockMeasuredAt).toBe(performance.now());
     vi.useRealTimers();
   });
 

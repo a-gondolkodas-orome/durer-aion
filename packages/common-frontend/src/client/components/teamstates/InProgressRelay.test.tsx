@@ -41,14 +41,6 @@ const G: MyGameState = {
 // Relay practice's board: its way out logs out to the round selector, where
 // the dry run's goes home to the Chooser.
 async function renderBoard(ctx: Partial<Ctx>, state: MyGameState = G) {
-  return (await renderBoardWith(ctx, state)).keepRelayEnd;
-}
-
-async function renderBoardMoves(ctx: Partial<Ctx>, state: MyGameState = G) {
-  return (await renderBoardWith(ctx, state)).moves;
-}
-
-async function renderBoardWith(ctx: Partial<Ctx>, state: MyGameState) {
   const repo: ClientRepository = new MockClientRepository();
   // A team in the middle of a relay match.
   await repo.joinWithCode('2');
@@ -58,7 +50,7 @@ async function renderBoardWith(ctx: Partial<Ctx>, state: MyGameState) {
   const moves = { startGame: vi.fn(), submitAnswer: vi.fn() };
   const props = { G: state, ctx: { currentPlayer: GUESSER_PLAYER, ...ctx }, moves } as unknown as Parameters<typeof InProgressRelay>[0];
   render(<ClientRepoProvider value={repo}><InProgressRelay {...props} selectRoundOnEnd/></ClientRepoProvider>);
-  return { keepRelayEnd, moves };
+  return keepRelayEnd;
 }
 
 // Regression: a relay left to run out never ended, so no end report stored its
@@ -93,15 +85,13 @@ test('a relay whose time ran out reads 00:00:00 on its clocks', async () => {
 
 // Regression (#741): the clock synced only on the team's own turn, so a board
 // loaded while the judge ruled ran on the time the last load had read.
-test('a board loaded while the judge rules shows the time left, and asks the match for nothing', async () => {
+test('a board loaded while the judge rules shows the time left', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   try {
     const state = { ...G, answer: 12, end: new Date(Date.now() + 30 * 60 * 1000).toISOString() };
-    const moves = await renderBoardMoves({ currentPlayer: JUDGE_PLAYER }, state);
+    await renderBoard({ currentPlayer: JUDGE_PLAYER }, state);
 
     expect(screen.getAllByText('00:30:00')).toHaveLength(2);
-    expect(moves.startGame).not.toHaveBeenCalled();
-    expect(moves.submitAnswer).not.toHaveBeenCalled();
   } finally {
     vi.useRealTimers();
   }

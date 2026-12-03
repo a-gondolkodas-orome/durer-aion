@@ -7,139 +7,92 @@ import { currentTeamState, setTeamState, useTeamStateValue } from "../hooks/team
 import { ClientRepoContext } from "../client-repo-context";
 import type { TeamModelDto } from "../dto/TeamStateDto";
 
-/// Both of the browser's clocks, read at the same moment: the wall clock, and
-/// the monotonic one, which nothing sets while the page is open.
-function readClocks() {
-    return { wall: Date.now(), monotonic: performance.now() };
-}
+/// How far the browser's clock may move between two ticks, beyond the time
+/// that passed, before the page measures the server's time again: it was set,
+/// by hand or by a time sync, or the computer slept.
+const CLOCK_JUMP_MS = 5000;
+/// How long before the end a measurement may be taken and still let the
+/// count pass zero. Past the end on an older one, the page measures again
+/// first, holding at 00:00:00, which no board reads as the end, until it has.
+const MEASURED_NEAR_END_MS = 60 * 1000;
+/// How often a failed measurement is tried again.
+const REMEASURE_RETRY_MS = 5000;
+const CLOCK_WARNING_MS = 5000;
 
-/// The server's time as this page knows it, re-read once a second, and how
-/// far the browser's own clock is from it. Online it runs on the monotonic
-/// clock from the offset `/team/me` measured, so a time sync after the page
-/// loaded does not move it. The local apps have no offset: their match runs in
-/// the browser, by its clock.
-function useServerTime() {
-    const team = useTeamStateValue();
-    const [clocks, setClocks] = useState(readClocks);
+/// The browser's clock, re-read once a second. `onJump` runs when it moved by
+/// more than the time that passed: the monotonic clock is the reference.
+function useBrowserClock(onJump: () => void) {
+    const [now, setNow] = useState(Date.now);
+    const jumped = useEffectEvent(onJump);
     useEffect(() => {
-        const handle = setInterval(() => { setClocks(readClocks()); }, 1000);
+        let last = { wall: Date.now(), monotonic: performance.now() };
+        const handle = setInterval(() => {
+            const next = { wall: Date.now(), monotonic: performance.now() };
+            if (Math.abs(next.wall - last.wall - (next.monotonic - last.monotonic)) > CLOCK_JUMP_MS) {
+                jumped();
+            }
+            last = next;
+            setNow(next.wall);
+        }, 1000);
         return () => clearInterval(handle);
     }, []);
-    const nowMs = team?.monotonicOffsetMs === undefined
-        ? clocks.wall + (team?.clockOffsetMs ?? 0)
-        : clocks.monotonic + team.monotonicOffsetMs;
-    return { team, clocks, nowMs, browserOffMs: nowMs - clocks.wall };
+    return now;
 }
 
-/// How old a measurement may be and still decide that the time is up. Past
-/// the end by an older one, the page measures again first: the monotonic
-/// clock may have stood still while the computer slept.
-const MEASUREMENT_FRESH_MS = 60 * 1000;
-/// How often a failed measurement is tried again while the clock waits on it.
-const REMEASURE_RETRY_MS = 5000;
-/// How far the browser's two clocks may move apart before the page measures
-/// again. Either moved: the wall clock was set, or the monotonic one stood
-/// still while the computer slept, and only the server can say which.
-const CLOCK_JUMP_MS = 5000;
-
 /// Asks `/team/me` for the server's time again and takes its clock fields
-/// alone: the rest of the team state is the pages' to refresh, and a clock
-/// measurement must not move the team to another page.
+/// alone: a clock measurement must not move the team to another page. With
+/// the session gone there is nothing to measure against, and the offset the
+/// page has stands, as if measured now, so the page does not keep asking.
 async function remeasure(repo: { getTeamState(): Promise<TeamModelDto | null> }) {
     const fresh = await repo.getTeamState();
     const current = currentTeamState();
-    if (!current) {
-        return;
-    }
-    if (fresh?.monotonicOffsetMs !== undefined) {
+    if (current) {
         setTeamState({
             ...current,
-            clockOffsetMs: fresh.clockOffsetMs,
-            monotonicOffsetMs: fresh.monotonicOffsetMs,
-            clockMeasuredAt: fresh.clockMeasuredAt,
+            clockOffsetMs: fresh?.clockOffsetMs ?? current.clockOffsetMs,
+            clockMeasuredAt: fresh?.clockMeasuredAt ?? Date.now(),
         });
-        return;
     }
-    // A session gone gives nothing to measure against, now or later, so the
-    // monotonic reading stands, and the wall clock's offset is taken from it:
-    // otherwise the clocks would count as apart, and be measured again, for
-    // as long as the page is open.
-    const clocks = readClocks();
-    setTeamState({
-        ...current,
-        clockOffsetMs: current.monotonicOffsetMs === undefined
-            ? current.clockOffsetMs
-            : current.monotonicOffsetMs + clocks.monotonic - clocks.wall,
-        clockMeasuredAt: clocks.monotonic,
-    });
 }
 
-/// What is left of a match that ends at `end`, by the server's clock,
-/// recomputed once a second. Read off `G.end` alone, so an organiser's "add
-/// minutes" shows at once, and a board loaded on the bot's or the judge's turn
-/// is as right as one loaded on the team's.
-///
-/// Online, the page measures the server's time again when it becomes visible,
-/// and before it lets the count pass zero: until a fresh measurement agrees
-/// that the time is up, it holds at zero, which no board reads as the end.
-/// With the connection down it holds until the connection is back; the server
-/// decides whether a move is late either way.
+/// What is left of a match that ends at `end`, by the server's clock as
+/// `/team/me` measured it, recomputed once a second. Online, the page measures
+/// again when the browser's clock jumps, and before the count passes zero on a
+/// measurement older than the last minute of the match; the server decides
+/// whether a move is late either way. The local apps have no offset: their
+/// match runs in the browser, by its clock.
 export function useMsRemaining(end: string): number {
-    const { team, clocks, nowMs } = useServerTime();
+    const team = useTeamStateValue();
     const repo = useContext(ClientRepoContext);
     const measuredAt = team?.clockMeasuredAt;
+    const offset = team?.clockOffsetMs ?? 0;
+    // The measurement a jump of the browser's clock made worthless.
+    const [distrusted, setDistrusted] = useState<number>();
+    const now = useBrowserClock(() => setDistrusted(measuredAt));
     const inFlight = useRef(false);
     const lastAttempt = useRef(-Infinity);
-    const measure = useEffectEvent((force: boolean) => {
-        if (repo === null || measuredAt === undefined || inFlight.current) {
-            return;
-        }
-        const at = performance.now();
-        if (!force && at - lastAttempt.current < REMEASURE_RETRY_MS) {
+    const measure = useEffectEvent(() => {
+        if (repo === null || inFlight.current || performance.now() - lastAttempt.current < REMEASURE_RETRY_MS) {
             return;
         }
         inFlight.current = true;
-        lastAttempt.current = at;
+        lastAttempt.current = performance.now();
         remeasure(repo)
             .catch((e: unknown) => { console.warn("could not measure the server's time", e); })
             .finally(() => { inFlight.current = false; });
     });
-    useEffect(() => {
-        const onVisible = () => {
-            if (document.visibilityState === 'visible') {
-                measure(true);
-            }
-        };
-        document.addEventListener('visibilitychange', onVisible);
-        return () => document.removeEventListener('visibilitychange', onVisible);
-    }, []);
-    // The wall clock less the monotonic one, now and as measured.
-    const drifted = team?.monotonicOffsetMs !== undefined && team.clockOffsetMs !== undefined
-        && Math.abs(clocks.wall - clocks.monotonic - (team.monotonicOffsetMs - team.clockOffsetMs)) > CLOCK_JUMP_MS;
     const endMs = new Date(end).getTime();
-    // Until a measurement says which clock moved, the lesser of the two
-    // counts, and no reading is fresh: the clock neither shows time the team
-    // does not have, after the monotonic clock stood still in a sleep, nor
-    // passes zero on a wall clock set forward. A page with nothing to measure
-    // with keeps the monotonic count.
+    const msRemaining = endMs - (now + offset);
     const measurable = repo !== null && measuredAt !== undefined;
-    const msRemaining = drifted && measurable
-        ? Math.min(endMs - nowMs, endMs - (clocks.wall + (team?.clockOffsetMs ?? 0)))
-        : endMs - nowMs;
-    const fresh = !drifted && measuredAt !== undefined && clocks.monotonic - measuredAt <= MEASUREMENT_FRESH_MS;
-    // The end a fresh measurement has agreed is past: from then on the
-    // measurement ageing does not hold the clock at zero again.
-    const [confirmedEnd, setConfirmedEnd] = useState<string | null>(null);
-    if (msRemaining <= 0 && fresh && confirmedEnd !== end) {
-        setConfirmedEnd(end);
-    }
-    const unconfirmed = measurable && msRemaining <= 0 && !fresh && confirmedEnd !== end;
+    const trusted = measuredAt !== undefined && measuredAt !== distrusted;
+    const nearEnd = trusted && endMs - (measuredAt + offset) <= MEASURED_NEAR_END_MS;
+    const holding = measurable && msRemaining <= 0 && !nearEnd;
     useEffect(() => {
-        if (unconfirmed || drifted) {
-            measure(false);
+        if (holding || (measurable && !trusted)) {
+            measure();
         }
-    }, [unconfirmed, drifted, clocks]);
-    return unconfirmed ? 0 : msRemaining;
+    }, [holding, measurable, trusted, now]);
+    return holding ? 0 : msRemaining;
 }
 
 /// The clock itself, with a warning beside it when the browser's clock is far
@@ -147,14 +100,12 @@ export function useMsRemaining(end: string): number {
 /// be misled.
 export function Countdown(props: PropsWithoutRef<{ msRemaining: number }>) {
     const { t } = useTranslation();
-    const { browserOffMs } = useServerTime();
+    const offset = useTeamStateValue()?.clockOffsetMs ?? 0;
     return (<><span className="fs-3 mb-3"><code className="mb-2">
         {formatCountdown(props.msRemaining)}
     </code></span>
-    {Math.abs(browserOffMs) > CLOCK_WARNING_MS && <Tooltip title={t('general.warning.timeNotMatch')}><ReportIcon color="warning"/></Tooltip>}</>);
+    {Math.abs(offset) > CLOCK_WARNING_MS && <Tooltip title={t('general.warning.timeNotMatch')}><ReportIcon color="warning"/></Tooltip>}</>);
 }
-
-const CLOCK_WARNING_MS = 5000;
 
 /// The dry run's note that its clock is only the browser's, behind an icon
 /// beside the clock: in full it would take more of the screen than the clock.

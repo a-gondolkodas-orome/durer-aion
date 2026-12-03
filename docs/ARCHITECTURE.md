@@ -236,18 +236,13 @@ Nothing about a match is stored on the team row except its id.
 asked. `/team/me`, `allowedToStart`, `allowedToViewStrategy`, `gohome` and
 every admin view use it.
 
-A board counts down to `G.end` by the server's clock, as the page measures it
-from `/team/me`'s `serverTime`: against the browser's monotonic clock
-(`monotonicOffsetMs`), so a time sync or a clock set by hand while the page is
-open does not move the count, and against its wall clock (`clockOffsetMs`),
-which the start window and the clock warning read. Nothing asks the match for
-the time, so whose turn it is does not matter, and only moves and "add minutes"
-change the state. The page measures again when it is shown after being hidden,
-since the monotonic clock may stand still while the computer sleeps, and
-before the count passes zero on a measurement over a minute old: until one
-agrees, the clock holds at 00:00:00, which no board reads as the end
-(`useMsRemaining`). The offline apps run the match in the browser, by its
-clock.
+A board counts down to `G.end` by the server's clock: the browser's, plus
+the offset the page measured from `/team/me`'s `serverTime` (`clockOffsetMs`).
+Nothing asks the match for the time, so whose turn it is does not matter. The
+page measures again when the browser's clock jumps — set, or the computer
+slept — and before the count passes zero on a measurement older than the
+match's last minute, holding at 00:00:00 until it has (`useMsRemaining`). The
+offline apps run the match in the browser, by its clock.
 
 ## What the organisers can do
 
