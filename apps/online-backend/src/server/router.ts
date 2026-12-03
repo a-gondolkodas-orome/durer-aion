@@ -477,6 +477,17 @@ export function configureTeamsRouter(
   });
 
   /**
+   * The server's time, for a board to count the match down by. Read first and
+   * nothing else done, so the reading sits in the middle of the round trip
+   * the page measures it against; no session, since a measurement needs none.
+   *
+   * @returns {{ serverTime: string }} - the server's time, ISO 8601
+   */
+  router.get("/team/time", (ctx) => {
+    ctx.body = { serverTime: new Date().toISOString() };
+  });
+
+  /**
    * The logged-in team's own state.
    *
    * @returns {PublicTeamView} - the team's own state, without its secrets

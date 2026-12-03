@@ -5,7 +5,7 @@ import { Countdown, useMsRemaining } from './Countdown';
 import { forgetTeamState, setTeamState } from '../hooks/team-state-store';
 import type { TeamModelDto } from '../dto/TeamStateDto';
 import { ClientRepoProvider } from '../client-repo-context';
-import type { ClientRepository } from '../api-repository-interface';
+import type { ClientRepository, ClockMeasurement } from '../api-repository-interface';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -20,19 +20,24 @@ function Board(props: { end: number }) {
   return <Countdown msRemaining={useMsRemaining(new Date(props.end).toISOString())} />;
 }
 
-/// A measurement as `/team/me` takes it now, the server that far ahead.
+/// A measurement taken now, the server that far ahead.
+function measurement(serverAheadMs = 0): ClockMeasurement {
+  return { clockOffsetMs: serverAheadMs, clockMeasuredAt: Date.now() };
+}
+
+/// A team whose page `/team/me` measured now.
 function measured(serverAheadMs = 0): TeamModelDto {
-  return { clockOffsetMs: serverAheadMs, clockMeasuredAt: Date.now() } as TeamModelDto;
+  return measurement(serverAheadMs) as TeamModelDto;
 }
 
 /// The online board: a repository to measure the server's time with again,
 /// answering each time with what `answer` gives.
-function renderOnline(end: number, answer: () => Promise<TeamModelDto | null>) {
-  const getTeamState = vi.fn(answer);
-  render(<ClientRepoProvider value={{ getTeamState } as unknown as ClientRepository}>
+function renderOnline(end: number, answer: () => Promise<ClockMeasurement>) {
+  const measureClock = vi.fn(answer);
+  render(<ClientRepoProvider value={{ measureClock } as unknown as ClientRepository}>
     <Board end={end} />
   </ClientRepoProvider>);
-  return getTeamState;
+  return measureClock;
 }
 
 /// One act per second: act holds renders back until it ends, and each tick is
@@ -94,51 +99,40 @@ test('runs past the grace without a reading from the server', () => {
   expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
 });
 
-describe('at the end, online', () => {
-  test('holds at zero until a measurement agrees the time is up', async () => {
+describe('in the last minute, online', () => {
+  test('measures once, and counts by what it finds', async () => {
     setTeamState(measured());
-    let agree: (team: TeamModelDto) => void = () => undefined;
-    const getTeamState = renderOnline(START.getTime() + 2 * 60 * 1000,
-      () => new Promise(resolve => { agree = resolve; }));
+    const measureClock = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(measurement(3000)));
 
-    act(() => { vi.advanceTimersByTime(2 * 60 * 1000 + 15000); });
-    expect(screen.getByText('00:00:00')).toBeInTheDocument();
-    expect(getTeamState).toHaveBeenCalledOnce();
+    await tick(2 * HOUR / 1000 - 61);
+    expect(measureClock).not.toHaveBeenCalled();
+    await tick(2);
+    expect(measureClock).toHaveBeenCalledOnce();
+    expect(screen.getByText('00:00:56')).toBeInTheDocument();
 
-    await act(async () => { agree(measured()); });
-    act(() => { vi.advanceTimersByTime(1000); });
+    await tick(70);
+    expect(measureClock).toHaveBeenCalledOnce();
     expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
   });
 
-  test('counts on if the measurement finds time left', async () => {
-    setTeamState(measured());
-    renderOnline(START.getTime() + 2 * 60 * 1000, () => Promise.resolve(measured(-HOUR)));
-
-    await tick(2 * 60 + 2);
-    expect(screen.getByText('00:59:58')).toBeInTheDocument();
-  });
-
-  test('tries a failed measurement again, a few seconds apart', async () => {
+  // The count does not wait for the measurement: the server decides lateness.
+  test('counts on through a failed measurement, trying again a few seconds apart', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     setTeamState(measured());
-    const getTeamState = renderOnline(START.getTime() + 2 * 60 * 1000, () => Promise.reject(new Error('offline')));
+    const measureClock = renderOnline(START.getTime() + 2 * 60 * 1000, () => Promise.reject(new Error('offline')));
 
-    act(() => { vi.advanceTimersByTime(2 * 60 * 1000); });
-    await tick(12);
-    expect(screen.getByText('00:00:00')).toBeInTheDocument();
-    expect(getTeamState).toHaveBeenCalledTimes(3);
+    await tick(60 + 12);
+    expect(screen.getByText('00:00:48')).toBeInTheDocument();
+    expect(measureClock).toHaveBeenCalledTimes(3);
   });
 
-  // Regression: a minute after the measurement that confirmed the end, the
-  // clock held at zero again, and the board reopened as if time were left.
-  test('a page measured after the end ends at once, and stays over', async () => {
+  test('a page measured within it measures no more', async () => {
     setTeamState(measured());
-    const getTeamState = renderOnline(START.getTime() - 15000, () => Promise.resolve(measured()));
-    expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
+    const measureClock = renderOnline(START.getTime() + 30 * 1000, () => Promise.resolve(measurement()));
 
     await tick(3 * 60);
     expect(screen.getByText('XX:XX:XX')).toBeInTheDocument();
-    expect(getTeamState).not.toHaveBeenCalled();
+    expect(measureClock).not.toHaveBeenCalled();
   });
 });
 
@@ -147,25 +141,13 @@ describe('at the end, online', () => {
 describe('a jump of the browser\'s clock', () => {
   test('is measured again', async () => {
     setTeamState(measured());
-    const getTeamState = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(measured(-HOUR)));
+    const measureClock = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(measurement(-HOUR)));
 
     vi.setSystemTime(START.getTime() + HOUR);
     await tick(2);
 
-    expect(getTeamState).toHaveBeenCalledOnce();
+    expect(measureClock).toHaveBeenCalledOnce();
     expect(screen.getByText('01:59:58')).toBeInTheDocument();
     expect(screen.getByTestId('ReportIcon')).toBeInTheDocument();
-  });
-
-  // Regression: with the session gone, the page asked `/team/me` every few
-  // seconds for as long as it was open.
-  test('is measured once when the session is gone', async () => {
-    setTeamState(measured());
-    const getTeamState = renderOnline(START.getTime() + 2 * HOUR, () => Promise.resolve(null));
-
-    vi.setSystemTime(START.getTime() + 10 * 60 * 1000);
-    await tick(30);
-
-    expect(getTeamState).toHaveBeenCalledOnce();
   });
 });

@@ -239,10 +239,11 @@ every admin view use it.
 A board counts down to `G.end` by the server's clock: the browser's, plus
 the offset the page measured from `/team/me`'s `serverTime` (`clockOffsetMs`).
 Nothing asks the match for the time, so whose turn it is does not matter. The
-page measures again when the browser's clock jumps — set, or the computer
-slept — and before the count passes zero on a measurement older than the
-match's last minute, holding at 00:00:00 until it has (`useMsRemaining`). The
-offline apps run the match in the browser, by its clock.
+page measures again from `GET /team/time`, which reads the clock and does
+nothing else, when the browser's clock jumps — set, or the computer slept —
+and once in the match's last minute (`useMsRemaining`). The count never waits
+for a measurement: the server decides whether a move is late. The offline
+apps run the match in the browser, by its clock.
 
 ## What the organisers can do
 

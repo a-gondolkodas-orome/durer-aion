@@ -5,15 +5,15 @@ import { IconButton, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { currentTeamState, setTeamState, useTeamStateValue } from "../hooks/team-state-store";
 import { ClientRepoContext } from "../client-repo-context";
-import type { TeamModelDto } from "../dto/TeamStateDto";
+import type { ClientRepository } from "../api-repository-interface";
 
 /// How far the browser's clock may move between two ticks, beyond the time
 /// that passed, before the page measures the server's time again: it was set,
 /// by hand or by a time sync, or the computer slept.
 const CLOCK_JUMP_MS = 5000;
-/// How long before the end a measurement may be taken and still let the
-/// count pass zero. Past the end on an older one, the page measures again
-/// first, holding at 00:00:00, which no board reads as the end, until it has.
+/// The last stretch of a match, which a measurement taken before it is
+/// renewed for: a drift below `CLOCK_JUMP_MS` over the hours since the page
+/// loaded is then gone before the count reaches zero.
 const MEASURED_NEAR_END_MS = 60 * 1000;
 /// How often a failed measurement is tried again.
 const REMEASURE_RETRY_MS = 5000;
@@ -21,6 +21,8 @@ const CLOCK_WARNING_MS = 5000;
 
 /// The browser's clock, re-read once a second. `onJump` runs when it moved by
 /// more than the time that passed: the monotonic clock is the reference.
+/// Whether that one counts a sleep differs between browsers; either way the
+/// count is right, since a sleep it skips reads as a jump and is measured.
 function useBrowserClock(onJump: () => void) {
     const [now, setNow] = useState(Date.now);
     const jumped = useEffectEvent(onJump);
@@ -39,28 +41,21 @@ function useBrowserClock(onJump: () => void) {
     return now;
 }
 
-/// Asks `/team/me` for the server's time again and takes its clock fields
-/// alone: a clock measurement must not move the team to another page. With
-/// the session gone there is nothing to measure against, and the offset the
-/// page has stands, as if measured now, so the page does not keep asking.
-async function remeasure(repo: { getTeamState(): Promise<TeamModelDto | null> }) {
-    const fresh = await repo.getTeamState();
+/// Measures the server's time again and keeps it with the team's state, where
+/// `/team/me` put the first measurement.
+async function remeasure(measureClock: NonNullable<ClientRepository['measureClock']>) {
+    const measurement = await measureClock();
     const current = currentTeamState();
     if (current) {
-        setTeamState({
-            ...current,
-            clockOffsetMs: fresh?.clockOffsetMs ?? current.clockOffsetMs,
-            clockMeasuredAt: fresh?.clockMeasuredAt ?? Date.now(),
-        });
+        setTeamState({ ...current, ...measurement });
     }
 }
 
-/// What is left of a match that ends at `end`, by the server's clock as
-/// `/team/me` measured it, recomputed once a second. Online, the page measures
-/// again when the browser's clock jumps, and before the count passes zero on a
-/// measurement older than the last minute of the match; the server decides
-/// whether a move is late either way. The local apps have no offset: their
-/// match runs in the browser, by its clock.
+/// What is left of a match that ends at `end`, by the server's clock as the
+/// page measured it, recomputed once a second. Online, the page measures again
+/// when the browser's clock jumps, and once in the match's last minute; the
+/// server decides whether a move is late either way. The local apps have no
+/// offset: their match runs in the browser, by its clock.
 export function useMsRemaining(end: string): number {
     const team = useTeamStateValue();
     const repo = useContext(ClientRepoContext);
@@ -72,27 +67,27 @@ export function useMsRemaining(end: string): number {
     const inFlight = useRef(false);
     const lastAttempt = useRef(-Infinity);
     const measure = useEffectEvent(() => {
-        if (repo === null || inFlight.current || performance.now() - lastAttempt.current < REMEASURE_RETRY_MS) {
+        const measureClock = repo?.measureClock?.bind(repo);
+        if (!measureClock || inFlight.current || performance.now() - lastAttempt.current < REMEASURE_RETRY_MS) {
             return;
         }
         inFlight.current = true;
         lastAttempt.current = performance.now();
-        remeasure(repo)
+        remeasure(measureClock)
             .catch((e: unknown) => { console.warn("could not measure the server's time", e); })
             .finally(() => { inFlight.current = false; });
     });
     const endMs = new Date(end).getTime();
     const msRemaining = endMs - (now + offset);
-    const measurable = repo !== null && measuredAt !== undefined;
-    const trusted = measuredAt !== undefined && measuredAt !== distrusted;
-    const nearEnd = trusted && endMs - (measuredAt + offset) <= MEASURED_NEAR_END_MS;
-    const holding = measurable && msRemaining <= 0 && !nearEnd;
+    const stale = measuredAt !== undefined && (
+        measuredAt === distrusted
+        || (msRemaining <= MEASURED_NEAR_END_MS && endMs - (measuredAt + offset) > MEASURED_NEAR_END_MS));
     useEffect(() => {
-        if (holding || (measurable && !trusted)) {
+        if (stale) {
             measure();
         }
-    }, [holding, measurable, trusted, now]);
-    return holding ? 0 : msRemaining;
+    }, [stale, now]);
+    return msRemaining;
 }
 
 /// The clock itself, with a warning beside it when the browser's clock is far
