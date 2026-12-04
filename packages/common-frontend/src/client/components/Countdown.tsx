@@ -1,73 +1,24 @@
-import { PropsWithoutRef, useContext, useEffect, useEffectEvent, useRef, useState } from "react";
+import { PropsWithoutRef, useEffect, useState } from "react";
 import ReportIcon from '@mui/icons-material/Report';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { IconButton, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useServerClock } from "../hooks/server-clock";
-import { ClientRepoContext } from "../client-repo-context";
 
-/// How far the browser's clock may move between two ticks, beyond the time
-/// that passed, before the page measures the server's time again: it was set,
-/// by hand or by a time sync, or the computer slept.
-const CLOCK_JUMP_MS = 5000;
-/// How often a failed measurement is tried again.
-const REMEASURE_RETRY_MS = 5000;
 const CLOCK_WARNING_MS = 5000;
 
-/// The browser's clock, re-read once a second. `onJump` runs when it moved by
-/// more than the time that passed: the monotonic clock is the reference.
-/// Whether that one counts a sleep differs between browsers; either way the
-/// count is right, since a sleep it skips reads as a jump and is measured.
-function useBrowserClock(onJump: () => void) {
+/// What is left of a match that ends at `end`, by the server's clock as the
+/// page measured it, recomputed once a second. The server decides whether a
+/// move is late either way. The local apps have no offset: their match runs in
+/// the browser, by its clock.
+export function useMsRemaining(end: string): number {
+    const offsetMs = useServerClock()?.offsetMs ?? 0;
     const [now, setNow] = useState(Date.now);
-    const jumped = useEffectEvent(onJump);
     useEffect(() => {
-        let last = { wall: Date.now(), monotonic: performance.now() };
-        const handle = setInterval(() => {
-            const next = { wall: Date.now(), monotonic: performance.now() };
-            if (Math.abs(next.wall - last.wall - (next.monotonic - last.monotonic)) > CLOCK_JUMP_MS) {
-                jumped();
-            }
-            last = next;
-            setNow(next.wall);
-        }, 1000);
+        const handle = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(handle);
     }, []);
-    return now;
-}
-
-/// What is left of a match that ends at `end`, by the server's clock as the
-/// page measured it, recomputed once a second. Online, the page measures again
-/// when the browser's clock jumps; the server decides whether a move is late
-/// either way. The local apps have no offset: their match runs in the browser,
-/// by its clock.
-export function useMsRemaining(end: string): number {
-    const clock = useServerClock();
-    const repo = useContext(ClientRepoContext);
-    const measuredAt = clock?.measuredAt;
-    // The measurement a jump of the browser's clock made worthless.
-    const [distrusted, setDistrusted] = useState<number>();
-    const now = useBrowserClock(() => setDistrusted(measuredAt));
-    const inFlight = useRef(false);
-    const lastAttempt = useRef(-Infinity);
-    const measure = useEffectEvent(() => {
-        const measureClock = repo?.measureClock?.bind(repo);
-        if (!measureClock || inFlight.current || performance.now() - lastAttempt.current < REMEASURE_RETRY_MS) {
-            return;
-        }
-        inFlight.current = true;
-        lastAttempt.current = performance.now();
-        measureClock()
-            .catch((e: unknown) => { console.warn("could not measure the server's time", e); })
-            .finally(() => { inFlight.current = false; });
-    });
-    const stale = measuredAt !== undefined && measuredAt === distrusted;
-    useEffect(() => {
-        if (stale) {
-            measure();
-        }
-    }, [stale, now]);
-    return new Date(end).getTime() - (now + (clock?.offsetMs ?? 0));
+    return new Date(end).getTime() - (now + offsetMs);
 }
 
 /// The clock itself, with a warning beside it when the browser's clock is far

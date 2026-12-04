@@ -936,32 +936,6 @@ paths:
         "415":
           description: The body is not JSON, or there is none
 
-  /team/time:
-    get:
-      summary: The server's time, which a board counts the match down by
-      description: >
-        Read before anything else is done, so it sits in the middle of the
-        round trip. Needs no session, and is never stored by a cache.
-      tags:
-      - user
-      responses:
-        "200":
-          description: Successful response
-          headers:
-            Cache-Control:
-              schema:
-                type: string
-                enum: [no-store]
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [serverTime]
-                properties:
-                  serverTime:
-                    type: string
-                    format: date-time
-
   /team/me:
     get:
       summary: Get the logged-in team's data

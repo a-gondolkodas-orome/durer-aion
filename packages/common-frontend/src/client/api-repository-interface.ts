@@ -9,10 +9,6 @@ export interface ClientRepository {
   version: "MOCK" | "OFFLINE" | "ONLINE"
   /** The logged-in team, or null when there is no session. */
   getTeamState(): Promise<TeamModelDto | null>;
-  /** Measures how far the server's clock is from the browser's, into the
-   *  server-clock store, as `getTeamState` does. Only the online app has one:
-   *  the local apps' match runs by the browser's clock. */
-  measureClock?(): Promise<void>;
   joinWithCode(
     code: string,
   ): Promise<void>

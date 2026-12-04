@@ -6,8 +6,6 @@
 export interface ServerClock {
   /// The server's clock less the browser's.
   offsetMs: number;
-  /// When the offset was measured, by the browser's clock.
-  measuredAt: number;
 }
 
 /// The clock from a reading `serverTime` the server took between `sentAt` and
@@ -16,7 +14,7 @@ export interface ServerClock {
 /// none of it when the way there and back take as long and the server reads
 /// its clock as soon as the request arrives.
 export function serverClockFrom(serverTime: string, sentAt: number, arrivedAt = Date.now()): ServerClock {
-  return { offsetMs: Date.parse(serverTime) - (sentAt + arrivedAt) / 2, measuredAt: arrivedAt };
+  return { offsetMs: Date.parse(serverTime) - (sentAt + arrivedAt) / 2 };
 }
 
 let clock: ServerClock | undefined = undefined;

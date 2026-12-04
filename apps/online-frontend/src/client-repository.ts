@@ -106,12 +106,6 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return state;
   }
 
-  async measureClock(): Promise<void> {
-    const sentAt = Date.now();
-    const { serverTime } = await request(api => api.get<{ serverTime: string }>('team/time'));
-    setServerClock(serverClockFrom(serverTime, sentAt));
-  }
-
   // The code goes in the body, never in the URL: it is the team's login secret.
   async joinWithCode(code: string): Promise<void> {
     await request(api => api.post('team/join', { code }), { timeoutMs: LOGIN_TIMEOUT_MS });

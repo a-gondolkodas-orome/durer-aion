@@ -122,7 +122,7 @@ describe('the start window', () => {
   // A browser whose clock runs an hour behind the server's.
   test('goes by the server\'s clock, not the browser\'s', () => {
     vi.useFakeTimers({ now: new Date('2026-10-20T12:30:00Z') });
-    setServerClock({ offsetMs: 3600_000, measuredAt: Date.now() });
+    setServerClock({ offsetMs: 3600_000 });
     renderChooser(team({ competition: relayOnly, startWindow }));
 
     expect(screen.getByText('chooser.window.openUntil')).toBeInTheDocument();

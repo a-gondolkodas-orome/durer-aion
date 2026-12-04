@@ -124,21 +124,6 @@ describe("the team routes", () => {
     vi.useRealTimers();
   });
 
-  test("the clock is measured again from the time route alone", async () => {
-    vi.useFakeTimers({ now: new Date("2026-10-20T12:00:00Z") });
-    const calls = fakeAxios(() => new Promise(resolve => setTimeout(() => resolve({ data: {
-      serverTime: "2026-10-20T13:00:01.000Z",
-    } }), 2000)));
-
-    const pending = new RealClientRepository().measureClock();
-    await vi.advanceTimersByTimeAsync(2000);
-    await pending;
-
-    expect(calls).toStrictEqual([{ method: "get", url: "team/time" }]);
-    expect(currentServerClock()).toStrictEqual({ offsetMs: 3600_000, measuredAt: Date.parse("2026-10-20T12:00:02Z") });
-    vi.useRealTimers();
-  });
-
   // A school network's first request shares the line with the page's own
   // JavaScript, and a timed-out `team/me` stays on screen until a reload (#715).
   test.each([

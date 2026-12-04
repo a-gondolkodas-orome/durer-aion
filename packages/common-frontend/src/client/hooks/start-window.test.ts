@@ -40,7 +40,7 @@ describe('useStartWindowState', () => {
 
   it('follows the server\'s clock, the browser\'s plus the offset', () => {
     vi.useFakeTimers({ now: new Date('2026-10-20T11:59:00Z') });
-    setServerClock({ offsetMs: 3600_000, measuredAt: Date.now() });
+    setServerClock({ offsetMs: 3600_000 });
     const { result } = renderHook(() => useStartWindowState(startWindow));
     expect(result.current).toBe('not-open-yet');
 

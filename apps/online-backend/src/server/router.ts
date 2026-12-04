@@ -477,24 +477,9 @@ export function configureTeamsRouter(
   });
 
   /**
-   * The server's time, for a board to count the match down by. Read first and
-   * nothing else done, so the reading sits in the middle of the round trip
-   * the page measures it against; no session, since a measurement needs none.
-   *
-   * Never stored: no cookie comes with it, so a shared cache between a school
-   * and the server could otherwise keep one answer for every page.
-   *
-   * @returns {{ serverTime: string }} - the server's time, ISO 8601
-   */
-  router.get("/team/time", (ctx) => {
-    ctx.body = { serverTime: new Date().toISOString() };
-    ctx.set("Cache-Control", "no-store");
-  });
-
-  /**
    * The logged-in team's own state. Its `serverTime` is read as the request
-   * arrives, before the session lookup and the team's queries, for the same
-   * reason as `/team/time`'s.
+   * arrives, before the session lookup and the team's queries, so the reading
+   * sits in the middle of the round trip the page measures it against.
    *
    * @returns {PublicTeamView} - the team's own state, without its secrets
    */

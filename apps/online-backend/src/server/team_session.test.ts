@@ -147,19 +147,6 @@ describe("the team routes over HTTP", () => {
     return (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
   }
 
-  it("tells the time to a page with no session", async () => {
-    const request = await serve(teamsWith(null));
-
-    const before = Date.now();
-    const response = await request("/team/time");
-
-    expect(response.status).toBe(200);
-    const { serverTime } = await response.json() as { serverTime: string };
-    expect(Date.parse(serverTime)).toBeGreaterThanOrEqual(before);
-    expect(Date.parse(serverTime)).toBeLessThanOrEqual(Date.now());
-    expect(response.headers.get("cache-control")).toBe("no-store");
-  });
-
   // The page takes the reading as from the middle of the round trip, so
   // whatever the server does before it reads its clock makes the count early.
   it("reads the team's server time before it looks the team up", async () => {
