@@ -22,6 +22,7 @@ export * from './components/teamstates/InProgressRelay';
 export * from './components/teamstates/Relay';
 export * from './components/teamstates/Strategy';
 export * from './components/teamstates/GameContext';
+export * from './hooks/server-clock';
 export * from './hooks/team-state-store';
 export * from './hooks/user-hooks';
 export * from './hooks/user-model';

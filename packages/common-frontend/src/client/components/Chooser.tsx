@@ -21,7 +21,7 @@ export function Chooser(props: {
   const hasRelay = competition === undefined || competition?.relay !== undefined;
   const hasStrategy = competition === undefined || competition?.strategy !== undefined;
   const isOffline = useClientRepo().version === "OFFLINE";
-  const { state: windowState, note: windowNote } = useStartWindowNote(props.state.startWindow, props.state.clockOffsetMs);
+  const { state: windowState, note: windowNote } = useStartWindowNote(props.state.startWindow);
   const rounds = [
     ...(hasRelay ? [props.state.relayMatch.state] : []),
     ...(hasStrategy ? [props.state.strategyMatch.state] : []),

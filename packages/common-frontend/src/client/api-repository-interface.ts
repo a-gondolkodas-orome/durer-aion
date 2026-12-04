@@ -5,15 +5,14 @@ import type { RelayEndReport } from 'game';
 // The session is the repository's to keep, not the caller's: online it is an
 // HttpOnly cookie the server set on `joinWithCode` (issue #89), which no script
 // can read, so nothing here takes or returns the team's id.
-export type ClockMeasurement = Required<Pick<TeamModelDto, 'clockOffsetMs' | 'clockMeasuredAt'>>;
-
 export interface ClientRepository {
   version: "MOCK" | "OFFLINE" | "ONLINE"
   /** The logged-in team, or null when there is no session. */
   getTeamState(): Promise<TeamModelDto | null>;
-  /** How far the server's clock is from the browser's, measured now. Only
-   *  the online app has one: the local apps' match runs by the browser's. */
-  measureClock?(): Promise<ClockMeasurement>;
+  /** Measures how far the server's clock is from the browser's, into the
+   *  server-clock store, as `getTeamState` does. Only the online app has one:
+   *  the local apps' match runs by the browser's clock. */
+  measureClock?(): Promise<void>;
   joinWithCode(
     code: string,
   ): Promise<void>

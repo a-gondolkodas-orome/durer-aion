@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
-import { act, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { nextBoundary, useStartWindowState } from './start-window';
+import { setServerClock } from '../utils/server-clock-store';
 
 const startWindow = { opensAt: '2026-10-20T15:00:00+02:00', closesAt: '2026-10-20T21:30:00+02:00' };
 
 afterEach(() => {
   vi.useRealTimers();
+  // Unmounted first: a hook still mounted would re-render as the store clears.
+  cleanup();
+  setServerClock(undefined);
 });
 
 describe('nextBoundary', () => {
@@ -36,7 +40,8 @@ describe('useStartWindowState', () => {
 
   it('follows the server\'s clock, the browser\'s plus the offset', () => {
     vi.useFakeTimers({ now: new Date('2026-10-20T11:59:00Z') });
-    const { result } = renderHook(() => useStartWindowState(startWindow, 3600_000));
+    setServerClock({ offsetMs: 3600_000, measuredAt: Date.now() });
+    const { result } = renderHook(() => useStartWindowState(startWindow));
     expect(result.current).toBe('not-open-yet');
 
     act(() => { vi.advanceTimersByTime(60_000); });

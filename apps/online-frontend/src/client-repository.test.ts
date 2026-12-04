@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from "axios";
-import { I18nError } from "common-frontend/core";
+import { I18nError, currentServerClock, setServerClock } from "common-frontend/core";
 import { RealClientRepository } from "./client-repository";
 
 // Every call the repository makes, with what it was given. `axios.create` is
@@ -26,6 +26,7 @@ const refused = (httpStatus: number, code: string) => status(httpStatus, { code,
 
 afterEach(() => {
   vi.restoreAllMocks();
+  setServerClock(undefined);
 });
 
 describe("the team routes", () => {
@@ -94,17 +95,17 @@ describe("the team routes", () => {
 
   // A school computer's clock can be off by hours; the page reads the start
   // window by the server's.
-  test("the team's state carries how far the server's clock is from the browser's", async () => {
+  test("the team's state tells how far the server's clock is from the browser's", async () => {
     vi.useFakeTimers({ now: new Date("2026-10-20T12:00:00Z") });
     fakeAxios(() => Promise.resolve({ data: {
       relayMatch: { state: "NOT STARTED" }, strategyMatch: { state: "NOT STARTED" },
       serverTime: "2026-10-20T13:00:00.000Z",
     } }));
 
-    const state = await new RealClientRepository().getTeamState();
+    await new RealClientRepository().getTeamState();
 
     vi.useRealTimers();
-    expect(state?.clockOffsetMs).toBe(3600_000);
+    expect(currentServerClock()?.offsetMs).toBe(3600_000);
   });
 
   test("a slow answer is measured against the middle of its round trip", async () => {
@@ -117,9 +118,9 @@ describe("the team routes", () => {
 
     const pending = new RealClientRepository().getTeamState();
     await vi.advanceTimersByTimeAsync(4000);
-    const state = await pending;
+    await pending;
 
-    expect(state?.clockOffsetMs).toBe(0);
+    expect(currentServerClock()?.offsetMs).toBe(0);
     vi.useRealTimers();
   });
 
@@ -131,10 +132,10 @@ describe("the team routes", () => {
 
     const pending = new RealClientRepository().measureClock();
     await vi.advanceTimersByTimeAsync(2000);
-    const measurement = await pending;
+    await pending;
 
     expect(calls).toStrictEqual([{ method: "get", url: "team/time" }]);
-    expect(measurement).toStrictEqual({ clockOffsetMs: 3600_000, clockMeasuredAt: Date.parse("2026-10-20T12:00:02Z") });
+    expect(currentServerClock()).toStrictEqual({ offsetMs: 3600_000, measuredAt: Date.parse("2026-10-20T12:00:02Z") });
     vi.useRealTimers();
   });
 

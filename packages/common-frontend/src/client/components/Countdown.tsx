@@ -3,18 +3,13 @@ import ReportIcon from '@mui/icons-material/Report';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { IconButton, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { currentTeamState, setTeamState, useTeamStateValue } from "../hooks/team-state-store";
+import { useServerClock } from "../hooks/server-clock";
 import { ClientRepoContext } from "../client-repo-context";
-import type { ClientRepository } from "../api-repository-interface";
 
 /// How far the browser's clock may move between two ticks, beyond the time
 /// that passed, before the page measures the server's time again: it was set,
 /// by hand or by a time sync, or the computer slept.
 const CLOCK_JUMP_MS = 5000;
-/// The last stretch of a match, which a measurement taken before it is
-/// renewed for: a drift below `CLOCK_JUMP_MS` over the hours since the page
-/// loaded is then gone before the count reaches zero.
-const MEASURED_NEAR_END_MS = 60 * 1000;
 /// How often a failed measurement is tried again.
 const REMEASURE_RETRY_MS = 5000;
 const CLOCK_WARNING_MS = 5000;
@@ -41,26 +36,15 @@ function useBrowserClock(onJump: () => void) {
     return now;
 }
 
-/// Measures the server's time again and keeps it with the team's state, where
-/// `/team/me` put the first measurement.
-async function remeasure(measureClock: NonNullable<ClientRepository['measureClock']>) {
-    const measurement = await measureClock();
-    const current = currentTeamState();
-    if (current) {
-        setTeamState({ ...current, ...measurement });
-    }
-}
-
 /// What is left of a match that ends at `end`, by the server's clock as the
 /// page measured it, recomputed once a second. Online, the page measures again
-/// when the browser's clock jumps, and once in the match's last minute; the
-/// server decides whether a move is late either way. The local apps have no
-/// offset: their match runs in the browser, by its clock.
+/// when the browser's clock jumps; the server decides whether a move is late
+/// either way. The local apps have no offset: their match runs in the browser,
+/// by its clock.
 export function useMsRemaining(end: string): number {
-    const team = useTeamStateValue();
+    const clock = useServerClock();
     const repo = useContext(ClientRepoContext);
-    const measuredAt = team?.clockMeasuredAt;
-    const offset = team?.clockOffsetMs ?? 0;
+    const measuredAt = clock?.measuredAt;
     // The measurement a jump of the browser's clock made worthless.
     const [distrusted, setDistrusted] = useState<number>();
     const now = useBrowserClock(() => setDistrusted(measuredAt));
@@ -73,21 +57,17 @@ export function useMsRemaining(end: string): number {
         }
         inFlight.current = true;
         lastAttempt.current = performance.now();
-        remeasure(measureClock)
+        measureClock()
             .catch((e: unknown) => { console.warn("could not measure the server's time", e); })
             .finally(() => { inFlight.current = false; });
     });
-    const endMs = new Date(end).getTime();
-    const msRemaining = endMs - (now + offset);
-    const stale = measuredAt !== undefined && (
-        measuredAt === distrusted
-        || (msRemaining <= MEASURED_NEAR_END_MS && endMs - (measuredAt + offset) > MEASURED_NEAR_END_MS));
+    const stale = measuredAt !== undefined && measuredAt === distrusted;
     useEffect(() => {
         if (stale) {
             measure();
         }
     }, [stale, now]);
-    return msRemaining;
+    return new Date(end).getTime() - (now + (clock?.offsetMs ?? 0));
 }
 
 /// The clock itself, with a warning beside it when the browser's clock is far
@@ -95,7 +75,7 @@ export function useMsRemaining(end: string): number {
 /// be misled.
 export function Countdown(props: PropsWithoutRef<{ msRemaining: number }>) {
     const { t } = useTranslation();
-    const offset = useTeamStateValue()?.clockOffsetMs ?? 0;
+    const offset = useServerClock()?.offsetMs ?? 0;
     return (<><span className="fs-3 mb-3"><code className="mb-2">
         {formatCountdown(props.msRemaining)}
     </code></span>

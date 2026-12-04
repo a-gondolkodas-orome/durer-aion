@@ -237,13 +237,14 @@ asked. `/team/me`, `allowedToStart`, `allowedToViewStrategy`, `gohome` and
 every admin view use it.
 
 A board counts down to `G.end` by the server's clock: the browser's, plus
-the offset the page measured from `/team/me`'s `serverTime` (`clockOffsetMs`).
-Nothing asks the match for the time, so whose turn it is does not matter. The
-page measures again from `GET /team/time`, which reads the clock and does
-nothing else, when the browser's clock jumps — set, or the computer slept —
-and once in the match's last minute (`useMsRemaining`). The count never waits
-for a measurement: the server decides whether a move is late. The offline
-apps run the match in the browser, by its clock.
+the offset the page measured from `/team/me`'s `serverTime`, which the server
+reads as the request arrives (server-clock-store.ts). The start window is
+judged by the same offset. Nothing asks the match for the time, so whose turn
+it is does not matter. The page measures again from `GET /team/time`, which
+reads the clock and does nothing else, when the browser's clock jumps — set,
+or the computer slept (`useMsRemaining`). The count never waits for a
+measurement: the server decides whether a move is late. The offline apps run
+the match in the browser, by its clock.
 
 ## What the organisers can do
 

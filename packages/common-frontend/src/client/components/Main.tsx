@@ -127,7 +127,7 @@ export function Main(props: { gitCommitHash: string }) {
             {teamState === null && <LoginLayout><Login /></LoginLayout>}
             {teamState && teamState.pageState === "DISCLAIMER" && (
               <Disclaimer teamName={teamState.teamName} competition={teamState.competition}
-                startWindow={teamState.startWindow} clockOffsetMs={teamState.clockOffsetMs}/>
+                startWindow={teamState.startWindow}/>
             )}
             {teamState && teamState.pageState === "HOME" && (
               <Chooser state={teamState}/>
