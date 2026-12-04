@@ -434,6 +434,34 @@ describe("the socket transport a browser talks to", () => {
     expect(warnings).toHaveBeenCalledWith(expect.stringMatching(/played take\(\[\d,\d\]\) instead/));
   });
 
+  // #765: boardgame.io's own undo, within the team's turn. The bot answers
+  // only a move, and after an undo the turn is still the team's anyway.
+  it("takes back the player's move within its turn, and the bot does not answer", async () => {
+    await createStoredMatch();
+    const socket = await connectClient();
+    const live = await startLiveGame(socket, await syncAs(socket, MATCH_ID, HUMAN_ID));
+    const playing = updateMatching(socket, ({ ctx }) => ctx.phase === "play");
+    socket.emit("update", makeMove("chooseRole", [HUMAN_ID], HUMAN_ID), live._stateID, MATCH_ID, HUMAN_ID);
+    const play = await playing;
+    const chosen = updateMatching(socket, ({ G }) => G.selectedPile === 1);
+    socket.emit("update", makeMove("selectPile", [1], HUMAN_ID), play._stateID, MATCH_ID, HUMAN_ID);
+    const halfway = await chosen;
+    const bot = vi.fn(strategy);
+    strategy = bot;
+
+    const undone = updateMatching(socket, ({ _stateID }) => _stateID > halfway._stateID);
+    socket.emit("update", { type: "UNDO", payload: { type: null, args: null, playerID: HUMAN_ID, credentials: TEAM_CREDENTIALS } },
+      halfway._stateID, MATCH_ID, HUMAN_ID);
+    const state = await undone;
+    // Once more through the match's queue, behind anything the undo queued.
+    const again = await syncAs(socket, MATCH_ID, HUMAN_ID);
+
+    expect(state.G.selectedPile).toBeNull();
+    expect(state.ctx.currentPlayer).toBe(HUMAN_ID);
+    expect(again._stateID).toBe(state._stateID);
+    expect(bot).not.toHaveBeenCalled();
+  });
+
   it("gives a reconnecting player the state their last one left", async () => {
     await createStoredMatch();
     const first = await connectClient();

@@ -704,6 +704,12 @@ the clock, the test/live choice, choosing who starts, tries and score.
 
   A move takes as many arguments as you give it: `moves.changeCoins(K, L)` for
   a "pick two values, then commit" turn.
+
+  A turn of several moves gets undo for free (#765): `boardWrapper` offers
+  taking back the team's last move, one a click, until the turn ends —
+  boardgame.io's own undo, which restores the whole state. So keep everything
+  about a half-played turn in `G`, as `20ocde/` keeps its first X in
+  `xsThisTurn`; a game of one move a turn has nothing to take back.
 - **`strategy.ts`** exports `strategyWrapper(variant)`, returning
   `(state, botID) => [args, moveName]`: the bot's next move. The bot is asked
   again while the turn is its own, so a turn of several moves is named one move

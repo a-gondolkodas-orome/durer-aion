@@ -344,6 +344,70 @@ test("a game's turn.onEnd is told whose turn is ending", () => {
   expect(turnEnd.mock.calls.flat()).toStrictEqual([GUESSER_PLAYER, JUDGE_PLAYER]);
 });
 
+/// A turn of two moves, `first` then `second`, as 20ocde's two X's are.
+function twoStepGame(): GameType<{ data: string }> {
+  return {
+    setup: () => ({ data: "setup" }),
+    possibleMoves: () => [{ move: "first" }],
+    turn: { minMoves: 1 },
+    moves: {
+      first: ({ G }) => { G.data = "first"; },
+      second: ({ G, events }) => { G.data = "second"; events.endTurn(); },
+    },
+  };
+}
+
+describe("gameWrapper undo (#765)", () => {
+  test("the team takes back a move within its turn", () => {
+    const client = playing(twoStepGame());
+    client.moves.first();
+
+    client.undo();
+
+    expect(client.getState()?.G.data).toStrictEqual("startingPosition");
+    expect(client.getState()?.ctx.numMoves).toStrictEqual(0);
+    expect(client.getState()?.ctx.currentPlayer).toStrictEqual(GUESSER_PLAYER);
+  });
+
+  test("a turn that has ended is not taken back", () => {
+    const client = playing(twoStepGame());
+    client.moves.first();
+    client.moves.second();
+    const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    client.undo();
+
+    expect(rejected).toHaveBeenCalledWith("ERROR:", "No moves to undo");
+    expect(client.getState()?.G.data).toStrictEqual("second");
+    expect(client.getState()?.ctx.currentPlayer).toStrictEqual(JUDGE_PLAYER);
+  });
+
+  describe("past the allowance", () => {
+    const START = new Date("2026-03-21T18:00:00.000Z");
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(START);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("an undo is refused", () => {
+      const client = playing(twoStepGame());
+      client.moves.first();
+
+      vi.setSystemTime(new Date(START.getTime() + 30 * 60 * 1000 + LATE_MOVE_GRACE_MS + 1000));
+      const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
+      client.undo();
+
+      expect(rejected).toHaveBeenCalledWith("ERROR:", "Move cannot be undone");
+      expect(client.getState()?.G.data).toStrictEqual("first");
+    });
+  });
+});
+
 describe("gameWrapper deadline", () => {
   const START = new Date("2026-03-21T18:00:00.000Z");
   const END = new Date(START.getTime() + 30 * 60 * 1000);

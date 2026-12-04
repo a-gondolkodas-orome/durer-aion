@@ -302,6 +302,10 @@
       "yourTurn": "Ti jöttök!"
     },
     "viewBoard": "Tábla megtekintése",
+    "undo": {
+      "button": "Visszavonás",
+      "hint": "Az utolsó lépésetek visszavonása ebben a körben (Backspace)"
+    },
     "giveUp": {
       "button": "Feladjuk",
       "titleLive": "Feladjátok ezt az éles játszmát?",
