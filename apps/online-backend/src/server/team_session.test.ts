@@ -157,6 +157,31 @@ describe("the team routes over HTTP", () => {
     const { serverTime } = await response.json() as { serverTime: string };
     expect(Date.parse(serverTime)).toBeGreaterThanOrEqual(before);
     expect(Date.parse(serverTime)).toBeLessThanOrEqual(Date.now());
+    expect(response.headers.get("cache-control")).toBe("no-store");
+  });
+
+  // The page takes the reading as from the middle of the round trip, so
+  // whatever the server does before it reads its clock makes the count early.
+  it("reads the team's server time before it looks the team up", async () => {
+    let lookedUpAt = Infinity;
+    const team = {
+      teamId: GUID, competitionId: "none", relayMatchID: null, strategyMatchID: null, startOpensAt: null, startClosesAt: null,
+    } as TeamModel;
+    const teams = {
+      getTeam: vi.fn(async () => {
+        lookedUpAt = Date.now();
+        await new Promise(resolve => setTimeout(resolve, 50));
+        return team;
+      }),
+      competitionWindows: vi.fn().mockResolvedValue(new Map()),
+    } as unknown as TeamsRepository;
+    const request = await serve(teams);
+
+    const response = await request("/team/me", { headers: { cookie: `${TEAM_COOKIE}=${GUID}` } });
+
+    expect(response.status).toBe(200);
+    const { serverTime } = await response.json() as { serverTime: string };
+    expect(Date.parse(serverTime)).toBeLessThanOrEqual(lookedUpAt);
   });
 
   it("expires a cookie naming no team on the way out", async () => {

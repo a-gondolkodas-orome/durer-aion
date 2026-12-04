@@ -481,20 +481,29 @@ export function configureTeamsRouter(
    * nothing else done, so the reading sits in the middle of the round trip
    * the page measures it against; no session, since a measurement needs none.
    *
+   * Never stored: no cookie comes with it, so a shared cache between a school
+   * and the server could otherwise keep one answer for every page.
+   *
    * @returns {{ serverTime: string }} - the server's time, ISO 8601
    */
   router.get("/team/time", (ctx) => {
     ctx.body = { serverTime: new Date().toISOString() };
+    ctx.set("Cache-Control", "no-store");
   });
 
   /**
-   * The logged-in team's own state.
+   * The logged-in team's own state. Its `serverTime` is read as the request
+   * arrives, before the session lookup and the team's queries, for the same
+   * reason as `/team/time`'s.
    *
    * @returns {PublicTeamView} - the team's own state, without its secrets
    */
-  router.get<TeamState>("/team/me", requireTeam(teams), async (ctx) => {
+  router.get<TeamState & { arrivedAt: Date }>("/team/me", async (ctx, next) => {
+    ctx.state.arrivedAt = new Date();
+    await next();
+  }, requireTeam(teams), async (ctx) => {
     const team = ctx.state.team;
-    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team));
+    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team), ctx.state.arrivedAt);
   });
 
   /**

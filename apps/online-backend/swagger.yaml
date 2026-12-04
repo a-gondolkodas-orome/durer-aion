@@ -941,12 +941,17 @@ paths:
       summary: The server's time, which a board counts the match down by
       description: >
         Read before anything else is done, so it sits in the middle of the
-        round trip. Needs no session.
+        round trip. Needs no session, and is never stored by a cache.
       tags:
       - user
       responses:
         "200":
           description: Successful response
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum: [no-store]
           content:
             application/json:
               schema:
@@ -1193,8 +1198,9 @@ components:
           type: string
           format: date-time
           description: >
-            The server's clock as it answers. The page judges the start window
-            by it, not by the browser's clock, since the server decides.
+            The server's clock as the request arrived, before the team's
+            queries. The page judges the start window and counts the matches
+            down by it, not by the browser's clock, since the server decides.
         credentials:
           type: string
         pageState:
