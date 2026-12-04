@@ -105,6 +105,18 @@ describe("deleting a competition", () => {
     expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
   });
 
+  // Read as "not 1", `dryRun=true` was the real delete.
+  it("refuses a dryRun other than 1, and deletes nothing", async () => {
+    for (const dryRun of ["true", "0", ""]) {
+      const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}?dryRun=${dryRun}`, {
+        method: "DELETE", headers: admin,
+      });
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code: "INVALID_DRY_RUN" });
+    }
+    expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
+  });
+
   it("refuses one a team is imported into, started or not", async () => {
     await importTeam(FULL);
     for (const dryRun of [true, false]) {

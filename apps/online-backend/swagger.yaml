@@ -74,8 +74,11 @@ paths:
         - name: minutes
           in: path
           required: true
+          description: Minutes to add; negative takes time away
           schema:
             type: integer
+            minimum: -10080
+            maximum: 10080
       security:
       - basicAdminAuth: []
       tags:
@@ -87,6 +90,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AddMinutesResponse"
+        "400":
+          description: ADD_MINUTES_INVALID, minutes is not an integer in range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "404":
           description: Match not found
         "500":
@@ -286,6 +295,12 @@ paths:
       responses:
         "200":
           description: The report, written or not, as the PUT below answers it
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Not an organiser
         "415":
@@ -320,6 +335,14 @@ paths:
       - basicAdminAuth: []
       tags:
       - admin
+      parameters:
+      - name: dryRun
+        in: query
+        required: false
+        description: "1: write nothing, answer what the write would do"
+        schema:
+          type: string
+          enum: ["1"]
       requestBody:
         required: true
         content:
@@ -365,6 +388,12 @@ paths:
                     items:
                       type: string
                     description: Why nothing was written, one line per finding, each naming what it is about
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "415":
           description: The body is not JSON, or there is none
   /team/admin/competitions/export:
@@ -536,6 +565,12 @@ paths:
                   startedTeams:
                     type: integer
                     description: How many teams of the competition have started a match, which the warnings follow
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Not an organiser
         "404":
@@ -581,6 +616,12 @@ paths:
                     type: array
                     items:
                       type: string
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Not an organiser
         "404":
@@ -766,6 +807,12 @@ paths:
                           description: 1-based, in play order
                         points:
                           type: integer
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Not an organiser
         "404":
@@ -812,6 +859,12 @@ paths:
                     type: array
                     items:
                       type: string
+        "400":
+          description: INVALID_DRY_RUN, dryRun is neither 1 nor left out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "401":
           description: Not an organiser
         "404":
@@ -1069,6 +1122,8 @@ components:
             - IMPORT_NO_FILE
             - IMPORT_MULTIPLE_FILES
             - IMPORT_NOT_TSV
+            - ADD_MINUTES_INVALID
+            - INVALID_DRY_RUN
             - NOT_LOGGED_IN
             - START_NOT_ALLOWED
             - NO_SUCH_MATCH
