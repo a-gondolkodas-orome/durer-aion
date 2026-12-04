@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { startWindowState, type Language, type StartWindow, type StartWindowState } from "schemas";
 import { useUiLanguage } from "./ui-language";
-import { useServerClock } from "./server-clock";
+import { useServerOffsetMs } from "./server-clock";
 
 // setTimeout fires at once for a delay past this, so a farther boundary is
 // waited for in steps.
@@ -23,7 +23,7 @@ export function nextBoundary(startWindow: StartWindow, now: Date): number | unde
 /// corrected by the measured offset (server-clock-store.ts): a browser whose
 /// clock is off must not keep Start disabled while the server would take it.
 export function useStartWindowState(startWindow: StartWindow | null | undefined): StartWindowState {
-  const clockOffsetMs = useServerClock()?.offsetMs ?? 0;
+  const clockOffsetMs = useServerOffsetMs();
   // The browser's clock; the server's is this plus the offset.
   const [tick, setTick] = useState(() => Date.now());
   const now = new Date(tick + clockOffsetMs);

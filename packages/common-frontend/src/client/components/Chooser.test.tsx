@@ -6,7 +6,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type { PublicCompetition } from 'schemas';
 import type { TeamModelDto } from '../dto/TeamStateDto';
 import { Chooser } from './Chooser';
-import { setServerClock } from '../utils/server-clock-store';
+import { setServerOffsetMs } from '../utils/server-clock-store';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'hu' } }),
@@ -91,7 +91,7 @@ describe('the start window', () => {
     vi.useRealTimers();
     // Unmounted first: a page still mounted would re-render as the store clears.
     cleanup();
-    setServerClock(undefined);
+    setServerOffsetMs(0);
   });
   const startWindow = { opensAt: '2026-10-20T15:00:00+02:00', closesAt: '2026-10-20T21:30:00+02:00' };
 
@@ -122,7 +122,7 @@ describe('the start window', () => {
   // A browser whose clock runs an hour behind the server's.
   test('goes by the server\'s clock, not the browser\'s', () => {
     vi.useFakeTimers({ now: new Date('2026-10-20T12:30:00Z') });
-    setServerClock({ offsetMs: 3600_000 });
+    setServerOffsetMs(3600_000);
     renderChooser(team({ competition: relayOnly, startWindow }));
 
     expect(screen.getByText('chooser.window.openUntil')).toBeInTheDocument();

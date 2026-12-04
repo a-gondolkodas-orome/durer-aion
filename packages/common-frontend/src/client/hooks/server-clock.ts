@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { currentServerClock, subscribeServerClock, type ServerClock } from '../utils/server-clock-store';
+import { currentServerOffsetMs, subscribeServerOffset } from '../utils/server-clock-store';
 
-export const useServerClock = (): ServerClock | undefined =>
-  useSyncExternalStore(subscribeServerClock, currentServerClock, currentServerClock);
+export const useServerOffsetMs = (): number =>
+  useSyncExternalStore(subscribeServerOffset, currentServerOffsetMs, currentServerOffsetMs);

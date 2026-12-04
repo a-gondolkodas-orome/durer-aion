@@ -1,34 +1,28 @@
-/// How far the server's clock is from the browser's, as the page last
+/// The server's clock less the browser's, in milliseconds, as the page last
 /// measured it. A property of this browser and the server, not of the team
-/// logged in: it outlives a logout. The local apps never measure, and count by
-/// the browser's clock, which is the clock their match runs by. Plain module
-/// state, as team-state-store.ts is; `useServerClock` reads it in a component.
-export interface ServerClock {
-  /// The server's clock less the browser's.
-  offsetMs: number;
-}
-
-/// The clock from a reading `serverTime` the server took between `sentAt` and
-/// `arrivedAt`, taken against the middle of the two: off by at most half the
-/// round trip, which on a slow school network can be seconds (#715).
-export function serverClockFrom(serverTime: string, sentAt: number, arrivedAt = Date.now()): ServerClock {
-  return { offsetMs: Date.parse(serverTime) - (sentAt + arrivedAt) / 2 };
-}
-
-let clock: ServerClock | undefined = undefined;
+/// logged in: it outlives a logout. Zero until measured, and in the local apps,
+/// which never measure: their match runs by the browser's clock. Plain module
+/// state, as team-state-store.ts is; `useServerOffsetMs` reads it in a component.
+let offsetMs = 0;
 const listeners = new Set<() => void>();
 
-export const subscribeServerClock = (listener: () => void) => {
+/// The offset from a reading `serverTime` the server took between `sentAt` and
+/// `arrivedAt`, taken against the middle of the two: off by at most half the
+/// round trip, which on a slow school network can be seconds (#715).
+export function serverOffsetMs(serverTime: string, sentAt: number, arrivedAt = Date.now()): number {
+  return Date.parse(serverTime) - (sentAt + arrivedAt) / 2;
+}
+
+export const subscribeServerOffset = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 };
 
-export const currentServerClock = () => clock;
+export const currentServerOffsetMs = () => offsetMs;
 
-/// `undefined` clears it, for tests.
-export const setServerClock = (next: ServerClock | undefined) => {
-  clock = next;
+export const setServerOffsetMs = (next: number) => {
+  offsetMs = next;
   for (const listener of listeners) listener();
 };

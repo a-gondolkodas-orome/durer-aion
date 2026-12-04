@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from "axios";
-import { I18nError, currentServerClock, setServerClock } from "common-frontend/core";
+import { I18nError, currentServerOffsetMs, setServerOffsetMs } from "common-frontend/core";
 import { RealClientRepository } from "./client-repository";
 
 // Every call the repository makes, with what it was given. `axios.create` is
@@ -26,7 +26,7 @@ const refused = (httpStatus: number, code: string) => status(httpStatus, { code,
 
 afterEach(() => {
   vi.restoreAllMocks();
-  setServerClock(undefined);
+  setServerOffsetMs(0);
 });
 
 describe("the team routes", () => {
@@ -105,7 +105,7 @@ describe("the team routes", () => {
     await new RealClientRepository().getTeamState();
 
     vi.useRealTimers();
-    expect(currentServerClock()?.offsetMs).toBe(3600_000);
+    expect(currentServerOffsetMs()).toBe(3600_000);
   });
 
   test("a slow answer is measured against the middle of its round trip", async () => {
@@ -120,7 +120,7 @@ describe("the team routes", () => {
     await vi.advanceTimersByTimeAsync(4000);
     await pending;
 
-    expect(currentServerClock()?.offsetMs).toBe(0);
+    expect(currentServerOffsetMs()).toBe(0);
     vi.useRealTimers();
   });
 

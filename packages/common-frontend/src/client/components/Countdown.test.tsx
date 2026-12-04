@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Countdown, useMsRemaining } from './Countdown';
-import { setServerClock } from '../utils/server-clock-store';
+import { setServerOffsetMs } from '../utils/server-clock-store';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -19,7 +19,7 @@ function Board(props: { end: number }) {
 
 /// The server that far ahead, as `/team/me` leaves it.
 function measured(serverAheadMs = 0) {
-  setServerClock({ offsetMs: serverAheadMs });
+  setServerOffsetMs(serverAheadMs);
 }
 
 beforeEach(() => {
@@ -32,7 +32,7 @@ afterEach(() => {
   // Unmounted first: the store is module state, and a board still mounted
   // would re-render as it is cleared.
   cleanup();
-  setServerClock(undefined);
+  setServerOffsetMs(0);
 });
 
 test('counts down once a second, by the browser\'s clock with no offset measured', () => {

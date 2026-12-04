@@ -1,6 +1,6 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
-import { I18nError, apiRefusal, serverClockFrom, setServerClock } from "common-frontend/core";
+import { I18nError, apiRefusal, serverOffsetMs, setServerOffsetMs } from "common-frontend/core";
 import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
@@ -100,7 +100,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     // hours. The page judges the start window and counts the matches down by
     // the server's clock, since a school computer's may be off by hours.
     if (typeof data.serverTime === 'string') {
-      setServerClock(serverClockFrom(data.serverTime, sentAt));
+      setServerOffsetMs(serverOffsetMs(data.serverTime, sentAt));
     }
     this.tracker?.observe(state);
     return state;

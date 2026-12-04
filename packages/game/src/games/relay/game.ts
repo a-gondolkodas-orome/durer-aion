@@ -189,9 +189,10 @@ export function RelayWrapper(
           onMove: ({ G, ctx, playerID, events }) => {
             if (playerID === GUESSER_PLAYER) {
               const currentTime = new Date();
-              // The team's one move here is submitAnswer, which sets G.answer.
-              // Reported here, not in the move, because under `Local` a move
-              // runs on the client and the master, a turn hook only on the master.
+              // The team's one move here is submitAnswer, which sets G.answer:
+              // the check never fails, and is there for the type. Reported here,
+              // not in the move, because under `Local` a move runs on the client
+              // and the master, a turn hook only on the master.
               if (G.answer !== null) {
                 sendRelayFunction({ component: "relay", phase: "step", answer: G.answer, G: G, ctx: ctx });
               }

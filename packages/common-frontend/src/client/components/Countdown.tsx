@@ -3,7 +3,7 @@ import ReportIcon from '@mui/icons-material/Report';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import { IconButton, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { useServerClock } from "../hooks/server-clock";
+import { useServerOffsetMs } from "../hooks/server-clock";
 
 const CLOCK_WARNING_MS = 5000;
 
@@ -12,7 +12,7 @@ const CLOCK_WARNING_MS = 5000;
 /// move is late either way. The local apps have no offset: their match runs in
 /// the browser, by its clock.
 export function useMsRemaining(end: string): number {
-    const offsetMs = useServerClock()?.offsetMs ?? 0;
+    const offsetMs = useServerOffsetMs();
     const [now, setNow] = useState(Date.now);
     useEffect(() => {
         const handle = setInterval(() => setNow(Date.now()), 1000);
@@ -26,7 +26,7 @@ export function useMsRemaining(end: string): number {
 /// be misled.
 export function Countdown(props: PropsWithoutRef<{ msRemaining: number }>) {
     const { t } = useTranslation();
-    const offset = useServerClock()?.offsetMs ?? 0;
+    const offset = useServerOffsetMs();
     return (<><span className="fs-3 mb-3"><code className="mb-2">
         {formatCountdown(props.msRemaining)}
     </code></span>
