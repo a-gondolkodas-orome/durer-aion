@@ -477,18 +477,13 @@ export function configureTeamsRouter(
   });
 
   /**
-   * The logged-in team's own state. Its `serverTime` is read as the request
-   * arrives, before the session lookup and the team's queries, so the reading
-   * sits in the middle of the round trip the page measures it against.
+   * The logged-in team's own state.
    *
    * @returns {PublicTeamView} - the team's own state, without its secrets
    */
-  router.get<TeamState & { arrivedAt: Date }>("/team/me", async (ctx, next) => {
-    ctx.state.arrivedAt = new Date();
-    await next();
-  }, requireTeam(teams), async (ctx) => {
+  router.get<TeamState>("/team/me", requireTeam(teams), async (ctx) => {
     const team = ctx.state.team;
-    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team), ctx.state.arrivedAt);
+    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team));
   });
 
   /**

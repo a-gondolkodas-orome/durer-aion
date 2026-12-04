@@ -10,9 +10,7 @@ export interface ServerClock {
 
 /// The clock from a reading `serverTime` the server took between `sentAt` and
 /// `arrivedAt`, taken against the middle of the two: off by at most half the
-/// round trip, which on a slow school network can be seconds (#715), and by
-/// none of it when the way there and back take as long and the server reads
-/// its clock as soon as the request arrives.
+/// round trip, which on a slow school network can be seconds (#715).
 export function serverClockFrom(serverTime: string, sentAt: number, arrivedAt = Date.now()): ServerClock {
   return { offsetMs: Date.parse(serverTime) - (sentAt + arrivedAt) / 2 };
 }
@@ -31,7 +29,6 @@ export const currentServerClock = () => clock;
 
 /// `undefined` clears it, for tests.
 export const setServerClock = (next: ServerClock | undefined) => {
-  if (Object.is(next, clock)) return;
   clock = next;
   for (const listener of listeners) listener();
 };

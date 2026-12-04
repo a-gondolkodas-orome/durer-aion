@@ -1172,9 +1172,9 @@ components:
           type: string
           format: date-time
           description: >
-            The server's clock as the request arrived, before the team's
-            queries. The page judges the start window and counts the matches
-            down by it, not by the browser's clock, since the server decides.
+            The server's clock as it answers. The page judges the start window
+            and counts the matches down by it, not by the browser's clock,
+            since the server decides.
         credentials:
           type: string
         pageState:
