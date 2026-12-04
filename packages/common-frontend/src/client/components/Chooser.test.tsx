@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import type { PublicCompetition } from 'schemas';
 import type { TeamModelDto } from '../dto/TeamStateDto';
 import { Chooser } from './Chooser';
+import { setServerOffsetMs } from '../utils/server-clock-store';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'hu' } }),
@@ -86,7 +87,12 @@ test('is not finished while one of two matches is left', () => {
 });
 
 describe('the start window', () => {
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+    // Unmounted first: a page still mounted would re-render as the store clears.
+    cleanup();
+    setServerOffsetMs(0);
+  });
   const startWindow = { opensAt: '2026-10-20T15:00:00+02:00', closesAt: '2026-10-20T21:30:00+02:00' };
 
   test('says when the rounds open, and keeps them closed till then', () => {
@@ -116,7 +122,8 @@ describe('the start window', () => {
   // A browser whose clock runs an hour behind the server's.
   test('goes by the server\'s clock, not the browser\'s', () => {
     vi.useFakeTimers({ now: new Date('2026-10-20T12:30:00Z') });
-    renderChooser(team({ competition: relayOnly, startWindow, clockOffsetMs: 3600_000 }));
+    setServerOffsetMs(3600_000);
+    renderChooser(team({ competition: relayOnly, startWindow }));
 
     expect(screen.getByText('chooser.window.openUntil')).toBeInTheDocument();
     expect(screen.getByText('item:relay')).toBeInTheDocument();

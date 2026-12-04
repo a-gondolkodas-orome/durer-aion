@@ -16,7 +16,7 @@ import Form from "./form";
 import { useSnackbar } from 'notistack';
 import { ConfirmDialogInterface, formatMinutes } from './ConfirmDialog';
 import { BORDER, DANGER, DANGER_BORDER, DANGER_DIVIDER, DIALOG_BACKGROUND, DIVIDER, FOOTER_BACKGROUND, MUTED } from './adminStyles';
-import { Countdown } from './Countdown';
+import { Countdown, useMsRemaining } from './Countdown';
 import { relayProblemResults, STRATEGY_POINTS_BY_LOSSES } from 'game';
 import { RelayKey, RelayResultsTable, StrategyGamesTable } from './ResultTables';
 import * as Yup from 'yup';
@@ -258,24 +258,8 @@ function HeaderMetric(props: { kind: MatchKind, status: Exclude<MatchStatus, { s
   );
 }
 
-/// Keyed by the end, so added minutes restart the countdown: Countdown, past
-/// its last second, waits for a server reading that never comes here.
 function RemainingTime(props: { end: string }) {
-  return <EndCountdown key={props.end} end={props.end}/>;
-}
-
-function EndCountdown(props: { end: string }) {
-  const [endTime] = useState(() => new Date(props.end));
-  // Read once: Countdown re-measures the clock whenever this changes.
-  const [serverRemainingMs] = useState(() => endTime.getTime() - Date.now());
-  const [msRemaining, setMsRemaining] = useState(serverRemainingMs);
-  return <Countdown
-    msRemaining={msRemaining}
-    setMsRemaining={setMsRemaining}
-    endTime={endTime}
-    getServerTimer={() => undefined}
-    serverRemainingMs={serverRemainingMs}
-  />;
+  return <Countdown msRemaining={useMsRemaining(props.end)}/>;
 }
 
 /// `describeChild`: the help is the button's description, read after its name.

@@ -90,12 +90,11 @@ describe("GameRelay move log", () => {
     vi.useRealTimers();
   });
 
-  test("every step of a relay is logged with the time it was made, but not a clock poll", () => {
+  test("every step of a relay is logged with the time it was made", () => {
     const client = Client({ game: GameRelay, numPlayers: 2 });
     client.start();
     client.moves.startGame();
     client.moves.firstProblem("first problem text", [2, 3], "");
-    client.moves.getTime();
     client.moves.submitAnswer(120);
     client.moves.nextTry(1);
 
@@ -103,16 +102,14 @@ describe("GameRelay move log", () => {
     expect(moves?.map(entry => [entry.action.payload.type, entry.metadata])).toStrictEqual([
       ["startGame", { time: timeOfMoves.toISOString() }],
       ["firstProblem", { time: timeOfMoves.toISOString() }],
-      ["getTime", undefined],
       ["submitAnswer", { time: timeOfMoves.toISOString() }],
       ["nextTry", { time: timeOfMoves.toISOString() }],
     ]);
   });
 });
 
-// Regression: every clock poll of the countdown sent a step report too.
 describe("RelayWrapper step report", () => {
-  test("only a submitted answer is reported, not a clock poll", () => {
+  test("each answer the team submits is reported, and none of the judge's rulings", () => {
     const steps: number[] = [];
     const client = Client({
       game: RelayWrapper((report) => {
@@ -126,12 +123,10 @@ describe("RelayWrapper step report", () => {
     client.moves.startGame();
     client.moves.firstProblem("first problem text", [2, 3], "");
 
-    client.moves.getTime();
     client.moves.submitAnswer(120);
     client.moves.nextTry(1);
     client.moves.submitAnswer(7);
     client.moves.newProblem("second problem text", true, "");
-    client.moves.getTime();
 
     expect(steps).toStrictEqual([120, 7]);
   });
@@ -195,7 +190,6 @@ describe("RelayWrapper duration", () => {
     const client = Client({ game: RelayWrapper(undefined, { durationMinutes }), numPlayers: 2 });
 
     const G = client.getState()?.G;
-    expect(G?.millisecondsRemaining).toStrictEqual(expectedMinutes * 60 * 1000);
     expect(G && new Date(G.end).getTime() - new Date(G.start).getTime()).toStrictEqual(expectedMinutes * 60 * 1000);
   });
 });

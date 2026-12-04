@@ -1,6 +1,6 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
-import { I18nError, apiRefusal } from "common-frontend/core";
+import { I18nError, apiRefusal, serverOffsetMs, setServerOffsetMs } from "common-frontend/core";
 import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
@@ -80,6 +80,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
 
   async getTeamState(): Promise<TeamModelDto | null> {
     let data;
+    const sentAt = Date.now();
     try {
       data = await request(api => api.get<TeamModelDto & { serverTime?: string }>('team/me'), { timeoutMs: LOGIN_TIMEOUT_MS });
     } catch (e: unknown) {
@@ -96,9 +97,10 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
       strategyMatch: withDates(data.strategyMatch),
     };
     // Taken on arrival, not when a page reads it: the state can be held for
-    // hours, and the browser's clock is what the offset corrects.
+    // hours. The page judges the start window and counts the matches down by
+    // the server's clock, since a school computer's may be off by hours.
     if (typeof data.serverTime === 'string') {
-      state.clockOffsetMs = Date.parse(data.serverTime) - Date.now();
+      setServerOffsetMs(serverOffsetMs(data.serverTime, sentAt));
     }
     this.tracker?.observe(state);
     return state;

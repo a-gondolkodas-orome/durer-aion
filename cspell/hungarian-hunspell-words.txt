@@ -281,6 +281,7 @@ gondolhattak
 Gyöktelenítsétek
 gyűjthetnek
 gyűjthettek
+hagyatkozhattok
 hagyhatók
 halasztásánál
 hányszorosa
@@ -652,7 +653,6 @@ megnézzük
 megnöveljük
 Megnyert
 megnyerte
-megoldhatja
 megoldjátok
 megoldóak
 megoldók

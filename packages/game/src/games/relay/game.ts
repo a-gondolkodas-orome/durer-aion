@@ -1,4 +1,4 @@
-import { Ctx, FnContext, Game, PlayerID } from "boardgame.io";
+import { Ctx, Game } from "boardgame.io";
 import { INVALID_MOVE, TurnOrder } from "boardgame.io/core";
 import { RELAY_GAME_NAME } from "schemas";
 import type { Localizable, RelayProblemResult } from "schemas";
@@ -105,14 +105,6 @@ export interface RelayEndReport {
 
 export type RelayReport = RelayStepReport | RelayEndReport;
 
-/// A clock poll, not a step of the match, so it stays out of timestampMoves.
-function getTime({ G, playerID }: FnContext<MyGameState> & { playerID: PlayerID }) {
-  if (playerID !== GUESSER_PLAYER) {
-    return INVALID_MOVE;
-  }
-  G.millisecondsRemaining = new Date(G.end).getTime() - new Date().getTime();
-}
-
 export interface RelayOptions {
   durationMinutes?: number;
 }
@@ -141,7 +133,6 @@ export function RelayWrapper(
         currentProblemAvailablePoints: 0,
         maxPointsList: [],
         numberOfTry: 0,
-        millisecondsRemaining: durationMs,
         start: new Date(now).toISOString(),
         end: new Date(now + durationMs).toISOString(),
         imageUrl: "",
@@ -198,9 +189,10 @@ export function RelayWrapper(
           onMove: ({ G, ctx, playerID, events }) => {
             if (playerID === GUESSER_PLAYER) {
               const currentTime = new Date();
-              // Only submitAnswer leaves G.answer set; a clock poll doesn't. Reported
-              // here, not in the move, because under `Local` a move runs on the
-              // client and the master, a turn hook only on the master.
+              // The team's one move here is submitAnswer, which sets G.answer:
+              // the check never fails, and is there for the type. Reported here,
+              // not in the move, because under `Local` a move runs on the client
+              // and the master, a turn hook only on the master.
               if (G.answer !== null) {
                 sendRelayFunction({ component: "relay", phase: "step", answer: G.answer, G: G, ctx: ctx });
               }
@@ -222,7 +214,7 @@ export function RelayWrapper(
         onEnd: ({ G, ctx, _playerID, _events, _random, _log }) => {
           sendRelayFunction({ component: "relay", phase: "end", G: G, ctx: ctx });
         },
-        moves: { getTime, ...timestampMoves<MyGameState>({
+        moves: timestampMoves<MyGameState>({
           newProblem({ G, _ctx, playerID, events }, problemText: Localizable<string>, correctnessPreviousAnswer: boolean, imageUrl: Localizable<string>) {
             if (playerID !== JUDGE_PLAYER || G.answer === null) {
               // Only the judge serves problems, and only once an answer is in
@@ -277,7 +269,7 @@ export function RelayWrapper(
             }
               events.endGame();
           },
-        }) },
+        }),
       },
     },
 

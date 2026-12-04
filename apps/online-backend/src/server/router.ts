@@ -177,7 +177,6 @@ export function configureTeamsRouter(
       const newEndDate = new Date(state.G.end)
       newEndDate.setMinutes(newEndDate.getMinutes() + minutes)
       new_state.G.end = newEndDate.toISOString();
-      new_state.G.millisecondsRemaining = newEndDate.getTime() - new Date().getTime();
 
       await ctx.db.setState(matchID, new_state);
       // The boards learn the new end the way they learn of another player's move.

@@ -699,8 +699,8 @@ the clock, the test/live choice, choosing who starts, tries and score.
   - `possibleMoves`, every legal move: what a strategy picks from, and boardgame.io's
     `ai.enumerate`
   - optionally `turn`, boardgame.io's turn hooks. Not for the end of time:
-    `gameWrapper` refuses every team move past it but the clock poll, in
-    every phase, and ends the match on the first one
+    `gameWrapper` refuses every team move past it, in every phase, and ends
+    the match on the first one
 
   A move takes as many arguments as you give it: `moves.changeCoins(K, L)` for
   a "pick two values, then commit" turn.

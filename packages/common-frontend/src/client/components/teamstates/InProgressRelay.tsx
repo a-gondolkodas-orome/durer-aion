@@ -24,7 +24,7 @@ type MyGameProps = BoardProps<MyGameState>;
 export function InProgressRelay({ G, ctx, moves, selectRoundOnEnd }: MyGameProps & {
   selectRoundOnEnd?: boolean,
 }) {
-  const [msRemaining, setMsRemaining] = useMsRemaining(G.millisecondsRemaining);
+  const msRemaining = useMsRemaining(G.end);
   const clientRepo = useClientRepo();
   // boardgame.io replaces `moves` only for a new client, player, match or
   // credentials.
@@ -40,31 +40,18 @@ export function InProgressRelay({ G, ctx, moves, selectRoundOnEnd }: MyGameProps
   // a move at once but leaves the turn change to the server, so G.answer, set
   // by the guess and cleared by the ruling, is what covers the round trip.
   const awaitingJudge = G.answer !== null || ctx.currentPlayer !== GUESSER_PLAYER;
-  // Near the end the clock is synced once a second, so a sync skipped there while
-  // the judge has the turn is made up for by the next one. The sync on load is
-  // not retried: loaded during the judge's turn, the clock runs on the server
-  // time it last had until that end-of-round polling.
-  const syncTime = () => {
-    if (!awaitingJudge) {
-      relayMoves.getTime();
-    }
-  };
-
-  const startOrSync = useEffectEvent(() => {
-    const gameNotStarted = G.numberOfTry === 0;
-    if (gameNotStarted) {
+  const startIfNew = useEffectEvent(() => {
+    if (G.numberOfTry === 0) {
       // The opening move of the match, once the board is up; startRelay is
       // what moved the team to this page.
       relayMoves.startGame();
-    } else {
-      syncTime();
     }
   });
   useEffect(() => {
     // Keyed on ctx.gameover alone, so this runs once on page load rather than
     // on every render or every answer.
     if (!ctx.gameover) {
-      startOrSync();
+      startIfNew();
     }
   }, [ctx.gameover]);
   const finished = msRemaining < - 5000 || ctx.gameover === true
@@ -114,12 +101,7 @@ export function InProgressRelay({ G, ctx, moves, selectRoundOnEnd }: MyGameProps
             marginBottom: '20px'
           }}>
             <b style={{ marginRight: '5px' }}>{t('general.remainingTime')}:</b>
-            {finished ? ENDED_CLOCK : <Countdown
-              msRemaining={msRemaining ?? null}
-              setMsRemaining={() => undefined}
-              getServerTimer={() => undefined}
-              endTime={new Date(G.end)}
-              serverRemainingMs={G.millisecondsRemaining}/>}
+            {finished ? ENDED_CLOCK : <Countdown msRemaining={msRemaining} />}
             {isOffline && <OfflineClockNote />}
           </Stack>
         <Stack sx={{
@@ -178,12 +160,7 @@ export function InProgressRelay({ G, ctx, moves, selectRoundOnEnd }: MyGameProps
             alignItems: 'center',
           }}>
             <b style={{ marginRight: '5px' }}>{t('general.remainingTime')}:</b>
-            {finished ? ENDED_CLOCK : <Countdown
-              msRemaining={msRemaining ?? null}
-              setMsRemaining={setMsRemaining}
-              getServerTimer={syncTime}
-              endTime={new Date(G.end)}
-              serverRemainingMs={G.millisecondsRemaining} />}
+            {finished ? ENDED_CLOCK : <Countdown msRemaining={msRemaining} />}
             {isOffline && <OfflineClockNote />}
           </Stack>
           <Stack sx={{

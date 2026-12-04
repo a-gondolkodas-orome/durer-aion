@@ -1173,7 +1173,8 @@ components:
           format: date-time
           description: >
             The server's clock as it answers. The page judges the start window
-            by it, not by the browser's clock, since the server decides.
+            and counts the matches down by it, not by the browser's clock,
+            since the server decides.
         credentials:
           type: string
         pageState:

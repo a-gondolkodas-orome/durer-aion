@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { startWindowState, type Language, type StartWindow, type StartWindowState } from "schemas";
 import { useUiLanguage } from "./ui-language";
+import { useServerOffsetMs } from "./server-clock";
 
 // setTimeout fires at once for a delay past this, so a farther boundary is
 // waited for in steps.
@@ -19,12 +20,10 @@ export function nextBoundary(startWindow: StartWindow, now: Date): number | unde
 /// Where the server's clock is against the team's start window, kept current:
 /// the page changes when the window opens or closes without a reload. The
 /// server decides a start by its own clock, so the page reads the browser's
-/// corrected by `clockOffsetMs`, the server's clock less the browser's: a
-/// browser whose clock is off must not keep Start disabled while the server
-/// would take it.
-export function useStartWindowState(
-  startWindow: StartWindow | null | undefined, clockOffsetMs = 0,
-): StartWindowState {
+/// corrected by the measured offset (server-clock-store.ts): a browser whose
+/// clock is off must not keep Start disabled while the server would take it.
+export function useStartWindowState(startWindow: StartWindow | null | undefined): StartWindowState {
+  const clockOffsetMs = useServerOffsetMs();
   // The browser's clock; the server's is this plus the offset.
   const [tick, setTick] = useState(() => Date.now());
   const now = new Date(tick + clockOffsetMs);
@@ -61,9 +60,9 @@ function windowNote(
 
 /// The window's state, kept current, and what the disclaimer and the home
 /// screen say about it.
-export function useStartWindowNote(startWindow: StartWindow | null | undefined, clockOffsetMs?: number):
+export function useStartWindowNote(startWindow: StartWindow | null | undefined):
   { state: StartWindowState, note: string | undefined } {
-  const state = useStartWindowState(startWindow, clockOffsetMs);
+  const state = useStartWindowState(startWindow);
   const language = useUiLanguage();
   const { t } = useTranslation();
   return { state, note: windowNote(state, startWindow, language, t) };

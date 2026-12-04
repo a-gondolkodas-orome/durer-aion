@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { Ctx } from 'boardgame.io';
-import { GUESSER_PLAYER, MyGameState } from 'game';
+import { GUESSER_PLAYER, JUDGE_PLAYER, MyGameState } from 'game';
 import { ClientRepoProvider } from '../../client-repo-context';
 import { MockClientRepository } from '../../mock-client-repository';
 import type { ClientRepository } from '../../api-repository-interface';
@@ -33,7 +33,6 @@ const G: MyGameState = {
   currentProblemAvailablePoints: 4,
   maxPointsList: [3, 4],
   numberOfTry: 1,
-  millisecondsRemaining: -6000,
   start: '2026-10-10T10:00:00Z',
   end: '2026-10-10T11:00:00Z',
   imageUrl: '',
@@ -48,7 +47,7 @@ async function renderBoard(ctx: Partial<Ctx>, state: MyGameState = G) {
   // Only the local apps' repositories keep an end report; the mock has none.
   const keepRelayEnd = vi.fn();
   repo.keepRelayEnd = keepRelayEnd;
-  const moves = { getTime: vi.fn(), startGame: vi.fn(), submitAnswer: vi.fn() };
+  const moves = { startGame: vi.fn(), submitAnswer: vi.fn() };
   const props = { G: state, ctx: { currentPlayer: GUESSER_PLAYER, ...ctx }, moves } as unknown as Parameters<typeof InProgressRelay>[0];
   render(<ClientRepoProvider value={repo}><InProgressRelay {...props} selectRoundOnEnd/></ClientRepoProvider>);
   return keepRelayEnd;
@@ -84,13 +83,26 @@ test('a relay whose time ran out reads 00:00:00 on its clocks', async () => {
   expect(screen.queryByText('XX:XX:XX')).not.toBeInTheDocument();
 });
 
+// Regression (#741): the clock synced only on the team's own turn, so a board
+// loaded while the judge ruled ran on the time the last load had read.
+test('a board loaded while the judge rules shows the time left', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    const state = { ...G, answer: 12, end: new Date(Date.now() + 30 * 60 * 1000).toISOString() };
+    await renderBoard({ currentPlayer: JUDGE_PLAYER }, state);
+
+    expect(screen.getAllByText('00:30:00')).toHaveLength(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 // A team can switch language mid-match, so the state holds every language the
 // problem has, and the board picks the page's, field by field.
 test('the board shows the problem in the page language, and an image from another one', async () => {
   i18n.language = 'en';
   const state = {
     ...G,
-    millisecondsRemaining: 60 * 60 * 1000,
     end: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     problemText: { hu: 'második feladat', en: 'second problem' },
     imageUrl: { hu: 'https://example.com/abra.png' },

@@ -20,7 +20,7 @@ function timeOfDay(time: Date, language: Language): string {
 
 export function Disclaimer(props: {
   teamName: string, competition?: PublicCompetition | null,
-  startWindow?: StartWindow | null, clockOffsetMs?: number,
+  startWindow?: StartWindow | null,
 }) {
   const goHome = useToHome();
   const theme = useTheme();
@@ -28,7 +28,7 @@ export function Disclaimer(props: {
   const { t } = useTranslation();
   // Reading on is allowed at any time, the rules included; only the start
   // waits for the window, and this says so before the team clicks through.
-  const { note: windowNote } = useStartWindowNote(props.startWindow, props.clockOffsetMs);
+  const { note: windowNote } = useStartWindowNote(props.startWindow);
   const language = useUiLanguage();
 
   // The online round has words of its own; any other competition is told of

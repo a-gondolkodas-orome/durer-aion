@@ -15,6 +15,6 @@ test("a wrapped strategy game's client has the wrapper's moves", () => {
 });
 
 test("a missing move is named", () => {
-  expect(() => asRelayMoves({ getTime: () => undefined }))
-    .toThrow("the board is missing the move(s): submitAnswer, startGame");
+  expect(() => asRelayMoves({ startGame: () => undefined }))
+    .toThrow("the board is missing the move(s): submitAnswer");
 });

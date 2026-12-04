@@ -34,10 +34,12 @@ const NamedBoard = boardWrapper<object>(cellBoard, <p>the rules</p>, {
 
 const clientRepo = new MockClientRepository();
 
+/// A match end that far in the past: past the board's own 5 s, the time is up.
+const endedAgo = (ms: number) => new Date(Date.now() - ms).toISOString();
+
 /// Only the fields the wrapper reads; boardgame.io hands a board plenty more.
 function boardElement(ctx: Partial<Ctx>, game: Partial<GameStateMixin> & Record<string, unknown> = {}, Wrapped = Board) {
   const G: GameStateMixin = {
-    millisecondsRemaining: 10 * 60 * 1000,
     start: new Date().toISOString(),
     end: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     firstPlayer: null,
@@ -50,7 +52,7 @@ function boardElement(ctx: Partial<Ctx>, game: Partial<GameStateMixin> & Record<
     liveResults: [],
     ...game,
   };
-  const moves = { getTime: vi.fn(), chooseNewGameType: vi.fn(), chooseRole: vi.fn(), newStartingPosition: vi.fn(), giveUp: vi.fn(), abandonMatch: vi.fn() };
+  const moves = { chooseNewGameType: vi.fn(), chooseRole: vi.fn(), newStartingPosition: vi.fn(), giveUp: vi.fn(), abandonMatch: vi.fn() };
   const props = {
     G,
     ctx: { numPlayers: 2, playOrder: ['0', '1'], playOrderPos: 0, activePlayers: null, turn: 1, ...ctx },
@@ -104,7 +106,7 @@ describe('before the first game', () => {
   // The rules dialog opened over the end dialog, and asked to be read for a
   // game that could no longer be played.
   test('shows the end, not the rules, when the time ran out before any game', () => {
-    renderBoard(betweenGames, { difficulty: null, numberOfTries: 0, millisecondsRemaining: -6000 });
+    renderBoard(betweenGames, { difficulty: null, numberOfTries: 0, end: endedAgo(6000) });
 
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.queryByText('strategy.rulesFirst.title')).not.toBeInTheDocument();
@@ -358,7 +360,7 @@ describe('during a game', () => {
   });
 
   test('leaves no empty slots in the strip once the time ran out', () => {
-    renderBoard(betweenGames, { winner: JUDGE_PLAYER, liveResults: ['lost'], numberOfLoss: 1, millisecondsRemaining: -6000 });
+    renderBoard(betweenGames, { winner: JUDGE_PLAYER, liveResults: ['lost'], numberOfLoss: 1, end: endedAgo(6000) });
 
     const series = screen.getAllByRole('group', { name: 'strategy.series.label', hidden: true })
       .find(group => group.closest('[role="dialog"]') === null) as HTMLElement;
@@ -368,7 +370,7 @@ describe('during a game', () => {
   });
 
   test('locks the board and offers nothing once the time ran out', () => {
-    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER }, { millisecondsRemaining: -6000 });
+    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER }, { end: endedAgo(6000) });
 
     // Behind the end dialog, which hides the page from the accessibility tree.
     expect(screen.getByRole('status', { hidden: true })).toHaveTextContent('strategy.result.timeUp');
@@ -380,7 +382,7 @@ describe('during a game', () => {
 });
 
 describe('once the match is over', () => {
-  const timeUp = { millisecondsRemaining: -6000 };
+  const timeUp = { end: endedAgo(6000) };
   const ribbon = () => screen.queryByText('strategy.ended.title');
 
   test('the result closes onto the board, with the ribbon already under it, and opens again from there', async () => {
@@ -491,7 +493,7 @@ describe('the rules and role names', () => {
 
   // The chip is for reading the board while a game is played, not the end.
   test('show no role once the time is up', () => {
-    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER }, { firstPlayer: GUESSER_PLAYER, millisecondsRemaining: -6000 });
+    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER }, { firstPlayer: GUESSER_PLAYER, end: endedAgo(6000) });
 
     expect(screen.queryByText('strategy.role.first')).not.toBeInTheDocument();
   });
@@ -566,7 +568,7 @@ describe('giving up a game (#595)', () => {
     ['on the bot\'s turn', { phase: 'play', currentPlayer: JUDGE_PLAYER }, {}],
     ['before a role is chosen', { phase: 'chooseRole', currentPlayer: GUESSER_PLAYER }, {}],
     ['between games', betweenGames, { winner: JUDGE_PLAYER }],
-    ['once the time is up', teamToPlay, { millisecondsRemaining: -6000 }],
+    ['once the time is up', teamToPlay, { end: endedAgo(6000) }],
   ])('is not offered %s', (_, ctx, game) => {
     renderBoard(ctx, game);
 
@@ -625,7 +627,7 @@ describe('ending the strategy round (#111)', () => {
 
   test.each([
     ['on the bot\'s turn', { phase: 'play', currentPlayer: JUDGE_PLAYER }, {}],
-    ['once the match is over', betweenGames, { millisecondsRemaining: -6000 }],
+    ['once the match is over', betweenGames, { end: endedAgo(6000) }],
   ])('is not offered %s', (_, ctx, game) => {
     renderWithMenu(ctx, game);
 

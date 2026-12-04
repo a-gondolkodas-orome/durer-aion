@@ -92,8 +92,7 @@ transport. It adds two things to each game's namespace:
   re-reads the match and, if it is now the bot's turn in the `startNewGame` or
   `play` phase, asks the bot and submits its answer through a `Master` of its own,
   with the bot's credentials. The match's queue keeps this in order with the
-  team's moves. The clock poll `getTime` is a read-only move, so it never wakes
-  the bot (`isMakeMovePayloadReadOnly`).
+  team's moves.
 
 One team move, and the bot's answer to it:
 
@@ -108,7 +107,6 @@ sequenceDiagram
     T->>Q: boardgame.io's listener
     Q->>S: apply the team's move, write state
     Q-->>B: push the new state
-    Note over T: second listener — stops here for getTime
     T->>Q: second listener
     Q->>S: re-read the match
     loop while it is the bot's turn, in startNewGame or play
@@ -215,11 +213,11 @@ On its own turn in any phase, the team may also end the whole match
 playing counts as lost. The header's rounds menu offers it (`end-round.tsx`).
 
 A `live` sub-game's result is pushed to `G.liveResults`. Past the end plus
-`LATE_MOVE_GRACE_MS`, every team move but the clock poll is refused rather than
-played, in every phase, and the first one ends the match: a late concession
-loses nothing and a late choice starts no game, since the game the time ran out
-in has no result. The bot's answer is still played, and in the `play` phase the
-end of its turn ends the match too. What a game folder
+`LATE_MOVE_GRACE_MS`, every team move is refused rather than played, in every
+phase, and the first one ends the match: a late concession loses nothing and a
+late choice starts no game, since the game the time ran out in has no result.
+The bot's answer is still played, and in the `play` phase the end of its turn
+ends the match too. What a game folder
 provides is [`README.md`](../README.md) § *Creating a new game*.
 
 **A relay match** is `RelayWrapper` (`packages/game/src/games/relay/game.ts`).
@@ -237,6 +235,14 @@ Nothing about a match is stored on the team row except its id.
 `FINISHED`, with the score, off the match's own game state, every time it is
 asked. `/team/me`, `allowedToStart`, `allowedToViewStrategy`, `gohome` and
 every admin view use it.
+
+A board counts down to `G.end` by the server's clock: the browser's, plus
+the offset the page measured from `/team/me`'s `serverTime`
+(server-clock-store.ts). The start window is
+judged by the same offset. Nothing asks the match for the time, so whose turn
+it is does not matter. The offset is measured when the team's state is read,
+not again while a board is open: the server decides whether a move is late.
+The offline apps run the match in the browser, by its clock.
 
 ## What the organisers can do
 
