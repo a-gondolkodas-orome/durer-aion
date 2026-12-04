@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Stack } from '@mui/material';
 
 export function LoginToRelay() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <Stack data-testid="loginRoot">
@@ -24,7 +24,9 @@ export function LoginToRelay() {
         <p>{t('login.relayPractiseDescription')}</p>
       </Stack>
       <Stack sx={{ mt: 4 }}>
-        <SelectRelayRound />
+        {/* Each language offers its own sets, so a choice made in one is
+            dropped on a switch to the other. */}
+        <SelectRelayRound key={i18n.resolvedLanguage} />
       </Stack>
     </Stack>
   )

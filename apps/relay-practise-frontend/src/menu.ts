@@ -38,6 +38,11 @@ const categoryRank = (category: string) => {
   return rank === -1 ? CATEGORY_ORDER.length : rank;
 };
 
+// The sets offered to a team choosing in `language`: those held in it. A set
+// held in another language only would show its problems in that one.
+export const setsIn = <T extends { languages: readonly Language[] }>(sets: readonly T[], language: Language): T[] =>
+  sets.filter(set => set.languages.includes(language));
+
 export const pastRounds = (sets: readonly Listed[]): PastRound[] =>
   sets.flatMap(({ id, metadata }) => metadata.kind === 'competition'
     ? [{ id, edition: metadata.edition, round: metadata.round, category: metadata.category }]
