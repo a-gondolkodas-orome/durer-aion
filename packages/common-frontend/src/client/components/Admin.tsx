@@ -18,6 +18,7 @@ import { useTheme } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
 import { ConfirmDialogInterface, ConfirmDialog, formatMinutes } from './ConfirmDialog';
 import * as Yup from 'yup';
+import { MAX_ADDED_MINUTES } from 'schemas';
 import { alpha } from '@mui/system'
 import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
@@ -304,6 +305,8 @@ function AdminTabs(props: { teamId?: string }) {
           validationSchema={Yup.object().shape({
             time: Yup.number()
               .integer('Egész számot kell írni')
+              .min(-MAX_ADDED_MINUTES, `Legalább -${MAX_ADDED_MINUTES} lehet`)
+              .max(MAX_ADDED_MINUTES, `Legfeljebb ${MAX_ADDED_MINUTES} lehet`)
               .typeError('Számot kell írni')
               .required('Nincs megadva érték')
             })}

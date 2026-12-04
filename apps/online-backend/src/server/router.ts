@@ -4,7 +4,7 @@ import * as Router from '@koa/router';
 import type { DefaultState } from 'koa';
 import type { LobbyAPI, Server, StorageAPI } from 'boardgame.io';
 import { TeamsRepository } from './db';
-import { GameType } from 'schemas';
+import { GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
 import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
@@ -30,6 +30,16 @@ import { strategyGames } from 'game/strategy';
 /** What the routes use of the socket transport `server.ts` puts on the
  *  context, which koa's context types as `any`. */
 type MatchTransport = Pick<SocketIOButBotMoves, "getMatchQueue" | "publishUpdate">;
+
+/** `?dryRun=1` asks for a dry run, and no `dryRun` for the write. Any other
+ *  value is refused rather than read as "write": a client that sends
+ *  `dryRun=true` means a dry run, and must not get the write. */
+function readDryRun(ctx: Server.AppCtx): boolean {
+  const { dryRun } = ctx.query;
+  if (dryRun === undefined) return false;
+  if (dryRun === "1") return true;
+  return refuse(ctx, 400, "INVALID_DRY_RUN", "dryRun is 1, or left out.");
+}
 
 /**
  *
@@ -129,7 +139,10 @@ export function configureTeamsRouter(
  */
   router.post("/game/admin/:matchId/addminutes/:minutes", adminAuth, async (ctx) => {
     const matchID = ctx.params.matchId;
-    const minutes = Number(ctx.params.minutes);
+    const minutes = /^-?\d+$/.test(ctx.params.minutes) ? Number(ctx.params.minutes) : NaN;
+    if (!(Math.abs(minutes) <= MAX_ADDED_MINUTES)) {
+      refuse(ctx, 400, "ADD_MINUTES_INVALID", `minutes is an integer from -${MAX_ADDED_MINUTES} to ${MAX_ADDED_MINUTES}.`);
+    }
     // The read, the checks, the write and the team's note are one job on the
     // match's queue, which every move and bot turn also runs on: built from a
     // state a move then replaced, the write would drop that move or itself
@@ -293,7 +306,7 @@ export function configureTeamsRouter(
    * `?dryRun=1` writes nothing and answers what would happen.
    */
   router.post("/team/admin/competitions/import", adminAuth, requireJson, koaBody(), async (ctx) => {
-    ctx.body = await importBundle(teams, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" });
+    ctx.body = await importBundle(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx) });
   });
 
   /**
@@ -304,7 +317,7 @@ export function configureTeamsRouter(
    * writes nothing and answers what would happen.
    */
   router.post("/team/admin/competitions", adminAuth, requireJson, koaBody(), async (ctx) => {
-    ctx.body = await createCompetition(teams, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" });
+    ctx.body = await createCompetition(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx) });
   });
 
   /** Every strategy game a competition can name, for the new competition's form. */
@@ -347,7 +360,7 @@ export function configureTeamsRouter(
    */
   router.put("/team/admin/competitions/:competitionId", adminAuth, requireJson, koaBody(), async (ctx) => {
     const { competitionId } = ctx.params;
-    ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" })
+    ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx) })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
 
@@ -361,7 +374,7 @@ export function configureTeamsRouter(
    */
   router.delete("/team/admin/competitions/:competitionId", adminAuth, async (ctx) => {
     const { competitionId } = ctx.params;
-    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: ctx.query.dryRun === "1" })
+    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx) })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
 
@@ -402,7 +415,7 @@ export function configureTeamsRouter(
    */
   router.put("/team/admin/problems/:problemId", adminAuth, requireJson, koaBody(), async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: ctx.query.dryRun === "1" })
+    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx) })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
@@ -415,7 +428,7 @@ export function configureTeamsRouter(
    */
   router.delete("/team/admin/problems/:problemId", adminAuth, async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: ctx.query.dryRun === "1" })
+    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx) })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 

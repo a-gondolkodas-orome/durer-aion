@@ -55,6 +55,11 @@ export interface RelayProblemResult {
 /// whether one was under way at the buzzer is the move log's to say.
 export type LiveGameResult = 'won' | 'lost';
 
+/** The most minutes the organisers add to, or take from, a running match in
+ *  one go: a week, far past any real extension, and well inside what a `Date`
+ *  can hold. The server refuses more, and the admin form does not send it. */
+export const MAX_ADDED_MINUTES = 7 * 24 * 60;
+
 export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | FinishedMatchStatus;
 
 /// Every screen a team can be on. The list is here, not just the type, because
