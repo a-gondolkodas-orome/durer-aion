@@ -542,7 +542,8 @@ database from its save, with no deploy. What follows is the code's way;
    invalid one; the problem bank's suite runs the same validation, so CI fails
    first.
 4. **Where else it goes.** The dry run rehearses the round its
-   `rehearsed-round.ts` names, with test teams in `teamData.ts`; its
+   `rehearsed-round.ts` names, with test teams in `teamData.ts` (for a round
+   made on the admin page, § *In the database, and back into code* says how); its
    `/minta-verseny/` build serves `reference.ts`, with `reference-teams.ts`. The relay
    practice site serves the banks `practice-sets.ts` names, which must be
    released.
@@ -606,6 +607,23 @@ once the code's is changed to match, or its own is deleted.
    after the export, and the **Versenyek** tab marks such a competition
    *adatbázis, a kód helyett*. Carry such a fix into the bank; the code's copy
    is served again once the database's is deleted (#823).
+
+**Into the dry run.** The dry run has no server, so it serves the database's
+round only from a bank, built in: to rehearse the round, or to have it at
+hand should the live server fail.
+
+1. **Export** the database and **make the bank** of the round's competitions,
+   as steps 1 and 2 above.
+2. **Point the dry run at it:** `rehearsed-round.ts` lists the bank in
+   `rehearsedRoundBanks`, beside the bank of every problem its relays reuse
+   from code, which the bundle does not carry; `teamData.ts` gives each of the
+   round's competitions a test team. `npm run check` fails on a test team's
+   relay that names a problem none of the listed banks holds. Registering the
+   bank in `all.ts` is not needed for this; step 5 above says what doing so
+   changes on the server.
+3. **Commit** to the year's private repo and deploy the dry run
+   (docs/DEPLOYMENT.md). A round changed on the admin page afterwards is in
+   the dry run only once this is done again.
 
 # Debugging
 
@@ -724,7 +742,7 @@ A relay is not a new game but a problem list: a competition's relay in
 `packages/problem-bank/banks/`, which the live round's judge reads (the
 server hosts every registered competition's matches as `relay--<id>` and
 `strategy--<id>`), the offline dry run reads through
-`apps/offline-frontend/src/dry-run-relays.ts`, and the relay practice site
+`rehearsed-round.ts`, and the relay practice site
 serves from the banks it names in
 `apps/relay-practise-frontend/src/practice-sets.ts`. The same secrecy applies to an unreleased problem set as to a
 game.
