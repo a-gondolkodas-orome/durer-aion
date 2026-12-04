@@ -13,10 +13,7 @@ import { useStartRelay } from 'common-frontend';
 import { editionSchoolYear, isLanguage } from 'schemas';
 import type { Round } from 'schemas';
 import { practiceSets } from './practice-sets';
-import { categoryOptionLabel, menuCategories, menuEditions, menuRounds, otherSets, pastRounds } from './menu';
-
-const rounds = pastRounds(practiceSets);
-const categories = menuCategories(rounds);
+import { categoryOptionLabel, menuCategories, menuEditions, menuRounds, otherSets, pastRounds, setsIn } from './menu';
 
 export default function SelectRelayRound() {
   // `year` and `other` hold a competition id: the past round picked by its
@@ -32,7 +29,10 @@ export default function SelectRelayRound() {
   const startRelay = useStartRelay();
 
   const language = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'hu';
-  const others = otherSets(practiceSets, language);
+  const offered = setsIn(practiceSets, language);
+  const rounds = pastRounds(offered);
+  const categories = menuCategories(rounds);
+  const others = otherSets(offered, language);
 
   const availableRounds: Round[] = category === '' ? [] : menuRounds(rounds, category);
 

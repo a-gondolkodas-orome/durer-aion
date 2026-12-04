@@ -1,4 +1,4 @@
-import { menuCategories, menuEditions, menuRounds, otherSets, pastRounds } from './menu';
+import { menuCategories, menuEditions, menuRounds, otherSets, pastRounds, setsIn } from './menu';
 import { practiceSets } from './practice-sets';
 
 const past = (id: string, edition: number, round: 'local' | 'final' | 'online', category: string) =>
@@ -32,4 +32,10 @@ it('lists C+ editions under E by edition, keeping their real category', () => {
 
 it('lists other sets by their label, in another language where one is missing', () => {
   expect(otherSets(sets, 'en')).toEqual([{ id: 'alg', label: 'Algebra' }, { id: 'geo', label: 'Geometria' }]);
+});
+
+it('offers the sets held in the language chosen', () => {
+  const held = [{ id: 'hu', languages: ['hu'] as const }, { id: 'both', languages: ['hu', 'en'] as const }];
+  expect(setsIn(held, 'en').map(({ id }) => id)).toEqual(['both']);
+  expect(setsIn(held, 'hu').map(({ id }) => id)).toEqual(['hu', 'both']);
 });

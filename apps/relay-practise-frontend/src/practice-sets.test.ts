@@ -1,5 +1,7 @@
 import { strategyGames } from 'game/strategy';
 import { validateRegistry } from 'problem-bank';
+import { LANGUAGES } from 'schemas';
+import { setsIn } from './menu';
 import { practiceSets, registry } from './practice-sets';
 
 it('serves a valid registry', () => {
@@ -17,4 +19,10 @@ it('lists each past round once', () => {
     ? [`${metadata.edition} ${metadata.round} ${metadata.category}`]
     : []);
   expect(new Set(keys).size).toBe(keys.length);
+});
+
+// The chooser lists a language's sets only, so a language with none would
+// offer nothing.
+it.each(LANGUAGES)('offers a set in %s', language => {
+  expect(setsIn(practiceSets, language)).not.toEqual([]);
 });
