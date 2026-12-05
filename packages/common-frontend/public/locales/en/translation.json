@@ -306,6 +306,10 @@
       "yourTurn": "Your turn!"
     },
     "viewBoard": "View the board",
+    "undo": {
+      "button": "Undo",
+      "hint": "Take back your last move of this turn (Backspace)"
+    },
     "giveUp": {
       "button": "Give up",
       "titleLive": "Give up this live game?",
