@@ -63,10 +63,6 @@ export default defineConfig({
     // Keeps the run's output to the report itself — see the file for how a test
     // that means to log opts out.
     setupFiles: ['./vitest/setup.mts'],
-    // A spy a test leaves on outlives it in its file: a stubbed console method
-    // then hides the next test's output from the check above. Restoring every
-    // spy before each test leaves the setup file's recorder, which is assigned,
-    // not spied, in place.
     restoreMocks: true,
     // apps/strategy-practice runs as a second project, under its own vite
     // config: its aliases, setup file and `isolate: false` are its own, and
