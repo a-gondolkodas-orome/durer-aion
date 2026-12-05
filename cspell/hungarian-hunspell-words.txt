@@ -27,6 +27,9 @@ alátámasztottuk
 átlépések
 átlépi
 átlépni
+átrendeződő
+átrendeződőnek
+átrendezte
 Átszínező
 áttehetünk
 átugorhatja
@@ -63,9 +66,12 @@ Behúzzuk
 beírandó
 beírni
 beírt
+beírta
 bejelentkezhettek
 bejelölgetni
+bekapcsoltról
 bekerült
+beköltözne
 bekötötte
 beküldésével
 beküldött
@@ -78,6 +84,7 @@ bélyeget
 benéznek
 berajzolása
 berajzolásával
+Berajzoljuk
 berajzolt
 besatírozza
 besorszámozták
@@ -110,9 +117,13 @@ deríthetitek
 dobása
 dobásnál
 dobásunk
+dollárokban
 döntheted
 döntheti
 dönthetitek
+egybenyitás
+egybenyitást
+egybenyitni
 egybevágó
 egybevágóak
 egybevágók
@@ -200,6 +211,7 @@ eltávolíts
 eltévedne
 eltolásokat
 eltolódva
+eltoltjára
 elütött
 elválasztva
 elvégeznénk
@@ -238,6 +250,7 @@ felcseréltem
 feldarabolni
 feleltethetők
 felérjen
+felfedezni
 felfedezték
 felhasználandó
 felhasználnia
@@ -279,6 +292,7 @@ felváltva
 Fenntartjuk
 festhetjük
 festhetünk
+foglalhatták
 foknyit
 folytathatjuk
 fordításához
@@ -302,6 +316,7 @@ háromfejű
 háromfős
 háromjegyű
 háromszorosa
+háromszorosának
 háromszorosára
 háromszöget
 háromszögpárok
@@ -322,8 +337,10 @@ hétfejű
 hétjegyű
 hétszöget
 hibakereséshez
+hívhatnak
 Holdimádók
 hosszúak
+hosszúságúak
 hozzáadandó
 hozzáadjuk
 hozzáadni
@@ -346,6 +363,7 @@ indíthatja
 indíthatjátok
 indulása
 indulásakor
+ingadozások
 írhattunk
 írhatunk
 ismerők
@@ -356,6 +374,7 @@ járhasson
 járhatnak
 járhatunk
 javítása
+jelentése
 jelölései
 jelöléssel
 jelölést
@@ -381,6 +400,7 @@ kereszteződhetnek
 keresztülvágni
 kérhetnek
 kerítése
+kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
@@ -397,6 +417,7 @@ kettéosztást
 kettéosztja
 kettéosztó
 kettévágása
+kettévágjuk
 kettévágták
 keveredést
 kezdésnél
@@ -452,6 +473,7 @@ Kijelölünk
 kijelölve
 kijelzőjén
 kijutni
+kikapcsoltra
 kikötötte
 kikövetkeztetni
 kiküszöbölni
@@ -465,6 +487,8 @@ kinyitva
 kiolvasni
 kipróbálni
 kirabolták
+kirakót
+kirándulása
 kiszállításához
 kiszámítani
 Kiszámította
@@ -546,10 +570,12 @@ lefoglalta
 lefoglalták
 lefoglalva
 legalacsonyabb
+legegyenlőbben
 legegyszerűbb
 legfiatalabb
 legfőbb
 legidősebb
+legkésőbbit
 legkevesebbet
 legkisebbel
 legkisebbnek
@@ -582,6 +608,8 @@ léphettek
 lerajzolni
 lerombold
 lerombolhatják
+leromboltakat
+lerombolunk
 leszámítva
 leszámolni
 leszúrni
@@ -598,6 +626,7 @@ letörölte
 letöröltem
 letörölve
 létrehozhatóak
+leülni
 levágásával
 levágja
 levonhatjuk
@@ -625,6 +654,7 @@ megállapította
 megállnia
 megbetegedett
 megcserélem
+megcserélgette
 megcserélni
 megcsinálni
 megdöntöttük
@@ -660,14 +690,18 @@ megkapjátok
 megkapjuk
 megkapni
 megkérdeztünk
+megkerüli
+megkerülni
 megkétszerezi
 megkétszereződött
 megkétszerezte
 megköti
 megkülönböztetni
+meglátogatja
 meglépnie
 megmaradnak
 megmérem
+megmérte
 megmondjuk
 megnézni
 megnézze
@@ -705,6 +739,7 @@ megszoroznia
 megszorozta
 megszoroztam
 megszorozva
+megszorozza
 megszorozzuk
 megszületett
 megszüntetni
@@ -752,8 +787,10 @@ nevezőjűnek
 Névkitaláló
 nullázása
 nyaralásról
+nyithatjuk
 nyitottságán
 nyolcjegyű
+nyolcszorosa
 odaadja
 odaadná
 odajutni
@@ -884,6 +921,7 @@ szervezője
 szervezőknek
 szervezőt
 szétdarabolni
+szétosztani
 szétosztja
 szétosztjuk
 széttört
@@ -906,6 +944,7 @@ születésemkor
 táblázatszerűen
 tagjai
 tagjaiban
+tagjaira
 tagjait
 tagok
 tagokat
@@ -924,6 +963,9 @@ távolságunkra
 Tekinthetjük
 telepítéssel
 teletöltenénk
+teljesítésére
+teljesítésre
+teljesülhessenek
 tengelyesen
 téren
 terjedése
@@ -940,6 +982,7 @@ törhetsz
 törhetünk
 trükkösen
 tulajdonsággal
+tulajdonságok
 tulajdonságot
 tükrözéssel
 újraértékeljük
@@ -949,6 +992,7 @@ tükrözéssel
 Ügyesné
 ülhetnek
 ülhettek
+ünnepségen
 üthesse
 ütköztetik
 vágásátlépések
@@ -956,6 +1000,7 @@ választhatja
 választhatjuk
 valószínűsége
 valószínűségét
+váltást
 Várhatóan
 variálhatók
 véget
@@ -974,6 +1019,7 @@ virágok
 virágokért
 virágom
 viselkedésén
+visszaadni
 visszaállítani
 visszakapjuk
 visszanézve

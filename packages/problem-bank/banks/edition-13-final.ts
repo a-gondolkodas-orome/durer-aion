@@ -1,16 +1,74 @@
 import type { CompetitionBank, ProblemBank } from '../src/sources';
 
-// Edition 13's final, relay only, categories C to E+, as the relay practice
-// site serves it: one competition per category, and the problems their relays
-// use, each written once. Released, so the practice site may import it.
+// Edition 13's final, relay only, as the relay practice site serves it: one
+// competition per category, and the problems their relays use, each written
+// once. Released, so the practice site may import it.
 //
-// The Hungarian is the relay's LaTeX source, the English the edition's English
-// booklet; neither has hints. Five problems refer to a figure the bank does not
-// have yet: haromszog-talalhato-abran, negyzet-szurke-resz-terulete,
-// soma-teglatorony, negyzet-fekete-resz-terulete and
-// nyolc-mezo-betuk-osszekotese.
+// The Hungarian is the relays' LaTeX source. Categories C to E+ are in English
+// too, from the edition's English booklet, which leaves the primary school
+// categories out. Neither source has hints.
+//
+// These problems refer to a figure the bank does not have yet:
+//   8rzoh07y35--tredecima-kastelya
+//   4opwcxuwah--szurke-alakzat-terulete
+//   8yg2w8c4bg--satirozos-szamrejtveny
+//   9nj6nhpcp0--haromszog-talalhato-abran
+//   pss92a7jfi--negyzet-szurke-resz-terulete
+//   3u4agk2d1z--soma-teglatorony
+//   jefeqtttvy--negyzet-fekete-resz-terulete
+//   ykqysj8mp6--nyolc-mezo-betuk-osszekotese
 
 export const competitions: CompetitionBank = {
+  'izsnwidcv0--13-final-a': {
+    languages: ['hu'],
+    relay: {
+      durationMinutes: 60,
+      problems: [
+        { problemId: '1hmb66fghb--peti-kirakoja', points: 3 },
+        { problemId: '8rzoh07y35--tredecima-kastelya', points: 3 },
+        { problemId: 'nnhksf74y3--nagymama-muffinjai', points: 3 },
+        { problemId: '4opwcxuwah--szurke-alakzat-terulete', points: 3 },
+        { problemId: 'g3l3zqdw1o--bela-futoedzese', points: 4 },
+        { problemId: 'x9u3wrg50k--legkisebb-erdekes-szam', points: 4 },
+        { problemId: '9m6xumyesz--pekseg-kerekites', points: 4 },
+        { problemId: 'fmus22mn21--zsofi-zsuzsi-gyongyei', points: 4 },
+        { problemId: 'uw6ng8ncwr--szulinapi-testverek', points: 5 },
+        { problemId: 'bb7j7e1tzo--datum-nulla-egy-ketto', points: 5 },
+        { problemId: 'vfv0mcnj6e--golyok-hat-helyre', points: 5 },
+        { problemId: 'z9neynk6rq--tenger-esz-kapitanya', points: 5 },
+        { problemId: '8yg2w8c4bg--satirozos-szamrejtveny', points: 6 },
+        { problemId: 'extnm5lqgf--kerekasztal-ferfiak', points: 6 },
+        { problemId: 'mc74hdyknf--honfoglalo-baratok', points: 6 },
+        { problemId: 'e6d9l0zh9h--kirandulas-nyolc-telepules', points: 6 },
+      ],
+    },
+    metadata: { kind: 'competition', edition: 13, round: 'final', category: 'A' },
+  },
+  'll9x1n2mo1--13-final-b': {
+    languages: ['hu'],
+    relay: {
+      durationMinutes: 60,
+      problems: [
+        { problemId: 'nnhksf74y3--nagymama-muffinjai', points: 3 },
+        { problemId: '4opwcxuwah--szurke-alakzat-terulete', points: 3 },
+        { problemId: 'x9u3wrg50k--legkisebb-erdekes-szam', points: 3 },
+        { problemId: 'g3l3zqdw1o--bela-futoedzese', points: 3 },
+        { problemId: '4k19yquaho--romai-szam-betui', points: 4 },
+        { problemId: 'fmus22mn21--zsofi-zsuzsi-gyongyei', points: 4 },
+        { problemId: '10phjjc3ec--egyenloszaru-haromszog-szoge', points: 4 },
+        { problemId: 'qpcyvkiec9--golyok-nyolc-helyre', points: 4 },
+        { problemId: '8yg2w8c4bg--satirozos-szamrejtveny', points: 5 },
+        { problemId: 'extnm5lqgf--kerekasztal-ferfiak', points: 5 },
+        { problemId: 'mc74hdyknf--honfoglalo-baratok', points: 5 },
+        { problemId: '4zrm0bcd3h--anna-dobokockai', points: 5 },
+        { problemId: 'w8m7s4hmy4--hatszog-haromszog-festek', points: 6 },
+        { problemId: 'yteci0dzty--oramutatok-fedik-egymast', points: 6 },
+        { problemId: 't1svyejopp--ferfi-tarsasag-tagjai', points: 6 },
+        { problemId: 'nhe1l90d19--kirandulas-kilenc-telepules', points: 6 },
+      ],
+    },
+    metadata: { kind: 'competition', edition: 13, round: 'final', category: 'B' },
+  },
   'lboiy1isf6--13-final-c': {
     languages: ['hu', 'en'],
     relay: {
@@ -114,14 +172,195 @@ export const competitions: CompetitionBank = {
 };
 
 export const problems: ProblemBank = {
-  'm0ld5gpjjm--kilencezer-kilencszazkilencvenhet-paratlan-jegyek': {
-    answer: 3335,
+  '1hmb66fghb--peti-kirakoja': {
+    answer: 4,
     content: {
       hu: {
-        problemText: "<p>Melyik az a legkisebb egynél nagyobb \\(k\\) egész szám, amelyre \\(k\\times9997\\) csak páratlan számjegyeket tartalmaz?</p>",
+        problemText: "<p>Peti kapott egy kirakót, ami a dobozának felirata szerint 200 db-os – ám az egyik kirakás után észrevette, hogy a kirakó 12 sorból és 17 oszlopból áll. Hány darabbal tér el a kirakó valódi darabszáma a dobozra ráírt darabszámtól?</p>",
       },
-      en: {
-        problemText: "<p>What is the smallest integer \\(k\\) greater than 1 such that \\(k\\times9997\\) contains odd digits only?</p>",
+    },
+  },
+  '8rzoh07y35--tredecima-kastelya': {
+    answer: 77,
+    content: {
+      hu: {
+        problemText: "<p>Tredecima hercegnő egy saját kastélyt kapott a tizenharmadik születésnapjára, melynek alaprajza az ábrán látható. Tredecima úgy szeretné felfedezni a kastélyt, hogy a 13-as számú szobából indul, és minden ajtón pontosan egyszer megy át. Hányas számú szobában fog véget érni a sétája?</p>",
+      },
+    },
+  },
+  'nnhksf74y3--nagymama-muffinjai': {
+    answer: 36,
+    content: {
+      hu: {
+        problemText: "<p>Nagymama teadélutánhoz terít hét unokájának és saját magának. Mindenkinek a tányérjára 3 db muffint tesz, és minden muffinra 3 db fél szem meggyet. Hány szem meggyet használt fel összesen nagymama?</p>",
+      },
+    },
+  },
+  '4opwcxuwah--szurke-alakzat-terulete': {
+    answer: 410,
+    content: {
+      hu: {
+        problemText: "<p>Ha a bal oldali ábrán szürkével jelölt terület \\(123\\) négyzetcentiméter területű, akkor hány négyzetcentiméter a jobb oldali ábrán szürkével jelölt alakzat területe?</p>",
+      },
+    },
+  },
+  'g3l3zqdw1o--bela-futoedzese': {
+    answer: 16,
+    content: {
+      hu: {
+        problemText: "<p>Béla két és fél órás futóedzése abból szokott állni, hogy otthonról elfut az iskolájához, azt néhányszor megkerüli, majd végül hazafut. Hányszor szokta ezalatt Béla megkerülni az iskoláját, ha egy kört az iskola körül 150 másodperc alatt fut le, az iskola és az otthona közti távot pedig 55 perc alatt teszi meg?</p>",
+      },
+    },
+  },
+  'x9u3wrg50k--legkisebb-erdekes-szam': {
+    answer: 18,
+    content: {
+      hu: {
+        problemText: "<p>Egy számot érdekesnek nevezünk, ha a számjegyeinek összege ugyanannyi, mint a szám háromszorosának a számjegyeinek összege. Melyik a legkisebb kétjegyű érdekes szám?</p>",
+      },
+    },
+  },
+  '9m6xumyesz--pekseg-kerekites': {
+    answer: 1680,
+    content: {
+      hu: {
+        problemText: "<p>Négy barát vásárolni indul egy pékségbe, ahol fizetésnél a fizetendő összeget 10-esekre kerekítik. Külön-külön 588 Ft-ba, 416 Ft-ba, 335 Ft-ba, illetve 349 Ft-ba kerül a négy barát által választott pékáru. Mielőtt fizetnének, rájönnek, hogy nem akkor fizetik a legkevesebb pénzt összesen, ha egyben fizetik ki a négy terméket. Mennyi a legkisebb összeg, amiért meg tudják vásárolni a négy pékárut?</p>",
+      },
+    },
+  },
+  'fmus22mn21--zsofi-zsuzsi-gyongyei': {
+    answer: 120,
+    content: {
+      hu: {
+        problemText: "<p>Zsófinak és Zsuzsinak kék és sárga gyöngyeik vannak. Összesen 180 darab gyöngyük van, és ennek pontosan a negyede kék színű. Zsófi gyöngyeinek fele kék, míg Zsuzsi gyöngyeinek csak az ötöde kék. Mennyivel több gyöngye van Zsuzsinak, mint Zsófinak?</p>",
+      },
+    },
+  },
+  'uw6ng8ncwr--szulinapi-testverek': {
+    answer: 11,
+    content: {
+      hu: {
+        problemText: "<p>Egy szülinapi zsúron megkérdeztünk néhány gyereket, hogy hány édestestvérük van még jelen az ünnepségen. A válaszaik a következők voltak: 3, 3, 2, 1, 1, 1. Legalább hány gyerek vett részt a szülinapon, ha minden gyereknek legfeljebb egyszer tettük fel a kérdést?</p>",
+      },
+    },
+  },
+  'bb7j7e1tzo--datum-nulla-egy-ketto': {
+    answer: 37,
+    content: {
+      hu: {
+        problemText: "<p>A mai nap dátuma (2020. 01. 11.) a 0, 1, 2 számjegyekből áll. Összesen hány olyan nap van idén, amelynek dátumában csak a 0, 1, 2 számjegyek szerepelnek, és ezen számjegyek mindegyikét tartalmazza is a dátum?</p>",
+      },
+    },
+  },
+  'vfv0mcnj6e--golyok-hat-helyre': {
+    answer: 144,
+    content: {
+      hu: {
+        problemText: "<p>Hányféleképpen lehet 6 helyre egy sorba piros, sárga és kék színű golyókat rakni, hogy ne legyen három egymás utáni azonos színű, és ne legyen három egymás utáni különböző színű sem?</p>",
+      },
+    },
+  },
+  'z9neynk6rq--tenger-esz-kapitanya': {
+    answer: 69,
+    content: {
+      hu: {
+        problemText: "<p>A Tenger Ész nevű hajón mindig a legidősebb ember a kapitány. A hajón tartózkodó egyik tengerészt Róbertnek, egy másikat Rajmundnak hívnak. Mindkettejük fia is a hajón tartózkodik, és érdekes módon mindketten éppen 26 évvel idősebbek a saját fiuknál. Az eddig említett apákon és fiúkon kívül más ember nincs a hajón. A hajón tartózkodó emberek életkorának összege 129 év. Hány éves a kapitány? (Az életkort egész számokban mérjük.)</p>",
+      },
+    },
+  },
+  '8yg2w8c4bg--satirozos-szamrejtveny': {
+    answer: 17,
+    content: {
+      hu: {
+        problemText: "<p>Satírozzatok be néhány mezőt úgy, hogy a be nem satírozott számok összege minden sorban és oszlopban a sor- és oszlopok végén szereplő szám legyen! Hány mezőt satíroztatok be?</p>",
+      },
+    },
+  },
+  'extnm5lqgf--kerekasztal-ferfiak': {
+    answer: 10,
+    content: {
+      hu: {
+        problemText: "<p>Egy kerekasztal körül 30 ember ül. Tudjuk, hogy a társaság minden tagja mellett közvetlen ül legalább egy nő, valamint minden tagjának a másodszomszédai közül legalább az egyik nő. Legfeljebb hány férfi lehet ebben a társaságban?</p>",
+      },
+    },
+  },
+  'mc74hdyknf--honfoglalo-baratok': {
+    answer: 14,
+    content: {
+      hu: {
+        problemText: "<p>Négy különböző országban élő jóbarát szeretne egymással honfoglalózni. Azt tudjuk, hogy amikor Miskolcon dél van, akkor Sydneyben este 9, Los Angelesben hajnali 3 és Pekingben este 7 óra van. Az alábbi táblázatban látható, hogy 4 jó barát melyik városban él és mettől meddig alszik. A nap 24 órája folyamán összesen hány órán keresztül vannak pontosan hárman ébren?</p><table border=\"1\" cellpadding=\"4\" style=\"border-collapse:collapse;margin:auto\"><tr><td>Név</td><td>Város</td><td>Mikor alszik?</td></tr><tr><td>Miklós</td><td>Miskolc</td><td>22:00-6:00</td></tr><tr><td>Szilvi</td><td>Sydney</td><td>23:00-6:00</td></tr><tr><td>Peti</td><td>Peking</td><td>23:00-8:00</td></tr><tr><td>Lóránt</td><td>Los Angeles</td><td>22:00-4:00</td></tr></table>",
+      },
+    },
+  },
+  'e6d9l0zh9h--kirandulas-nyolc-telepules': {
+    answer: 441,
+    content: {
+      hu: {
+        problemText: "<p>Egy osztály a kirándulása során 8 települést látogatott meg (mindegyiket egyszer). A kirándulás után megkérdeztünk 4 gyereket, akik a következőkre emlékeztek:</p><ul> <li>Andráshidát Ferencfalva után, de Csenger előtt látogattuk meg.</li><li>Nem Gézaházán voltunk utoljára.</li><li>Bélafalván előbb voltunk, mint Esztáron.</li><li>Csengert Dávodnál előbb, viszont Hencsénél később látogattuk meg.</li></ul><p>Hányféle sorrendben mehettek át a 8 településen, ha az állítások mindegyike igaz?</p>",
+      },
+    },
+  },
+  '4k19yquaho--romai-szam-betui': {
+    answer: 1221,
+    content: {
+      hu: {
+        problemText: "<p>Antonius leírt egy ezernél kisebb számot római számként. Ezután jött Eseminus, aki megcserélgette a római szám betűit úgy, hogy az továbbra is értelmes legyen. Legfeljebb mekkora számot kaphatott Eseminus?</p>",
+      },
+    },
+  },
+  '10phjjc3ec--egyenloszaru-haromszog-szoge': {
+    answer: 140,
+    content: {
+      hu: {
+        problemText: "<p>Az \\(ABC\\) háromszögben \\(AC=BC\\). Az AB oldalon felvesszük a \\(D\\) és az \\(E\\) pontokat úgy, hogy a \\(D\\) pont az \\(E\\) és az \\(A\\) pont közé essen, ezenkívül \\(AD=DC\\), \\(DE=EC\\) és \\(EB=BC\\). Hány fokos az ACB szög?</p>",
+      },
+    },
+  },
+  'qpcyvkiec9--golyok-nyolc-helyre': {
+    answer: 576,
+    content: {
+      hu: {
+        problemText: "<p>Hányféleképpen lehet 8 helyre egy sorba piros, sárga és kék színű golyókat rakni úgy, hogy ne legyen három egymás utáni azonos színű, és ne legyen három egymás utáni különböző színű sem?</p>",
+      },
+    },
+  },
+  '4zrm0bcd3h--anna-dobokockai': {
+    answer: 7,
+    content: {
+      hu: {
+        problemText: "<p>Anna egyszerre dobott néhány kockával, és azt kapta, hogy a dobott számok összege 27, szorzata pedig 3600 lett. Hányféleképpen dobhatta ezeket az értékeket, ha a kockákat egyformáknak tekintjük? (A kockák oldalain az 1, 2, 3, 4, 5 és 6 számok szerepelnek.)</p>",
+      },
+    },
+  },
+  'w8m7s4hmy4--hatszog-haromszog-festek': {
+    answer: 36,
+    content: {
+      hu: {
+        problemText: "<p>Egy 60 cm oldalú szabályos hatszög kifestéséhez pontosan 150 milliliter festék kell. Hány milliliter festék kell egy 72 cm oldalú szabályos háromszög kifestéséhez, ha azt is ugyanolyan vastagon szeretnénk lefesteni, mint a hatszöget?</p>",
+      },
+    },
+  },
+  'yteci0dzty--oramutatok-fedik-egymast': {
+    answer: 237,
+    content: {
+      hu: {
+        problemText: "<p>Hányszor fordult elő a tegnapi verseny alatt (10:30-12:30), hogy az óra három mutatója közül legalább 2 egymást fedi? (A mutatók mozgása folytonos.)</p>",
+      },
+    },
+  },
+  't1svyejopp--ferfi-tarsasag-tagjai': {
+    answer: 22,
+    content: {
+      hu: {
+        problemText: "<p>Egy férfi társaság tagjaira igazak a következő tulajdonságok:</p><ul> <li>Minden tagnak az apja és a fia közül legalább az egyik szintén tagja a társaságnak.</li><li>A társaságban minden apa és fia közt a korkülönbség 26 év.</li><li>A társaságban 13 olyan ember van, akinek az apja is tagja a társaságnak.</li><li>A társaság legidősebb tagja 70 éves.</li><li>A tagok életkorainak összege 1001 év.</li><li>Mindenkinek legfeljebb egy fia szerepel a társaságban.</li></ul><p>Legalább hány tagja van a társaságnak?</p>",
+      },
+    },
+  },
+  'nhe1l90d19--kirandulas-kilenc-telepules': {
+    answer: 3136,
+    content: {
+      hu: {
+        problemText: "<p>Egy osztály a kirándulása során 9 települést látogatott meg (mindegyiket egyszer). A kirándulás után megkérdeztünk 5 gyereket, akik a következőkre emlékeztek:</p><ul> <li>Gézaházát és Andráshidát is Ferencfalva után látogattuk meg.</li><li>Nem Iborfián voltunk utoljára.</li><li>Andráshidát Csenger előtt látogattuk meg.</li><li>Bélafalván előbb voltunk, mint Esztáron.</li><li>Csengert Dávodnál előbb, viszont Hencsénél később látogattuk meg.</li></ul><p>Hányféle sorrendben mehettek át a 9 településen, ha az állítások mindegyike igaz?</p>",
       },
     },
   },
@@ -265,6 +504,17 @@ export const problems: ProblemBank = {
       },
       en: {
         problemText: "<p>\\(ABCD\\) is a square of side length \\(108~\\text{cm}\\), and \\(E\\) is the midpoint of side \\(AD\\). Find the area of the grey region in square centimetres.</p>",
+      },
+    },
+  },
+  'm0ld5gpjjm--kilencezer-kilencszazkilencvenhet-paratlan-jegyek': {
+    answer: 3335,
+    content: {
+      hu: {
+        problemText: "<p>Melyik az a legkisebb egynél nagyobb \\(k\\) egész szám, amelyre \\(k\\times9997\\) csak páratlan számjegyeket tartalmaz?</p>",
+      },
+      en: {
+        problemText: "<p>What is the smallest integer \\(k\\) greater than 1 such that \\(k\\times9997\\) contains odd digits only?</p>",
       },
     },
   },
