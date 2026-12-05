@@ -1,6 +1,7 @@
 # TeX for turning relay figures drawn in TikZ into SVG, kept out of the project:
-# only `npm run figure:svg` builds and runs it. README § Relay figures from TikZ
-# says how to use it, and tikz-to-svg.sh how it works.
+# only `npm run figure:svg` builds and runs it. README, under that command, says
+# how to use it, and tikz-to-svg.sh how it works.
+#
 # On the major alone, like the devcontainers: a tool, not a deployment, so
 # dependency-report.mjs leaves it out. Debian freezes TeX Live within a release.
 FROM debian:13-slim
