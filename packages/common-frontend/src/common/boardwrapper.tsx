@@ -160,7 +160,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     const teamToMove = 'teamToMove' in stage && stage.teamToMove;
     // boardgame.io takes back a move only within the turn it was made in, so
     // there is one to take back while the team's turn has moves in it: in a
-    // game of one move a turn, never. The server refuses it past the time.
+    // game of one move a turn, never.
     const canUndo = stage.kind === 'play' && teamToMove && (ctx.numMoves ?? 0) > 0;
     // A game is under way once its role is being chosen, and still is while
     // the bot is stuck in it.
@@ -192,10 +192,9 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     let subWide: string | null = null;
     // A small action of its own after the line under the status.
     let subAction: ReactNode = null;
-    // Giving up the game being played (#595), at the board's right edge.
-    let giveUp: ReactNode = null;
-    // Taking back the team's last move (#765), beside it.
-    let undo: ReactNode = null;
+    // Taking back the team's last move (#765) and giving up the game being
+    // played (#595), at the board's right edge.
+    let turnActions: ReactNode = null;
     let intro: ReactNode = null;
     // A game's own role labels name the roles on the buttons and on the chip
     // alike. Without them the wrapper has a phrase for each: on the buttons
@@ -288,22 +287,22 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
           ? presentation.getPlayerStepDescription?.({ G, ctx }) ?? null
           : null;
         sub = step === null ? '' : inLanguage<string>(step, language) ?? '';
-        if (canUndo) {
-          undo = (
-            <Button size="small" variant="outlined" color="inherit" onClick={() => props.undo()}
-              startIcon={<UndoIcon fontSize="small" />} title={t('strategy.undo.hint')}
-              sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: LINE, backgroundColor: '#fff' }}>
-              {t('strategy.undo.button')}
-            </Button>
-          );
-        }
         if (stage.teamToMove) {
-          giveUp = (
-            <Button size="small" variant="outlined" color="error" onClick={() => setGiveUpOpen(true)}
-              startIcon={<FlagOutlinedIcon fontSize="small" />}
-              sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' }}>
-              {t('strategy.giveUp.button')}
-            </Button>
+          turnActions = (
+            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+              {canUndo && (
+                <Button size="small" variant="outlined" color="inherit" onClick={props.undo}
+                  startIcon={<UndoIcon fontSize="small" />} title={t('strategy.undo.hint')}
+                  sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: LINE, backgroundColor: '#fff' }}>
+                  {t('strategy.undo.button')}
+                </Button>
+              )}
+              <Button size="small" variant="outlined" color="error" onClick={() => setGiveUpOpen(true)}
+                startIcon={<FlagOutlinedIcon fontSize="small" />}
+                sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' }}>
+                {t('strategy.giveUp.button')}
+              </Button>
+            </Stack>
           );
         }
         break;
@@ -312,7 +311,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     const role = chosenRole(stage, G, [firstRole, secondRole]);
     // Only while there is a game of the team's to give up: the dialog closes
     // by itself if the bot's move or the clock ends it first.
-    const giveUpDialog: ConfirmDialogInterface | null = giveUpOpen && giveUp !== null
+    const giveUpDialog: ConfirmDialogInterface | null = giveUpOpen && turnActions !== null
       ? giveUpConfirmation(t, G, moves) : null;
     // Ending the whole round (#111) is asked for from the header's rounds
     // menu, on the team's turn while the match runs.
@@ -392,7 +391,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
                 shrink it, as a grid item, to its content. */}
             <Box sx={{ minWidth: 0 }}>
               <GameArea mode={difficulty} liveNumber={G.numberOfTries} role={role}
-                status={status} tone={tone} sub={sub} subWide={subWide} subAction={subAction} actions={actions} intro={intro} undo={undo} giveUp={giveUp}
+                status={status} tone={tone} sub={sub} subWide={subWide} subAction={subAction} actions={actions} intro={intro} turnActions={turnActions}
                 info={<InfoButton startVaries={startVaries} />} infoBeside={infoBeside}>
                 <BoardArea state={boardState(stage)} onUndo={canUndo ? props.undo : null}>{board(props)}</BoardArea>
               </GameArea>
@@ -540,7 +539,7 @@ function SeriesCell(props: { kind: LiveGameResult | 'next', n: number, scored?: 
 /// board does not move from one state to the next.
 function GameArea(props: {
   mode: Difficulty | null, liveNumber: number, role: string | null, status: string, tone: Tone, sub: string,
-  subWide: string | null, subAction: ReactNode, actions: ReactNode, intro: ReactNode, undo: ReactNode, giveUp: ReactNode, info: ReactNode,
+  subWide: string | null, subAction: ReactNode, actions: ReactNode, intro: ReactNode, turnActions: ReactNode, info: ReactNode,
   infoBeside: boolean, children: ReactNode,
 }) {
   const { t } = useTranslation();
@@ -587,9 +586,9 @@ function GameArea(props: {
           {/* During play the row is free: the role the team chose sits on the
               board's left edge, as its caption, for a team that looks at the
               board and wonders which side is theirs. Muted: a reminder, not
-              something to look at. Giving up the game is on the right edge,
-              away from the board's own controls. */}
-          {(props.role !== null || props.giveUp !== null) && <Box sx={{
+              something to look at. Taking back a move and giving up the game
+              are on the right edge, away from the board's own controls. */}
+          {(props.role !== null || props.turnActions !== null) && <Box sx={{
             position: 'absolute', inset: 0, marginX: 'auto', maxWidth: BOARD_MAX_WIDTH,
             display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', paddingBottom: '6px',
           }}>
@@ -599,10 +598,7 @@ function GameArea(props: {
             }}>
               {t('strategy.role.you')} <span>{props.role}</span>
             </Box> : <span/>}
-            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
-              {props.undo}
-              {props.giveUp}
-            </Stack>
+            {props.turnActions}
           </Box>}
           {props.infoBeside && <Box sx={{ position: 'absolute', left: INFO_BESIDE_LEFT }}>{props.info}</Box>}
         </Stack>
@@ -787,7 +783,7 @@ const BOARD_MAX_WIDTH = 'max(240px, min(440px, calc(100dvh - 380px)))';
 function BoardArea(props: { state: BoardState, onUndo: (() => void) | null, children: ReactNode }) {
   const { state, onUndo } = props;
   const undoOnBackspace = (event: KeyboardEvent) => {
-    if (event.key !== 'Backspace' || onUndo === null || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'Backspace' || event.repeat || onUndo === null || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     onUndo();
   };

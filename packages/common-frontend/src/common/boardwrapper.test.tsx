@@ -396,10 +396,11 @@ describe('taking back a move (#765)', () => {
     expect(undo).toHaveBeenCalledOnce();
   });
 
-  test('takes back a move on Backspace on the board', () => {
+  test('takes back one move on Backspace on the board, however long it is held', () => {
     renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER, numMoves: 1 });
 
     fireEvent.keyDown(button('cell'), { key: 'Backspace' });
+    fireEvent.keyDown(button('cell'), { key: 'Backspace', repeat: true });
     expect(undo).toHaveBeenCalledOnce();
   });
 

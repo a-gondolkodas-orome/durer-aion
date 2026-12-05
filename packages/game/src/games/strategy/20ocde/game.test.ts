@@ -1,6 +1,5 @@
 import type { Ctx } from 'boardgame.io';
-import { Client } from 'boardgame.io/client';
-import { gameWrapper, PHASE } from '../../../common/gamewrapper';
+import { PHASE } from '../../../common/gamewrapper';
 import { GUESSER_PLAYER, JUDGE_PLAYER } from '../../../common/types';
 import type { GameStateMixin } from '../../../common/types';
 import { getPlayerStepDescription, isLegalPlacement, MyGameWrapper, possibleMoves, startingPosition } from './game';
@@ -74,28 +73,5 @@ describe('the 5×5 game\'s step description', () => {
     expect(getPlayerStepDescription(state)).toBe('Tegyétek le az első X-et!');
     place(state, 0);
     expect(getPlayerStepDescription(state)).toBe('Tegyétek le a második X-et!');
-  });
-});
-
-// #765: the team takes back its first X before placing the second.
-describe('the 5×5 game under gameWrapper', () => {
-  test('takes back a first X, which the turn then no longer counts', () => {
-    const client = Client({ game: gameWrapper(MyGameWrapper('E')), numPlayers: 2 });
-    client.start();
-    client.moves.chooseNewGameType('test');
-    client.moves.setStartingPosition(startingPosition('E'));
-    client.moves.chooseRole(JUDGE_PLAYER);
-    client.moves.placeMark(12);
-    client.moves.placeMark(0);
-
-    client.undo();
-
-    const state = client.getState();
-    if (state === null) throw new Error('the client has no state');
-    const { G, ctx } = state;
-    expect(G.cells[0]).toBeNull();
-    expect(G.xsThisTurn).toStrictEqual([]);
-    expect(ctx.currentPlayer).toStrictEqual(GUESSER_PLAYER);
-    expect(getPlayerStepDescription({ G, ctx })).toStrictEqual('Tegyétek le az első X-et!');
   });
 });

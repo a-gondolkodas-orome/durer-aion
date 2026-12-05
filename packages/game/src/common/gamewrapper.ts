@@ -144,19 +144,6 @@ function refusingLateTeamMoves<G extends GameStateMixin>(moves: MoveMap<G>): Mov
   ]));
 }
 
-/// Marks each move as one the team may take back (#765) only until the
-/// allowance runs out, as `refusingLateTeamMoves` does with moves: a late
-/// undo, like a late move, would change a game the time ran out in.
-/// boardgame.io does the rest — an undo takes back the player's own last move
-/// within the turn, never the bot's, and none at all once the turn has ended.
-function undoableUntilLate<G extends GameStateMixin>(moves: MoveMap<G>): MoveMap<G> {
-  const undoable = ({ G }: { G: G }) => !isPastGrace(G);
-  return Object.fromEntries(Object.entries(moves).map(([name, move]) => [
-    name,
-    typeof move === 'function' ? { move, undoable } : { ...move, undoable },
-  ]));
-}
-
 /// What the wrapper reports after each step and at the end of a match; hosts
 /// accept a superset of this shape (the offline frontend's SendGameDataParams).
 /// The match's move log is not in here: a move context carries boardgame.io's
@@ -247,9 +234,6 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
       minMoves: 1,
       maxMoves: 1,
     },
-    // boardgame.io's default, said here because the board's undo button
-    // depends on it: only a turn of several moves leaves anything to take back.
-    disableUndo: false,
     name: game.name,
     onEnd: ({ G }) => recordFinish(G),
     minPlayers: 2,
@@ -282,7 +266,7 @@ export function gameWrapper<T_SpecificGameState>(game: GameType<T_SpecificGameSt
         },
       },
       [PHASE.play]: {
-        moves: { ...undoableUntilLate(timestampMoves(clearingBotStuck(refusingLateTeamMoves({ ...game.moves, giveUp, abandonMatch })))), noteBotFailure: botFailureNote },
+        moves: { ...timestampMoves(clearingBotStuck(refusingLateTeamMoves({ ...game.moves, giveUp, abandonMatch }))), noteBotFailure: botFailureNote },
         endIf: ({ G }) => { return G.winner !== null },
         next: PHASE.startNewGame,
         turn: {

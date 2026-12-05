@@ -381,31 +381,6 @@ describe("gameWrapper undo (#765)", () => {
     expect(client.getState()?.G.data).toStrictEqual("second");
     expect(client.getState()?.ctx.currentPlayer).toStrictEqual(JUDGE_PLAYER);
   });
-
-  describe("past the allowance", () => {
-    const START = new Date("2026-03-21T18:00:00.000Z");
-
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ["Date"] });
-      vi.setSystemTime(START);
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    test("an undo is refused", () => {
-      const client = playing(twoStepGame());
-      client.moves.first();
-
-      vi.setSystemTime(new Date(START.getTime() + 30 * 60 * 1000 + LATE_MOVE_GRACE_MS + 1000));
-      const rejected = vi.spyOn(console, "error").mockImplementation(() => undefined);
-      client.undo();
-
-      expect(rejected).toHaveBeenCalledWith("ERROR:", "Move cannot be undone");
-      expect(client.getState()?.G.data).toStrictEqual("first");
-    });
-  });
 });
 
 describe("gameWrapper deadline", () => {

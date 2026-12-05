@@ -453,7 +453,8 @@ describe("the socket transport a browser talks to", () => {
     socket.emit("update", { type: "UNDO", payload: { type: null, args: null, playerID: HUMAN_ID, credentials: TEAM_CREDENTIALS } },
       halfway._stateID, MATCH_ID, HUMAN_ID);
     const state = await undone;
-    // Once more through the match's queue, behind anything the undo queued.
+    // A bot's answer would be queued behind the undo, so one more round trip
+    // through the match's queue is enough to see it had there been one.
     const again = await syncAs(socket, MATCH_ID, HUMAN_ID);
 
     expect(state.G.selectedPile).toBeNull();
