@@ -1,6 +1,9 @@
 #!/bin/sh
 # tikz-to-svg FILE.tex...: writes FILE.svg beside each FILE.tex, from the TikZ
-# picture in it (FILE-2.svg and on for a second picture and more).
+# picture in it (FILE-2.svg and on for a second picture and more). For FILE,
+# - reads the TikZ from stdin, pasted say, and writes figure.svg (figure-2.svg
+# and on) in the current directory; drawing commands with no tikzpicture
+# around them are put in one.
 #
 # A file with its own \documentclass is compiled as it is. Any other file is
 # read the way the competition's sources write figures: its tikzpicture
@@ -16,21 +19,36 @@
 set -eu
 
 if [ "$#" -eq 0 ]; then
-  echo "usage: tikz-to-svg FILE.tex..." >&2
+  echo "usage: tikz-to-svg FILE.tex... (- for stdin)" >&2
   exit 2
 fi
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+pasted=$(mktemp -d)
+trap 'rm -rf "$work" "$pasted"' EXIT
 status=0
 
 for input in "$@"; do
-  if [ ! -f "$input" ]; then
+  if [ "$input" = - ]; then
+    cat > "$pasted/figure.tex"
+    if ! grep -q '[^[:space:]]' "$pasted/figure.tex"; then
+      echo "-: nothing on stdin" >&2
+      status=1
+      continue
+    fi
+    if ! grep -q '\\documentclass\|\\begin{tikzpicture}' "$pasted/figure.tex"; then
+      { printf '%s\n' '\begin{tikzpicture}'; cat "$pasted/figure.tex"; printf '%s\n' '\end{tikzpicture}'; } > "$pasted/wrapped.tex"
+      mv "$pasted/wrapped.tex" "$pasted/figure.tex"
+    fi
+    input="$pasted/figure.tex"
+    dir=.
+  elif [ ! -f "$input" ]; then
     echo "$input: no such file" >&2
     status=1
     continue
+  else
+    dir=$(dirname "$input")
   fi
-  dir=$(dirname "$input")
   base=$(basename "$input" .tex)
   rm -rf "${work:?}"/*
 

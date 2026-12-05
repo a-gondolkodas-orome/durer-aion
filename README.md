@@ -750,7 +750,9 @@ game.
 **A problem's figure drawn in TikZ** becomes an SVG with
 `npm run figure:svg -- <file.tex>...`, run from a directory that holds the
 files: it writes `<file>.svg` beside each, and `<file>-2.svg` and on for a
-second picture. The TeX it needs lives in a docker image built from
+second picture. With `-` for a file it reads stdin instead, so TikZ can be
+pasted and ended with Ctrl-D, even bare drawing commands, and writes
+`figure.svg` in that directory. The TeX it needs lives in a docker image built from
 `scripts/figures/`, not in the project, so docker is all it asks for. A file
 with its own `\documentclass` is compiled as it is; from any other, such as a
 competition source's `_kep.tex` or problem file, each `tikzpicture` is cut out
