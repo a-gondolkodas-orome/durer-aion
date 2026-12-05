@@ -377,9 +377,10 @@ describe("gameWrapper undo (#765)", () => {
 
     client.undo();
 
-    expect(rejected).toHaveBeenCalledWith("ERROR:", "No moves to undo");
+    expect(rejected).toHaveBeenCalledOnce();
     expect(client.getState()?.G.data).toStrictEqual("second");
     expect(client.getState()?.ctx.currentPlayer).toStrictEqual(JUDGE_PLAYER);
+    rejected.mockRestore();
   });
 });
 

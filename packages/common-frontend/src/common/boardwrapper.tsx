@@ -56,6 +56,9 @@ const WIN = '#1b5e20';
 const LOSS = '#8e1b10';
 const MUTED = '#57606a';
 const LINE = '#d0d7de';
+// The look the wrapper's text buttons share: the rules, taking back a move,
+// giving up.
+const TEXT_BUTTON = { textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' } as const;
 
 /// The status line's colour: a wait, a result, or neither. Green is kept for
 /// a win, so the team's turn is in the plain colour like any other step.
@@ -293,13 +296,13 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
               {canUndo && (
                 <Button size="small" variant="outlined" color="inherit" onClick={props.undo}
                   startIcon={<UndoIcon fontSize="small" />} title={t('strategy.undo.hint')}
-                  sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: LINE, backgroundColor: '#fff' }}>
+                  sx={{ ...TEXT_BUTTON, flexShrink: 0, borderColor: LINE }}>
                   {t('strategy.undo.button')}
                 </Button>
               )}
               <Button size="small" variant="outlined" color="error" onClick={() => setGiveUpOpen(true)}
                 startIcon={<FlagOutlinedIcon fontSize="small" />}
-                sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' }}>
+                sx={{ ...TEXT_BUTTON, flexShrink: 0 }}>
                 {t('strategy.giveUp.button')}
               </Button>
             </Stack>
@@ -338,7 +341,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
       ? <Button ref={rulesButtonRef} variant="outlined" color="inherit" size="small" onClick={() => setRulesOpen(!rulesOpen)}
         startIcon={<MenuBookOutlinedIcon />} aria-expanded={rulesOpen}
         onAnimationEnd={stopPulse}
-        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: LINE, backgroundColor: '#fff', ...pulse }}>
+        sx={{ ...TEXT_BUTTON, borderColor: LINE, ...pulse }}>
         {t('strategy.rules')}
       </Button>
       : <IconButton ref={rulesButtonRef} size="small" onClick={() => setRulesOpen(!rulesOpen)}
