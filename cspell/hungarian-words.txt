@@ -97,6 +97,8 @@ Ligety
 Lorenzkirche
 majlandi
 Maracanã
+Marvinnak
+Marvinnal
 Melján
 Menelaosz
 Mikkamakka
@@ -118,6 +120,7 @@ Pinturault
 Páhán
 párbaállítások
 pótforduló
+reciprokösszege
 reciprokösszegét
 Redáz
 Reichelt

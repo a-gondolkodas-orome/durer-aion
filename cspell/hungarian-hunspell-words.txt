@@ -39,6 +39,7 @@ beállíthatók
 beállította
 becsomagolni
 bedobnunk
+beérkezési
 beérkezett
 Befejezem
 befejezi
@@ -71,6 +72,7 @@ beküldött
 belebújások
 belebújnak
 beleértve
+beleírni
 beletehetünk
 bélyeget
 benéznek
@@ -106,8 +108,10 @@ csúszásukra
 derékszöget
 deríthetitek
 dobása
+dobásnál
 dobásunk
 döntheted
+döntheti
 dönthetitek
 egybevágó
 egybevágóak
@@ -138,6 +142,7 @@ eldöntve
 elemelése
 elérhetett
 elérni
+elfogyasztották
 elfogyasztva
 elforgatásával
 elforgatva
@@ -148,6 +153,7 @@ Elhatároztam
 elhatározza
 elhelyezhetjük
 elhelyezkedése
+elhelyezkedéssel
 elhelyezkedni
 elhelyezni
 elhelyeztük
@@ -171,6 +177,7 @@ elkészítjük
 elkezdett
 elkezdhetjük
 elkezdi
+elkezdte
 elosztania
 elosztást
 elosztjuk
@@ -187,6 +194,7 @@ elrendezni
 elrendezve
 elszállásolni
 elszámolni
+eltalálták
 eltávolítandó
 eltávolíts
 eltévedne
@@ -216,6 +224,7 @@ Feladjátok
 feladjuk
 feladnunk
 feladva
+felajánlja
 felbontani
 felbontása
 felbontásában
@@ -306,6 +315,7 @@ hátulról
 házasságok
 hegyesszöget
 helyezéseinek
+helyezését
 helyezhetünk
 hételemű
 hétfejű
@@ -387,6 +397,7 @@ kettéosztást
 kettéosztja
 kettéosztó
 kettévágása
+kettévágták
 keveredést
 kezdésnél
 kezdheti
@@ -410,6 +421,7 @@ kiderüljön
 kiderült
 kidobják
 kidobjuk
+kidobni
 kiegyenesíthető
 kiessenek
 kifejezhetők
@@ -425,6 +437,8 @@ kihagyta
 kihagyva
 kihalófélben
 kihasználni
+kihúzunk
+kihúzzuk
 kiinduló
 kiírják
 kiírni
@@ -467,6 +481,7 @@ kiszíneztem
 kiszíneztük
 kiszínezve
 kiszínezzük
+kitalálós
 kitöltenetek
 kitölteniük
 kitöltés
@@ -480,12 +495,15 @@ kitöltve
 kitöröljük
 kitörölve
 kitüntetett
+kiürülése
 kiválasztani
 Kiválasztás
 kiválasztása
+kiválaszthatja
 kiválasztja
 kiválasztjuk
 kiválasztottunk
+kiválasztunk
 kiválasztva
 Kíváncsiságában
 kivonandó
@@ -524,6 +542,9 @@ lefedéséhez
 lefedéshez
 lefedni
 lefénymásoltam
+lefoglalta
+lefoglalták
+lefoglalva
 legalacsonyabb
 legegyszerűbb
 legfiatalabb
@@ -573,6 +594,7 @@ letöröljük
 letörölni
 letörölnie
 letörölt
+letörölte
 letöröltem
 letörölve
 létrehozhatóak
@@ -694,6 +716,7 @@ megtámadta
 megtartod
 megteheti
 megtehetjük
+megtippelte
 megtudhatjátok
 megüzenik
 megvalósítani
@@ -728,9 +751,11 @@ néven
 nevezőjűnek
 Névkitaláló
 nullázása
+nyaralásról
 nyitottságán
 nyolcjegyű
 odaadja
+odaadná
 odajutni
 oldalit
 oldhatjuk
@@ -903,6 +928,7 @@ tengelyesen
 téren
 terjedése
 tévedésből
+tippelők
 tízszerese
 tolhatunk
 Továbbjutás
@@ -917,6 +943,7 @@ tulajdonsággal
 tulajdonságot
 tükrözéssel
 újraértékeljük
+újrakezdjük
 Újraosztom
 úszhatsz
 Ügyesné
@@ -942,6 +969,7 @@ végigpróbálni
 végigszámolni
 végigvezetni
 végrehajtása
+vetítésre
 virágok
 virágokért
 virágom
@@ -953,4 +981,5 @@ Visszaragasztottam
 visszarakási
 visszatérjen
 visszatérni
+visszatérve
 vízszintesen
