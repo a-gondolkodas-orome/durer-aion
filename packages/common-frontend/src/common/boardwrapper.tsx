@@ -8,6 +8,7 @@ import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
 import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
+import UndoIcon from "@mui/icons-material/Undo";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Countdown, ENDED_CLOCK, OfflineClockNote, useMsRemaining } from "../client/components/Countdown";
 import { EndDialog } from "../client/components/EndCard";
@@ -24,7 +25,7 @@ import { GUESSER_PLAYER, JUDGE_PLAYER, PHASE, STRATEGY_POINTS_BY_LOSSES, strateg
 import type { Difficulty, GamePresentation, GameStateMixin } from "game";
 import type { LiveGameResult, MatchStatus } from "schemas";
 import type { BoardProps } from "boardgame.io/react";
-import type { AnimationEvent, MouseEvent, ReactNode } from "react";
+import type { AnimationEvent, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -55,6 +56,9 @@ const WIN = '#1b5e20';
 const LOSS = '#8e1b10';
 const MUTED = '#57606a';
 const LINE = '#d0d7de';
+// The look the wrapper's text buttons share: the rules, taking back a move,
+// giving up.
+const TEXT_BUTTON = { textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' } as const;
 
 /// The status line's colour: a wait, a result, or neither. Green is kept for
 /// a win, so the team's turn is in the plain colour like any other step.
@@ -157,6 +161,10 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     const finished = msRemaining < - 5000 || ctx.gameover === true;
     const stage = matchStage(G, ctx, finished);
     const teamToMove = 'teamToMove' in stage && stage.teamToMove;
+    // boardgame.io takes back a move only within the turn it was made in, so
+    // there is one to take back while the team's turn has moves in it: in a
+    // game of one move a turn, never.
+    const canUndo = stage.kind === 'play' && teamToMove && (ctx.numMoves ?? 0) > 0;
     // A game is under way once its role is being chosen, and still is while
     // the bot is stuck in it.
     const inGame = stage.kind === 'chooseRole' || stage.kind === 'play'
@@ -187,8 +195,9 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     let subWide: string | null = null;
     // A small action of its own after the line under the status.
     let subAction: ReactNode = null;
-    // Giving up the game being played (#595), at the board's right edge.
-    let giveUp: ReactNode = null;
+    // Taking back the team's last move (#765) and giving up the game being
+    // played (#595), at the board's right edge.
+    let turnActions: ReactNode = null;
     let intro: ReactNode = null;
     // A game's own role labels name the roles on the buttons and on the chip
     // alike. Without them the wrapper has a phrase for each: on the buttons
@@ -282,12 +291,21 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
           : null;
         sub = step === null ? '' : inLanguage<string>(step, language) ?? '';
         if (stage.teamToMove) {
-          giveUp = (
-            <Button size="small" variant="outlined" color="error" onClick={() => setGiveUpOpen(true)}
-              startIcon={<FlagOutlinedIcon fontSize="small" />}
-              sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 600, borderRadius: '8px', backgroundColor: '#fff' }}>
-              {t('strategy.giveUp.button')}
-            </Button>
+          turnActions = (
+            <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
+              {canUndo && (
+                <Button size="small" variant="outlined" color="inherit" onClick={props.undo}
+                  startIcon={<UndoIcon fontSize="small" />} title={t('strategy.undo.hint')}
+                  sx={{ ...TEXT_BUTTON, flexShrink: 0, borderColor: LINE }}>
+                  {t('strategy.undo.button')}
+                </Button>
+              )}
+              <Button size="small" variant="outlined" color="error" onClick={() => setGiveUpOpen(true)}
+                startIcon={<FlagOutlinedIcon fontSize="small" />}
+                sx={{ ...TEXT_BUTTON, flexShrink: 0 }}>
+                {t('strategy.giveUp.button')}
+              </Button>
+            </Stack>
           );
         }
         break;
@@ -296,7 +314,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
     const role = chosenRole(stage, G, [firstRole, secondRole]);
     // Only while there is a game of the team's to give up: the dialog closes
     // by itself if the bot's move or the clock ends it first.
-    const giveUpDialog: ConfirmDialogInterface | null = giveUpOpen && giveUp !== null
+    const giveUpDialog: ConfirmDialogInterface | null = giveUpOpen && turnActions !== null
       ? giveUpConfirmation(t, G, moves) : null;
     // Ending the whole round (#111) is asked for from the header's rounds
     // menu, on the team's turn while the match runs.
@@ -323,7 +341,7 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
       ? <Button ref={rulesButtonRef} variant="outlined" color="inherit" size="small" onClick={() => setRulesOpen(!rulesOpen)}
         startIcon={<MenuBookOutlinedIcon />} aria-expanded={rulesOpen}
         onAnimationEnd={stopPulse}
-        sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', borderColor: LINE, backgroundColor: '#fff', ...pulse }}>
+        sx={{ ...TEXT_BUTTON, borderColor: LINE, ...pulse }}>
         {t('strategy.rules')}
       </Button>
       : <IconButton ref={rulesButtonRef} size="small" onClick={() => setRulesOpen(!rulesOpen)}
@@ -376,9 +394,9 @@ export function boardWrapper<G>(board: StrategyBoard<G>, description: StrategyDe
                 shrink it, as a grid item, to its content. */}
             <Box sx={{ minWidth: 0 }}>
               <GameArea mode={difficulty} liveNumber={G.numberOfTries} role={role}
-                status={status} tone={tone} sub={sub} subWide={subWide} subAction={subAction} actions={actions} intro={intro} giveUp={giveUp}
+                status={status} tone={tone} sub={sub} subWide={subWide} subAction={subAction} actions={actions} intro={intro} turnActions={turnActions}
                 info={<InfoButton startVaries={startVaries} />} infoBeside={infoBeside}>
-                <BoardArea state={boardState(stage)}>{board(props)}</BoardArea>
+                <BoardArea state={boardState(stage)} onUndo={canUndo ? props.undo : null}>{board(props)}</BoardArea>
               </GameArea>
             </Box>
             {/* The board stays to read and play while the rules are open. */}
@@ -524,7 +542,7 @@ function SeriesCell(props: { kind: LiveGameResult | 'next', n: number, scored?: 
 /// board does not move from one state to the next.
 function GameArea(props: {
   mode: Difficulty | null, liveNumber: number, role: string | null, status: string, tone: Tone, sub: string,
-  subWide: string | null, subAction: ReactNode, actions: ReactNode, intro: ReactNode, giveUp: ReactNode, info: ReactNode,
+  subWide: string | null, subAction: ReactNode, actions: ReactNode, intro: ReactNode, turnActions: ReactNode, info: ReactNode,
   infoBeside: boolean, children: ReactNode,
 }) {
   const { t } = useTranslation();
@@ -571,9 +589,9 @@ function GameArea(props: {
           {/* During play the row is free: the role the team chose sits on the
               board's left edge, as its caption, for a team that looks at the
               board and wonders which side is theirs. Muted: a reminder, not
-              something to look at. Giving up the game is on the right edge,
-              away from the board's own controls. */}
-          {(props.role !== null || props.giveUp !== null) && <Box sx={{
+              something to look at. Taking back a move and giving up the game
+              are on the right edge, away from the board's own controls. */}
+          {(props.role !== null || props.turnActions !== null) && <Box sx={{
             position: 'absolute', inset: 0, marginX: 'auto', maxWidth: BOARD_MAX_WIDTH,
             display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '8px', paddingBottom: '6px',
           }}>
@@ -583,7 +601,7 @@ function GameArea(props: {
             }}>
               {t('strategy.role.you')} <span>{props.role}</span>
             </Box> : <span/>}
-            {props.giveUp}
+            {props.turnActions}
           </Box>}
           {props.infoBeside && <Box sx={{ position: 'absolute', left: INFO_BESIDE_LEFT }}>{props.info}</Box>}
         </Stack>
@@ -763,8 +781,15 @@ const BOARD_MAX_WIDTH = 'max(240px, min(440px, calc(100dvh - 380px)))';
 /// and the click capture covers what a board makes clickable without being a
 /// control. Not `inert`: that would also hide the position from a screen
 /// reader, and the team is to read it before choosing a role.
-function BoardArea(props: { state: BoardState, children: ReactNode }) {
-  const { state } = props;
+/// `onUndo` is there while the team has a move to take back: Backspace on the
+/// board takes it back, for a team playing from the keyboard (#709).
+function BoardArea(props: { state: BoardState, onUndo: (() => void) | null, children: ReactNode }) {
+  const { state, onUndo } = props;
+  const undoOnBackspace = (event: KeyboardEvent) => {
+    if (event.key !== 'Backspace' || event.repeat || onUndo === null || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    onUndo();
+  };
   return (
     <Box
       component="fieldset"
@@ -772,6 +797,7 @@ function BoardArea(props: { state: BoardState, children: ReactNode }) {
       data-state={state}
       disabled={state !== 'live'}
       onClickCapture={state === 'live' ? undefined : swallowClick}
+      onKeyDown={undoOnBackspace}
       sx={{
         // A fieldset's own border, margin, padding and min-content width reset.
         border: 0, margin: 0, padding: 0, minWidth: 0,
