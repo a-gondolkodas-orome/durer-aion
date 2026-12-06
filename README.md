@@ -748,7 +748,8 @@ serves from the banks it names in
 game.
 
 **A problem's figure drawn in TikZ** becomes an SVG in the gitignored
-`scripts/figures/output/` with `npm run figure:svg -- <file.tex>`, run from the
-file's directory, or with no file from TikZ pasted and ended with Ctrl-D.
-Docker is all it needs: the TeX is in an image built from `scripts/figures/`,
-whose script says what it does with its input.
+`scripts/figures/output/` with `npm run figure:svg -- <file.tex>...`, the files
+anywhere, such as `~/Downloads/14V/feladatok/*_kep.tex`; with no file, it reads
+TikZ pasted and ended with Ctrl-D. Docker is all it needs: the TeX is in an
+image built from `scripts/figures/`, whose script says what it does with its
+input.
