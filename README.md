@@ -751,3 +751,10 @@ server hosts every registered competition's matches as `relay--<id>` and
 serves from the banks it names in
 `apps/relay-practise-frontend/src/practice-sets.ts`. The same secrecy applies to an unreleased problem set as to a
 game.
+
+**A problem's figure drawn in TikZ** becomes an SVG in the gitignored
+`scripts/figures/output/` with `npm run figure:svg -- <file.tex>...`, the files
+anywhere, such as `~/Downloads/14V/feladatok/*_kep.tex`; with no file, it reads
+TikZ pasted and ended with Ctrl-D. Docker is all it needs: the TeX is in an
+image built from `scripts/figures/`, whose script says what it does with its
+input.
