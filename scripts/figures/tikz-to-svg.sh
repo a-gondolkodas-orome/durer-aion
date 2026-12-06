@@ -1,6 +1,7 @@
 #!/bin/sh
-# tikz-to-svg [FILE.tex]: writes FILE.svg beside FILE.tex, or reads stdin and
-# writes figure.svg; a second tikzpicture gives FILE-2.svg, and so on.
+# tikz-to-svg [FILE.tex]: writes FILE.svg, or reads stdin and writes
+# figure.svg; a second tikzpicture gives FILE-2.svg, and so on. They go to
+# $OUTPUT, the current directory unless set.
 #
 # A file with its own \documentclass is compiled as it is. Anything else, such
 # as a competition source's figure or problem file, is put in a document whose
@@ -17,7 +18,7 @@ if [ "$#" -eq 0 ]; then
   out=figure
   cat > "$work/input.tex"
 else
-  out=${1%.tex}
+  out=$(basename "$1" .tex)
   cp "$1" "$work/input.tex"
 fi
 
@@ -44,6 +45,7 @@ if ! (cd "$work" && pdflatex -interaction=nonstopmode -halt-on-error figure.tex 
   grep -m1 -A3 '^!' "$work/figure.log" >&2
   exit 1
 fi
+out="${OUTPUT:-.}/$out"
 pages=$(pdfinfo "$work/figure.pdf" 2> /dev/null | sed -n 's/^Pages: *//p')
 if [ -z "$pages" ]; then
   echo "no tikzpicture in it" >&2
@@ -53,5 +55,5 @@ for n in $(seq "$pages"); do
   svg="$out.svg"
   [ "$n" = 1 ] || svg="$out-$n.svg"
   pdftocairo -svg -f "$n" -l "$n" "$work/figure.pdf" "$svg"
-  echo "$svg"
+  basename "$svg"
 done

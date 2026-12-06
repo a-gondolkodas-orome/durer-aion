@@ -747,8 +747,8 @@ serves from the banks it names in
 `apps/relay-practise-frontend/src/practice-sets.ts`. The same secrecy applies to an unreleased problem set as to a
 game.
 
-**A problem's figure drawn in TikZ** becomes an SVG with
-`npm run figure:svg -- <file.tex>`, run from the file's directory, or with no
-file from TikZ pasted and ended with Ctrl-D. Docker is all it needs: the TeX is
-in an image built from `scripts/figures/`, whose script says what it does with
-its input.
+**A problem's figure drawn in TikZ** becomes an SVG in the gitignored
+`scripts/figures/output/` with `npm run figure:svg -- <file.tex>`, run from the
+file's directory, or with no file from TikZ pasted and ended with Ctrl-D.
+Docker is all it needs: the TeX is in an image built from `scripts/figures/`,
+whose script says what it does with its input.
