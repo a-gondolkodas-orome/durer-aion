@@ -748,15 +748,7 @@ serves from the banks it names in
 game.
 
 **A problem's figure drawn in TikZ** becomes an SVG with
-`npm run figure:svg -- <file.tex>...`, run from a directory that holds the
-files: it writes `<file>.svg` beside each, and `<file>-2.svg` and on for a
-second picture. With `-` for a file it reads stdin instead, so TikZ can be
-pasted and ended with Ctrl-D, even bare drawing commands, and writes
-`figure.svg` in that directory. The TeX it needs lives in a docker image built from
-`scripts/figures/`, not in the project, so docker is all it asks for. A file
-with its own `\documentclass` is compiled as it is; from any other, such as a
-competition source's `_kep.tex` or problem file, each `tikzpicture` is cut out
-and compiled alone, its comments and surrounding text dropped. A
-`preamble.tex` beside the file adds the macros or TikZ libraries a figure needs
-beyond the ones `tikz-to-svg.sh` loads, which says why it converts through
-`pdftocairo`.
+`npm run figure:svg -- <file.tex>`, run from the file's directory, or with no
+file from TikZ pasted and ended with Ctrl-D. Docker is all it needs: the TeX is
+in an image built from `scripts/figures/`, whose script says what it does with
+its input.
