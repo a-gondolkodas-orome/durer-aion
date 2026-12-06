@@ -33,6 +33,8 @@ const NamedBoard = boardWrapper<object>(cellBoard, <p>the rules</p>, {
 });
 
 const clientRepo = new MockClientRepository();
+// boardgame.io's own undo, which the board's props carry beside the moves.
+const undo = vi.fn();
 
 /// A match end that far in the past: past the board's own 5 s, the time is up.
 const endedAgo = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -57,6 +59,7 @@ function boardElement(ctx: Partial<Ctx>, game: Partial<GameStateMixin> & Record<
     G,
     ctx: { numPlayers: 2, playOrder: ['0', '1'], playOrderPos: 0, activePlayers: null, turn: 1, ...ctx },
     moves,
+    undo,
   } as unknown as StrategyBoardProps<object>;
   return { moves, element: <ClientRepoProvider value={clientRepo}><Wrapped {...props} /></ClientRepoProvider> };
 }
@@ -378,6 +381,39 @@ describe('during a game', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     // The countdown would show XX:XX:XX ten seconds past the end.
     expect(screen.getByText('00:00:00')).toBeInTheDocument();
+  });
+});
+
+describe('taking back a move (#765)', () => {
+  const undoButton = () => screen.queryByRole('button', { name: 'strategy.undo.button' });
+
+  beforeEach(() => undo.mockClear());
+
+  test('is offered once the team has moved in its turn, one move a click', () => {
+    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER, numMoves: 1 });
+
+    fireEvent.click(button('strategy.undo.button'));
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
+  test('takes back one move on Backspace on the board, however long it is held', () => {
+    renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER, numMoves: 1 });
+
+    fireEvent.keyDown(button('cell'), { key: 'Backspace' });
+    fireEvent.keyDown(button('cell'), { key: 'Backspace', repeat: true });
+    expect(undo).toHaveBeenCalledOnce();
+  });
+
+  test.each([
+    ['at the start of the team\'s turn', { phase: 'play', currentPlayer: GUESSER_PLAYER, numMoves: 0 }],
+    ['on the bot\'s turn', { phase: 'play', currentPlayer: JUDGE_PLAYER, numMoves: 1 }],
+    ['between games', { ...betweenGames, numMoves: 1 }],
+  ])('is not offered %s', (_, ctx) => {
+    renderBoard(ctx);
+
+    expect(undoButton()).not.toBeInTheDocument();
+    fireEvent.keyDown(boardArea(), { key: 'Backspace' });
+    expect(undo).not.toHaveBeenCalled();
   });
 });
 

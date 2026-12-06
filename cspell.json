@@ -165,7 +165,8 @@
     "build",
     "site",
     "coverage/**/*",
-    "**/src/teamData.ts"
+    "**/src/teamData.ts",
+    "scripts/figures"
   ],
   "dictionaryDefinitions": [
     {

@@ -56,8 +56,8 @@ export const HELD_BACK = {
 // stable line and 1.31.x is mainline, both current on Docker Hub, so a major-wide row would keep
 // offering mainline as if it were a patch.
 // `pin` captures the version where `where` writes it down.
-// Not here on purpose: mcr.microsoft.com/devcontainers/*, which floats on a major because a dev
-// environment is not a deployment.
+// Not here on purpose: the images of dev environments and tools, which float on a major because
+// they are not deployments.
 export const DOCKER_IMAGES = [
   { image: 'node', where: 'Dockerfile', pin: /^ARG NODE_VERSION=(\S+)$/m, line: 1 },
   { image: 'nginx', where: 'apps/online-frontend/nginx/Dockerfile', pin: /^FROM nginx:(\S+)/m, line: 2 },

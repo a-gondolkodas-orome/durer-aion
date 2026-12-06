@@ -704,6 +704,11 @@ the clock, the test/live choice, choosing who starts, tries and score.
 
   A move takes as many arguments as you give it: `moves.changeCoins(K, L)` for
   a "pick two values, then commit" turn.
+
+  A turn of several moves gets undo for free (#765): `boardWrapper` offers
+  taking back the team's last move, one a click, until the turn ends. It is
+  boardgame.io's own undo, restoring `G`, so keep everything about a
+  half-played turn there, as `20ocde/` keeps its first X in `xsThisTurn`.
 - **`strategy.ts`** exports `strategyWrapper(variant)`, returning
   `(state, botID) => [args, moveName]`: the bot's next move. The bot is asked
   again while the turn is its own, so a turn of several moves is named one move
@@ -746,3 +751,10 @@ server hosts every registered competition's matches as `relay--<id>` and
 serves from the banks it names in
 `apps/relay-practise-frontend/src/practice-sets.ts`. The same secrecy applies to an unreleased problem set as to a
 game.
+
+**A problem's figure drawn in TikZ** becomes an SVG in the gitignored
+`scripts/figures/output/` with `npm run figure:svg -- <file.tex>...`, the files
+anywhere, such as `~/Downloads/14V/feladatok/*_kep.tex`; with no file, it reads
+TikZ pasted and ended with Ctrl-D. Docker is all it needs: the TeX is in an
+image built from `scripts/figures/`, whose script says what it does with its
+input.

@@ -44,8 +44,9 @@ describe("POST /game/admin/:matchId/addminutes/:minutes", () => {
   async function serve(
     team: Partial<TeamModel>,
     end: string,
-    { db, queue = serialQueue(), games = [], onQueue = () => undefined }: {
+    { db, queue = serialQueue(), games = [], onQueue = () => undefined, minutes = "5" }: {
       db?: unknown; queue?: SerialQueue; games?: { name: string }[]; onQueue?: (matchID: string) => void;
+      minutes?: string;
     } = {},
   ) {
     const teams = { getTeam: vi.fn().mockResolvedValue(team) } as unknown as TeamsRepository;
@@ -69,10 +70,33 @@ describe("POST /game/admin/:matchId/addminutes/:minutes", () => {
     await new Promise(resolve => server.once("listening", resolve));
     const { port } = server.address() as AddressInfo;
     return fetch(
-      `http://127.0.0.1:${port}/game/admin/${MATCH_ID}/addminutes/5`,
+      `http://127.0.0.1:${port}/game/admin/${MATCH_ID}/addminutes/${minutes}`,
       { method: "POST", headers: { authorization: CREDENTIALS } },
     );
   }
+
+  // `Number` reads "abc" as NaN and "1e9" as a billion; either made an
+  // invalid end date, and the route answered 500.
+  it.each(["abc", "1.5", "1e3", "", "10081", "-10081"])("refuses %j minutes before reading the match", async (minutes) => {
+    const onQueue = vi.fn();
+    const response = await serve(
+      { relayMatchID: MATCH_ID, strategyMatchID: null }, "2099-01-01T00:00:00Z",
+      { games: [{ name: GAME_NAME }], onQueue, minutes: encodeURIComponent(minutes) },
+    );
+
+    // An empty segment matches no route at all.
+    expect(response.status).toBe(minutes === "" ? 404 : 400);
+    if (minutes !== "") expect(await response.json()).toMatchObject({ code: "ADD_MINUTES_INVALID" });
+    expect(onQueue).not.toHaveBeenCalled();
+  });
+
+  it("takes time away given negative minutes", async () => {
+    const team = { relayMatchID: MATCH_ID, strategyMatchID: null, other: "", save: vi.fn(), toJSON: () => ({}) };
+    const response = await serve(team, "2099-01-01T00:00:00.000Z", { games: [{ name: GAME_NAME }], minutes: "-10080" });
+
+    expect(response.status).toBe(200);
+    expect(setState.mock.calls[0][1].G.end).toBe("2098-12-25T00:00:00.000Z");
+  });
 
   it("refuses a match that is no longer the team's", async () => {
     const response = await serve({ relayMatchID: "another", strategyMatchID: null }, "2099-01-01T00:00:00Z");
