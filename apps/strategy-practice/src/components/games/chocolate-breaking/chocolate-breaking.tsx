@@ -87,9 +87,22 @@ const PieceView = ({ piece, ctx, hovered, setHovered, clearHovered, onActivate }
           );
         })}
       </div>
-      <p className={`text-xs mt-1 ${hoveredHere ? 'text-blue-700 dark:text-blue-400' : 'text-slate-500'}`}>
-        {label}
-      </p>
+      {/* The label takes no width of its own: the preview is wider than a
+          narrow piece, and if it widened the piece the row could rewrap, move
+          the piece from under the pointer, end the hover and shrink back —
+          the pieces then jump back and forth. So it overflows, over its
+          neighbours' labels, on a page-coloured backing. */}
+      <div className="relative h-4 mt-1" style={{ width: w * CELL }}>
+        <p
+          className={`absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-xs ${
+            hoveredHere
+              ? 'z-10 px-1 rounded bg-white dark:bg-slate-950 text-blue-700 dark:text-blue-400'
+              : 'text-slate-500'
+          }`}
+        >
+          {label}
+        </p>
+      </div>
     </div>
   );
 };
