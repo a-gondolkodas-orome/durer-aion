@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 // redirect, and with it the prefilled answers.
 const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdyfds4P9IjaZFpNx4Coxx7XO-YVKBLzd8XPbEQn00C4pwqnA/viewform';
 // The form's "page" question, a short answer this link fills in.
-const PAGE_ENTRY = 'entry.PENDING';
+const PAGE_ENTRY = 'entry.323581627';
 
 export const bugReportUrl = (pageUrl: string) => {
   const url = new URL(FORM_URL);
