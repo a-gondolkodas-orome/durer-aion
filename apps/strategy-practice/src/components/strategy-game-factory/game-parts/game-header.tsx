@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from 'language';
 import { ThemeSwitcher } from '../../../theme';
 import { useGameKey } from '../../games/game-key';
+import { BugReportLink } from './bug-report-link';
 
 export const GameHeader = () => {
   const { t } = useTranslation('factory');
@@ -24,14 +25,7 @@ export const GameHeader = () => {
             {title}
           </h1>
           <span className="hidden md:flex items-center justify-end gap-3 text-sm whitespace-nowrap">
-            <a
-              href="https://forms.gle/7DwugmXNrvKgkiiu8"
-              rel="noreferrer"
-              target="_blank"
-              className="primary-link"
-            >
-              {t('bugReport')}
-            </a>
+            <BugReportLink />
             <ThemeSwitcher />
             <LanguageSelector />
           </span>

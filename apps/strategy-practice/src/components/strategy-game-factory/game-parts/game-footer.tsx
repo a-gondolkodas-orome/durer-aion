@@ -3,6 +3,7 @@ import { LanguageSelector } from 'language';
 import { ThemeSwitcher } from '../../../theme';
 import { gameList } from '../../games/gameList';
 import { useGameKey } from '../../games/game-key';
+import { BugReportLink } from './bug-report-link';
 import { SiteFooter } from '../../site-footer/site-footer';
 
 const toWesternOrder = (name: string) => {
@@ -30,14 +31,7 @@ export const GameFooter = () => {
       )}
       <SiteFooter />
       <div className="primary-footer">
-        <a
-          href="https://forms.gle/7DwugmXNrvKgkiiu8"
-          target="_blank"
-          rel="noreferrer"
-          className="primary-link"
-        >
-          {t('bugReport')}
-        </a>
+        <BugReportLink />
         <ThemeSwitcher />
         <LanguageSelector />
       </div>
