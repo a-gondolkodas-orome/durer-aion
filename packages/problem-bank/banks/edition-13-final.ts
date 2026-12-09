@@ -7,16 +7,6 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // The Hungarian is the relays' LaTeX source. Categories C to E+ are in English
 // too, from the edition's English booklet, which leaves the primary school
 // categories out. Neither source has hints.
-//
-// These problems refer to a figure the bank does not have yet:
-//   8rzoh07y35--tredecima-kastelya
-//   4opwcxuwah--szurke-alakzat-terulete
-//   8yg2w8c4bg--satirozos-szamrejtveny
-//   9nj6nhpcp0--haromszog-talalhato-abran
-//   pss92a7jfi--negyzet-szurke-resz-terulete
-//   3u4agk2d1z--soma-teglatorony
-//   jefeqtttvy--negyzet-fekete-resz-terulete
-//   ykqysj8mp6--nyolc-mezo-betuk-osszekotese
 
 export const competitions: CompetitionBank = {
   'izsnwidcv0--13-final-a': {
@@ -185,6 +175,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Tredecima hercegnő egy saját kastélyt kapott a tizenharmadik születésnapjára, melynek alaprajza az ábrán látható. Tredecima úgy szeretné felfedezni a kastélyt, hogy a 13-as számú szobából indul, és minden ajtón pontosan egyszer megy át. Hányas számú szobában fog véget érni a sétája?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/siT28tpI0mwBks8T-Euler.svg',
       },
     },
   },
@@ -201,6 +192,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Ha a bal oldali ábrán szürkével jelölt terület \\(123\\) négyzetcentiméter területű, akkor hány négyzetcentiméter a jobb oldali ábrán szürkével jelölt alakzat területe?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/O0Y3Qjz3nCIJha7x-tizenharmak.svg',
       },
     },
   },
@@ -273,6 +265,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Satírozzatok be néhány mezőt úgy, hogy a be nem satírozott számok összege minden sorban és oszlopban a sor- és oszlopok végén szereplő szám legyen! Hány mezőt satíroztatok be?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/QFd1bOY0fKrGl3JY-szamrejtveny.svg',
       },
     },
   },
@@ -424,6 +417,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány háromszög található az ábrán?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/3AV1akcWbRdlw9S2-haromszogek_kep.svg',
       },
       en: {
         problemText: "<p>How many triangles are there in the figure?</p>",
@@ -501,6 +495,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány \\(\\text{cm}^2\\) a szürke rész területe, ha \\(ABCD\\) egy \\(108~\\text{cm}\\) oldalhosszúságú négyzet, és az \\(E\\) pont az \\(AD\\) oldal felezőpontja?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/doe08iC8QJk9U2FT-szurkeresz_kep.svg',
       },
       en: {
         problemText: "<p>\\(ABCD\\) is a square of side length \\(108~\\text{cm}\\), and \\(E\\) is the midpoint of side \\(AD\\). Find the area of the grey region in square centimetres.</p>",
@@ -523,6 +518,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Somának van egy \\(6\\) szintes, \\(63\\) téglából álló tornya, amely egyre szélesebb téglákból áll. Felülről a \\(k\\)-adik szinten \\(2^{k-1}\\) darab tégla van (\\(k=1,2,3,4,5,6\\)), és minden tégla, ami nem a legalsó szinten van, pontosan 2 darab, egy szinttel alatta lévő téglán helyezkedik el (lásd az ábrán). Soma egyesével elvesz 7 téglát a tornyából úgy, hogy csak olyan téglát vehet el, amin már nincs más tégla. Hányféleképpen teheti ezt meg, ha az elvétel sorrendje is számít?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/B8F9fs1JRZXwfDai-teglak_kep.svg',
       },
       en: {
         problemText: "<p>Soma has a tower of \\(63\\) bricks, consisting of \\(6\\) levels. On the \\(k\\)-th level from the top, there are \\(2^{k-1}\\) bricks (where \\(k=1,2,3,4,5,6\\)), and every brick which is not on the lowest level lies on precisely 2 smaller bricks (which lie one level below) – see the figure. Soma takes away 7 bricks from the tower, one by one. He can only remove a brick if there is no brick lying on it. In how many ways can he do this, if the order of removals is considered as well?</p>",
@@ -589,6 +585,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Mekkora a fekete rész területe, ha a négyzet oldalhossza 78, és az ábrán szereplő szakaszok végpontjai a négyzet csúcsai, illetve oldalfelező pontjai?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/OfVpkAzNXH0k0tkb-feketeresz_kep.svg',
       },
       en: {
         problemText: "<p>The square in the diagram has side length 78. Some line segments have been drawn, with all endpoints being vertices or midpoints of sides of the square. Find the area of the black region.</p>",
@@ -721,6 +718,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán lévő 8 mezőbe szeretnénk beleírni két-két \\(A\\), \\(B\\), \\(C\\), illetve \\(D\\) betűt úgy, hogy az azonos betűvel rendelkező mezőket össze lehessen kötni a téglalapon belül egy-egy folytonos vonallal, egymást nem metszve. Hányféle ilyen kitöltés létezik?</p>",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13d/P9ZH11kzoezk1Tvg-8mezo_kep.svg',
       },
       en: {
         problemText: "<p>How many ways are there to fill in the 8 spots in the picture with letters \\(A\\), \\(B\\), \\(C\\) and \\(D\\), using two copies of each letter, such that the spots with identical letters can be connected with a continuous line that stays within the box, without these four lines crossing each other or going through other spots? The lines do not have to be straight.</p>",
