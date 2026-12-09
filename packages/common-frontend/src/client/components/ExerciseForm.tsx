@@ -86,13 +86,6 @@ export const ExerciseForm: React.FunctionComponent<MyProps> = (props: MyProps) =
         points: t('general.points', { count: props.availablePoints }),
       })}
     </Stack>
-    {/* Running out of tries is also the only way to give a problem up, so once
-        a try has gone wrong the form says where the last one leads. */}
-    {tryNumber > 1 && <Stack sx={{ fontSize: 14, fontStyle: 'italic', marginBottom: '10px' }}>
-      {tryNumber >= RELAY_MAX_TRIES
-        ? t('relay.tryHintLast')
-        : t('relay.tryHint', { max: RELAY_MAX_TRIES })}
-    </Stack>}
     <Stack>
       <Form
         key={`result-${props.attempt}`}
@@ -157,6 +150,19 @@ export const ExerciseForm: React.FunctionComponent<MyProps> = (props: MyProps) =
         <Stack sx={{ minHeight: '1.5em' }}>
           <ErrorMessage name="result" />
         </Stack>
+        <Button sx={{
+          width: '100%',
+          height: '60px',
+          fontSize: '26px',
+          alignSelf: 'center',
+          textTransform: 'none',
+          borderRadius: '10px',
+          marginTop: '20px',
+        }} variant='contained' color='primary' type="submit" disabled={props.awaitingJudge}>
+          {t('relay.send')}
+        </Button>
+        {/* What grows with each wrong try sits below the button, so that the
+            button stays where it was for the next try. */}
         <Stack sx={{ marginTop: '20px' }}>
           {props.previousTries.map((data, idx) => {
             return <Stack key={idx} sx={{
@@ -174,17 +180,13 @@ export const ExerciseForm: React.FunctionComponent<MyProps> = (props: MyProps) =
             </Stack>
           })}
         </Stack>
-        <Button sx={{
-          width: '100%',
-          height: '60px',
-          fontSize: '26px',
-          alignSelf: 'center',
-          textTransform: 'none',
-          borderRadius: '10px',
-          marginTop: '40px',
-        }} variant='contained' color='primary' type="submit" disabled={props.awaitingJudge}>
-          {t('relay.send')}
-        </Button>
+        {/* Running out of tries is also the only way to give a problem up, so once
+            a try has gone wrong the form says where the last one leads. */}
+        {tryNumber > 1 && <Stack sx={{ fontSize: 14, fontStyle: 'italic', marginTop: '10px' }}>
+          {tryNumber >= RELAY_MAX_TRIES
+            ? t('relay.tryHintLast')
+            : t('relay.tryHint', { max: RELAY_MAX_TRIES })}
+        </Stack>}
       </Form>
     </Stack>
   </Stack>

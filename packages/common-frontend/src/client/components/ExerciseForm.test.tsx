@@ -124,3 +124,24 @@ test('the last try warns that a wrong answer leaves the problem', () => {
   expect(screen.getByText('relay.tryHintLast')).toBeInTheDocument();
   expect(screen.queryByText('relay.tryHint')).not.toBeInTheDocument();
 });
+
+// The send button jumped down on every wrong try: the past guesses and the
+// give-up hint grew above it.
+test('keeps the past guesses and the hint below the send button', () => {
+  render(
+    <SnackbarProvider>
+      <ExerciseForm
+        previousTries={[12, 34]}
+        previousCorrectness={false}
+        attempt={3}
+        availablePoints={1}
+        onSubmit={() => Promise.resolve()}
+        awaitingJudge={false}
+      />
+    </SnackbarProvider>);
+  const button = screen.getByRole('button', { name: 'relay.send' });
+  for (const text of ['relay.tryHintLast', '12', '34']) {
+    const following = button.compareDocumentPosition(screen.getByText(text));
+    expect(following & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+});
