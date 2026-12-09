@@ -176,7 +176,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az alábbi ábrán egy négyzetrácsba belemetsző egyenest láthatunk. Néhány keletkező négyszög területét az ábrába beírtuk. Mekkora a kérdőjellel jelölt rész területe?</p>",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/Mqna1iLfnH5MdQ8p-teruletek_abra.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/6WeF2BLfKKYu4aD6-teruletek_abra.png',
       },
       en: {
         problemText: "<p>The figure below shows a line cutting through a square grid. The areas of some of the resulting quadrilaterals are written in the figure. What is the area of the region marked with a question mark?</p>",
