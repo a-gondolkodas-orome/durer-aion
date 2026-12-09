@@ -1,9 +1,8 @@
-import { ComponentProps, useMemo, useState } from "react";
+import { ComponentProps, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { relayStrategy, Problem } from "game/relay-judge";
 import { InProgressRelay } from "common-frontend";
 import { ClientFactoryRelay } from "./client_factory";
-import { isLanguage } from "schemas";
 import { findPracticeSet, loadProblemSet } from "./practice-sets";
 
 const description = <p></p>
@@ -15,10 +14,7 @@ export function RelayClient({ teamName }: {
   matchID?: string,
   credentials?: string,
 }) {
-  const { t, i18n } = useTranslation();
-  // The language the match is served in, read once: switching languages
-  // mid-match must not rebuild the client, which would restart its bot.
-  const [language] = useState(() => isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'hu');
+  const { t } = useTranslation();
   const ClientWithBot = useMemo(() => {
     if (!teamName) {
       return null;
@@ -27,7 +23,7 @@ export function RelayClient({ teamName }: {
     // loadProblemSet throws on an id the site does not list — reachable through
     // a stale stored teamState, never through the round selector.
     try {
-      problems = loadProblemSet(teamName, language);
+      problems = loadProblemSet(teamName);
     } catch {
       return null;
     }
@@ -43,7 +39,7 @@ export function RelayClient({ teamName }: {
       description,
       findPracticeSet(teamName)?.relay.durationMinutes,
     ).ClientWithBot;
-  }, [teamName, language]);
+  }, [teamName]);
 
   if (!ClientWithBot) {
     return <p>{t('relay.error.missingTest', { test: teamName })}</p>;

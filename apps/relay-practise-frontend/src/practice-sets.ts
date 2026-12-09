@@ -21,9 +21,9 @@ import * as edition13Final from "problem-bank/banks/edition-13-final";
 import * as edition14Final from "problem-bank/banks/edition-14-final";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
+import { judgeProblems } from "game/relay-judge";
 import type { Problem } from "game/relay-judge";
-import { localizeProblem } from "schemas";
-import type { CompetitionConfig, CompetitionId, Language, RelayConfig } from "schemas";
+import type { CompetitionConfig, CompetitionId, RelayConfig } from "schemas";
 
 // The banks this site serves, each named, so that no other bank is bundled
 // into it. Every one of them must be released already: this is a public site.
@@ -152,26 +152,13 @@ export const practiceSets: readonly PracticeSet[] = listedIds.map(id => {
 export const findPracticeSet = (id: string): PracticeSet | undefined =>
   practiceSets.find(competition => competition.id === id);
 
-// The practice set's relay, in the given language where its problems have it,
-// as the bot serves it.
-export const loadProblemSet = (id: string, language: Language): Problem[] => {
-  const relay = findPracticeSet(id)?.relay;
-  if (relay === undefined) {
+// The practice set's relay as the bot serves it: in each of the set's
+// languages, as the live round's judge serves one, so the board follows a
+// switch of language mid-match.
+export const loadProblemSet = (id: string): Problem[] => {
+  const set = findPracticeSet(id);
+  if (set === undefined) {
     throw new Error(`No practice set ${id}`);
   }
-  return relay.problems.map(({ problemId, points }) => {
-    const problem = registry.problems.get(problemId);
-    if (problem === undefined) {
-      throw new Error(`The practice set ${id} refers to the problem ${problemId}, which does not exist`);
-    }
-    const { problemText, imageUrl, help1, help2 } = localizeProblem(problem, language);
-    return {
-      problemText,
-      answer: problem.answer,
-      points,
-      ...(imageUrl !== undefined && { url: imageUrl }),
-      ...(help1 !== undefined && { help1 }),
-      ...(help2 !== undefined && { help2 }),
-    };
-  });
+  return judgeProblems(set.relay, set.languages, registry.problems);
 };

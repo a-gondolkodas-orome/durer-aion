@@ -1,8 +1,8 @@
 import { strategyGames } from 'game/strategy';
 import { validateRegistry } from 'problem-bank';
-import { LANGUAGES } from 'schemas';
+import { inLanguage, LANGUAGES } from 'schemas';
 import { setsIn } from './menu';
-import { practiceSets, registry } from './practice-sets';
+import { loadProblemSet, practiceSets, registry } from './practice-sets';
 
 it('serves a valid registry', () => {
   expect(validateRegistry(registry, strategyGames)).toEqual([]);
@@ -25,4 +25,15 @@ it('lists each past round once', () => {
 // offer nothing.
 it.each(LANGUAGES)('offers a set in %s', language => {
   expect(setsIn(practiceSets, language)).not.toEqual([]);
+});
+
+// The match is built once, in whatever language the page had then; a set held
+// in two languages showed the first one's text after a switch mid-match.
+it('serves a set held in two languages in both', () => {
+  const [set] = practiceSets.filter(({ languages }) => languages.includes('hu') && languages.includes('en'));
+  const [first] = loadProblemSet(set.id);
+  const hu = inLanguage(first.problemText, 'hu');
+  expect(hu).toBeTruthy();
+  expect(inLanguage(first.problemText, 'en')).toBeTruthy();
+  expect(inLanguage(first.problemText, 'en')).not.toBe(hu);
 });
