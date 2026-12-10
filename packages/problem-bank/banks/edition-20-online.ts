@@ -83,7 +83,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy ásatáson falakat találtak, amelyeket az ábrán látható fekete szakaszok jelölnek. Áron körbesétálta a romokat a bal oldali ábrán látható módon és megszámozta a falak oldalait 1-től 26-ig. A falak mindkét oldalára írt számot, abban a sorrendben, ahogy elhaladt mellettük. \\\\Később találtak egy újabb falat, viszont egy korábbi másik fal leomlott, így a jobb oldalon látható rom keletkezett. Ezt Áron ismét körbejárta, és megszámozta a falak oldalait az előzőhöz hasonló módon. Hány falfelületre írta ugyanazt a számot Áron a két körbejárás esetén? \\\\ \\textit{Áron mindkét körbejárásnál azonos helyről és ugyanabba az irányba indult el.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/wq4IDQ9tA3bnbZ1U-asatas.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/wq4IDQ9tA3bnbZ1U-asatas.svg",
       },
     },
   },
@@ -92,7 +92,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ha egy mező területe $1$ egység, akkor hány egység az ábrán látható szürke rész területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/jPc2Th4PaPMvqWr1-hal_rajz.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/jPc2Th4PaPMvqWr1-hal_rajz.svg",
       },
     },
   },
@@ -101,7 +101,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Andris otthon eltört egy tányért, így gyorsan elment az EIKA bútorüzletbe, hogy vegyen egy újat. A bolt $21$ bemutatórészből áll, amiben egy megadott útvonal mentén végighaladva lehet eljutni a bejárattól (B) a pénztárig (P). Szerencsére vannak átjárók, amelyek két-két bemutatórészt kötnek össze, ezeket szaggatott vonalak jelölik. Andris szeretne minél gyorsabban végezni, így olyan útvonalat választ, ami a lehető legkevesebb bemutatórészt érinti. Legkevesebb hány bemutatórészt kell érintenie Andrisnak a bejárattól a pénztárig, ha a tányérok az utolsó, $21$-es részben találhatók?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/r27YCbJttjuvuLJd-EIKA.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/r27YCbJttjuvuLJd-EIKA.svg",
       },
     },
   },
@@ -118,7 +118,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Három pingvin egyenes vonalban, egyenletes sebességgel csúszik a hóban. Tudjuk, hogy a hóban hagyott nyomaik egy szabályos háromszög oldalegyeneseire illeszkednek, és csúszásuk során mindegyik pingvin találkozik mindkét másikkal az ábrán látható módon. A találkozási pontok távolsága páronként $30$ méter. Az először találkozó két pingvin $25$, illetve $30$ méter/perc sebességgel csúszik. Hány méter/perc a harmadik pingvin sebessége?\\\\ \\textit{A pingvineket pontszerűnek tekintjük. Találkozásaik nincsenek hatással a csúszásukra. A pingvinek mozgását az ábrán nyilakkal jelöltük, a találkozásokat pedig időrendben sorszámoztuk.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/C12kIbkmm9Agg2pZ-csuszo_pingvin_CDE.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/C12kIbkmm9Agg2pZ-csuszo_pingvin_CDE.svg",
       },
     },
   },
@@ -143,7 +143,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy malomtáblára szeretnénk lehelyezni bástyákat a körökbe úgy, hogy ne lehessen semelyikkel sem eljutni vagy csak vízszintes vagy csak függőleges berajzolt vonalakon egy másikhoz. Hányféleképpen tudunk $8$ bástyát így lehelyezni a táblára?\\\\ \\textit{Például egy jó bástyaelhelyezésben nem lehet a bal alsó és jobb alsó sarokban egyszerre bástya, hiszen ekkor a bal sarokból két vízszintes lépéssel el tudunk jutni a jobb alsó sarokba.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/J1S9Iox2GmjkYyts-malom.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/J1S9Iox2GmjkYyts-malom.svg",
       },
     },
   },
@@ -152,7 +152,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ha egy mező területe $1$ egység, akkor hány egység az ábrán látható szürke és fekete rész területe összesen?\\\\ \\textit{Az ábrán minden szakasz végpontjai rácspontok, rácsvonalak felezőpontjai, vagy rácsnégyzetek középpontjai.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/JBmGcpH85t6872Y0-pingvin_rajz.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/JBmGcpH85t6872Y0-pingvin_rajz.svg",
       },
     },
   },
@@ -161,7 +161,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy szabályos hatszög, amelynek középpontja $O$. Az $O$ pontból kétszeresére nagyítjuk a hatszöget, az ábrán látható módon. Az így kapott nagyobb szabályos hatszög területe $144$ egység. Hány egység az ábrán látható kék háromszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/zADdU5pXnIxlS1nS-geo_Lili2.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/zADdU5pXnIxlS1nS-geo_Lili2.svg",
       },
     },
   },
@@ -186,7 +186,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Három pingvin egyenes vonalban, egyenletes sebességgel csúszik a hóban. Tudjuk, hogy a hóban hagyott nyomaik egy szabályos háromszög oldalegyeneseire illeszkednek, és csúszásuk során mindegyik pingvin találkozik mindkét másikkal az ábrán látható módon. Az először találkozó két pingvin $25$, illetve $30$ méter/perc sebességgel csúszik. Hány méter/perc a harmadik pingvin sebessége? \\\\\\textit{A pingvineket pontszerűnek tekintjük. Találkozásaik nincsenek hatással a csúszásukra. A pingvinek mozgását az ábrán nyilakkal jelöltük, a találkozásokat pedig időrendben sorszámoztuk.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/C12kIbkmm9Agg2pZ-csuszo_pingvin_CDE.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/20o/C12kIbkmm9Agg2pZ-csuszo_pingvin_CDE.svg",
       },
     },
   },
