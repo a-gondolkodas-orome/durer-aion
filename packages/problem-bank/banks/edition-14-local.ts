@@ -64,7 +64,7 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "<p>Hány oldala van a sorozat ötödik tagjának?</p>",
+        problemText: "Hány oldala van a sorozat ötödik tagjának?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/Zgleuet1o9MeQUig-csillagok.svg',
       },
     },
@@ -73,7 +73,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Egy galoppversenyen Sam, John, Billy és Willy indult. Hányféle sorrendben érhettek célba, ha Sam megelőzte Billyt, Willy pedig a második helyen végzett? A versenyzők közt nem alakult ki holtverseny.</p>",
+        problemText: "Egy galoppversenyen Sam, John, Billy és Willy indult. Hányféle sorrendben érhettek célba, ha Sam megelőzte Billyt, Willy pedig a második helyen végzett? A versenyzők közt nem alakult ki holtverseny.",
       },
     },
   },
@@ -81,7 +81,7 @@ export const problems: ProblemBank = {
     answer: 144,
     content: {
       hu: {
-        problemText: "<p>Anna az alábbi kaktuszt rajzolta le. Hány centiméter a rajz kerülete, ha egy kis négyzet területe \\(9\\) cm\\(^2\\)?</p>",
+        problemText: "Anna az alábbi kaktuszt rajzolta le. Hány centiméter a rajz kerülete, ha egy kis négyzet területe \\(9\\) cm\\(^2\\)?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/qFSm6DPRd2nySXb9-kaktusz.svg',
       },
     },
@@ -90,7 +90,8 @@ export const problems: ProblemBank = {
     answer: 20,
     content: {
       hu: {
-        problemText: "<p>Az alábbi összeadásban az azonos betűk azonos, a különböző betűk különböző számjegyeket jelölnek.</p><table cellpadding=\"4\" style=\"border-collapse:collapse;margin:auto;text-align:center\"><tr><td></td><td>D</td><td>Ü</td><td>R</td><td>E</td><td>R</td></tr><tr><td>+</td><td></td><td>R</td><td>A</td><td>1</td><td>4</td></tr><tr style=\"border-top:1px solid\"><td></td><td>A</td><td>2</td><td>0</td><td>2</td><td>0</td></tr></table><p>Mennyi a D+Ü+R+E+R értéke?</p>",
+        problemText: "Az alábbi összeadásban az azonos betűk azonos, a különböző betűk különböző számjegyeket jelölnek.\n\nMennyi a D+Ü+R+E+R értéke?",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/T5Usyf0jnacaW08w-szamrejtveny.svg',
       },
     },
   },
@@ -98,7 +99,7 @@ export const problems: ProblemBank = {
     answer: 160,
     content: {
       hu: {
-        problemText: "<p>Joe úgy dönt, hogy 6 ikertestvérével (Jon, Johan, Johnnie, Jones, Johnson, Jonathan) közösen kirabolják Brastow bankját. Az akció sikeres volt, 1440 aranyrudat zsákmányoltak. Hány aranyrudat kap ebből Jonathan, ha úgy döntöttek, hogy egyenlő összeget kap mindenki, kivéve Joe és Johnson, mert nekik a rablás kiterveléséért dupla részesedés jár?</p>",
+        problemText: "Joe úgy dönt, hogy 6 ikertestvérével (Jon, Johan, Johnnie, Jones, Johnson, Jonathan) közösen kirabolják Brastow bankját. Az akció sikeres volt, 1440 aranyrudat zsákmányoltak. Hány aranyrudat kap ebből Jonathan, ha úgy döntöttek, hogy egyenlő összeget kap mindenki, kivéve Joe és Johnson, mert nekik a rablás kiterveléséért dupla részesedés jár?",
       },
     },
   },
@@ -106,7 +107,7 @@ export const problems: ProblemBank = {
     answer: 11,
     content: {
       hu: {
-        problemText: "<p>Mohó Marci Mikuláskor kapott egy december 6-ától 24-éig tartó adventi naptárat, melyben minden naphoz tartozik egy csoki. Azonban Marci igen mohó, és egy napon nemcsak az aznapi csokit eszi meg, hanem a nap sorszámának többszöröseihez tartozó csokikat is, amennyiben nem ette még meg őket korábban. Hány napon evett csokit a naptárból Marci?</p><p><i>Egy szám többszörösei azok a pozitív egész számok, melyek maradék nélkül oszthatóak ezzel a bizonyos számmal. Például Marci 6-án a 6-ához, a 12-éhez, a 18-ához és a 24-éhez tartozó csokikat fogja megenni.</i></p>",
+        problemText: "Mohó Marci Mikuláskor kapott egy december 6-ától 24-éig tartó adventi naptárat, melyben minden naphoz tartozik egy csoki. Azonban Marci igen mohó, és egy napon nemcsak az aznapi csokit eszi meg, hanem a nap sorszámának többszöröseihez tartozó csokikat is, amennyiben nem ette még meg őket korábban. Hány napon evett csokit a naptárból Marci?\n\n\\textit{Egy szám többszörösei azok a pozitív egész számok, melyek maradék nélkül oszthatóak ezzel a bizonyos számmal. Például Marci 6-án a 6-ához, a 12-éhez, a 18-ához és a 24-éhez tartozó csokikat fogja megenni.}",
       },
     },
   },
@@ -114,7 +115,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Egy céllövő versenyen George lett az első, összesen 32 pontot szerzett. Hányféleképpen szerezhette meg a 32 pontot, ha 10-nél kevesebb golyót lőtt ki?</p><p><i>George minden lövése eltalálta a táblának pontosan az egyik mezőjét. Minden lövés annyi pontot ér, ahányas számú mezőbe beletalált, vagyis minden lövése 2, 5 vagy 8 pontot ért. Két eset csak akkor számít különbözőnek, ha van olyan pontszám, amiből különböző számút szerzett.</i></p>",
+        problemText: "Egy céllövő versenyen George lett az első, összesen 32 pontot szerzett. Hányféleképpen szerezhette meg a 32 pontot, ha 10-nél kevesebb golyót lőtt ki?\n\n\\textit{George minden lövése eltalálta a táblának pontosan az egyik mezőjét. Minden lövés annyi pontot ér, ahányas számú mezőbe beletalált, vagyis minden lövése 2, 5 vagy 8 pontot ért. Két eset csak akkor számít különbözőnek, ha van olyan pontszám, amiből különböző számút szerzett.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/0CK0DV88x9AtK8As-celtabla.svg',
       },
     },
@@ -123,7 +124,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>Ben egy medencét szeretne magának a sivatag közepére, aminek megépítéséhez 1 méter oldalhosszúságú márványkockákat használ. Első lépésben az ábrán látható helyeken rak egymásra 5-5 márványkockát úgy, hogy azok egy tornyot alkossanak. Ezután minden torony tetejéről elvesz annyi kockát, ahány másik toronnyal oldalszomszédos. Hány köbméter vizet tud legfeljebb tárolni Ben medencéje?</p><p><i>Egy részben csak akkor marad meg a víz, ha minden oldalról márvány veszi körül, különben kifolyik.</i></p>",
+        problemText: "Ben egy medencét szeretne magának a sivatag közepére, aminek megépítéséhez 1 méter oldalhosszúságú márványkockákat használ. Első lépésben az ábrán látható helyeken rak egymásra 5-5 márványkockát úgy, hogy azok egy tornyot alkossanak. Ezután minden torony tetejéről elvesz annyi kockát, ahány másik toronnyal oldalszomszédos. Hány köbméter vizet tud legfeljebb tárolni Ben medencéje?\n\n\\textit{Egy részben csak akkor marad meg a víz, ha minden oldalról márvány veszi körül, különben kifolyik.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/MtWmQelNpoCgaPGQ-medence.svg',
       },
     },
@@ -132,7 +133,7 @@ export const problems: ProblemBank = {
     answer: 160,
     content: {
       hu: {
-        problemText: "<p>Billy a fogadójában málnaszörpöt árul. A szörpöt úgy készíti, hogy egy adag málnakoncentrátumba annyi vizet önt, hogy a málnakoncentrátum a teljes készítmény fele legyen. Az így kapott készítmény 40 literes, és egy literjét 9 dollárért árulja. A legutóbbi készítéskor azonban több vizet öntött az egy adag málnakoncentrátumba, így az csak a teljes készítmény harmadát tette ki. Hány dollárral keres többet így Billy a teljes készítmény eladásával, ha a hígabb szörp literjét is 9 dollárért adja el, egy liter víz ára pedig 1 dollár?</p>",
+        problemText: "Billy a fogadójában málnaszörpöt árul. A szörpöt úgy készíti, hogy egy adag málnakoncentrátumba annyi vizet önt, hogy a málnakoncentrátum a teljes készítmény fele legyen. Az így kapott készítmény 40 literes, és egy literjét 9 dollárért árulja. A legutóbbi készítéskor azonban több vizet öntött az egy adag málnakoncentrátumba, így az csak a teljes készítmény harmadát tette ki. Hány dollárral keres többet így Billy a teljes készítmény eladásával, ha a hígabb szörp literjét is 9 dollárért adja el, egy liter víz ára pedig 1 dollár?",
       },
     },
   },
@@ -140,7 +141,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>Az alábbi ősi indián tábla úgy volt kitöltve számokkal, hogy bármely 5 egymás utáni szám összege 22. Sajnos az idők során néhány szám lekopott a tábláról. Mennyi volt a kérdőjelek helyén lévő számok összege?</p>",
+        problemText: "Az alábbi ősi indián tábla úgy volt kitöltve számokkal, hogy bármely 5 egymás utáni szám összege 22. Sajnos az idők során néhány szám lekopott a tábláról. Mennyi volt a kérdőjelek helyén lévő számok összege?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/AA5Uis9NI7YoB81K-indiantablaA.svg',
       },
     },
@@ -149,7 +150,7 @@ export const problems: ProblemBank = {
     answer: 26,
     content: {
       hu: {
-        problemText: "<p>Az alábbi ábra egy elhagyott aranybányát mutat, ami fel van osztva \\(7 \\times 7\\) részre. A bányában csak az ábrán látható helyeken maradt meg a sín. Töltsétek ki az üres részeket sínekkel úgy, hogy ha a kitöltés után a bal alsó bejáraton elindulunk és végig a sínek mentén haladunk, akkor a bánya összes mezőjén végig fogunk menni úgy, hogy végül a felette lévő kijáraton távozunk, és közben nem hagyjuk el a bánya területét. A kitöltéshez a jobb oldalt látható hétféle elem használható. Összesen hány részben lesz kanyar a kitöltés után?</p><p><i>A kitöltéshez egy elemet többször is felhasználhattok, és nem muszáj az összes elemet felhasználni.</i></p>",
+        problemText: "Az alábbi ábra egy elhagyott aranybányát mutat, ami fel van osztva \\(7 \\times 7\\) részre. A bányában csak az ábrán látható helyeken maradt meg a sín. Töltsétek ki az üres részeket sínekkel úgy, hogy ha a kitöltés után a bal alsó bejáraton elindulunk és végig a sínek mentén haladunk, akkor a bánya összes mezőjén végig fogunk menni úgy, hogy végül a felette lévő kijáraton távozunk, és közben nem hagyjuk el a bánya területét. A kitöltéshez a jobb oldalt látható hétféle elem használható. Összesen hány részben lesz kanyar a kitöltés után?\n\n\\textit{A kitöltéshez egy elemet többször is felhasználhattok, és nem muszáj az összes elemet felhasználni.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/hg6bAIqrG7UN6DF2-banyavasutA.svg',
       },
     },
@@ -158,7 +159,7 @@ export const problems: ProblemBank = {
     answer: 18,
     content: {
       hu: {
-        problemText: "<p>Bence egyforma méretű piros, kék és sárga építőkockákkal játszik. Először fog egy piros kockát és mind a hat lapjához hozzáragaszt egy kéket, majd a kapott térbeli kereszt minden lapjához odaragaszt egy sárga kockát. Hány sárga kockára volt szüksége ehhez?</p>",
+        problemText: "Bence egyforma méretű piros, kék és sárga építőkockákkal játszik. Először fog egy piros kockát és mind a hat lapjához hozzáragaszt egy kéket, majd a kapott térbeli kereszt minden lapjához odaragaszt egy sárga kockát. Hány sárga kockára volt szüksége ehhez?",
       },
     },
   },
@@ -166,7 +167,7 @@ export const problems: ProblemBank = {
     answer: 160,
     content: {
       hu: {
-        problemText: "<p>Az alábbi térképen New York egy részlete látható, ahol a fekete vonalak az utcákat jelölik. Ravasz Joe utazni akart kedvenc buszával, de mire odaért a megállóba, a buszt 4 perccel lekéste. Azt viszont tudta, hogy a busz útja kanyargós, így egy későbbi megállóban még utolérheti. Ha Joe az A vagy B megállóba sietne, akkor éppen a busszal egyidőben érne oda. Hány másodpercet kellene várnia a buszra, ha a C buszmegállóba sietne el?</p><p><i>A busz útját a vastag vonal jelöli. Joe és a busz is végig állandó sebességgel halad.</i></p>",
+        problemText: "Az alábbi térképen New York egy részlete látható, ahol a fekete vonalak az utcákat jelölik. Ravasz Joe utazni akart kedvenc buszával, de mire odaért a megállóba, a buszt 4 perccel lekéste. Azt viszont tudta, hogy a busz útja kanyargós, így egy későbbi megállóban még utolérheti. Ha Joe az A vagy B megállóba sietne, akkor éppen a busszal egyidőben érne oda. Hány másodpercet kellene várnia a buszra, ha a C buszmegállóba sietne el?\n\n\\textit{A busz útját a vastag vonal jelöli. Joe és a busz is végig állandó sebességgel halad.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/ESfnSwwSc75fCfRB-buszA.svg',
       },
     },
@@ -175,7 +176,7 @@ export const problems: ProblemBank = {
     answer: 79,
     content: {
       hu: {
-        problemText: "<p>Egy vadnyugati városban a következő érmék vannak forgalomban: 1, 2, 5, 10, 20, 50, 100. Willy, a fogadós csak akkor fogadja el a fizetést, ha legfeljebb 3 különböző típusú érmét adunk, és összesen maximum 7 darabot. Melyik a legkisebb összeg, amelyet nem lehet Willynek pontosan kifizetni csak érmékkel?</p>",
+        problemText: "Egy vadnyugati városban a következő érmék vannak forgalomban: 1, 2, 5, 10, 20, 50, 100. Willy, a fogadós csak akkor fogadja el a fizetést, ha legfeljebb 3 különböző típusú érmét adunk, és összesen maximum 7 darabot. Melyik a legkisebb összeg, amelyet nem lehet Willynek pontosan kifizetni csak érmékkel?",
       },
     },
   },
@@ -183,7 +184,7 @@ export const problems: ProblemBank = {
     answer: 32,
     content: {
       hu: {
-        problemText: "<p>A telepesek az új földet egységnégyzet alakú parcellákra osztották úgy, hogy a parcellák négyzetrácsot határoztak meg. Egy gazdaság az első évben két szomszédos parcellát vásárolt meg, majd ezután a profitból minden évben úgy terjeszkedtek, hogy az aktuális birtokukkal oldalszomszédos parcellákat is megvették. Hányadik éve ez a gazdaságnak, ha tudjuk, hogy idén van az első év, hogy több, mint 2020 egységnégyzetből áll a birtok?</p><p><i>A terjeszkedés során a gazdaság nem érte el a négyzetrács szélét egyik irányban sem.</i></p>",
+        problemText: "A telepesek az új földet egységnégyzet alakú parcellákra osztották úgy, hogy a parcellák négyzetrácsot határoztak meg. Egy gazdaság az első évben két szomszédos parcellát vásárolt meg, majd ezután a profitból minden évben úgy terjeszkedtek, hogy az aktuális birtokukkal oldalszomszédos parcellákat is megvették. Hányadik éve ez a gazdaságnak, ha tudjuk, hogy idén van az első év, hogy több, mint 2020 egységnégyzetből áll a birtok?\n\n\\textit{A terjeszkedés során a gazdaság nem érte el a négyzetrács szélét egyik irányban sem.}",
       },
     },
   },
@@ -191,7 +192,7 @@ export const problems: ProblemBank = {
     answer: 18,
     content: {
       hu: {
-        problemText: "<p>Hány oldala van a sorozat hetedik tagjának?</p>",
+        problemText: "Hány oldala van a sorozat hetedik tagjának?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/Zgleuet1o9MeQUig-csillagok.svg',
       },
     },
@@ -200,7 +201,7 @@ export const problems: ProblemBank = {
     answer: 6,
     content: {
       hu: {
-        problemText: "<p>Egy galoppversenyen Sam, John, Billy és Willy indult. Hányféle sorrendben érhettek célba, ha tudjuk, hogy Sam megelőzte Johnt, Billy pedig Willyt? A versenyzők közt nem alakult ki holtverseny.</p>",
+        problemText: "Egy galoppversenyen Sam, John, Billy és Willy indult. Hányféle sorrendben érhettek célba, ha tudjuk, hogy Sam megelőzte Johnt, Billy pedig Willyt? A versenyzők közt nem alakult ki holtverseny.",
       },
     },
   },
@@ -208,7 +209,7 @@ export const problems: ProblemBank = {
     answer: 92,
     content: {
       hu: {
-        problemText: "<p>Anna egy kaktuszt rajzolt egy négyzetrácsra. Lemérte a négyzetrács egy oldalát, és kiszámolta ebből a kaktusz kerületét és területét. Ekkor észrevette, hogy a kerület cm-ben mérve pontosan ugyanakkora, mint a terület cm\\(^2\\)-ben. Mekkora a kaktusz területe cm\\(^2\\)-ben?</p>",
+        problemText: "Anna egy kaktuszt rajzolt egy négyzetrácsra. Lemérte a négyzetrács egy oldalát, és kiszámolta ebből a kaktusz kerületét és területét. Ekkor észrevette, hogy a kerület cm-ben mérve pontosan ugyanakkora, mint a terület cm\\(^2\\)-ben. Mekkora a kaktusz területe cm\\(^2\\)-ben?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/A2LPSXusowfGO3en-keruletterulet.svg',
       },
     },
@@ -217,7 +218,7 @@ export const problems: ProblemBank = {
     answer: 165,
     content: {
       hu: {
-        problemText: "<p>Billy a fogadójában málnaszörpöt árul. A szörpöt úgy készíti, hogy egy adag málnakoncentrátumba annyi vizet önt, hogy a málnakoncentrátum a teljes készítmény fele legyen. Az így kapott készítmény 60 literes, és egy literjét 13 dollárért árulja. A legutóbbi készítéskor azonban több vizet öntött az egy adag málnakoncentrátumba, így az csak a teljes készítmény \\(\\frac{2}{5}\\)-ét tette ki. Hány dollárral keres többet így Billy a teljes készítmény eladásával, ha a hígabb szörp literjét is 13 dollárért adja el, egy liter víz ára pedig 2 dollár?</p>",
+        problemText: "Billy a fogadójában málnaszörpöt árul. A szörpöt úgy készíti, hogy egy adag málnakoncentrátumba annyi vizet önt, hogy a málnakoncentrátum a teljes készítmény fele legyen. Az így kapott készítmény 60 literes, és egy literjét 13 dollárért árulja. A legutóbbi készítéskor azonban több vizet öntött az egy adag málnakoncentrátumba, így az csak a teljes készítmény \\(\\frac{2}{5}\\)-ét tette ki. Hány dollárral keres többet így Billy a teljes készítmény eladásával, ha a hígabb szörp literjét is 13 dollárért adja el, egy liter víz ára pedig 2 dollár?",
       },
     },
   },
@@ -225,7 +226,7 @@ export const problems: ProblemBank = {
     answer: 23,
     content: {
       hu: {
-        problemText: "<p>Az alábbi ősi indián tábla úgy volt kitöltve számokkal, hogy bármely 5 egymás utáni szám összege 25. Sajnos az idők során néhány szám lekopott a tábláról. Mennyi volt a kérdőjelek helyén lévő számok összege?</p>",
+        problemText: "Az alábbi ősi indián tábla úgy volt kitöltve számokkal, hogy bármely 5 egymás utáni szám összege 25. Sajnos az idők során néhány szám lekopott a tábláról. Mennyi volt a kérdőjelek helyén lévő számok összege?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/TKAbIEMHnnKUGhT9-indiantablaB.svg',
       },
     },
@@ -234,7 +235,7 @@ export const problems: ProblemBank = {
     answer: 96,
     content: {
       hu: {
-        problemText: "<p>Az alábbi térképen New York egy részlete látható, ahol a fekete vonalak az utcákat jelölik. Ravasz Joe utazni akart kedvenc buszával, de mire odaért a megállóba, a buszt 4 perccel lekéste. Azt viszont tudta, hogy a busz útja kanyargós, így egy későbbi megállóban még utolérheti. Ha Joe az A vagy B megállóba siet, akkor éppen a busszal egyidőben érne oda. Hány másodpercet kellene várnia a buszra, ha a C buszmegállóba sietne el?</p><p><i>A busz útját a vastag vonal jelöli. Joe és a busz is végig állandó sebességgel halad.</i></p>",
+        problemText: "Az alábbi térképen New York egy részlete látható, ahol a fekete vonalak az utcákat jelölik. Ravasz Joe utazni akart kedvenc buszával, de mire odaért a megállóba, a buszt 4 perccel lekéste. Azt viszont tudta, hogy a busz útja kanyargós, így egy későbbi megállóban még utolérheti. Ha Joe az A vagy B megállóba siet, akkor éppen a busszal egyidőben érne oda. Hány másodpercet kellene várnia a buszra, ha a C buszmegállóba sietne el?\n\n\\textit{A busz útját a vastag vonal jelöli. Joe és a busz is végig állandó sebességgel halad.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/BXX0PfS75Wc4xmUv-buszB.svg',
       },
     },
@@ -243,7 +244,7 @@ export const problems: ProblemBank = {
     answer: 100,
     content: {
       hu: {
-        problemText: "<p>Két szabályos háromszöglapból és hat körlapból az alábbi alakzatot ragasztottuk össze a következő módon: a két háromszöglapot egymásra helyeztük úgy, hogy azok egy szabályos hatszögben fedik egymást, majd a hat körlapot ráraktuk úgy, hogy a körök középpontja a háromszögek csúcsaiban legyen. Egy háromszöglap területe 60 egység, egy körlap területe pedig 4 egység. Hány egység az így kapott alakzat területe?</p>",
+        problemText: "Két szabályos háromszöglapból és hat körlapból az alábbi alakzatot ragasztottuk össze a következő módon: a két háromszöglapot egymásra helyeztük úgy, hogy azok egy szabályos hatszögben fedik egymást, majd a hat körlapot ráraktuk úgy, hogy a körök középpontja a háromszögek csúcsaiban legyen. Egy háromszöglap területe 60 egység, egy körlap területe pedig 4 egység. Hány egység az így kapott alakzat területe?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/AZuUhGTLcVIlb1de-seriffcsillag.svg',
       },
     },
@@ -252,7 +253,7 @@ export const problems: ProblemBank = {
     answer: 20,
     content: {
       hu: {
-        problemText: "<p>Az alábbi ábra egy elhagyott aranybányát mutat, ami fel van osztva \\(7 \\times 7\\) részre. A bányában csak az ábrán látható helyeken maradt meg a sín. Töltsétek ki az üres részeket sínekkel úgy, hogy ha a kitöltés után a bal alsó bejáraton elindulunk és végig a sínek mentén haladunk, akkor a bánya összes mezőjén végig fogunk menni úgy, hogy végül a felette lévő kijáraton távozunk, és közben nem hagyjuk el a bánya területét. A kitöltéshez a jobb oldalt látható hétféle elem használható. Összesen hány részben lesz kanyar a kitöltés után?</p><p><i>A kitöltéshez egy elemet többször is felhasználhattok, és nem muszáj az összes elemet felhasználni.</i></p>",
+        problemText: "Az alábbi ábra egy elhagyott aranybányát mutat, ami fel van osztva \\(7 \\times 7\\) részre. A bányában csak az ábrán látható helyeken maradt meg a sín. Töltsétek ki az üres részeket sínekkel úgy, hogy ha a kitöltés után a bal alsó bejáraton elindulunk és végig a sínek mentén haladunk, akkor a bánya összes mezőjén végig fogunk menni úgy, hogy végül a felette lévő kijáraton távozunk, és közben nem hagyjuk el a bánya területét. A kitöltéshez a jobb oldalt látható hétféle elem használható. Összesen hány részben lesz kanyar a kitöltés után?\n\n\\textit{A kitöltéshez egy elemet többször is felhasználhattok, és nem muszáj az összes elemet felhasználni.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14h/A3FmIpFuumLlSvAM-banyavasutB.svg',
       },
     },
@@ -261,7 +262,7 @@ export const problems: ProblemBank = {
     answer: 33,
     content: {
       hu: {
-        problemText: "<p>A telepesek az új földet egységnégyzet alakú parcellákra osztották úgy, hogy a parcellák négyzetrácsot határoztak meg. Egy gazdaságnak az első évében egy egység birtoka volt. Ezután a profitból minden évben úgy terjeszkedtek, hogy az aktuális birtokukkal oldalszomszédos parcellákat is megvették. Hányadik éve ez a gazdaságnak, ha tudjuk, hogy idén van az első év, hogy több, mint 2020 egységnégyzetből áll a birtok?</p><p><i>A terjeszkedés során a gazdaság nem érte el a négyzetrács szélét egyik irányban sem.</i></p>",
+        problemText: "A telepesek az új földet egységnégyzet alakú parcellákra osztották úgy, hogy a parcellák négyzetrácsot határoztak meg. Egy gazdaságnak az első évében egy egység birtoka volt. Ezután a profitból minden évben úgy terjeszkedtek, hogy az aktuális birtokukkal oldalszomszédos parcellákat is megvették. Hányadik éve ez a gazdaságnak, ha tudjuk, hogy idén van az első év, hogy több, mint 2020 egységnégyzetből áll a birtok?\n\n\\textit{A terjeszkedés során a gazdaság nem érte el a négyzetrács szélét egyik irányban sem.}",
       },
     },
   },
@@ -269,7 +270,7 @@ export const problems: ProblemBank = {
     answer: 3360,
     content: {
       hu: {
-        problemText: "<p>Egy város seriffje betesz 6300 dollárt a bankba fia születése előtti napon, hogy később majd ebből vegyen neki ajándékokat. A bank a bent lévő pénzt egy év után mindig megduplázza. A seriff a fia első születésnapján meg is veszi ebből az első játékfegyverét. A második születésnapján két játékfegyvert, a harmadikon hármat, és így tovább. Miután a hatodik születésnapján kivette a pénzt a 6 játékfegyverre, a bankban már nem maradt több pénze. Mennyibe kerül egy játékfegyver, ha mindegyik ugyanannyiba került?</p>",
+        problemText: "Egy város seriffje betesz 6300 dollárt a bankba fia születése előtti napon, hogy később majd ebből vegyen neki ajándékokat. A bank a bent lévő pénzt egy év után mindig megduplázza. A seriff a fia első születésnapján meg is veszi ebből az első játékfegyverét. A második születésnapján két játékfegyvert, a harmadikon hármat, és így tovább. Miután a hatodik születésnapján kivette a pénzt a 6 játékfegyverre, a bankban már nem maradt több pénze. Mennyibe kerül egy játékfegyver, ha mindegyik ugyanannyiba került?",
       },
     },
   },
@@ -277,7 +278,7 @@ export const problems: ProblemBank = {
     answer: 139,
     content: {
       hu: {
-        problemText: "<p>Egy vadnyugati városban a következő érmék vannak forgalomban: 1, 2, 5, 10, 20, 50, 100. Willy, a fogadós csak akkor fogadja el a fizetést, ha legfeljebb 3 különböző típusú érmét adunk, és összesen maximum 9 darabot. Melyik a legkisebb összeg, amelyet nem lehet Willynek pontosan kifizetni csak érmékkel?</p>",
+        problemText: "Egy vadnyugati városban a következő érmék vannak forgalomban: 1, 2, 5, 10, 20, 50, 100. Willy, a fogadós csak akkor fogadja el a fizetést, ha legfeljebb 3 különböző típusú érmét adunk, és összesen maximum 9 darabot. Melyik a legkisebb összeg, amelyet nem lehet Willynek pontosan kifizetni csak érmékkel?",
       },
     },
   },
@@ -285,7 +286,7 @@ export const problems: ProblemBank = {
     answer: 384,
     content: {
       hu: {
-        problemText: "<p>Bencének 8 egyforma méretű kockája van, amelyből 2 piros, 2 sárga, 2 kék, 2 pedig zöld. Bence úgy szeretne összerakni egy \\(2 \\times 2 \\times 2\\)-es kockát, hogy az azonos színű kockapárok ne legyenek lapszomszédosak. Hányféleképpen tudja ezt megtenni, ha a forgatással és tükrözéssel kapott eseteket megkülönböztetjük egymástól?</p>",
+        problemText: "Bencének 8 egyforma méretű kockája van, amelyből 2 piros, 2 sárga, 2 kék, 2 pedig zöld. Bence úgy szeretne összerakni egy \\(2 \\times 2 \\times 2\\)-es kockát, hogy az azonos színű kockapárok ne legyenek lapszomszédosak. Hányféleképpen tudja ezt megtenni, ha a forgatással és tükrözéssel kapott eseteket megkülönböztetjük egymástól?",
       },
     },
   },
