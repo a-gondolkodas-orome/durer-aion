@@ -63,6 +63,7 @@ Füllöntöde
 gabas
 Girard
 grossz
+gyrost
 Gruner
 Győrffi
 Gézaházán
@@ -156,6 +157,8 @@ Menelaosz
 Mikkamakka
 Minósz
 Mnémoszüné
+Morpheusz
+Morpheusznak
 Moriartyt
 mézescsuprait
 nagygrossz
@@ -175,6 +178,8 @@ olvashatjátok
 osak
 osnak
 Pawahtun
+pegasi
+Perszephoné
 Péleusz
 Oxis
 Pinturault
