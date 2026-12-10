@@ -5,8 +5,9 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // written once. Released, so the practice site may import it.
 //
 // The Hungarian is the relays' LaTeX source, which has no hints. The
-// mathematicians' table is an image, as latex.js has no tabular. The map and
-// the digit chart are the source's PNGs, as they have no TikZ source.
+// mathematicians' table is an image, as latex.js has no tabular. The map is
+// the source's PNG, as it has no TikZ source; the digit chart, a
+// low-resolution PNG there, is redrawn in TikZ.
 
 export const competitions: CompetitionBank = {
   'g0wdjfbba2--16-local-a': {
@@ -175,7 +176,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális kijelző három számjegyet tud kiírni. Most éppen 11 vonalka világít, és egy olyan háromjegyű számot látunk, mely nem tartalmaz 0-t. Hányféle számot írhat ki éppen a kijelző?\\\\\n\\textit{Az ábrán látható, hogy melyik számjegyet hogyan jeleníti meg a kijelző.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/4gLIu1TbC661utsV-digitalisszamjegyek_kep.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/MB1EPwlUsGrVU3c0-digitalisszamjegyek_kep.svg',
       },
     },
   },

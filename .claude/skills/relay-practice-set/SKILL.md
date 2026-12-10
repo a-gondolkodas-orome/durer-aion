@@ -76,8 +76,13 @@ for a gap: centred lines broken by `\\` do not align.
   that definition, as is one that needs extra TikZ libraries.
 - A table: the `tabular` alone, in a `standalone` document, through the same
   script.
-- A raster with no TikZ source stays the source's PNG. Two pictures one
-  problem shows go into one `standalone` document, one above the other.
+- A raster with no TikZ source stays the source's PNG, unless it is blurry
+  (a few hundred pixels wide, or drawn in Paint) and simple to draw: a grid,
+  seven-segment digits, touching circles, a polygon or a circle with labelled
+  points and angles. Redraw that in TikZ, the same picture with nothing added.
+  A freehand shape, a photo-like texture, a chess piece or a 3D arrangement the
+  answer depends on stays a PNG. Two pictures one problem shows go into one
+  `standalone` document, one above the other.
 - Look at every result on a contact sheet before handing them over, zoomed
   in too. The sources' TikZ is often careless, and three faults recur: line
   widths mixed by accident (`line width=0mm` is a hairline beside the 0.4pt

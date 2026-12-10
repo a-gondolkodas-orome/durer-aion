@@ -12,9 +12,9 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // carry words, so each language has its own; the other figures serve both.
 //
 // The duck school and the concentric circles are PNGs in the source, redrawn
-// in TikZ for that. The 12-gon is cut from the English booklet, where it is
-// vector. The table of numbers, the duck folding and the cyclic quadrilateral
-// stay PNGs: they have no TikZ source.
+// in TikZ for that. So are the table of numbers and the cyclic quadrilateral,
+// for their PNGs' low resolution. The 12-gon is cut from the English booklet,
+// where it is vector. The duck folding stays a PNG: it has no TikZ source.
 
 export const competitions: CompetitionBank = {
   'ze4cuu92ca--15-final-a': {
@@ -550,7 +550,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Írjatok néhány pozitív egész számot az alábbi táblázatba úgy, hogy:\n\n\\begin{itemize}\n\\item minden szám pontosan annyi legyen, mint ahány vele oldalszomszédos mezőben szerepel szám,\n\\item semelyik két oldalszomszédos mezőben nem szerepel azonos szám (oldalszomszédos üres mezők lehetnek).\n\\end{itemize}\n\nMennyi az ezeknek a feltételeknek megfelelő táblázatban a számok összege?\\\\\n\\textit{Minden mezőben legfeljebb 1 szám szerepelhet.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/gFfKAjLRDpArLpB1-infection_vegleges.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/UBQGKLIdUiVR1hTG-infection_vegleges.svg',
       },
       en: {
         problemText: "Write some positive integers in the table below so that\n\n\\begin{itemize}\n\\item every number is equal to the number of edge-adjacent squares that contain a number,\n\\item no two edge-adjacent squares contain the same number (edge-adjacent squares may both be empty).\n\\end{itemize}\n\nWhat is the sum of the numbers in a table meeting these conditions?\\\\\n\\textit{Every square may contain at most 1 number.}",
@@ -711,7 +711,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy \\(k\\) körön kijelöltünk négy pontot (\\(A\\), \\(B\\), \\(C\\), \\(D\\)) és berajzoltuk az őket páronként összekötő szakaszokat. A szögeket az ábrán látható módon jelöltük. Tudjuk, hogy \\(\\alpha_1:\\alpha_2=2:5\\), valamint \\(\\beta_1:\\beta_2=7:11\\) és \\(\\gamma_1:\\gamma_2=10:3\\). Ha \\(\\delta_1:\\delta_2=p:q\\), ahol \\(p\\) és \\(q\\) relatív prím pozitív egészek, akkor mennyi \\(p\\) értéke?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/0ULOVOPIDlFgL9Rr-hurnegyszog.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/yyIhptozKhgEdhNk-hurnegyszog.svg',
       },
       en: {
         problemText: "We marked four points (\\(A\\), \\(B\\), \\(C\\), \\(D\\)) on a circle \\(k\\) and drew the segments joining each pair of them. The angles are labelled as in the figure. We know that \\(\\alpha_1:\\alpha_2=2:5\\), \\(\\beta_1:\\beta_2=7:11\\) and \\(\\gamma_1:\\gamma_2=10:3\\). If \\(\\delta_1:\\delta_2=p:q\\), where \\(p\\) and \\(q\\) are coprime positive integers, what is \\(p\\)?",
