@@ -20,6 +20,7 @@ import * as edition12Local from "problem-bank/banks/edition-12-local";
 import * as edition13Final from "problem-bank/banks/edition-13-final";
 import * as edition14Final from "problem-bank/banks/edition-14-final";
 import * as edition16Final from "problem-bank/banks/edition-16-final";
+import * as edition16Local from "problem-bank/banks/edition-16-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
 import { judgeProblems } from "game/relay-judge";
@@ -50,6 +51,7 @@ export const registry = createRegistry([
   edition13Final,
   edition14Final,
   edition16Final,
+  edition16Local,
   edition19Online,
   edition20Online,
 ]);
@@ -136,6 +138,8 @@ const listedIds: readonly CompetitionId[] = [
   "5hk4mnf71q--16-final-d",
   "3up0nr9yhs--16-final-e",
   "j9utkqc0ql--16-final-e-plus",
+  "g0wdjfbba2--16-local-a",
+  "teoz5080s1--16-local-b",
   "oxhy1gzqgo--19-online-c",
   "wa72dtu688--19-online-d",
   "j9y0ga3led--19-online-e",
