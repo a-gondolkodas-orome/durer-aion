@@ -77,6 +77,30 @@ export const competitions: CompetitionBank = {
     },
     metadata: { kind: 'competition', edition: 7, round: 'final', category: 'C' },
   },
+  '8figo15x7j--07-final-d': {
+    languages: ['hu'],
+    relay: {
+      durationMinutes: 60,
+      problems: [
+        { problemId: 'qwj77nzxku--lista-atlaga-legnagyobb', points: 3 },
+        { problemId: 'zln3pqy63d--szabalyos-sokszog-kulso-szoge', points: 3 },
+        { problemId: '7tzixzlvva--negyjegyu-kilencszerese-forditva', points: 3 },
+        { problemId: 'u94g4e3z1i--negyzet-kob-negyedik-hatvany', points: 4 },
+        { problemId: 'nfp5801bn1--binomialis-legnagyobb-ketjegyu-prim', points: 4 },
+        { problemId: 'llvfm8m3ne--fuggveny-ezer-alatt', points: 4 },
+        { problemId: 'kvn5tnpatd--szamjegyek-396-tal-oszthato', points: 4 },
+        { problemId: 'qqoa6suwj1--focimeccs-valoszinusege', points: 4 },
+        { problemId: 'bcz4ori0k1--ket-kerekparos-tavja', points: 5 },
+        { problemId: 'c0w9l4tt1z--ketvaltozos-muvelet-haromszog', points: 5 },
+        { problemId: '6s9t3kdyh3--alternalo-osszegek-osszege', points: 5 },
+        { problemId: 'bhmhf2bwcb--penzerme-dobassorozat', points: 5 },
+        { problemId: 'olyi2tndym--szamtani-sorozat-nelkul', points: 6 },
+        { problemId: 'dhtwdjhq8s--sulypont-tavolsagnegyzetei', points: 6 },
+        { problemId: '74mwfq2a10--titkarno-levelei', points: 6 },
+      ],
+    },
+    metadata: { kind: 'competition', edition: 7, round: 'final', category: 'D' },
+  },
 };
 
 export const problems: ProblemBank = {
@@ -505,6 +529,126 @@ export const problems: ProblemBank = {
         problemText: "Az 1, 2, 3, \\(\\ldots\\), 10 számokat hányféleképpen lehet sorba rakni úgy, hogy pontosan egyszer forduljon elő olyan, amikor egy szám után közvetlenül egy nála kisebb következik? \\\\\n\\textit{Például: 2, 5, 6, 9, 10, 1, 3, 4, 7, 8 egy lehetséges sorbarendezés.}",
         help1: "A jó sorozatok két hasonló részből állnak.",
         help2: "Az első növő szakasz elemeinek kiválasztása meghatározza az egész sorozatot.",
+      },
+    },
+  },
+  'qwj77nzxku--lista-atlaga-legnagyobb': {
+    answer: 649,
+    content: {
+      hu: {
+        problemText: "Legyen $S$ pozitív egész számok egy listája (egy szám szerepelhet többször is). Köztük van a 68, átlaguk 56. A 68-at kivéve a maradék átlaga 55. Legfeljebb mekkora lehet a legnagyobb $S$-beli szám?",
+      },
+    },
+  },
+  'zln3pqy63d--szabalyos-sokszog-kulso-szoge': {
+    answer: 24,
+    content: {
+      hu: {
+        problemText: "Hány oldalú az a szabályos sokszög, aminek a külső szöge fokban mérve 9-cel kisebb az oldalainak számánál?",
+      },
+    },
+  },
+  '7tzixzlvva--negyjegyu-kilencszerese-forditva': {
+    answer: 1089,
+    content: {
+      hu: {
+        problemText: "Egy négyjegyű szám jegyeit fordított sorrendben leírva éppen a szám kilencszeresét kaptuk. Mi lehetett ez a szám?",
+      },
+    },
+  },
+  'u94g4e3z1i--negyzet-kob-negyedik-hatvany': {
+    answer: 273,
+    content: {
+      hu: {
+        problemText: "Tudjuk, hogy az $x, y, z$ számokra teljesül, hogy $x + y + z = 3$, $x^2 + y^2 + z^2 = 21$ és $x^3 + y^3 + z^3 = 57$. Mennyi $x^4 + y^4 + z^4$?",
+      },
+    },
+  },
+  'nfp5801bn1--binomialis-legnagyobb-ketjegyu-prim': {
+    answer: 61,
+    content: {
+      hu: {
+        problemText: "Melyik az a legnagyobb 2-jegyű prímszám, ami osztja $\\binom{200}{100}$-at?",
+      },
+    },
+  },
+  'llvfm8m3ne--fuggveny-ezer-alatt': {
+    answer: 997,
+    content: {
+      hu: {
+        problemText: "Az $f$ függvény az egész számokhoz egészeket rendel, az alábbi szabály szerint: $$ f(n) = \\begin{cases} n - 3, & \\text{ha } n \\ge 1000, \\\\ f(f(n + 5)), & \\text{ha } n \\lt 1000. \\end{cases} $$ Mennyi $f(84)$?",
+      },
+    },
+  },
+  'kvn5tnpatd--szamjegyek-396-tal-oszthato': {
+    answer: 4,
+    content: {
+      hu: {
+        problemText: "0-9-ig úgy akarjuk beírni a számjegyeket az $1\\_2\\_3\\_4\\_5\\_6\\_7\\_8\\_9\\_\\, \\_$ hiányzó helyeire, hogy a végeredmény 396-tal osztható legyen. Hányféle lehet ilyen kitöltések esetén az utolsó két jegyből álló szám?",
+      },
+    },
+  },
+  'qqoa6suwj1--focimeccs-valoszinusege': {
+    answer: 5521,
+    content: {
+      hu: {
+        problemText: "Az $A$ és a $B$ csapat focizik egymással, $A$ vezet 8-5-re. Tudjuk, hogy ha gól születik, $A$ $2/5$, $B$ pedig $3/5$ valószínűséggel rúgja azt. Számoljuk ki annak a valószínűségét, hogy $A$ nyer, ha addig játszanak, amíg az egyik csapat eléri a 10-et. Az eredményt hozzuk a legegyszerűbb törtalakra, mennyi ekkor a számláló és a nevező összege?",
+      },
+    },
+  },
+  'bcz4ori0k1--ket-kerekparos-tavja': {
+    answer: 180,
+    content: {
+      hu: {
+        problemText: "Két kerékpáros, $A$ és $B$ egyidejűleg indul el $P$-be $M$-ből illetve $N$-ből. $|NP| = 30\\text{ km} + |MP|$. Mindketten 10 óra alatt teszik meg a távot. Mekkora $|MP|$, ha $B$-nek $42$ km megtevésére 20 perccel kevesebb időre van szüksége, mint $A$-nak?",
+      },
+    },
+  },
+  'c0w9l4tt1z--ketvaltozos-muvelet-haromszog': {
+    answer: 2007,
+    content: {
+      hu: {
+        problemText: "A $\\triangle$ kétváltozós műveletre a következők teljesülnek: \\begin{itemize} \\item $x \\triangle x = 0$ \\item $x \\triangle (y \\triangle z )= x \\triangle y + z$. \\end{itemize} Mennyi $2014 \\triangle 7$?",
+      },
+    },
+  },
+  '6s9t3kdyh3--alternalo-osszegek-osszege': {
+    answer: 448,
+    content: {
+      hu: {
+        problemText: "Az $\\{ 1, 2, \\dots, 7\\}$ halmazhoz, és minden nemüres részhalmazához tekintsük a következő alternáló összeget: rendezzük a részhalmaz elemeit csökkenő sorrendbe, és a legnagyobbtól kezdve váltakozva adjuk hozzá illetve vonjuk ki a soron következő számot. (Például az $\\{1, 2, 5, 6\\}$ részhalmazhoz tartozó alternáló összeg: $6 - 5 + 2 - 1 = 2$.) Mennyi az összege az összes ilyen alternáló összegnek?",
+      },
+    },
+  },
+  'bhmhf2bwcb--penzerme-dobassorozat': {
+    answer: 560,
+    content: {
+      hu: {
+        problemText: "Egy pénzérmét dobálunk, és számoljuk, hogy hányszor követ egy fej dobást azonnal ismét egy fej dobás ($FF$), hányszor követ egy fej dobást egy írás ($FI$), valamint ezt írás kezdéssel hasonlóan ($IF$ illetve $II$). Például a $FFIIFFFFIFFIIII$ sorozatban öt $FF$, három $FI$, kettő $IF$ és négy $II$ fordul elő. Hány olyan 15 dobásból álló sorozat van, ami pontosan két $FF$, három $FI$, négy $IF$ és öt $II$ részsorozatot tartalmaz?",
+      },
+    },
+  },
+  'olyi2tndym--szamtani-sorozat-nelkul': {
+    answer: 8,
+    content: {
+      hu: {
+        problemText: "Hány számot lehet legfeljebb kiválasztani az $1, 2, \\dots, 14$ számok közül úgy, hogy ne tartalmazzon 3 hosszú számtani sorozatot?",
+      },
+    },
+  },
+  'dhtwdjhq8s--sulypont-tavolsagnegyzetei': {
+    answer: 5,
+    content: {
+      hu: {
+        problemText: "Az $ABC$ háromszögben $C$-nél derékszög, $A$-nál $72^\\circ$-os szög van. Legyen $S$ a háromszög súlypontja. Hányszor nagyobb $|SA|^2 + |SB|^2$, mint $|SC|^2$?",
+      },
+    },
+  },
+  '74mwfq2a10--titkarno-levelei': {
+    answer: 42,
+    content: {
+      hu: {
+        problemText: "Egy irodában a főnök változó időközönként egy begépelendő levelet tesz a titkárnője íróasztalára. Minden alkalommal az aktuális levelet a titkárnő begépelendő leveleinek fenntartott kupac tetejére rakja. Amikor a titkárnőnek van ideje, akkor elveszi a kupac tetején lévő levelet, és begépeli. Egy nap a főnök összesen öt begépelendő levelet rakott titkárnője asztalára 1, 2, 3, 4, 5 sorrendben. Hányféle sorrendben gépelhette be a titkárnő a leveleket?",
       },
     },
   },

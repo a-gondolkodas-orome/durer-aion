@@ -8,6 +8,8 @@ ahányadikán
 Albrechtke
 Aromo
 Aromó
+Asterias
+Babóca
 Baldvin
 beleszámítanak
 Bendi
@@ -27,6 +29,7 @@ Dürerencica
 Dürerencicás
 edami
 edik
+ediket
 egyenlőszárú
 egyenlőszárúak
 egyesblokk
@@ -45,19 +48,23 @@ féleképpen
 Füllöntöde
 Girard
 grossz
+Gruner
 Győrffi
 Gézaházán
 Gézaházát
 Gízában
 habarítanak
 habarítsd
+Hercule
 Hermione
 Hirscher
 Holle
 homorúszöge
 homorúszögnek
 honfoglalózni
+hotdogot
 hármon
+háromszögkirakósból
 Imolay
 Jansrud
 Jerryhez
@@ -101,6 +108,7 @@ Kétszereplős
 köréírt
 Küng
 lapösszefüggőséget
+Lartak
 legyőzitek
 legyőznötök
 Ligety
@@ -112,6 +120,8 @@ Marvinnal
 Melján
 Menelaosz
 Mikkamakka
+Moriartyt
+mézescsuprait
 nagygrossz
 nagygrosszban
 nagykockát
@@ -130,6 +140,7 @@ Pinturault
 Páhán
 párbaállítások
 pótforduló
+Raltak
 reciprokösszege
 reciprokösszegét
 Redáz
@@ -146,7 +157,10 @@ Sydneyben
 Szemerédi
 szerezhettek
 szjö
+ször
 szöröse
+Tarkal
+titkosügynök
 tizenkétszöget
 Tredecima
 triminó
@@ -161,6 +175,7 @@ töröttvonalak
 töröttvonallal
 Vacskamati
 Viète
+Watsont
 Áttentő
 ésőbb
 Óxisz
