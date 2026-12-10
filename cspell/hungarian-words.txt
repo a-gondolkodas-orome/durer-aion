@@ -52,6 +52,7 @@ Füllöntöde
 gabas
 Girard
 grossz
+gyrost
 Győrffi
 Gézaházán
 Gézaházát
@@ -130,6 +131,8 @@ Menelaosz
 Mikkamakka
 Minósz
 Mnémoszüné
+Morpheusz
+Morpheusznak
 nagygrossz
 nagygrosszban
 nagykockát
@@ -147,6 +150,8 @@ olvashatjátok
 osak
 osnak
 Pawahtun
+pegasi
+Perszephoné
 Péleusz
 Pinturault
 Páhán
@@ -169,6 +174,7 @@ Szemerédi
 szerezhettek
 Széth
 szjö
+ször
 szöröse
 tálentum
 Thetisz

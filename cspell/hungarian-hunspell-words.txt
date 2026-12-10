@@ -78,6 +78,7 @@ beírt
 beírta
 bejelentkezhettek
 bejelölgetni
+bejutásra
 bekapcsoltról
 bekerült
 beköltözne
@@ -120,6 +121,7 @@ cikcakkosabb
 családtagok
 cserélgetésben
 csillagok
+csirkéset
 csomagokat
 csökkenthetünk
 csúszásuk
@@ -154,6 +156,7 @@ ejthetjük
 eladta
 eladtam
 elakadjon
+elaltatja
 Eláruljuk
 elárulta
 elcserélni
@@ -204,6 +207,7 @@ elkezdett
 elkezdhetjük
 elkezdi
 elkezdte
+elmondják
 elosztania
 elosztást
 elosztjuk
@@ -218,6 +222,7 @@ előforduló
 előrehaladnunk
 elrendezni
 elrendezve
+elsétálni
 elszállásolni
 elszámolni
 eltalálták
@@ -415,6 +420,8 @@ kaphatók
 kaphatták
 kaphattok
 kaphatunk
+kentaurok
+kentauroknak
 képezhetők
 kérésben
 kérésére
@@ -764,6 +771,7 @@ megnöveljük
 megnövelni
 Megnyert
 megnyerte
+megoldani
 megoldjátok
 megoldóak
 megoldók
@@ -774,6 +782,8 @@ megoldottnak
 megoldva
 megosztják
 megparancsolja
+megpenészedett
+megpenészedni
 megrajzolása
 megrajzolásához
 megrajzolta
