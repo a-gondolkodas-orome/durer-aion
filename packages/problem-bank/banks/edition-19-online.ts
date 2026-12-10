@@ -91,7 +91,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy vándor az erdőből a királyi palotába szeretne eljutni. Mezős területen 2 nap alatt, dombos területen 8 nap alatt, míg hegyes területen 13 nap alatt tud keresztülvágni. Legalább hány nap kell a vándornak ahhoz, hogy el tudjon jutni az erdőből a palotához, ha mindig csak oldalszomszédos területre tud átmenni? \\\\ \\textit{Az ábrán $E$-vel jelölt terület az erdő, míg a $P$-vel jelölt a palota. A mezőket fehér, a dombokat szürke, a hegyeket fekete szín jelöli. Az útba nem számít bele az erdő és a palota területe.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/cx7ishVhPcLsCDQE-vandor.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/cx7ishVhPcLsCDQE-vandor.svg",
       },
     },
   },
@@ -108,7 +108,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Holle anyó téglalap alakú kertjének oldalai $40$ és $80$ méter hosszúak. A kert két sarkába rózsát, az egyik oldal felezőpontjába és egy harmadik sarokba pedig levendulát ültetett az ábrán látható módon. A kert egy pontjában annak a növénynek érezzük az illatát, amelyikhez a legközelebb vagyunk. A kertben hány négyzetméternyi területen érzünk levendulaillatot? \\\\ \\textit{Ha a kétféle növénytől ugyanolyan messze vagyunk, akkor mindkét illatot érezzük.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/clihgCmk7tF1dyCl-geo_kert.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/clihgCmk7tF1dyCl-geo_kert.svg",
       },
     },
   },
@@ -125,7 +125,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Töltsétek ki az alábbi $3 \\times 3$-as táblázat mezőit a 0, 1, 2, 3, 4, 5, 6, 7, 8 számjegyek mindegyikét pontosan egyszer használva, úgy, hogy a sorokban balról jobbra, és az oszlopokban fentről lefelé kiolvasható háromjegyű számok oszthatóak legyenek a sor, illetve oszlop végén lévő számmal. Melyik háromjegyű szám olvasható ki az első sorból? \\\\ \\textit{A sorok és oszlopok első mezőjébe nem kerülhet 0.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/UpvXdoGFEJHZA56V-3x3.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/UpvXdoGFEJHZA56V-3x3.svg",
       },
     },
   },
@@ -134,7 +134,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható kék hatszög minden szöge ugyanakkora, területe $1820$ egység, az oldalainak aránya sorban a következő: $$1:2:1:2:1:2$$. Az oldalegyenesek metszéspontjait az ábrán látható módon összekötve kapunk egy nagyobb hatszöget. Hány egység a nagy hatszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/SPHlriToBM5z92YK-hatszog_terulet.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/SPHlriToBM5z92YK-hatszog_terulet.svg",
       },
     },
   },
@@ -159,7 +159,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható kék hatszög minden szöge ugyanakkora, területe $1820$ egység, az oldalainak aránya sorban a következő $$1:2:1:2:1:2$$. Az oldalegyenesek metszéspontjait az ábrán látható módon összekötve kapunk egy nagyobb hatszöget. Hány egység a nagy hatszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/SPHlriToBM5z92YK-hatszog_terulet.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/19o/SPHlriToBM5z92YK-hatszog_terulet.svg",
       },
     },
   },
