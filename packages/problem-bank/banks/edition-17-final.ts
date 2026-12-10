@@ -186,6 +186,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy kalóz az alábbi térképen X-szel jelölt városban rejtette el a kincsét, mielőtt a helyőrség üldözni kezdte. Legkevesebb hány másik várost kell érintenie azelőtt, mielőtt vissza tud térni a kincséhez, ha csak a térképen jelölt utakon haladhat és az üldözői miatt sosem fordulhat vissza? \\\\ \\textit{Az ábrán a pontok a városokat, a szakaszok az utakat jelölik. Ha a kalóz egy úton elindul, akkor csak a következő városban változtathat irányt.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/tQuUfkUTbqYDcUak-korut.svg",
       },
     },
   },
@@ -194,6 +195,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Jack, a féllábú kalóz, az ábrán látható ugróiskolán játszik. Úgy szokott végigugrálni, hogy amelyik sorban két mező van, ott csak az egyikre ugrik rá, de minden más mezőt érint. Jack egyszer úgy ugrált végig (csak odafele ment, visszafele nem), hogy az általa kihagyott mezőkön lévő számok szorzata éppen $120$ volt. Mennyi az összege azoknak a mezőknek, amikre ekkor ráugrott?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/FiBGlSfmdhMFgONk-kalozugroiskola.svg",
       },
     },
   },
@@ -202,6 +204,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható, csillag alakú jégtábla úszott az óceán felszínén, rajta pingvinekkel. Egyszer csak a jégtábla háromszög alakú darabokra tört úgy, hogy minden darabon pontosan egy pingvin volt. Legkevesebb hány pingvin állhatott a jégtáblán, mielőtt darabokra tört volna? \\\\ \\textit{A csillag szabályos, azaz a csillag oldalai páronként egy-egy egyenesre esnek.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/UkLCLaeIfXVF6qJM-jegtabla.svg",
       },
     },
   },
@@ -266,6 +269,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Lili szeretne eljutni a vitorlásával az $\\times$ jellel jelölt mezőre az éjszaka közepén. Ahhoz, hogy ne tévedjen el, megkérte barátját, Sárát, hogy kapcsolja fel néhány világítótorony fényét. A felkapcsolt világítótornyok négy irányba (balra, jobbra, felfelé, lefelé) világítanak a legközelebbi szárazföldet tartalmazó mezőig (lásd ábra). Sára úgy kapcsolt fel három világítótornyot, hogy Lili végig megvilágított úton tudjon eljutni az ${\\mathbf\\times}$-szel jelölt mezőre. Melyik világítótornyokat kapcsolta fel Sára? \\textbf{Válaszként a három felkapcsolt világítótorony számának szorzatát adjátok meg.} \\\\ \\textit{A hajó mindig csak oldalszomszédos mezőre tud továbbhaladni. A kezdő és végmezőt is meg kell világítaniuk a tornyoknak.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/kCkmN8iagOMihPV2-vilagitotorony.svg",
       },
     },
   },
@@ -282,6 +286,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy hajó el szeretne jutni A-ból B-be az ábrán látható vonalak mentén haladva úgy, hogy egyik pontot sem érinti kétszer. Hányféleképpen tudja megtenni az utat, ha a hajó az áramlat miatt a nyilakkal jelölt utakon csak a nyíl irányába tud menni?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/cEh8cYgpMXbcA4a2-orveny.svg",
       },
     },
   },
@@ -314,6 +319,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az $ABCD$ téglalapban az $AB$ oldal felezőpontja $E$, a $BC$ oldal felezőpontja $F$, a $CD$ oldal felezőpontja $G$. Az $FHIJ$ négyszög egy rombusz, amelynek $HI$ oldala átmegy a $D$, az $IJ$ oldala az $A$ ponton. Hány milliméter az $IH$ szakasz hossza, ha az $AB$ szakasz hossza $112$ milliméter, az $EF$ szakasz hossza pedig $72$ milliméter?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/E55zbhB1VZU5RJEv-rombusz.svg",
       },
     },
   },
@@ -362,6 +368,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális kijelző egy $1$ és $9999$ közti egész számot képes kijelezni, és egyesével számol másodpercenként, vagy mindig növekvő, vagy mindig csökkenő irányban. Sajnos az egyesek helyiértékén álló számjegynek kiégett a jobb felső vonalkája (minden más működik). Béla valamennyi ideig folyamatosan nézte a kijelzőt, és ez alapján nem tudta eldönteni, hogy a számlálás felfelé, vagy lefelé megy-e. Legfeljebb hány különböző számot próbált a kijelző megjeleníteni ezalatt? \\\\ \\textit{Amikor a kijelző eléri növekvő irányban a $9999$-et, vagy csökkenő irányban az $1$-et, megáll. A kijelző a szám előtt nem jelez ki nullákat, és a négy rész rendre az ezresek, százasok, tízesek és egyesek helyén lévő számjegyet mutatja.} \\\\ \\textit{A bal oldalon látható példaként, hogy a kijelző hogyan jelzi ki a $637$ számot. A jobb oldalon pedig az látszik, hogy a kijelző (ha minden pálcika jól működne) melyik számjegyet hogyan jelezné ki.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/QkTQFwZNGA6ZNnYV-kiegett_vonal.svg",
       },
     },
   },
@@ -386,6 +393,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Összeragasztottunk $25$ szabályos dobókockát az ábrán látható módon úgy, hogy bármely két összeragasztott lapon a pöttyök száma megegyezik. Legfeljebb mennyi lehet a felszínen található pöttyök száma? \\\\ \\textit{A pöttyöktől eltekintve a test a másik irányból nézve is ugyanígy néz ki. Egy dobókockát szabályosnak nevezünk, ha a szemközti lapokon a pöttyök száma összesen $7$.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/pqVBVK6xfSN93AJe-dobokockatest.svg",
       },
     },
   },
@@ -402,9 +410,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható körvonalakon $9$ hangya járkál, mindannyian azonos, állandó sebességgel, anélkül, hogy megfordulnának vagy megállnának. Amikor egy hangya két kör érintési pontjára ér, választhat, hogy a két egymást érintő körvonal közül melyiken halad tovább előre, de ekkor sem fordulhat meg. Amikor két hangya szembetalálkozik egymással, akkor az egyik átmászik a másikon, és ha útjuk során korábban még nem találkoztak, akkor egyikük felkiált. Legfeljebb hányszor kiálthatnak fel a hangyák összesen, ha kezdetben az ábrán látható helyekről a megjelölt irányokba indulnak el? \\\\ \\textit{Tudjuk, hogy a megadott kezdőhelyzetből indulva nem fordulhat elő olyan, hogy két hangya úgy találkozik, hogy éppen ugyanabba az irányba néznek.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/ZP6UhOBt9Cpd4qab-hangyakor.svg",
       },
       en: {
         problemText: "On the circles of the diagram there are $9$ ants walking around, all of them with the same constant speed and without turning around or stopping. Whenever an ant reaches a point of tangency of two circles, it can choose which of the two circles it continues on, but without turning around. An ant cannot turn around even when it switches to another circle. Each time two ants meet, one of them climbs over the other and if they have not met before, one of them shouts once. What is the maximum number of times that the ants could have shouted if their initial positions and directions are as shown on the diagram? \\\\ \\textit{We know that it is not possible that two ants meet while travelling in the same direction.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/ZP6UhOBt9Cpd4qab-hangyakor.svg",
       },
     },
   },
@@ -413,6 +423,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Óxisz szigetének tengerpartján egy szabályos háromszög alapú homokvárat építettek, melyet vizesárokkal vettek körül az ábrán látható módon, aminek alapja téglalapokból és rombuszokból épül fel. A vizesárok mélysége a téglalap alapú részeken $35$ cm, a rombusz alapú részeken $\\sqrt{12}$ dm. A homokvár oldalai 2 méter, a rombuszok oldalai 1 méter hosszúak. Hány liter vízre volt szükség a vizesárok teletöltéséhez?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/wzU6EhncJSM6f6bt-sokszogorszag.svg",
       },
     },
   },
@@ -437,9 +448,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Töltsétek ki a táblázat mezőit az $1, 2, 3, 4, 5, 6$ számjegyekkel úgy, hogy minden sorban és oszlopban minden számjegy pontosan egyszer szerepeljen, és a táblázaton kívülre írt számok azt mutassák, hogy mi a legnagyobb szám, ami előáll az adott sorban/oszlopban két szomszédos mezőben álló szám különbségeként. \\textbf{Válaszként azt a négyjegyű számot adjátok meg, amit az ábrán szürkével jelölt négy mezőben lévő számjegyek fentről lefelé történő összeolvasásával kaptok!}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/OlzNiVLAvwVnTMcv-chigai.svg",
       },
       en: {
         problemText: "Fill in the grid with the digits $1, 2, 3, 4, 5, 6$ such that every row and column contains each digit exactly once. Furthermore, the numbers beside the grid indicate the highest absolute difference between any two consecutive digits in the row/column. \\textbf{The answer is the four digit number obtained by reading the digits in the grey squares from top to bottom.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/OlzNiVLAvwVnTMcv-chigai.svg",
       },
     },
   },
@@ -491,9 +504,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Morgan kapitány az ábrán látható, négy szektorból álló táblára $9$ nyilat dobott. Ha egy nyíl eltalálta a táblát, akkor a nyíl pontértéke megegyezik az eltalált szektoron látható számmal. Ha egy nyíl nem találta el a táblát, akkor az nem ér pontot. Hányféle pozitív egész szám állhat az X helyén, ha Morgan összesen $175$ pontot ért el? \\textit{A szektorok határait nem találta el Morgan.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/6I9rNEytwyAh9ZKP-darts.svg",
       },
       en: {
         problemText: "Captain Morgan threw $9$ darts aiming at the board composed of four sectors, depicted on the diagram. If a dart hit the board, then the Captain received points equal to the number in the sector that the dart hit. If the dart did not hit the board, the Captain received no points for that dart. How many distinct positive integers could be in the place of the X, if the Captain scored a total of $175$ points? \\\\ \\textit{Captain Morgan didn't hit the border of any sector.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/6I9rNEytwyAh9ZKP-darts.svg",
       },
     },
   },
@@ -521,6 +536,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán szereplő $3 \\times 4$-es rács $12$ pontját összekötöttük valamilyen sorrendben úgy, hogy egy olyan sokszöget kaptunk, melynek kerülete minden rácsponton pontosan egyszer halad át és minden csúcsa a pontok egyike. Hányféle lehetett a kapott sokszög? \\\\ \\textit{A sokszög kerülete nem lehet önmetsző, és nem is érintkezhet saját magával. A forgatással vagy tükrözéssel egymásba vihető eseteket is különbözőnek tekintjük.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/xScsYE79iZFhjQd0-torottvonal.svg",
       },
     },
   },
