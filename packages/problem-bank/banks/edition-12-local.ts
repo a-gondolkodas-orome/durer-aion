@@ -61,7 +61,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány csillag van az ábrán?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_1.svg",
         help1: "Nézzétek soronként!",
         help2: "A legtöbb sorban 6 csillag van.",
       },
@@ -92,7 +92,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen egy űrállomás tervrajza látható. A körök kabinokat jelölnek, közöttük csövek jelentenek összeköttetéseket.</p><p>Az űrállomáson lakó űrhajósok számára a következő szabályokat írták elő:</p><p><ul><li> Űrhajós csak kabinban lakhat (csőben nem), egy kabinban egyszerre csak egy űrhajós fér el.<li>A megfelelő oxigénellátás érdekében szomszédos (azaz csővel közvetlenül összekötött) kabinokban sem lakhat egyszerre űrhajós.</ul> Legfeljebb hány űrhajós lakhat az űrállomáson?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_4.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_4.svg",
         help1: "Színezzétek ki sakktáblaszerűen az űrállomás kabinjait!",
         help2: "Az a legjobb, ha csak az egyik színű kabinokba költöznek be, de azok közül az összesbe.",
       },
@@ -113,7 +113,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.</p><p>Dürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanazon kereszteződésben.</p><p>Legfeljebb hány utcán sétálhatott végig? </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_6.svg",
         help1: "Ha egy kereszteződésben 4 út találkozik, Dürer maximum kétszer járhatott ott.",
         help2: "Ha pedig egy kereszteződésben 3 út találkozik, ott legfeljebb csak egyszer járhatott.",
       },
@@ -144,7 +144,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_9.svg",
         help1: "A körzőt csak metszéspontba érdemes leszúrni.",
         help2: "Az összes metszéspontba le kell szúrni a körzőt.",
       },
@@ -195,7 +195,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán egy szabályos hétszög látható a középpontjával.</p><p>Hány olyan háromszög van, amelynek a csúcsai a hétszög csúcsai közül valók és a háromszög tartalmazza a hétszög középpontját?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_14.svg",
         help1: "Ha találtatok egy jó háromszöget, akkor az elforgatásával is jó háromszögeket kaptok.",
         help2: "Nézzétek meg, hogy mi lehet, ha a háromszög legrövidebb oldala olyan hosszú, mint az <em>AB</em> oldal, és mi lehet, ha olyan hosszú, mint az <em>AC</em> oldal. Lehet-e olyan hosszú, mint <em>AD</em>?",
       },
@@ -206,7 +206,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2,\\dots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok. </p><p>Hányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_A_15.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_15.svg",
         help1: "A bal felső sarokba mindenképpen az 1 kerül, a jobb alsóba pedig a 9.",
         help2: "A kettes két helyre kerülhet. Kezdjétek el vizsgálni az eseteket! Hova kerülhet ezek után a 3-as, a 4-es és a többi szám?",
       },
@@ -217,7 +217,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható csillagok számából kivontam a karikák számát.  Mennyit kaptam eredményül?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_1.svg",
         help1: "Nézzétek soronként!",
         help2: "A legtöbb sorban 6 csillag van.",
       },
@@ -248,7 +248,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.<br>Dürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanabban a kereszteződésben.</p><p>Legfeljebb hány utcán sétálhatott végig?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_4.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_4.svg",
         help1: "Ha egy kereszteződésben 4 út találkozik, Dürer maximum kétszer járhatott ott.",
         help2: "Ha pedig egy kereszteződésben 3 út találkozik, ott legfeljebb csak egyszer járhatott.",
       },
@@ -259,7 +259,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_5.svg",
         help1: "A körzőt csak metszéspontba érdemes leszúrni.",
         help2: "Az összes metszéspontba le kell szúrni a körzőt.",
       },
@@ -300,7 +300,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán három négyzet látható. A legnagyobb négyzet oldalainak harmadolópontjait összekötve kaptuk meg az eggyel kisebb négyzetet, végül ennek oldalfelezőpontjait összekötve kaptuk meg a legkisebb négyzetet.</p><p>Ha a legnagyobb négyzet oldala 12 cm hosszú, akkor hány cm<sup>2</sup> a legkisebb négyzet területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_9.svg",
         help1: "A közepes méretű négyzet területe kétszerese a kicsiének.",
         help2: "Mekkora a nagy négyzetből levágott kis háromszögek területe?",
       },
@@ -341,7 +341,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán egy szabályos kilencszög látható a középpontjával.</p><p>Hány olyan háromszög van, amelynek a csúcsai a kilencszög csúcsai közül valók és a háromszög tartalmazza a kilencszög középpontját?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_13.svg",
         help1: "Ha találtatok egy jó háromszöget, akkor azt elforgatva is jó háromszöget kaptok.",
         help2: "Nézzétek meg, hogy mi lehet, ha a háromszög legrövidebb oldala olyan hosszú, mint az <em>AB</em> oldal, és mi lehet, ha olyan hosszú, mint az <em>AC</em> oldal. Lehet-e olyan hosszú, mint <em>AD</em>?",
       },
@@ -362,7 +362,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2, \\ldots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok.</p><p>Hányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_H_B_15.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_15.svg",
         help1: "A bal felső sarokba mindenképpen az 1 kerül, a jobb alsóba pedig a 9.",
         help2: "A kettes két helyre kerülhet. Kezdjétek el vizsgálni az eseteket! Hova kerülhet ezek után a 3-as, a 4-es és a többi szám?",
       },

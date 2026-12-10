@@ -61,7 +61,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány szürke négyzetből áll az alábbi ábra?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_A_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_A_1.svg",
         help1: "Számozd meg a négyzeteket!",
         help2: "Számold meg betűnként külön-külön.",
       },
@@ -122,7 +122,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy 12 cm oldalhosszúságú négyzet alakú kartonpapírból kivágtunk egy alakzatot, hogy utána dobozt tudjunk belőle hajtogatni. Hány cm<sup>2</sup> a kivágott (szürke) rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_A_7.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_A_7.svg",
         help1: "Számítsd ki külön-külön a részek nagyságát!",
         help2: "Rakd össze a háromszögeket úgy, hogy téglalapokat kapj!",
       },
@@ -143,7 +143,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányat kell az alábbi ábra 36 kis háromszöge közül feketére festeni ahhoz, hogy minden fehéren maradt kis háromszögnek legyen közös oldala feketére festett kis háromszöggel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_A_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_A_9.svg",
         help1: "Hány háromszöget fog le egy fekete háromszög?",
         help2: "Hány darab 2 oldalhosszúságú háromszög kell a nagy háromszög lefedéséhez?",
       },
@@ -154,7 +154,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy lakótelepen 16 új házat építenek, egy \\(4\\times4\\)-es rács szerint. A kreatív építők úgy tervezték a lakótelepet, hogy minden háznak 1, 2, 3 vagy 4 emelete legyen. Ezenkívül arra is figyeltek, hogy ne legyen két azonos magasságú épület semelyik sorban vagy oszlopban. Annáék egy lakást szeretnének vásárolni, ezért körbejárták a lakótelepet. Néhány sorban, illetve oszlopban felírták, hogy ha onnan benéznek, hány házat látnak. Egy házat akkor lehet látni, ha nincs előtte magasabb ház. A végén úgy döntöttek, hogy az \\(A\\), \\(B\\) vagy \\(C\\) épületben vesznek lakást. Hány emelete van ennek a 3 háznak összesen?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_A_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_A_10.svg",
         help1: "Milyen háznak kell állnia az 1-es mellett, illetve milyennek a 4-es mellett?",
         help2: "Próbáld kihasználni, hogy minden sorba és oszlopba minden ház pontosan egyszer szerepel!",
       },
@@ -185,7 +185,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán Bergengócia egy járásának kilenc faluját \\((A\\), \\(B\\), \\(C\\), \\(D\\), \\(E\\), \\(F\\), \\(G\\), \\(H\\), \\(I)\\) ábrázolták az őket összekötő utakkal együtt. A térképre sajnos nem írták rá a városok neveit, csak besorszámozták őket.Tudjuk, hogy két buszos körjárat is közlekedik a járásban: az egyik \\(A\\), \\(B\\), \\(C\\), \\(D\\), \\(E], /[A\\) a másik \\(G\\), \\(B\\), \\(D\\), \\(E\\), \\(A\\), \\(F\\), \\(G\\) sorrendben járja be a falvakat. <i>A buszok csak az utakon közlekednek, és nem mennek át megállás nélkül egy falun sem.</i> Milyen számot kapunk, ha \\(A\\) és \\(C\\) városok sorszámát összeszorozzuk?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_A_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_A_13.svg",
         help1: "Melyik városnak kell az 5-ös csúcsban lennie?",
         help2: "Melyek az a városok, amelynek legalább 3 szomszédja van?",
       },
@@ -236,7 +236,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy 12 cm oldalhosszúságú négyzet alakú kartonpapírból kivágtunk egy alakzatot, hogy utána dobozt tudjunk belőle hajtogatni. Hány cm<sup>2</sup> a kivágott (szürke) rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_B_4.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_B_4.svg",
         help1: "Számítsd ki külön-külön a részek nagyságát!",
         help2: "Rakd össze a háromszögeket úgy, hogy téglalapokat kapj!",
       },
@@ -247,7 +247,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányat kell az alábbi ábra 36 kis háromszöge közül feketére festeni ahhoz, hogy minden fehéren maradt kis háromszögnek legyen közös oldala feketére festett kis háromszöggel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_B_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_B_6.svg",
         help1: "Hány háromszöget fog le egy fekete háromszög?",
         help2: "Hány darab 2 oldalhosszúságú háromszög kell a nagy háromszög lefedéséhez?",
       },
@@ -258,7 +258,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy lakótelepen 16 új házat építenek, egy \\(4\\times4\\)-es rács szerint. A kreatív építők úgy tervezték a lakótelepet, hogy minden háznak 1, 2, 3 vagy 4 emelete legyen. Ezenkívül arra is figyeltek, hogy ne legyen két azonos magasságú épület semelyik sorban vagy oszlopban. Annáék egy lakást szeretnének vásárolni, ezért körbejárták a lakótelepet. Néhány sorban, illetve oszlopban felírták, hogy ha onnan benéznek, hány házat látnak. Egy házat akkor lehet látni, ha nincs előtte magasabb ház. A végén úgy döntöttek, hogy az \\(A\\), \\(B\\) vagy \\(C\\) épületben vesznek lakást. Hány emelete van ennek a 3 háznak összesen?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_B_7.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_B_7.svg",
         help1: "Milyen háznak kell állnia az 1-es mellett, illetve milyennek a 4-es mellett?",
         help2: "Próbáld kihasználni, hogy minden sorba és oszlopba minden ház pontosan egyszer szerepel!",
       },
@@ -279,7 +279,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán Bergengócia egy járásának kilenc faluját \\((A\\), \\(B\\), \\(C\\), \\(D\\), \\(E\\), \\(F\\), \\(G\\), \\(H\\), \\(I)\\) ábrázolták az őket összekötő utakkal együtt. A térképre sajnos nem írták rá a városok neveit, csak besorszámozták őket.Tudjuk, hogy két buszos körjárat is közlekedik a járásban: az egyik \\(A\\), \\(B\\), \\(C\\), \\(D\\), \\(E], /[A\\) a másik \\(G\\), \\(B\\), \\(D\\), \\(E\\), \\(A\\), \\(F\\), \\(G\\) sorrendben járja be a falvakat. <i>A buszok csak az utakon közlekednek, és nem mennek át megállás nélkül egy falun sem.</i> Milyen számot kapunk, ha \\(A\\) és \\(C\\) városok sorszámát összeszorozzuk?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_B_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_B_10.svg",
         help1: "Melyik városnak kell az 5-ös csúcsban lennie?",
         help2: "Melyek az a városok, amelynek legalább 3 szomszédja van?",
       },
@@ -310,7 +310,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Füles egyik téli reggel észreveszi, hogy eltűnt a farka. Ezért elhatározza, hogy felkeresi barátait, hátha náluk felejtette. A nagy hó miatt a Százholdas pagonyban csak az ábrán látható utak mentén lehet közlekedni. Hányféle sorrendben látogathatja meg az összes barátját, mielőtt hazaérve megtalálja a farkát az ágy mögött, ha mindenkihez pontosan egyszer szeretne elmenni, és két barátja között nem tér le az egyenes útról, mert fél, hogy különben eltévedne?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_H_B_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11h/11_H_B_14.svg",
         help1: "Figyeljetek arra, hogy minden útnak van egy fordítottja, ami szintén jó megoldás!",
         help2: "Bontsátok szét az eseteket aszerint, hogy kihez indult el először!",
       },

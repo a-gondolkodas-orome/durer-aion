@@ -178,7 +178,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen egy űrállomás tervrajza látható. A körök kabinokat jelölnek, közöttük csövek jelentenek összeköttetéseket. Az űrállomáson lakó űrhajósok számára a következőszabályokat írták elő:</p><p><ul><li>Űrhajós csak kabinban lakhat (csőben nem), egy kabinban egyszerre csak egy űrhajós fér el.<li>A megfelelő oxigénellátás érdekében szomszédos (azaz csővel közvetlenül összekötött) kabinokban sem lakhat egyszerre űr-hajós.</ul></p><p>Legfeljebb hány űrhajós lakhat az űrállomáson?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_A_2.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_A_2.svg",
         help1: "Színezzétek sakktáblaszerűen az űrállomást!",
         help2: "Az egyik színű mezőkben érdemes az űrhajósokat elszállásolni. Melyik szín jobb?",
       },
@@ -259,7 +259,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A négyzethálós füzetembe a lenti kilencszöget rajzoltam. A rajzot ezután lefénymásoltam, de a fénymásoló egy kicsit felnagyította az ábrát (az arányok megtartása mellett), így a legrövidebb oldalai pontosan 1 cm hosszúak, míg a leghosszabb oldala pontosan 10 cm hosszú lett. Hány cm a kilencszög kerülete ezen a felnagyított ábrán?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_A_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_A_10.svg",
         help1: "A leghosszabb oldal egy 2&lowast;14-es téglalap átlója, a legrövidebb pedig egy 1&lowast;1-esé.",
         help2: "A kilencszögnek vannak olyan oldalai, amelyek éppen feleakkorák, mint a leghosszabb oldal. A többi oldal átlósan helyezkedik el, emiatt ezek a legrövidebb oldal többszörösei.",
       },
@@ -330,7 +330,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen egy űrállomás tervrajza látható. A körök kabinokat jelölnek, közöttük csövek jelentenek összeköttetéseket. Az űrállomáson lakó űrhajósok számára a következőszabályokat írták elő: <ul><li>Űrhajós csak kabinban lakhat (csőben nem)<li>Egy kabinban egyszerre csak egy űrhajós fér el.<li>A megfelelő oxigénellátás érdekében szomszédos (azaz csővel közvetlenül összekötött) kabinokban nem lakhat egyszerre űrhajós.</ul></p><p>Legfeljebb hány űrhajós lakhat az űrállomáson?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_B_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_B_1.svg",
         help1: "Színezzétek sakktáblaszerűen az ábrát!",
         help2: "Az egyik színű mezőkben érdemes az űrhajósokat elszállásolni. Melyik szín jobb?",
       },
@@ -361,7 +361,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A négyzethálós füzetembe a lenti kilencszöget rajzoltam. A rajzot ezután lefénymásoltam, de a fénymásoló egy kicsit felnagyította az ábrát (az arányok megtartása mellett), így a legrövidebb oldalai pontosan 1 cm hosszúak, míg a leghosszabb oldala pontosan 10 cm hosszú lett. Hány cm a kilencszög kerülete ezen a felnagyított ábrán?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_B_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_B_6.svg",
         help1: "A leghosszabb oldal egy 2&lowast;14-es téglalap átlója, a legrövidebb pedig egy 1&lowast;1-esé.",
         help2: "A kilencszögnek vannak olyan oldalai, amelyek éppen feleakkorák, mint a leghosszabb oldal. A többi oldal átlósan helyezkedik el, emiatt ezek a legrövidebb oldal többszörösei.",
       },
@@ -462,7 +462,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Sehallselát Dömötör káposztaföldje egy négyzet alakú ágyás, amelynek oldalhossza 10 méter. A káposzták az ábra szerinti módon négyzetrácsban helyezkednek el. Minden sorban illetve oszlopban 11 káposzta van egymástól 1-1 méterre, kivéve a középső rácspontot.<br>Sehallselát egy nap rábízta a kecskéjére a káposztaföldjét a következő módon: leszúrt a négyzet közepére egy karót, és ahhoz egy 5 méteres kötéllel kikötötte a kecskét, majd elment aludni. Mire felébredt, a kecske minden káposztát megevett, amelyet elért. Hány fej káposztája maradt Sehallselát Dömötörnek?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_C_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_C_1.svg",
         help1: "A Pitagorasz-tétellel számítsátok ki a pontok távolságát!",
         help2: "A felülről második sorban például csak a két-két legszélső káposzta marad meg.",
       },
@@ -523,7 +523,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy 12 csúcsú sokszögnek legfeljebb hány 90&deg;-os szöge lehet?<br><i>Az oldalak nem metszhetik egymást, és a belső szögnek kell 90&deg;-osnak lennie. Az ábrán látható hétszögnek például 4 darab 90&deg;-os szöge van az <em>A</em>, <em>B</em>, <em>F</em> és <em>G</em> csúcsoknál.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_C_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_C_5.svg",
         help1: "Egy sokszög belső szögei kisebbek 360&deg;-nál. Mennyi egy tizenkétszög belső szögeinek összege?",
         help2: "Ha a sokszögnek lehetne akár 11 derékszöge, akkor hány fokosnak kellene lennie a tizenkettedik szögnek?",
       },
@@ -539,7 +539,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Adott egy \\(A_{1}A_{2}A_{3}A_{4}A_{5}A_{6}\\) szabályos hatszög. Az \\(A_{i}A_{i+1}\\) oldalt meghosszabbítjuk az \\(A_{i+1}\\) csúcs felé, a végpont legyen \\(A′_{i}\\) úgy, hogy \\(A_{i+1}\\) legyen az \\(A_{i}A′_{i}\\) szakasznak az \\(A_{i}\\)-hez közelebbi harmadolópontja (\\(1\\leq i\\leq 6\\), \\(A_{7}=A_{1}\\)). Mekkora a területe az \\(A′_{1}A′_{2}A′_{3}A′_{4}A′_{5}A′_{6}\\) hatszögnek, ha az eredeti hatszög területe egységnyi?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_C_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_C_6.svg",
         help1: "Osszátok 6 egybevágó kis háromszögre a kisebb szabályos hatszöget a középpontjából induló szakaszokkal! Határozzátok meg egy kis- és egy nagy háromszög területének arányát.",
         help2: "Egy nagy háromszög alapja és magassága közül az egyik duplája, a másik triplája a vele oldalszomszédos kis háromszög alapjának, illetve magasságának.",
       },
@@ -660,7 +660,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(ABCD\\) paralelogramma minden oldalán kiválasztottunk egy-egy pontot, legyenek ezek \\(P\\), \\(Q\\), \\(R\\) és \\(S\\). Ezután az ábra szerinti szakaszok behúzásával tartományokra osztottuk a négyszöget. A szürke színű részek területét ismerjük (lásd ábra). Mekkora a ?-lel jelölt rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_C_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_C_14.svg",
         help1: "Használjátok fel, hogy a paralelogramma területe <em>alap&lowast;magasság</em>, míg a háromszögé <em>alap&lowast;magasság/2</em>.",
         help2: "Az azonos oldalhoz tartozó háromszögek területének összege a paralelogramma területének a fele. Ekkor két szomszédos oldalon álló háromszögek területösszegeire felírhattok egy egyenlőséget, amiből megkaphatjátok a keresett területet.",
       },
@@ -706,7 +706,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy 12 csúcsú sokszögnek legfeljebb hány 90&deg;-os szöge lehet?<br><i>Az oldalak nem metszhetik egymást, és a belső szögnek kell 90&deg;-osnak lennie. Az ábrán látható hétszögnek például 4 darab 90&deg;-os szöge van az <em>A</em>, <em>B</em>, <em>F</em> és <em>G</em> csúcsoknál.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_D_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_D_1.svg",
         help1: "Egy sokszög belső szögei kisebbek 360&deg;-nál. Mennyi egy tizenkétszög belső szögeinek összege?",
         help2: "Ha a sokszögnek lehetne akár 11 derékszöge, akkor hány fokosnak kellene lennie a tizenkettedik szögnek?",
       },
@@ -722,7 +722,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Adott egy \\(A_{1}A_{2}A_{3}A_{4}A_{5}A_{6}\\) szabályos hatszög. Az \\(A_{i}A_{i+1}\\) oldalt meghosszabbítjuk az \\(A_{i+1}\\) csúcs felé, a végpont legyen \\(A′_{i}\\) úgy, hogy \\(A_{i+1}\\) legyen az \\(A_{i}A′_{i}\\) szakasznak az \\(A_{i}\\)-hez közelebbi harmadolópontja (\\(1\\leq i\\leq 6\\), \\(A_{7}=A_{1}\\)). Mekkora a területe az \\(A′_{1}A′_{2}A′_{3}A′_{4}A′_{5}A′_{6}\\) hatszögnek, ha az eredeti hatszög területe egységnyi?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_D_2.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_D_2.svg",
         help1: "Osszátok 6 egybevágó kis háromszögre a kisebb szabályos hatszöget a középpontjából induló szakaszokkal! Határozzátok meg egy kis- és egy nagy háromszög területének arányát.",
         help2: "Egy nagy háromszög alapja és magassága közül az egyik duplája, a másik triplája a vele oldalszomszédos kis háromszög alapjának, illetve magasságának.",
       },
@@ -783,7 +783,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(ABCD\\) paralelogramma minden oldalán kiválasztottunk egy-egy pontot, legyenek ezek \\(P\\), \\(Q\\), \\(R\\) és \\(S\\). Ezután az ábra szerinti szakaszok behúzásával tartományokra osztottuk a négyszöget. A szürke színű részek területét ismerjük (lásd ábra). Mekkora a ?-lel jelölt rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_D_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_D_11.svg",
         help1: "Használjátok fel, hogy a paralelogramma területe <em>alap&lowast;magasság</em>, míg a háromszögé <em>alap&lowast;magasság/2</em>.",
         help2: "Az azonos oldalhoz tartozó háromszögek területének összege a paralelogramma területének a fele. Ekkor két szomszédos oldalon álló háromszögek területösszegeire felírhattok egy egyenlőséget, amiből megkaphatjátok a keresett területet.",
       },
@@ -949,7 +949,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(ABCD\\) paralelogramma minden oldalán kiválasztottunk egy-egy pontot, legyenek ezek \\(P\\), \\(Q\\), \\(R\\) és \\(S\\). Ezután az ábra szerinti szakaszok behúzásával tartományokra osztottuk a négyszöget. A szürke színű részek területét ismerjük (lásd ábra). Mekkora a ?-lel jelölt rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_E_7.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_E_7.svg",
         help1: "Használjátok fel a paralelogramma és a háromszög területképletét!",
         help2: "A paralelogramma két szomszédos oldalán álló háromszögek területösszegei milyen kapcsolatban állnak egymással?",
       },
@@ -1175,7 +1175,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(ABCD\\) paralelogramma minden oldalán kiválasztottunk egy-egy pontot, legyenek ezek \\(P\\), \\(Q\\), \\(R\\) és \\(S\\). Ezután az ábra szerinti szakaszok behúzásával tartományokra osztottuk a négyszöget. A szürke színű részek területét ismerjük (lásd ábra). Mekkora a ?-lel jelölt rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/12_D_Ep_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12d/12_D_Ep_6.svg",
         help1: "Vizsgáljátok a <em>(CSQ, QAB)</em>, illetve az <em>(ADP, PRB)</em> háromszögpárok összterületeit és azok különbségét!",
         help2: "Az egyes háromszögpárok által fedett négy-négy szürke terület összegei egyenlők egymással.",
       },
