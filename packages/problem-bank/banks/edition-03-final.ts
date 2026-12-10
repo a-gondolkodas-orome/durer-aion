@@ -141,7 +141,6 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy majdnem üres orsóról húzzuk le a cérnát az ábrán látható módon. A belső henger sugara 5 cm, a kerekeké 10 cm. Mekkora távot tett meg az orsó, ha pontosan 12 cm cérnát húztunk le róla?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/3_D_B_7.png",
         help1: "Jelöljétek meg azt a megfelelő pontot mindkét hengeren, ahol a kis hengerről éppen felszabadul a cérna, ezenkívül jelöljétek meg a nagy henger egyik felső pontját.",
         help2: "Hányszorosa a kis tengelyen lévő két megjelölt pont távolsága a nagy hengeren megjelölt pontok távolságának?",
       },
