@@ -32,8 +32,13 @@ import * as edition16Online from "problem-bank/banks/edition-16-online";
 import * as edition17Final from "problem-bank/banks/edition-17-final";
 import * as edition17Local from "problem-bank/banks/edition-17-local";
 import * as edition17Online from "problem-bank/banks/edition-17-online";
+import * as edition18Final from "problem-bank/banks/edition-18-final";
 import * as edition18Local from "problem-bank/banks/edition-18-local";
+import * as edition18Online from "problem-bank/banks/edition-18-online";
+import * as edition19Final from "problem-bank/banks/edition-19-final";
+import * as edition19Local from "problem-bank/banks/edition-19-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
+import * as edition20Local from "problem-bank/banks/edition-20-local";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
 import { judgeProblems } from "game/relay-judge";
 import type { Problem } from "game/relay-judge";
@@ -75,8 +80,13 @@ export const registry = createRegistry([
   edition17Final,
   edition17Local,
   edition17Online,
+  edition18Final,
   edition18Local,
+  edition18Online,
+  edition19Final,
+  edition19Local,
   edition19Online,
+  edition20Local,
   edition20Online,
 ]);
 
@@ -200,11 +210,30 @@ const listedIds: readonly CompetitionId[] = [
   "q0ophp9vvw--17-online-c",
   "40x17a67ns--17-online-d",
   "qkkecdnnbs--17-online-e",
+  "b4uaup3uss--18-final-a",
+  "gd7zxycpra--18-final-b",
+  "2axbgsshhf--18-final-c",
+  "ahitqn9udv--18-final-d",
+  "ek8heer7oh--18-final-e",
+  "mxfsbn8sk1--18-final-e-plus",
   "i32m668l4u--18-local-a",
   "ox5cf7xc84--18-local-b",
+  "gsf5vsom0c--18-online-c",
+  "h7pdslziao--18-online-d",
+  "tvm0xfqqrb--18-online-e",
+  "pwlact1bnl--19-final-a",
+  "re1xlvetk3--19-final-b",
+  "sl0zz4yfxx--19-final-c",
+  "i6yeve081w--19-final-d",
+  "iaot009k1e--19-final-e",
+  "6ly035dwdi--19-final-e-plus",
+  "blu96oa7am--19-local-a",
+  "lpy5gs5lou--19-local-b",
   "oxhy1gzqgo--19-online-c",
   "wa72dtu688--19-online-d",
   "j9y0ga3led--19-online-e",
+  "bwwv2ucdu5--20-local-a",
+  "acsre4qkvy--20-local-b",
   "mkhi1nnoim--20-online-c",
   "u4lw7pcca1--20-online-d",
   "wkr6zml6mu--20-online-e",
