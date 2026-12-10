@@ -3,6 +3,8 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // Edition 3's final, relay only, as the relay practice site serves it: one
 // competition per category, and the problems their relays use, each written
 // once. Released, so the practice site may import it.
+//
+// The spool's figure (B 7) is drawn anew in TikZ: the source has none.
 
 export const competitions: CompetitionBank = {
   '2aacema4xc--03-final-b': {
@@ -141,6 +143,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy majdnem üres orsóról húzzuk le a cérnát az ábrán látható módon. A belső henger sugara 5 cm, a kerekeké 10 cm. Mekkora távot tett meg az orsó, ha pontosan 12 cm cérnát húztunk le róla?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/mMPoLHSEppI2eJAb-orso.svg",
         help1: "Jelöljétek meg azt a megfelelő pontot mindkét hengeren, ahol a kis hengerről éppen felszabadul a cérna, ezenkívül jelöljétek meg a nagy henger egyik felső pontját.",
         help2: "Hányszorosa a kis tengelyen lévő két megjelölt pont távolsága a nagy hengeren megjelölt pontok távolságának?",
       },
