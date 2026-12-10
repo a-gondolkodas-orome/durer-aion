@@ -21,10 +21,12 @@ alátámasztottuk
 átfedéssel
 Átfogalmazzuk
 Átfordítás
+áthaladnia
 átjutni
 átkelni
 átkelő
 átlépések
+átlépett
 átlépi
 átlépni
 átrendeződő
@@ -70,8 +72,10 @@ beírta
 bejelentkezhettek
 bejelölgetni
 bekapcsoltról
+bekarikázott
 bekerült
 beköltözne
+beköltözni
 bekötötte
 beküldésével
 beküldött
@@ -111,6 +115,7 @@ családtagok
 cserélgetésben
 csillagok
 csomagokat
+csomagolást
 csökkenthetünk
 csúszásuk
 csúszásukra
@@ -166,6 +171,7 @@ elfogyasztva
 elforgatásával
 elforgatva
 elhagyhatók
+elhasználni
 elhatározta
 elhatározták
 Elhatároztam
@@ -229,6 +235,9 @@ eltévedne
 eltolásokat
 eltolódva
 eltoltjára
+eltotyogott
+elültetése
+elültetésük
 elütött
 elválasztva
 elvégeznénk
@@ -302,6 +311,7 @@ felöltözni
 felsorolták
 felszállni
 felszállnunk
+felszállt
 felszolgálni
 feltehetjük
 feltehetünk
@@ -320,6 +330,7 @@ folytathatjuk
 fordításához
 fordulhatnak
 forgatásával
+forgathatja
 Földimádók
 függően
 gondolhattak
@@ -350,11 +361,14 @@ használatosak
 használhatunk
 hatszöget
 hátulról
+hazasétált
 házasságok
+hazudozók
 hazugok
 hegyesszöget
 helyezéseinek
 helyezését
+helyezettől
 helyezheti
 helyezhetünk
 hételemű
@@ -435,6 +449,7 @@ kerülhessen
 kerülhetnek
 késése
 késésétől
+készíthetnek
 kétágyas
 kételemű
 kétfejű
@@ -467,6 +482,7 @@ kialakuljon
 kialakulni
 kialkudta
 kiállítani
+kibontania
 kibővítve
 kicserélése
 kicseréli
@@ -500,6 +516,7 @@ kihúzunk
 kihúzzuk
 kiinduló
 kiíráson
+kiírja
 kiírják
 kiírni
 kijavítani
@@ -513,6 +530,7 @@ kijelölve
 kijelzőjén
 kijutni
 kikapcsoltra
+kikeveréséhez
 kikötötte
 kikövetkeztetni
 kiküszöbölni
@@ -546,6 +564,7 @@ kiszíneztem
 kiszíneztük
 kiszínezve
 kiszínezzük
+kitalálni
 kitalálós
 kitöltenetek
 kitölteniük
@@ -655,6 +674,7 @@ lekérése
 lelegelhető
 lelegelni
 leosztva
+leparkettázták
 léphettek
 lerajzolni
 lerázza
@@ -689,10 +709,12 @@ lóghatnak
 lókötők
 magassága
 magasságai
+magasságainak
 magasságának
 magassággal
 magasságok
 magasságot
+magokat
 maradékosan
 maradhatnak
 marsiak
@@ -746,6 +768,7 @@ megkapjátok
 megkapjuk
 megkapni
 megkérdezte
+megkérdeztük
 megkérdeztünk
 megkérte
 megkerüli
@@ -789,6 +812,7 @@ megrajzolta
 megsemmisítette
 megsemmisíti
 megsemmisítsd
+megsütött
 megszállt
 megszámolhatóak
 megszámoljátok
@@ -909,6 +933,7 @@ oszthatót
 összeolvasva
 összepárosítása
 összepárosítva
+összeragasztani
 összeragasztott
 összességében
 összeszámlálása
@@ -963,6 +988,7 @@ rekurzívan
 rendezéssel
 rendezheti
 rendezhetjük
+ruhaápolót
 sakktáblaszerűen
 sátrazni
 sebessége
@@ -1005,6 +1031,7 @@ szétosztja
 szétosztjuk
 széttört
 szétvágni
+szétválás
 szétválasztottuk
 színezést
 színezgethetjük
@@ -1021,6 +1048,8 @@ szögfelezővel
 szúrhatjuk
 születése
 születésemkor
+születésük
+születésüktől
 táblázatszerűen
 tagjai
 tagjaiban
