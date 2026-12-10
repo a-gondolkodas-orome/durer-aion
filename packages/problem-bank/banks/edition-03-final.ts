@@ -78,7 +78,7 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Az ábrán látható szögeket fokokban mérjük. Mekkora \\(x\\) értéke?</p>",
+        problemText: "Az ábrán látható szögeket fokokban mérjük. Mekkora \\(x\\) értéke?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_1.svg",
         help1: "Egy háromszög szögösszege 180 fok.",
         help2: "Egy szög csúcsszöge azonos nagyságú a szöggel. Illetve felírhatjátok az ötszög belső szögeinek összegéit is.",
@@ -89,7 +89,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Adjuk meg a legnagyobb olyan prímszámot, amely egyszerre összege és különbsége két prímszámnak!</p>",
+        problemText: "Adjuk meg a legnagyobb olyan prímszámot, amely egyszerre összege és különbsége két prímszámnak!",
         help1: "Vizsgáljátok meg, ez milyen kis prímszámokra teljesül!",
         help2: "Milyen paritásúak a 2-nél nagyobb prímszámok?",
       },
@@ -99,7 +99,7 @@ export const problems: ProblemBank = {
     answer: 13,
     content: {
       hu: {
-        problemText: "<p>Egy hajó süllyedni kezd. A mentőcsónakba 5 ember fér be, és 5 perc alatt éri el a legközelebbi szigetet. Maximum hány ember menekülhet meg, ha a hajó 21 perc alatt süllyed el?</p><p><i>A mentőcsónakban, ha mozog, legalább egy ember kell hogy legyen.</i></p>",
+        problemText: "Egy hajó süllyedni kezd. A mentőcsónakba 5 ember fér be, és 5 perc alatt éri el a legközelebbi szigetet. Maximum hány ember menekülhet meg, ha a hajó 21 perc alatt süllyed el?\n\n\\textit{A mentőcsónakban, ha mozog, legalább egy ember kell hogy legyen.}",
         help1: "Egy oda-vissza úttal legfeljebb hány embert tudnak a szigetre szállítani?",
         help2: "A 21. perc végéig nem szükséges, hogy a szigetre érjen a mentőcsónak.",
       },
@@ -109,7 +109,7 @@ export const problems: ProblemBank = {
     answer: 540,
     content: {
       hu: {
-        problemText: "<p>Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?</p>",
+        problemText: "Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_4.svg",
         help1: "Számoljatok szögeket! Egy szög és a kiegészítő szögének összege 180&deg;.",
         help2: "Egy háromszög szögösszege 180&deg;.",
@@ -120,7 +120,7 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Lappföldön három fizetőeszköz van: ukk, mukk és fukk. Két ukk és egy mukk, az egy fukk. Ellenben 4 ukk az egy fukk és 2 mukk. Hány mukk 3 fukk?</p>",
+        problemText: "Lappföldön három fizetőeszköz van: ukk, mukk és fukk. Két ukk és egy mukk, az egy fukk. Ellenben 4 ukk az egy fukk és 2 mukk. Hány mukk 3 fukk?",
         help1: "Hány mukk két ukk?",
         help2: "Ejtsétek ki a két feltételből valamelyik változót, például a fukkok számát!",
       },
@@ -130,7 +130,7 @@ export const problems: ProblemBank = {
     answer: 11,
     content: {
       hu: {
-        problemText: "<p>Egy tetraéder éleit piros és kék színekkel színezzük. Két színezést azonosnak tekintünk, ha a kétféleképpen színezett tetraéderek egymásba vihetők (egybevágók). Hányféleképpen színezhetünk?</p>",
+        problemText: "Egy tetraéder éleit piros és kék színekkel színezzük. Két színezést azonosnak tekintünk, ha a kétféleképpen színezett tetraéderek egymásba vihetők (egybevágók). Hányféleképpen színezhetünk?",
         help1: "Rajzoljátok le a tetraéder élhálóját, és próbálkozzatok esetszétválasztással!",
         help2: "Válogassátok szét a színezéseket aszerint, hogy hány kék él van!",
       },
@@ -140,7 +140,7 @@ export const problems: ProblemBank = {
     answer: 24,
     content: {
       hu: {
-        problemText: "<p>Egy majdnem üres orsóról húzzuk le a cérnát az ábrán látható módon. A belső henger sugara 5 cm, a kerekeké 10 cm. Mekkora távot tett meg az orsó, ha pontosan 12 cm cérnát húztunk le róla?</p>",
+        problemText: "Egy majdnem üres orsóról húzzuk le a cérnát az ábrán látható módon. A belső henger sugara 5 cm, a kerekeké 10 cm. Mekkora távot tett meg az orsó, ha pontosan 12 cm cérnát húztunk le róla?",
         help1: "Jelöljétek meg azt a megfelelő pontot mindkét hengeren, ahol a kis hengerről éppen felszabadul a cérna, ezenkívül jelöljétek meg a nagy henger egyik felső pontját.",
         help2: "Hányszorosa a kis tengelyen lévő két megjelölt pont távolsága a nagy hengeren megjelölt pontok távolságának?",
       },
@@ -150,7 +150,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Egy egységsugarú \\(K\\) kört egységsugarú körökkel szeretnénk hézagmentesen lefedni úgy, hogy \\(K\\) középpontja ne essen azok belsejébe (a körvonalukra eshet). A körök egymásba lóghatnak. Legalább hány körre lesz szükségünk \\(K\\)-t leszámítva?</p>",
+        problemText: "Egy egységsugarú \\(K\\) kört egységsugarú körökkel szeretnénk hézagmentesen lefedni úgy, hogy \\(K\\) középpontja ne essen azok belsejébe (a körvonalukra eshet). A körök egymásba lóghatnak. Legalább hány körre lesz szükségünk \\(K\\)-t leszámítva?",
         help1: "Elég egy kör lefedni <em>K</em>-t a megadott módon? Két kör?",
         help2: "Vizsgáljátok azt, hogy a fedő körök <em>K</em> körvonalának legfeljebb hányadrészét fedik külön-külön!",
       },
@@ -160,7 +160,7 @@ export const problems: ProblemBank = {
     answer: 310,
     content: {
       hu: {
-        problemText: "<p>Dürer kedvenc kecskéjét a ház sarkához kötötte legelni. A ház oldalai 14 m és 18 m, a kötél hossza 20 m. \\(k\\pi\\) \\(m^2\\) füvet tud lelegelni a jószág. Mekkora \\(k\\) értéke?</p>",
+        problemText: "Dürer kedvenc kecskéjét a ház sarkához kötötte legelni. A ház oldalai 14 m és 18 m, a kötél hossza 20 m. \\(k\\pi\\) \\(m^2\\) füvet tud lelegelni a jószág. Mekkora \\(k\\) értéke?",
         imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/3_D_B_9.png",
         help1: "A lelegelhető fű területe néhány, a ház sarkaiból kifelé rajzolható körcikk összterületével egyezik meg.",
         help2: "Egy kör területe a kör sugarának a négyzete szorozva &pi;-vel.",
@@ -171,7 +171,7 @@ export const problems: ProblemBank = {
     answer: 18,
     content: {
       hu: {
-        problemText: "<p>Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának a négyzete?</p>",
+        problemText: "Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának a négyzete?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_10.svg",
         help1: "Húzzatok be az ábrán az oldalakra merőleges szakaszokat P-ből!",
         help2: "Használjátok a Pitagorasz-tételt!",
@@ -182,7 +182,7 @@ export const problems: ProblemBank = {
     answer: 29,
     content: {
       hu: {
-        problemText: "<p>Egy számot szuperprímnek nevezünk, ha az első jegye prím, az első két jegyének összege is prím, az első három jegyének az összege is prím és így tovább. Melyik a legnagyobb szuperprím szám, amely csupa különböző számjegyből áll? Add meg számjegyei összegét.<br><em>(pótfeladat)</em></p>",
+        problemText: "Egy számot szuperprímnek nevezünk, ha az első jegye prím, az első két jegyének összege is prím, az első három jegyének az összege is prím és így tovább. Melyik a legnagyobb szuperprím szám, amely csupa különböző számjegyből áll? Add meg számjegyei összegét.\\\\\n\\textit{(pótfeladat)}",
         help1: "Először érdemes minél több számjegyből álló számot találni. Mely számjegyek szerepelhetnek a legnagyobb szuperprímben? Van-e benne 2-es?",
         help2: "A legnagyobb szám 29-cel kezdődik. Innen hogyan folytatódik?",
       },
@@ -192,7 +192,7 @@ export const problems: ProblemBank = {
     answer: 120,
     content: {
       hu: {
-        problemText: "<p>Dürer hintóját 4 ló húzza. Az elöl húzó két ló 100 km, míg a hátsó két állat 150 km alatt fárad el. Ha Dürer ügyesen cseréli a lovait, akkor maximum hány km-t tud megtenni a fogattal?</p>",
+        problemText: "Dürer hintóját 4 ló húzza. Az elöl húzó két ló 100 km, míg a hátsó két állat 150 km alatt fárad el. Ha Dürer ügyesen cseréli a lovait, akkor maximum hány km-t tud megtenni a fogattal?",
         help1: "Paraméterezzétek a feladatot! Hogy ha egy ló elöl megy <em>x</em> km-t, akkor hányadrészét használja fel az energiájának?",
         help2: "A feladat a lovakban szimmetrikus, így feltehető, hogy egy ló ugyanannyit húzza a kocsit elöl, mint hátul.",
       },
@@ -202,7 +202,7 @@ export const problems: ProblemBank = {
     answer: 56,
     content: {
       hu: {
-        problemText: "<p>\\(x\\) és \\(y\\) olyan egész számok, melyek az alábbi négy egyenlet közül hármat kielégítenek, ám mind a négyet már nem.</p><p><ul><li>\\(x+y=63\\)<li>\\(x-y=47\\)<li>\\(xy=392\\)<li>\\(\\frac{x}{y}=8\\)</ul></p><p>Mennyi \\(x\\) értéke?</p>",
+        problemText: "\\(x\\) és \\(y\\) olyan egész számok, melyek az alábbi négy egyenlet közül hármat kielégítenek, ám mind a négyet már nem.\n\n\\begin{itemize}\n\n\\item \\(x+y=63\\)\n\\item \\(x-y=47\\)\n\\item \\(xy=392\\)\n\\item \\(\\frac{x}{y}=8\\)\n\\end{itemize} Mennyi \\(x\\) értéke?",
         help1: "Lehetséges hogy az első két állítás igaz?",
         help2: "Ha az első két állítás nem mind igaz, akkor a másik kettő biztosan igaz.",
       },
@@ -212,7 +212,7 @@ export const problems: ProblemBank = {
     answer: 540,
     content: {
       hu: {
-        problemText: "<p>Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?</p>",
+        problemText: "Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_1.svg",
         help1: "Számoljatok szögeket! Egy szög és a kiegészítő szögének összege 180&deg;.",
         help2: "Egy háromszög szögösszege 180&deg;.",
@@ -223,7 +223,7 @@ export const problems: ProblemBank = {
     answer: 54,
     content: {
       hu: {
-        problemText: "<p>Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?</p>",
+        problemText: "Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_3.svg",
         help1: "Egy megfelelő <em>PQ</em> út során mindhárom irányba pont kettőt-kettőt kell lépnünk.",
         help2: "Sorban írjátok oda a vonalak mindegyik csomópontjához, hogy hányféleképpen lehet odajutni <em>P</em>-ből!",
@@ -234,7 +234,7 @@ export const problems: ProblemBank = {
     answer: 11,
     content: {
       hu: {
-        problemText: "<p>Egy tetraéder éleit piros és kék színekkel színezzük. Két színezést azonosnak tekintünk, ha a kétféleképpen színezett tetraéderek egybevágósági transzformációval egymásba vihetők. Hányféleképpen színezhetünk?</p>",
+        problemText: "Egy tetraéder éleit piros és kék színekkel színezzük. Két színezést azonosnak tekintünk, ha a kétféleképpen színezett tetraéderek egybevágósági transzformációval egymásba vihetők. Hányféleképpen színezhetünk?",
         help1: "Rajzoljátok le a tetraéder élhálóját, és próbálkozzatok esetszétválasztással!",
         help2: "Válogassátok szét a színezéseket aszerint, hogy hány kék él van!",
       },
@@ -244,7 +244,7 @@ export const problems: ProblemBank = {
     answer: 7,
     content: {
       hu: {
-        problemText: "<p>Az ábrán látható háromszög oldalai 8, 9 és 13 egység hosszúak. A körök érintik egymást, és a középpontjaik a háromszög csúcsai. Mekkora a legnagyobb kör sugara?</p>",
+        problemText: "Az ábrán látható háromszög oldalai 8, 9 és 13 egység hosszúak. A körök érintik egymást, és a középpontjaik a háromszög csúcsai. Mekkora a legnagyobb kör sugara?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_5.svg",
         help1: "A legnagyobb sugarú körrel szemközti oldal hossza a két rövidebb sugár összege.",
         help2: "A félkerület hossza a három sugár összege.",
@@ -255,7 +255,7 @@ export const problems: ProblemBank = {
     answer: 4851,
     content: {
       hu: {
-        problemText: "<p>Hány megoldása van a pozitív egészek körében az \\(x+y+z=100\\) egyenletnek?</p>",
+        problemText: "Hány megoldása van a pozitív egészek körében az \\(x+y+z=100\\) egyenletnek?",
         help1: "Legfeljebb mennyi lehet <em>x</em> értéke?",
         help2: "Válogassátok szét a megoldásokat <em>x</em> értéke szerint! Például <em>x=10</em> esetén hány megoldás van?",
       },
@@ -265,7 +265,7 @@ export const problems: ProblemBank = {
     answer: 18,
     content: {
       hu: {
-        problemText: "<p>Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának négyzete?</p>",
+        problemText: "Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának négyzete?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_7.svg",
         help1: "Húzzatok be az ábrán az oldalakra merőleges szakaszokat!",
         help2: "Használjátok a Pitagorasz-tételt!",
@@ -276,7 +276,7 @@ export const problems: ProblemBank = {
     answer: 21,
     content: {
       hu: {
-        problemText: "<p>Hányféleképpen lehet egy \\(3\\times3\\)-as négyzetet \\(2\\times1\\)-es vagy \\(1\\times1\\)-es részekre felbontani?</p><p><i>Két felbontást csak akkor tekintünk különbözőnek, ha forgatással és tükrözéssel nem vihetőek egymásba. Egy felbontás során a keletkező kisebb téglalapoknak hézagmentesen, átfedés nélkül kell kitölteniük a \\(3\\times3\\)-as négyzetet.</i></p>",
+        problemText: "Hányféleképpen lehet egy \\(3\\times3\\)-as négyzetet \\(2\\times1\\)-es vagy \\(1\\times1\\)-es részekre felbontani?\n\n\\textit{Két felbontást csak akkor tekintünk különbözőnek, ha forgatással és tükrözéssel nem vihetőek egymásba. Egy felbontás során a keletkező kisebb téglalapoknak hézagmentesen, átfedés nélkül kell kitölteniük a \\(3\\times3\\)-as négyzetet.}",
         help1: "Bontsátok esetekre a megoldásokat! Lehet aszerint is, hogy mekkora kisebb téglalap fedi a 3&times;3-as négyzet középső kisnégyzetét, vagy aszerint is, hogy hány darab 2&times;1-es dominót használtok fel egy-egy lefedéshez.",
         help2: "Figyeljetek oda a 2&times;1-es téglalapok állására! Például egy 2&times;3-as téglalap például kétféleképpen is fedhető (az egybevágóság erejéig).<br> Két dominót négyféleképpen tudunk úgy lerakni, hogy egyik se fedje a középső kisnégyzetet.",
       },
@@ -286,7 +286,7 @@ export const problems: ProblemBank = {
     answer: 512,
     content: {
       hu: {
-        problemText: "<p>Dürer rendezgeti a könyvtára egyik polcán egymás mellett álló 10 kötetét. Balról jobbra halad a polcon, először eldönti, hogy kicseréli-e az első két könyvet. Majd ugyanígy dönt a 2. és a 3. helyen álló könyv cseréjéről, és így tovább, míg a polc végére nem ér. Tehát összesen maximum 9 cserét hajt végre. Hányféle kezdő állapot lehetséges, amiből ilyen módon ügyes rendezéssel megkapható a helyes ABC-sorrend?</p>",
+        problemText: "Dürer rendezgeti a könyvtára egyik polcán egymás mellett álló 10 kötetét. Balról jobbra halad a polcon, először eldönti, hogy kicseréli-e az első két könyvet. Majd ugyanígy dönt a 2. és a 3. helyen álló könyv cseréjéről, és így tovább, míg a polc végére nem ér. Tehát összesen maximum 9 cserét hajt végre. Hányféle kezdő állapot lehetséges, amiből ilyen módon ügyes rendezéssel megkapható a helyes ABC-sorrend?",
         help1: "Ha az adott (például 3.) cserét végrehajtja egy <em>x</em> cserélgetésben, de egy másik, <em>y</em> cserélgetés során nem, akkor a két cserélgetés eredménye nem lehet azonos.",
         help2: "Gondolkodjatok visszafelé! Ábécé sorrendből indulva, hátulról kezdve cserélgetve a szomszédos könyveket, hányféle sorrendet kaphat Dürer?",
       },
@@ -296,7 +296,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?</p><p><i>Az négyzetek az ábrán nem méretarányosak.</i></p>",
+        problemText: "A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?\n\n\\textit{Az négyzetek az ábrán nem méretarányosak.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_10.svg",
         help1: "Paraméterezzétek valamelyik négyzet oldalát!",
         help2: "Egy paraméterrel az egész ábra paraméterezhető, és egy négyzet két oldalát kiszámolhatjátok vele kétféleképpen is.",
@@ -307,7 +307,7 @@ export const problems: ProblemBank = {
     answer: 3360,
     content: {
       hu: {
-        problemText: "<p>Adott egy szabályos hatszög alapú egyenes hasáb. A lapokra a ráírjuk a természetes számokat egytől nyolcig (mindegyiket pontosan egyszer). Hányféleképpen tehetjük ezt meg, feltéve, hogy a forgatással egymásba vihető számozásokat azonosnak tekintjük?</p>",
+        problemText: "Adott egy szabályos hatszög alapú egyenes hasáb. A lapokra a ráírjuk a természetes számokat egytől nyolcig (mindegyiket pontosan egyszer). Hányféleképpen tehetjük ezt meg, feltéve, hogy a forgatással egymásba vihető számozásokat azonosnak tekintjük?",
         help1: "Bontsátok esetekre!",
         help2: "Aszerint bontsátok esetekre a lehetséges felírásokat, hogy mely két szám kerül a hasáb aljára illetve tetejére!",
       },
@@ -317,7 +317,7 @@ export const problems: ProblemBank = {
     answer: 31,
     content: {
       hu: {
-        problemText: "<p>Melyik az a legnagyobb pozitív egész szám, ami nem írható fel \\(5x+9y\\) alakban, ahol \\(x\\) és \\(y\\) nemnegatív egészek?</p>",
+        problemText: "Melyik az a legnagyobb pozitív egész szám, ami nem írható fel \\(5x+9y\\) alakban, ahol \\(x\\) és \\(y\\) nemnegatív egészek?",
         help1: "Vizsgáljátok 5-ös maradékosztályok szerint a számokat!",
         help2: "Az egyes maradékosztályokban melyik a legkisebb szám, amelyik éppen előáll a megadott alakban?",
       },
@@ -327,7 +327,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>Egy szabályos dodekaédernek néhány élét kitöröljük. A megmaradt élekből álló hálózat már bejárható úgy, hogy valamennyi élen pontosan egyszer haladunk át. Legalább hány élet töröltünk?</p>",
+        problemText: "Egy szabályos dodekaédernek néhány élét kitöröljük. A megmaradt élekből álló hálózat már bejárható úgy, hogy valamennyi élen pontosan egyszer haladunk át. Legalább hány élet töröltünk?",
         help1: "Ahhoz, hogy egy gráfban legyen minden élet bejáró séta, szükséges hogy a gráf összefüggő legyen.",
         help2: "Ahhoz, hogy egy gráfban legyen minden élet bejáró séta, az is szükséges, hogy a gráfban legfeljebb kettő páratlan fokú csúcs legyen.",
       },
@@ -337,7 +337,7 @@ export const problems: ProblemBank = {
     answer: 54,
     content: {
       hu: {
-        problemText: "<p>Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?</p>",
+        problemText: "Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_D_2.svg",
         help1: "Egy megfelelő <em>PQ</em> út során mindhárom irányba pont kettőt-kettőt kell lépnünk.",
         help2: "Sorban írjátok oda a vonalak mindegyik csomópontjához, hogy hányféleképpen lehet odajutni <em>P</em>-ből!",
@@ -348,7 +348,7 @@ export const problems: ProblemBank = {
     answer: 220,
     content: {
       hu: {
-        problemText: "<p>Három pozitív egész számot páronként összeadtunk az összes lehetséges módon. A három eredmény 125, 147, ill. 168 lett. Mennyi a három szám összege?</p><p><em>(pótfeladat)</em></p>",
+        problemText: "Három pozitív egész számot páronként összeadtunk az összes lehetséges módon. A három eredmény 125, 147, ill. 168 lett. Mennyi a három szám összege?\n\n\\textit{(pótfeladat)}",
         help1: "Egy szám hány összegben szerepel?",
         help2: "Minden szám pontosan két összegben szerepel.",
       },
@@ -358,7 +358,7 @@ export const problems: ProblemBank = {
     answer: 1500,
     content: {
       hu: {
-        problemText: "<p>Egy \\(10\\times20\\)-as táblázat minden sora és minden oszlopa számtani sorozatot alkot. A négy sarokban lévő szám összege 30. Mennyi az összes szám összege?</p>",
+        problemText: "Egy \\(10\\times20\\)-as táblázat minden sora és minden oszlopa számtani sorozatot alkot. A négy sarokban lévő szám összege 30. Mennyi az összes szám összege?",
         help1: "Csoportosítsátok ügyesen a táblázat mezőit! Vagy írjátok fel, hogy milyen számok szerepelnek a táblázat szélső soraiban, illetve oszlopaiban!",
         help2: "Egy számtani sorozatban a számok összege az első és az utolsó tag átlaga, szorozva a tagok számával.",
       },
@@ -368,7 +368,7 @@ export const problems: ProblemBank = {
     answer: 310,
     content: {
       hu: {
-        problemText: "<p>Dürer kedvenc kecskéjét a ház sarkához kötötte legelni. A ház oldalai 14 m és 18 m hosszúak, a kötél hossza 20 m. A jószág pontosan \\(k\\pi\\) \\(m^2\\) füvet tud lelegelni. Mekkora \\(k\\) értéke?</p>",
+        problemText: "Dürer kedvenc kecskéjét a ház sarkához kötötte legelni. A ház oldalai 14 m és 18 m hosszúak, a kötél hossza 20 m. A jószág pontosan \\(k\\pi\\) \\(m^2\\) füvet tud lelegelni. Mekkora \\(k\\) értéke?",
         imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/3_D_D_5.png",
         help1: "A terület, amit le tud legelni a kecske, néhány, a ház sarkaiból kifelé rajzolható körcikk uniója.",
         help2: "Egy kör területe a sugarának a négyzete szorozva &pi;-vel.",
@@ -379,7 +379,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?</p><p><i>Az négyzetek az ábrán nem méretarányosak.</i></p>",
+        problemText: "A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?\n\n\\textit{Az négyzetek az ábrán nem méretarányosak.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_D_6.svg",
         help1: "Paraméterezzétek valamelyik négyzet oldalát!",
         help2: "Egy paraméterrel az egész ábra paraméterezhető, és egy négyzet két oldalát kiszámolhatjátok vele kétféleképpen is.",
@@ -390,7 +390,7 @@ export const problems: ProblemBank = {
     answer: 4851,
     content: {
       hu: {
-        problemText: "<p>Hány megoldása van a pozitív egészek körében az \\(x+y+z=100\\) egyenletnek?</p>",
+        problemText: "Hány megoldása van a pozitív egészek körében az \\(x+y+z=100\\) egyenletnek?",
         help1: "Legfeljebb mennyi lehet <em>x</em> értéke?<br>(És hányféleképpen osztható szét 97 alma három tetszőleges részre, két körte segítségével?)",
         help2: "Számoljátok össze a megoldásokat <em>x</em> lehetséges értékei szerint!",
       },
@@ -400,7 +400,7 @@ export const problems: ProblemBank = {
     answer: 6000,
     content: {
       hu: {
-        problemText: "<p>A \\(11^{100}-1\\) tízes számrendszerbeli alakjában mi az utolsó négy számjegy?</p>",
+        problemText: "A \\(11^{100}-1\\) tízes számrendszerbeli alakjában mi az utolsó négy számjegy?",
         help1: "Egy összeg utolsó négy számjegye csak az összeg tagjainak az utolsó négy számjegyétől függ.",
         help2: "Használjátok a binomiális tételt!",
       },
@@ -410,7 +410,7 @@ export const problems: ProblemBank = {
     answer: 1200,
     content: {
       hu: {
-        problemText: "<p>Egy csődarab az ábrán látható módon derékszögben megtörik. A méretei szintén az ábrán láthatóak. A külső felülete \\(k\\pi\\) cm\\(^2\\) . Mennyi \\(k\\) értéke?</p><p><i>A két körlemez, ami az ábrán határolja a csődarabot, nem számít bele a cső felületébe.</i></p>",
+        problemText: "Egy csődarab az ábrán látható módon derékszögben megtörik. A méretei szintén az ábrán láthatóak. A külső felülete \\(k\\pi\\) cm\\(^2\\) . Mennyi \\(k\\) értéke?\n\n\\textit{A két körlemez, ami az ábrán határolja a csődarabot, nem számít bele a cső felületébe.}",
         imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/3_D_D_11.png",
         help1: "A csődarabunk kiegyenesíthető egy hengerré, a törés egyenese mentén elforgatva az egyik felét.",
         help2: "Egy hengerpalást felszíne a sugár és a magasság szorzatának a 2&pi;-szerese.",
@@ -421,7 +421,7 @@ export const problems: ProblemBank = {
     answer: 287,
     content: {
       hu: {
-        problemText: "<p>Melyik az a legnagyobb pozitív egész szám, ami nem írható fel \\(17x + 19y\\) alakban, ahol \\(x\\) és \\(y\\) nemnegatív egészek?</p>",
+        problemText: "Melyik az a legnagyobb pozitív egész szám, ami nem írható fel \\(17x + 19y\\) alakban, ahol \\(x\\) és \\(y\\) nemnegatív egészek?",
         help1: "Vizsgáljátok 17-es maradékosztályok szerint a számokat!",
         help2: "Az egyes maradékosztályokban melyik a legkisebb szám, amelyik éppen előáll a megadott alakban?",
       },
@@ -431,7 +431,7 @@ export const problems: ProblemBank = {
     answer: 21,
     content: {
       hu: {
-        problemText: "<p>Egy \\(7\\times7\\)-es sakktáblán legfeljebb hány mezőt lehet kijelölni úgy, hogy ne legyen négy olyan közöttük, amelyek egy, a tábla oldalaival párhuzamos állású téglalap négy csúcsát alkotják?</p>",
+        problemText: "Egy \\(7\\times7\\)-es sakktáblán legfeljebb hány mezőt lehet kijelölni úgy, hogy ne legyen négy olyan közöttük, amelyek egy, a tábla oldalaival párhuzamos állású téglalap négy csúcsát alkotják?",
         help1: "Próbálkozzatok esetszétválasztással! Vagy van olyan sor/oszlop, amelyben van legalább 4 kijelölt mező, vagy minden sorban és oszlopban legfeljebb 3 mező van kijelölve.",
         help2: "Egy hételemű halmaz háromelemű részhalmazai közül legfeljebb hány választható ki úgy, hogy a kiválasztottaknak páronként legfeljebb egy közös elemük legyen?<br>A felső becsléshez pedig célszerű néhány kisebb téglalapra felosztani a táblát.",
       },
