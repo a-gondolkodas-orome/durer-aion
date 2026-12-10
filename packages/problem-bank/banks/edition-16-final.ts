@@ -9,6 +9,8 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // where the two disagree; it leaves the primary school categories out. Neither
 // source has hints.
 //
+// The texts are LaTeX, as latex.js renders a task from its text alone.
+//
 // The Hermes map's city is labelled in each language, so it has an image per
 // language. The digital addition's two pictures are stacked in one image.
 
@@ -170,7 +172,7 @@ export const problems: ProblemBank = {
     answer: 10,
     content: {
       hu: {
-        problemText: "<p>Öt gyerek labdázik az udvaron, amikor a labdájuk átpattan a szomszéd ház kertjébe. Elhatározzák, hogy ketten mennek át érte, mert egyedül senki sem szeretne. Hányféleképpen választhatják ki maguk közül ezt a két gyereket?</p>",
+        problemText: "Öt gyerek labdázik az udvaron, amikor a labdájuk átpattan a szomszéd ház kertjébe. Elhatározzák, hogy ketten mennek át érte, mert egyedül senki sem szeretne. Hányféleképpen választhatják ki maguk közül ezt a két gyereket?",
       },
     },
   },
@@ -178,7 +180,7 @@ export const problems: ProblemBank = {
     answer: 7,
     content: {
       hu: {
-        problemText: "<p>Bálint a születésnapjára kapott egy tábla csokit, amely \\(3 \\times 5\\) kockából áll. Elhatározza, hogy minden nap a meglévő csokinak megeszi valamelyik szélső sorát vagy szélső oszlopát. Legfeljebb hány nap fog tudni enni a csokiból?</p>",
+        problemText: "Bálint a születésnapjára kapott egy tábla csokit, amely \\(3 \\times 5\\) kockából áll. Elhatározza, hogy minden nap a meglévő csokinak megeszi valamelyik szélső sorát vagy szélső oszlopát. Legfeljebb hány nap fog tudni enni a csokiból?",
       },
     },
   },
@@ -186,7 +188,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Anett meghívta 8 barátját egy társasjátékpartira. A partira egyesével érkeztek meg az emberek, és mindenki az érkezéskor lerakta az általa hozott társasokat vagy a padlóra, vagy valamelyik másik társasjáték tetejére. A nyolcadik vendég megérkezése után az ábrán látható módon álltak a társasok. Hányadikként érkezett meg Benedek a partira?<br><i>A nevek a társasokon azt jelölik, hogy ki hozta azt a játékot. A megérkezett emberek közé Anettet nem számoljuk bele.</i></p>",
+        problemText: "Anett meghívta 8 barátját egy társasjátékpartira. A partira egyesével érkeztek meg az emberek, és mindenki az érkezéskor lerakta az általa hozott társasokat vagy a padlóra, vagy valamelyik másik társasjáték tetejére. A nyolcadik vendég megérkezése után az ábrán látható módon álltak a társasok. Hányadikként érkezett meg Benedek a partira?\\\\\n\\textit{A nevek a társasokon azt jelölik, hogy ki hozta azt a játékot. A megérkezett emberek közé Anettet nem számoljuk bele.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/dobozoknehez_kep.svg',
       },
     },
@@ -195,7 +197,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Artemisz szeretné összehasonlítani a tárgyainak a tömegét. Azt vette észre, hogy egy hárfa tömege megegyezik egy íj és egy kalapács együttes tömegével. Ezenkívül arra is rájött, hogy hét kalapács tömege megegyezik egy hárfa és két íj tömegével. Hány kalapács tömegével egyezik meg egy hárfa tömege?<br><i>Az azonos típusú tárgyak tömege megegyezik.</i></p>",
+        problemText: "Artemisz szeretné összehasonlítani a tárgyainak a tömegét. Azt vette észre, hogy egy hárfa tömege megegyezik egy íj és egy kalapács együttes tömegével. Ezenkívül arra is rájött, hogy hét kalapács tömege megegyezik egy hárfa és két íj tömegével. Hány kalapács tömegével egyezik meg egy hárfa tömege?\\\\\n\\textit{Az azonos típusú tárgyak tömege megegyezik.}",
       },
     },
   },
@@ -203,7 +205,7 @@ export const problems: ProblemBank = {
     answer: 35,
     content: {
       hu: {
-        problemText: "<p>Egy fagyizóban ötféle fagyi kapható: vanília, karamell, tutti-frutti, rumosdió és kávé. Hányféleképpen lehet összeállítani egy három gombócból álló fagyikelyhet?<br><i>Két kehely akkor különböző, ha van olyan ízű fagyi, amiből az egyikben több van, mint a másikban. A fagyizóban a pisztácia kifogyott, csokoládé pedig nem is volt.</i></p>",
+        problemText: "Egy fagyizóban ötféle fagyi kapható: vanília, karamell, tutti-frutti, rumosdió és kávé. Hányféleképpen lehet összeállítani egy három gombócból álló fagyikelyhet?\\\\\n\\textit{Két kehely akkor különböző, ha van olyan ízű fagyi, amiből az egyikben több van, mint a másikban. A fagyizóban a pisztácia kifogyott, csokoládé pedig nem is volt.}",
       },
     },
   },
@@ -211,7 +213,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Egy kalandor egy törzs főnökétől azt az útbaigazítást kapja, hogy gyalogoljon el a híres Terebélyes Törzsfáig, majd menjen 100 métert <i>arewa</i> irányba, majd 100 métert <i>kudu</i> irányba, majd 50 métert <i>gabas</i> irányba, majd 50 métert <i>yamma</i> irányba, hogy megtalálja a boldogság elixírjét. Azt tudja, hogy az <i>arewa</i>, <i>kudu</i>, <i>gabas</i> és <i>yamma</i> valamilyen sorrendben az észak, dél, kelet és nyugat irányokat jelölik, de nem tudja, milyen sorrendben. A kalandor megtippeli, hogy melyik melyik, majd megteszi az utat. Hányféle helyre érkezhet?<br><i>A kalandor végig teljesen sík terepen mozog.</i></p>",
+        problemText: "Egy kalandor egy törzs főnökétől azt az útbaigazítást kapja, hogy gyalogoljon el a híres Terebélyes Törzsfáig, majd menjen 100 métert \\textit{arewa} irányba, majd 100 métert \\textit{kudu} irányba, majd 50 métert \\textit{gabas} irányba, majd 50 métert \\textit{yamma} irányba, hogy megtalálja a boldogság elixírjét. Azt tudja, hogy az \\textit{arewa}, \\textit{kudu}, \\textit{gabas} és \\textit{yamma} valamilyen sorrendben az észak, dél, kelet és nyugat irányokat jelölik, de nem tudja, milyen sorrendben. A kalandor megtippeli, hogy melyik melyik, majd megteszi az utat. Hányféle helyre érkezhet?\\\\\n\\textit{A kalandor végig teljesen sík terepen mozog.}",
       },
     },
   },
@@ -219,7 +221,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Anita megkérdezte Lillát, hogy mikor van a születésnapja, mire Lilla azt felelte, hogy ezt nem árulja el, csak azt, hogy a születésnapjában mennyi a hónap és a nap sorszámának az összege. Ebből az összegből Anita már meg tudta határozni, hogy mikor van Lilla születésnapja. Hány olyan napja van az évnek, amely ezek alapján lehet Lilla születésnapja?<br><i>Például május 21-e esetén az \\(5+21=26\\)-ot, október 8-a esetén a \\(10+8=18\\)-at mondaná Lilla.</i></p>",
+        problemText: "Anita megkérdezte Lillát, hogy mikor van a születésnapja, mire Lilla azt felelte, hogy ezt nem árulja el, csak azt, hogy a születésnapjában mennyi a hónap és a nap sorszámának az összege. Ebből az összegből Anita már meg tudta határozni, hogy mikor van Lilla születésnapja. Hány olyan napja van az évnek, amely ezek alapján lehet Lilla születésnapja?\\\\\n\\textit{Például május 21-e esetén az \\(5+21=26\\)-ot, október 8-a esetén a \\(10+8=18\\)-at mondaná Lilla.}",
       },
     },
   },
@@ -227,7 +229,7 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "<p>Artemisz rajzolt egy szabályos tízszöget. Apollón berajzolta ennek a tízszögnek az összes átlóját. Hány különböző hosszúságú szakaszt rajzolt be Apollón az átlók megrajzolása közben?</p>",
+        problemText: "Artemisz rajzolt egy szabályos tízszöget. Apollón berajzolta ennek a tízszögnek az összes átlóját. Hány különböző hosszúságú szakaszt rajzolt be Apollón az átlók megrajzolása közben?",
       },
     },
   },
@@ -235,7 +237,7 @@ export const problems: ProblemBank = {
     answer: 27,
     content: {
       hu: {
-        problemText: "<p>Az ábrán egy ősi tábla látható, melyen \\(5 \\times 5\\) mező található. A tábla néhány mezője aranyra volt festve, valamint a nem aranyra festett mezőkre rá volt írva, hogy a velük szomszédos mezők közül hány darab volt aranyra festve. Sajnos az évek során a tábláról lekopott a festék, valamint néhány szám is. Mennyi volt eredetileg a táblán szereplő számok összege?<br><i>Két mező akkor szomszédos, ha van közös élük vagy csúcsuk.</i></p>",
+        problemText: "Az ábrán egy ősi tábla látható, melyen \\(5 \\times 5\\) mező található. A tábla néhány mezője aranyra volt festve, valamint a nem aranyra festett mezőkre rá volt írva, hogy a velük szomszédos mezők közül hány darab volt aranyra festve. Sajnos az évek során a tábláról lekopott a festék, valamint néhány szám is. Mennyi volt eredetileg a táblán szereplő számok összege?\\\\\n\\textit{Két mező akkor szomszédos, ha van közös élük vagy csúcsuk.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/aknakereso_kep.svg',
       },
     },
@@ -244,7 +246,7 @@ export const problems: ProblemBank = {
     answer: 46,
     content: {
       hu: {
-        problemText: "<p>Kristóf Görögországban vonatozik. Amikor felszállt a vonatra, a digitális óráján az óra és a perc megegyezett egymással, és amikor leszállt, akkor is megegyezett egymással ez a két szám. Hányféle lehetett Kristóf utazásának időtartama, ha tudjuk, hogy kevesebb mint 24 óráig, de legalább egy percig tartott?<br><i>Kristóf órája az időt 24 órás formátumban mutatja, pl. 00:00 vagy 18:18. Az időtartam kiszámításánál a fel- és leszállás időpontját perc pontossággal nézzük.</i></p>",
+        problemText: "Kristóf Görögországban vonatozik. Amikor felszállt a vonatra, a digitális óráján az óra és a perc megegyezett egymással, és amikor leszállt, akkor is megegyezett egymással ez a két szám. Hányféle lehetett Kristóf utazásának időtartama, ha tudjuk, hogy kevesebb mint 24 óráig, de legalább egy percig tartott?\\\\\n\\textit{Kristóf órája az időt 24 órás formátumban mutatja, pl. 00:00 vagy 18:18. Az időtartam kiszámításánál a fel- és leszállás időpontját perc pontossággal nézzük.}",
       },
     },
   },
@@ -252,7 +254,7 @@ export const problems: ProblemBank = {
     answer: 2,
     content: {
       hu: {
-        problemText: "<p>Egy hangya egy \\(5 \\times 5\\) mezőből álló táblázat bal alsó sarkából a jobb felsőbe akar eljutni úgy, hogy csak felfelé és jobbra léphet. Három mező ki van színezve, amire nem léphet a hangya. Legkevesebb hányféleképpen teheti meg az utat, ha tudjuk, hogy legalább egyféle útvonal létezik?<br><i>A bal alsó és jobb felső sarok nincs kiszínezve.</i></p>",
+        problemText: "Egy hangya egy \\(5 \\times 5\\) mezőből álló táblázat bal alsó sarkából a jobb felsőbe akar eljutni úgy, hogy csak felfelé és jobbra léphet. Három mező ki van színezve, amire nem léphet a hangya. Legkevesebb hányféleképpen teheti meg az utat, ha tudjuk, hogy legalább egyféle útvonal létezik?\\\\\n\\textit{A bal alsó és jobb felső sarok nincs kiszínezve.}",
       },
     },
   },
@@ -260,7 +262,7 @@ export const problems: ProblemBank = {
     answer: 23,
     content: {
       hu: {
-        problemText: "<p>Zsombor rajzolt két pontot a papírlapjára, majd odaadta a lapot Orsinak. Orsi szeretné kiegészíteni a rajzot egy szabályos 24-szöggé, amelynek csúcsai között szerepel a Zsombor által rajzolt két pont. Hányféleképpen teheti ezt meg Orsi?<br><i>A papír elég nagy ahhoz, hogy minden lehetséges sokszög ráférjen.</i></p>",
+        problemText: "Zsombor rajzolt két pontot a papírlapjára, majd odaadta a lapot Orsinak. Orsi szeretné kiegészíteni a rajzot egy szabályos 24-szöggé, amelynek csúcsai között szerepel a Zsombor által rajzolt két pont. Hányféleképpen teheti ezt meg Orsi?\\\\\n\\textit{A papír elég nagy ahhoz, hogy minden lehetséges sokszög ráférjen.}",
       },
     },
   },
@@ -268,7 +270,7 @@ export const problems: ProblemBank = {
     answer: 1105,
     content: {
       hu: {
-        problemText: "<p>Ramszesz fáraó építtetett alattvalóival egy piramist. A piramist \\(5\\) méter oldalhosszúságú kocka alakú kövekből építették. A kockák minden szinten négyzet alakban lettek lerakva úgy, hogy minden szinten eggyel több kőből állt a négyzet oldala, mint a felette lévő szinten. A piramis az ábrán látható módon nézett ki oldalról, mind a négy irányból. Hány olyan kő van, ami legalább részben látható felülnézetből, ha a piramis magassága 120 méter?</p>",
+        problemText: "Ramszesz fáraó építtetett alattvalóival egy piramist. A piramist \\(5\\) méter oldalhosszúságú kocka alakú kövekből építették. A kockák minden szinten négyzet alakban lettek lerakva úgy, hogy minden szinten eggyel több kőből állt a négyzet oldala, mint a felette lévő szinten. A piramis az ábrán látható módon nézett ki oldalról, mind a négy irányból. Hány olyan kő van, ami legalább részben látható felülnézetből, ha a piramis magassága 120 méter?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/piramis2_kep.svg',
       },
     },
@@ -277,7 +279,7 @@ export const problems: ProblemBank = {
     answer: 239,
     content: {
       hu: {
-        problemText: "<p>Áron az iskolai táblán digitális számjegyeket használva összeadott két háromjegyű számot, eredményként egy újabb háromjegyű számot kapott. Az órák után a takarítónő letörölte a számolás egy részét a tábláról. Emiatt a következő reggel Áron már csak az ábrán felül látható részletét látta a számolásnak. Mennyi volt Áron két összeadott száma közül a kisebbik?<br><i>Az ábra alján látható, hogy a lehetséges digitális számjegyek pontosan hogyan néznek ki 0-tól 9-ig.</i></p>",
+        problemText: "Áron az iskolai táblán digitális számjegyeket használva összeadott két háromjegyű számot, eredményként egy újabb háromjegyű számot kapott. Az órák után a takarítónő letörölte a számolás egy részét a tábláról. Emiatt a következő reggel Áron már csak az ábrán felül látható részletét látta a számolásnak. Mennyi volt Áron két összeadott száma közül a kisebbik?\\\\\n\\textit{Az ábra alján látható, hogy a lehetséges digitális számjegyek pontosan hogyan néznek ki 0-tól 9-ig.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/digitalisosszeadas_kep.png',
       },
     },
@@ -286,7 +288,7 @@ export const problems: ProblemBank = {
     answer: 870,
     content: {
       hu: {
-        problemText: "<p>Dionüszosz szereti a bodzaszörpöt magában és hígítva is. Naponta azonban csak 1 decilitert képes meginni belőle (úgy, hogy ez az 1 dl szörp még tetszőleges mennyiségű vízzel hígítva lehet). A kedvenc 6 deciliteres üvegét teletöltötte tömény szörppel. Minden nap megiszik az üvegből annyi folyadékot, amennyit csak tud, majd felönti vízzel, hogy tele legyen, ezután alaposan elkeveri. Miután kiürült az üveg, már nem tölti újra. Összesen hány milliliter vizet ivott meg az üvegből Dionüszosz?</p>",
+        problemText: "Dionüszosz szereti a bodzaszörpöt magában és hígítva is. Naponta azonban csak 1 decilitert képes meginni belőle (úgy, hogy ez az 1 dl szörp még tetszőleges mennyiségű vízzel hígítva lehet). A kedvenc 6 deciliteres üvegét teletöltötte tömény szörppel. Minden nap megiszik az üvegből annyi folyadékot, amennyit csak tud, majd felönti vízzel, hogy tele legyen, ezután alaposan elkeveri. Miután kiürült az üveg, már nem tölti újra. Összesen hány milliliter vizet ivott meg az üvegből Dionüszosz?",
       },
     },
   },
@@ -294,7 +296,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>Egy bolha csücsül a számegyenes 0 pontjában. Az első lépésben a bolha egyet ugrik jobbra vagy balra, a második lépésben kettőt ugrik jobbra vagy balra, és így tovább, mindig ahányadik lépés jön, annyit ugrik jobbra vagy balra. Hányféleképpen juthat el 9 ugrással a 27-es számra?</p>",
+        problemText: "Egy bolha csücsül a számegyenes 0 pontjában. Az első lépésben a bolha egyet ugrik jobbra vagy balra, a második lépésben kettőt ugrik jobbra vagy balra, és így tovább, mindig ahányadik lépés jön, annyit ugrik jobbra vagy balra. Hányféleképpen juthat el 9 ugrással a 27-es számra?",
       },
     },
   },
@@ -302,7 +304,7 @@ export const problems: ProblemBank = {
     answer: 30,
     content: {
       hu: {
-        problemText: "<p>Egy fagyizóban ötféle fagyi kapható: vanília, karamell, tutti-frutti, rumosdió és kávé. Hányféleképpen lehet összeállítani egy három gombócból álló fagyikelyhet, ha nem akarunk egyszerre karamell és vanília fagyit is kérni?<br><i>Két kehely akkor különböző, ha van olyan ízű fagyi, amiből az egyikben több van, mint a másikban. A fagyizóban a pisztácia kifogyott, csokoládé pedig nem is volt.</i></p>",
+        problemText: "Egy fagyizóban ötféle fagyi kapható: vanília, karamell, tutti-frutti, rumosdió és kávé. Hányféleképpen lehet összeállítani egy három gombócból álló fagyikelyhet, ha nem akarunk egyszerre karamell és vanília fagyit is kérni?\\\\\n\\textit{Két kehely akkor különböző, ha van olyan ízű fagyi, amiből az egyikben több van, mint a másikban. A fagyizóban a pisztácia kifogyott, csokoládé pedig nem is volt.}",
       },
     },
   },
@@ -310,7 +312,7 @@ export const problems: ProblemBank = {
     answer: 16,
     content: {
       hu: {
-        problemText: "<p>Egy kalandor egy törzs főnökétől azt az útbaigazítást kapja, hogy gyalogoljon el a híres Terebélyes Törzsfáig, majd menjen 200 métert <i>arewa</i> irányba, majd 150 métert <i>kudu</i> irányba, majd 100 métert <i>gabas</i> irányba, majd 50 métert <i>yamma</i> irányba, hogy megtalálja a boldogság elixírjét. Azt tudja, hogy az <i>arewa</i>, <i>kudu</i>, <i>gabas</i> és <i>yamma</i> valamilyen sorrendben az észak, dél, kelet és nyugat irányokat jelölik, de nem tudja, milyen sorrendben. A kalandor megtippeli, hogy melyik melyik, majd megteszi az utat. Hányféle helyre érkezhet?<br><i>A kalandor végig teljesen sík terepen mozog.</i></p>",
+        problemText: "Egy kalandor egy törzs főnökétől azt az útbaigazítást kapja, hogy gyalogoljon el a híres Terebélyes Törzsfáig, majd menjen 200 métert \\textit{arewa} irányba, majd 150 métert \\textit{kudu} irányba, majd 100 métert \\textit{gabas} irányba, majd 50 métert \\textit{yamma} irányba, hogy megtalálja a boldogság elixírjét. Azt tudja, hogy az \\textit{arewa}, \\textit{kudu}, \\textit{gabas} és \\textit{yamma} valamilyen sorrendben az észak, dél, kelet és nyugat irányokat jelölik, de nem tudja, milyen sorrendben. A kalandor megtippeli, hogy melyik melyik, majd megteszi az utat. Hányféle helyre érkezhet?\\\\\n\\textit{A kalandor végig teljesen sík terepen mozog.}",
       },
     },
   },
@@ -318,7 +320,7 @@ export const problems: ProblemBank = {
     answer: 576,
     content: {
       hu: {
-        problemText: "<p>Adott négy kör, melyek mind \\(12\\) egység sugarúak, a középpontjaik egy négyzetet alkotnak, valamint mind áthaladnak az \\(X\\) ponton. A szomszédos középpontú körök \\(X\\)-en kívül is metszik egymást, ez a négy metszéspont \\(A\\), \\(B\\), \\(C\\) és \\(D\\). Mennyi az \\(ABCD\\) négyszög területe?</p>",
+        problemText: "Adott négy kör, melyek mind \\(12\\) egység sugarúak, a középpontjaik egy négyzetet alkotnak, valamint mind áthaladnak az \\(X\\) ponton. A szomszédos középpontú körök \\(X\\)-en kívül is metszik egymást, ez a négy metszéspont \\(A\\), \\(B\\), \\(C\\) és \\(D\\). Mennyi az \\(ABCD\\) négyszög területe?",
       },
     },
   },
@@ -326,7 +328,7 @@ export const problems: ProblemBank = {
     answer: 69,
     content: {
       hu: {
-        problemText: "<p>Adott az \\(ABC\\) háromszög, melynek az \\(A\\)-ból induló belső szögfelezője a \\(BC\\) oldalt a \\(D\\) pontban metszi. Legyen \\(F\\) az \\(AD\\) szakasz felezőpontja. Tudjuk, hogy a \\(CAD\\) szög \\(42^{\\circ}\\), továbbá hogy a \\(BAD\\) szög belső szögfelezője és az \\(F\\)-en keresztül \\(AB\\)-vel húzott párhuzamos a \\(BC\\) egyenesen metszik egymást. Hány fokos az \\(ABC\\) szög?</p>",
+        problemText: "Adott az \\(ABC\\) háromszög, melynek az \\(A\\)-ból induló belső szögfelezője a \\(BC\\) oldalt a \\(D\\) pontban metszi. Legyen \\(F\\) az \\(AD\\) szakasz felezőpontja. Tudjuk, hogy a \\(CAD\\) szög \\(42^{\\circ}\\), továbbá hogy a \\(BAD\\) szög belső szögfelezője és az \\(F\\)-en keresztül \\(AB\\)-vel húzott párhuzamos a \\(BC\\) egyenesen metszik egymást. Hány fokos az \\(ABC\\) szög?",
       },
     },
   },
@@ -334,10 +336,10 @@ export const problems: ProblemBank = {
     answer: 28,
     content: {
       hu: {
-        problemText: "<p>Reggel Benedek s Bence megevett egy rekesz egrest. Eme egresek negyedét ette meg Bence, felét s még hetet Benedek. Mely egész szem egres lehetett e rekeszben?</p>",
+        problemText: "Reggel Benedek s Bence megevett egy rekesz egrest. Eme egresek negyedét ette meg Bence, felét s még hetet Benedek. Mely egész szem egres lehetett e rekeszben?",
       },
       en: {
-        problemText: "<p>Benedek and Bence ate a box of gooseberries. A quarter of the fruit was eaten by Bence, half of the fruit plus seven by Benedek. How many gooseberries were in the box, provided it was a whole number?</p>",
+        problemText: "Benedek and Bence ate a box of gooseberries. A quarter of the fruit was eaten by Bence, half of the fruit plus seven by Benedek. How many gooseberries were in the box, provided it was a whole number?",
       },
     },
   },
@@ -345,10 +347,10 @@ export const problems: ProblemBank = {
     answer: 17,
     content: {
       hu: {
-        problemText: "<p>Egy évben december elseje szerdára esik. Sárának és Lilinek is van egy köcsögös düreres pólója, és elhatározták, hogy bizonyos napokon abban fognak iskolába menni. Sára minden harmadik hétköznapon megy benne, Lili pedig minden negyedik hétköznapon. Ha december 1-jén mindketten a düreres pólójukban mentek, legközelebb december hányadikán mennek mindketten ebben a pólójukban?</p>",
+        problemText: "Egy évben december elseje szerdára esik. Sárának és Lilinek is van egy köcsögös düreres pólója, és elhatározták, hogy bizonyos napokon abban fognak iskolába menni. Sára minden harmadik hétköznapon megy benne, Lili pedig minden negyedik hétköznapon. Ha december 1-jén mindketten a düreres pólójukban mentek, legközelebb december hányadikán mennek mindketten ebben a pólójukban?",
       },
       en: {
-        problemText: "<p>One year, the first of December falls on a Wednesday. Sára and Lili both have a Dürer T-shirt, and they have decided that on certain days they will go to school in it. Sára wears it every third weekday, and Lili wears it every fourth weekday. If they both wore their Dürer T-shirts on December 1st, on what day of December will they both wear these T-shirts again?</p>",
+        problemText: "One year, the first of December falls on a Wednesday. Sára and Lili both have a Dürer T-shirt, and they have decided that on certain days they will go to school in it. Sára wears it every third weekday, and Lili wears it every fourth weekday. If they both wore their Dürer T-shirts on December 1st, on what day of December will they both wear these T-shirts again?",
       },
     },
   },
@@ -356,10 +358,10 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "<p>Öt barát, Lili, Dalma, Eszti, Balázs és Áron, magassági sorrendbe állnak. A magasságaik csökkenő sorrendben 173 cm, 171 cm, 166 cm, 165 cm és 162 cm. Mindenki a nála alacsonyabbakat és a saját szomszédait látja. Tudjuk, hogy:</p><ul><li>Áronnak csak egy szomszédja van.</li><li>Balázs csak lányokat lát.</li><li>Eszti a legmagasabb lány.</li><li>Lili nem látja Dalmát.</li></ul><p>Hány centiméter különbség van Lili és Dalma magassága között?</p>",
+        problemText: "Öt barát, Lili, Dalma, Eszti, Balázs és Áron, magassági sorrendbe állnak. A magasságaik csökkenő sorrendben 173 cm, 171 cm, 166 cm, 165 cm és 162 cm. Mindenki a nála alacsonyabbakat és a saját szomszédait látja. Tudjuk, hogy:\n\\begin{itemize} \\item Áronnak csak egy szomszédja van. \\item Balázs csak lányokat lát. \\item Eszti a legmagasabb lány. \\item Lili nem látja Dalmát. \\end{itemize}\nHány centiméter különbség van Lili és Dalma magassága között?",
       },
       en: {
-        problemText: "<p>Five friends, Lili, Dalma, Eszti, Balázs and Áron, are lining up in order of height. Their heights in descending order are 173 cm, 171 cm, 166 cm, 165 cm and 162 cm. Everyone sees those shorter than them and their own neighbours. We know that:</p><ul><li>Áron has only one neighbour.</li><li>Balázs only sees girls.</li><li>Eszti is the tallest girl.</li><li>Lili does not see Dalma.</li></ul><p>How many centimetres is the difference between the heights of Lili and Dalma?</p>",
+        problemText: "Five friends, Lili, Dalma, Eszti, Balázs and Áron, are lining up in order of height. Their heights in descending order are 173 cm, 171 cm, 166 cm, 165 cm and 162 cm. Everyone sees those shorter than them and their own neighbours. We know that:\n\\begin{itemize} \\item Áron has only one neighbour. \\item Balázs only sees girls. \\item Eszti is the tallest girl. \\item Lili does not see Dalma. \\end{itemize}\nHow many centimetres is the difference between the heights of Lili and Dalma?",
       },
     },
   },
@@ -367,10 +369,10 @@ export const problems: ProblemBank = {
     answer: 1,
     content: {
       hu: {
-        problemText: "<p>A számok használatának szigorításáról tárgyal négy, a matematikát nem kedvelő maja isten. Chaac ki nem állhatja a prímeket, így ő betiltaná a prímszámok használatát. Itzamna azokat a számokat nem szereti, amik felírhatók két páros szám szorzataként. Pawahtun a hárommal oszthatóakat tiltaná be. Yum Kaax pedig azon számokat nem szereti, amik felírhatók két különböző pozitív prímszám összegeként. Hány számot lehetne használni az \\(1, 2, \\ldots, 20\\) számok közül, ha mind a négy tiltás érvénybe lépne?</p>",
+        problemText: "A számok használatának szigorításáról tárgyal négy, a matematikát nem kedvelő maja isten. Chaac ki nem állhatja a prímeket, így ő betiltaná a prímszámok használatát. Itzamna azokat a számokat nem szereti, amik felírhatók két páros szám szorzataként. Pawahtun a hárommal oszthatóakat tiltaná be. Yum Kaax pedig azon számokat nem szereti, amik felírhatók két különböző pozitív prímszám összegeként. Hány számot lehetne használni az \\(1, 2, \\ldots, 20\\) számok közül, ha mind a négy tiltás érvénybe lépne?",
       },
       en: {
-        problemText: "<p>Four Mayan gods who don’t like maths are planning to tighten the use of numbers. Chaac can’t stand primes, so he would ban the use of prime numbers. Itzamna doesn’t like numbers that can be written as the product of two even numbers. Pawahtun would ban numbers that are divisible by three. And Yum Kaax doesn’t like numbers that can be written as the sum of two different positive prime numbers. How many numbers could be used among the numbers \\(1, 2, \\ldots, 20\\) if all four prohibitions were to apply?</p>",
+        problemText: "Four Mayan gods who don’t like maths are planning to tighten the use of numbers. Chaac can’t stand primes, so he would ban the use of prime numbers. Itzamna doesn’t like numbers that can be written as the product of two even numbers. Pawahtun would ban numbers that are divisible by three. And Yum Kaax doesn’t like numbers that can be written as the sum of two different positive prime numbers. How many numbers could be used among the numbers \\(1, 2, \\ldots, 20\\) if all four prohibitions were to apply?",
       },
     },
   },
@@ -378,11 +380,11 @@ export const problems: ProblemBank = {
     answer: 25,
     content: {
       hu: {
-        problemText: "<p>Hermész be szeretné járni a világ \\(7\\) csodáját úgy, hogy Babilonból indul és oda is érkezik vissza, közben pedig minden más csodát pontosan egyszer látogat meg. Az ábrán látható vonalakon utazhat, mindegyik annyi óráig tart, amennyi rá van írva. Legkevesebb hány óra alatt fejezheti be az útját?<br><i>A pöttyök a csodákat jelölik. Feltételezzük, hogy Hermész azonnal továbbindul minden csoda után.</i></p>",
+        problemText: "Hermész be szeretné járni a világ \\(7\\) csodáját úgy, hogy Babilonból indul és oda is érkezik vissza, közben pedig minden más csodát pontosan egyszer látogat meg. Az ábrán látható vonalakon utazhat, mindegyik annyi óráig tart, amennyi rá van írva. Legkevesebb hány óra alatt fejezheti be az útját?\\\\\n\\textit{A pöttyök a csodákat jelölik. Feltételezzük, hogy Hermész azonnal továbbindul minden csoda után.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/hermesz_ut_hu.svg',
       },
       en: {
-        problemText: "<p>Hermes wants to visit the 7 wonders of the world by starting from Babylon and ending up there, visiting every other wonder exactly once. He can travel on the lines in the figure, each one taking as many hours as is written on it. In how many hours at least can he complete his journey?<br><i>The dots represent the wonders. Assume that Hermes moves on immediately after each wonder.</i></p>",
+        problemText: "Hermes wants to visit the 7 wonders of the world by starting from Babylon and ending up there, visiting every other wonder exactly once. He can travel on the lines in the figure, each one taking as many hours as is written on it. In how many hours at least can he complete his journey?\\\\\n\\textit{The dots represent the wonders. Assume that Hermes moves on immediately after each wonder.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/hermesz_ut_en.svg',
       },
     },
@@ -391,10 +393,10 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "<p>Hány olyan kétjegyű szám van, mely osztható mindkét számjegyével?</p>",
+        problemText: "Hány olyan kétjegyű szám van, mely osztható mindkét számjegyével?",
       },
       en: {
-        problemText: "<p>How many two-digit numbers are there which have both of their digits among their divisors?</p>",
+        problemText: "How many two-digit numbers are there which have both of their digits among their divisors?",
       },
     },
   },
@@ -402,11 +404,11 @@ export const problems: ProblemBank = {
     answer: 76,
     content: {
       hu: {
-        problemText: "<p>Lilla beírta egy \\(3\\times 3\\)-as négyzetrácsba a 11, 12, 13, 21, 22, 23, 31, 32, 33 számokat valamilyen sorrendben. Készített róla 4 fényképet, hogy ne felejtse el a kitöltést. Sajnos a négyzetrács elveszett, és a képek is megrongálódtak, csak az alábbi ábrán látható részletek maradtak belőlük. Mi volt az alsó sorba írt három szám összege?</p>",
+        problemText: "Lilla beírta egy \\(3\\times 3\\)-as négyzetrácsba a 11, 12, 13, 21, 22, 23, 31, 32, 33 számokat valamilyen sorrendben. Készített róla 4 fényképet, hogy ne felejtse el a kitöltést. Sajnos a négyzetrács elveszett, és a képek is megrongálódtak, csak az alábbi ábrán látható részletek maradtak belőlük. Mi volt az alsó sorba írt három szám összege?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Logeo_v1_kep.svg',
       },
       en: {
-        problemText: "<p>Lilla has written the numbers 11, 12, 13, 21, 22, 23, 31, 32, 33 in a \\(3 \\times 3\\) table in some order. She took 4 photos of it so she wouldn’t forget how she filled it in. Unfortunately, the grid was lost and the pictures were damaged, leaving only the details shown in the figure below. What was the sum of the three numbers in the bottom row?</p>",
+        problemText: "Lilla has written the numbers 11, 12, 13, 21, 22, 23, 31, 32, 33 in a \\(3 \\times 3\\) table in some order. She took 4 photos of it so she wouldn’t forget how she filled it in. Unfortunately, the grid was lost and the pictures were damaged, leaving only the details shown in the figure below. What was the sum of the three numbers in the bottom row?",
       },
     },
   },
@@ -414,10 +416,10 @@ export const problems: ProblemBank = {
     answer: 360,
     content: {
       hu: {
-        problemText: "<p>Timi 1999-ben született. Születése óta eddig hányszor fordult elő, hogy az aznapi dátumot le lehetett írni csak a 0, 1 és 2 számjegyek segítségével?<br><i>Például a 2022.02.21. ilyen dátum.</i></p>",
+        problemText: "Timi 1999-ben született. Születése óta eddig hányszor fordult elő, hogy az aznapi dátumot le lehetett írni csak a 0, 1 és 2 számjegyek segítségével?\\\\\n\\textit{Például a 2022.02.21. ilyen dátum.}",
       },
       en: {
-        problemText: "<p>Timi was born in 1999. Ever since her birth, how many times has it happened that the date of the day could be written using only the digits 0, 1 and 2?<br><i>For example, 2022.02.21. is such a date.</i></p>",
+        problemText: "Timi was born in 1999. Ever since her birth, how many times has it happened that the date of the day could be written using only the digits 0, 1 and 2?\\\\\n\\textit{For example, 2022.02.21. is such a date.}",
       },
     },
   },
@@ -425,10 +427,10 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Az \\(ABCD\\) konvex négyszög \\(AB\\) oldala \\(18~\\text{cm}\\) hosszú. Az \\(ABC\\) és \\(ABD\\) háromszögek területe \\(63~\\text{cm}^2\\), a \\(BCD\\) háromszög területe pedig \\(42~\\text{cm}^2\\). Hány centiméter hosszú a \\(CD\\) oldal?</p>",
+        problemText: "Az \\(ABCD\\) konvex négyszög \\(AB\\) oldala \\(18~\\text{cm}\\) hosszú. Az \\(ABC\\) és \\(ABD\\) háromszögek területe \\(63~\\text{cm}^2\\), a \\(BCD\\) háromszög területe pedig \\(42~\\text{cm}^2\\). Hány centiméter hosszú a \\(CD\\) oldal?",
       },
       en: {
-        problemText: "<p>The side \\(AB\\) of the convex quadrilateral \\(ABCD\\) is \\(18~\\text{cm}\\) long. The area of each of the triangles \\(ABC\\) and \\(ABD\\) is \\(63~\\text{cm}^2\\), and the area of triangle \\(BCD\\) is \\(42~\\text{cm}^2\\). How many centimetres long is the side \\(CD\\)?</p>",
+        problemText: "The side \\(AB\\) of the convex quadrilateral \\(ABCD\\) is \\(18~\\text{cm}\\) long. The area of each of the triangles \\(ABC\\) and \\(ABD\\) is \\(63~\\text{cm}^2\\), and the area of triangle \\(BCD\\) is \\(42~\\text{cm}^2\\). How many centimetres long is the side \\(CD\\)?",
       },
     },
   },
@@ -436,11 +438,11 @@ export const problems: ProblemBank = {
     answer: 17,
     content: {
       hu: {
-        problemText: "<p>Zoli az alábbi \\(4\\times 4\\)-es táblázatot szeretné kitölteni az \\(1\\), \\(2\\), \\(3\\) és \\(4\\) számjegyekkel úgy, hogy minden sorban, oszlopban, valamint a bal felső mezőtől a jobb alsóig haladó átlóban minden számjegy pontosan egyszer szerepeljen. Legfeljebb mennyi lehet a hat szürke mezőbe írt szám összege?</p>",
+        problemText: "Zoli az alábbi \\(4\\times 4\\)-es táblázatot szeretné kitölteni az \\(1\\), \\(2\\), \\(3\\) és \\(4\\) számjegyekkel úgy, hogy minden sorban, oszlopban, valamint a bal felső mezőtől a jobb alsóig haladó átlóban minden számjegy pontosan egyszer szerepeljen. Legfeljebb mennyi lehet a hat szürke mezőbe írt szám összege?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/4x4_tablazat_kep.svg',
       },
       en: {
-        problemText: "<p>Zoli wants to fill the given \\(4\\times 4\\) table with the digits \\(1\\), \\(2\\), \\(3\\) and \\(4\\), such that in every row and column, and also in the diagonal going from the top left cell to the bottom right, each digit appears exactly once. What is the highest possible value of the sum of the digits in the six grey cells?</p>",
+        problemText: "Zoli wants to fill the given \\(4\\times 4\\) table with the digits \\(1\\), \\(2\\), \\(3\\) and \\(4\\), such that in every row and column, and also in the diagonal going from the top left cell to the bottom right, each digit appears exactly once. What is the highest possible value of the sum of the digits in the six grey cells?",
       },
     },
   },
@@ -448,10 +450,10 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>Egy téglalap átlója \\(14~\\text{cm}\\) hosszú, területe pedig \\(64~\\text{cm}^2\\). Hány centiméter a téglalap kerülete?</p>",
+        problemText: "Egy téglalap átlója \\(14~\\text{cm}\\) hosszú, területe pedig \\(64~\\text{cm}^2\\). Hány centiméter a téglalap kerülete?",
       },
       en: {
-        problemText: "<p>The diagonal of a rectangle is \\(14~\\text{cm}\\) long, and its area is \\(64~\\text{cm}^2\\). How many centimetres is the perimeter of the rectangle?</p>",
+        problemText: "The diagonal of a rectangle is \\(14~\\text{cm}\\) long, and its area is \\(64~\\text{cm}^2\\). How many centimetres is the perimeter of the rectangle?",
       },
     },
   },
@@ -459,10 +461,10 @@ export const problems: ProblemBank = {
     answer: 1340,
     content: {
       hu: {
-        problemText: "<p>Benedek leírta az alábbi számokat egy lapra: 1 db 1-est, 2 db 2-est, 3 db 3-ast, \\(\\ldots,\\) 50 db 50-est. Hány páros számjegyet írt le Benedek összesen?</p>",
+        problemText: "Benedek leírta az alábbi számokat egy lapra: 1 db 1-est, 2 db 2-est, 3 db 3-ast, \\(\\ldots,\\) 50 db 50-est. Hány páros számjegyet írt le Benedek összesen?",
       },
       en: {
-        problemText: "<p>Benedek wrote down the following numbers: one 1, two 2s, three 3s, \\(\\ldots,\\) fifty 50s. How many even digits did Benedek write down?</p>",
+        problemText: "Benedek wrote down the following numbers: one 1, two 2s, three 3s, \\(\\ldots,\\) fifty 50s. How many even digits did Benedek write down?",
       },
     },
   },
@@ -470,11 +472,11 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>A <i>bináris sudoku</i> egy olyan rejtvény, amiben úgy kell kitölteni egy táblázatot 0 és 1 számjegyekkel, hogy minden sorban és minden oszlopban ugyanannyi 0 legyen, mint 1, és ne legyen három cella egymás mellett egy sorban vagy egy oszlopban, melyben ugyanaz a számjegy szerepel. Az alábbi bináris sudoku feladványt megoldva mi lesz a két átlóban szereplő számjegyek összege?</p>",
+        problemText: "A \\textit{bináris sudoku} egy olyan rejtvény, amiben úgy kell kitölteni egy táblázatot 0 és 1 számjegyekkel, hogy minden sorban és minden oszlopban ugyanannyi 0 legyen, mint 1, és ne legyen három cella egymás mellett egy sorban vagy egy oszlopban, melyben ugyanaz a számjegy szerepel. Az alábbi bináris sudoku feladványt megoldva mi lesz a két átlóban szereplő számjegyek összege?",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Binaris_Sudoku_kep.svg',
       },
       en: {
-        problemText: "<p>The <i>binary sudoku</i> is a puzzle in which a table should be filled with digits \\(0\\) and \\(1\\) such that in each row and column, the number of \\(0\\)s is equal to the number of \\(1\\)s. Furthermore, there cannot exist three adjacent cells in a row or in a column such that they have the same digit written in them. Solving the given binary sudoku, what is the sum of the numbers in the two diagonals?</p>",
+        problemText: "The \\textit{binary sudoku} is a puzzle in which a table should be filled with digits \\(0\\) and \\(1\\) such that in each row and column, the number of \\(0\\)s is equal to the number of \\(1\\)s. Furthermore, there cannot exist three adjacent cells in a row or in a column such that they have the same digit written in them. Solving the given binary sudoku, what is the sum of the numbers in the two diagonals?",
       },
     },
   },
@@ -482,10 +484,10 @@ export const problems: ProblemBank = {
     answer: 4440,
     content: {
       hu: {
-        problemText: "<p>Góliát az óriási kockás füzetébe szerkesztett egy \\(555~\\text{cm}\\) sugarú kört, aminek a középpontja éppen egy rácsnégyzet közepében van. Hány rácsnégyzetnek metsz bele a körvonal a belsejébe, ha a rácsnégyzetek oldalhossza \\(1~\\text{cm}\\)?</p>",
+        problemText: "Góliát az óriási kockás füzetébe szerkesztett egy \\(555~\\text{cm}\\) sugarú kört, aminek a középpontja éppen egy rácsnégyzet közepében van. Hány rácsnégyzetnek metsz bele a körvonal a belsejébe, ha a rácsnégyzetek oldalhossza \\(1~\\text{cm}\\)?",
       },
       en: {
-        problemText: "<p>In his giant squared notebook, Goliath constructed a circle of radius \\(555~\\text{cm}\\) centred at the centre of one of the squares. How many squares’ interiors does the circle pass through, if the sides of the squares are \\(1~\\text{cm}\\) long?</p>",
+        problemText: "In his giant squared notebook, Goliath constructed a circle of radius \\(555~\\text{cm}\\) centred at the centre of one of the squares. How many squares’ interiors does the circle pass through, if the sides of the squares are \\(1~\\text{cm}\\) long?",
       },
     },
   },
@@ -493,10 +495,10 @@ export const problems: ProblemBank = {
     answer: 69,
     content: {
       hu: {
-        problemText: "<p>Andris elindult hazafelé az iskolából, de otthagyta az egyik füzetét. Anett utána akar szaladni vele. Az iskola kijáratától 3 egyenes út indul ki. Anett nem tudja, hogy Andris melyik irányba ment, de azt tudja, hogy végig egyenesen sétál \\(6~\\text{km}/\\text{h}\\) sebességgel. Legkevesebb hány perc múlva tudja Anett biztosan utolérni Andrist, ha ő \\(12~\\text{km}/\\text{h}\\)-val tud futni, \\(100\\) méterre lát az utcákon, és tudja, hogy Andris pontosan \\(5\\) perce indult?<br><i>Anett csak úgy tud áttérni egy másik útra, ha visszamegy az iskolához.</i></p>",
+        problemText: "Andris elindult hazafelé az iskolából, de otthagyta az egyik füzetét. Anett utána akar szaladni vele. Az iskola kijáratától 3 egyenes út indul ki. Anett nem tudja, hogy Andris melyik irányba ment, de azt tudja, hogy végig egyenesen sétál \\(6~\\text{km}/\\text{h}\\) sebességgel. Legkevesebb hány perc múlva tudja Anett biztosan utolérni Andrist, ha ő \\(12~\\text{km}/\\text{h}\\)-val tud futni, \\(100\\) méterre lát az utcákon, és tudja, hogy Andris pontosan \\(5\\) perce indult?\\\\\n\\textit{Anett csak úgy tud áttérni egy másik útra, ha visszamegy az iskolához.}",
       },
       en: {
-        problemText: "<p>Andris was on his way home from school, but he left one of his exercise books there. Anett wants to run after him with it. Three straight roads start from the exit of the school. Anett doesn’t know which way Andris went, but she knows that he walks straight on at \\(6~\\text{km}/\\text{h}\\). At least how many minutes will it take for Anett to be sure to catch up with Andris, if she can run at \\(12~\\text{km}/\\text{h}\\), can see \\(100\\) metres ahead on the roads, and knows that Andris left exactly \\(5\\) minutes ago?<br><i>The only way Anett can switch to another road is to go back to the school.</i></p>",
+        problemText: "Andris was on his way home from school, but he left one of his exercise books there. Anett wants to run after him with it. Three straight roads start from the exit of the school. Anett doesn’t know which way Andris went, but she knows that he walks straight on at \\(6~\\text{km}/\\text{h}\\). At least how many minutes will it take for Anett to be sure to catch up with Andris, if she can run at \\(12~\\text{km}/\\text{h}\\), can see \\(100\\) metres ahead on the roads, and knows that Andris left exactly \\(5\\) minutes ago?\\\\\n\\textit{The only way Anett can switch to another road is to go back to the school.}",
       },
     },
   },
@@ -504,10 +506,10 @@ export const problems: ProblemBank = {
     answer: 330,
     content: {
       hu: {
-        problemText: "<p>Odüsszeusz szeretne bepakolni 21 ládát a hajója 4 tárolójába, melyek 1-től 4-ig vannak számozva. Ahhoz, hogy a hajó súlyeloszlása jó legyen, a 2-es tárolóba legalább annyi ládának kell kerülnie, mint az 1-esbe, és a 3-as tárolóba legalább annyinak, mint a 4-esbe. Hányféleképpen tudja elhelyezni a ládákat, ha minden tárolóba legalább egyet tesz?<br><i>A ládák nincsenek megkülönböztetve, és egy tárolóba akármennyi láda belefér.</i></p>",
+        problemText: "Odüsszeusz szeretne bepakolni 21 ládát a hajója 4 tárolójába, melyek 1-től 4-ig vannak számozva. Ahhoz, hogy a hajó súlyeloszlása jó legyen, a 2-es tárolóba legalább annyi ládának kell kerülnie, mint az 1-esbe, és a 3-as tárolóba legalább annyinak, mint a 4-esbe. Hányféleképpen tudja elhelyezni a ládákat, ha minden tárolóba legalább egyet tesz?\\\\\n\\textit{A ládák nincsenek megkülönböztetve, és egy tárolóba akármennyi láda belefér.}",
       },
       en: {
-        problemText: "<p>Odysseus wants to put 21 chests into the 4 storages of his ship, numbered from 1 to 4. For the ship to have a good weight distribution, there have to be at least as many chests in storage 2 as in storage 1, and at least as many in storage 3 as in storage 4. In how many ways can he place the chests if he puts at least one into each storage?<br><i>The chests are indistinguishable, and a storage can hold any number of chests.</i></p>",
+        problemText: "Odysseus wants to put 21 chests into the 4 storages of his ship, numbered from 1 to 4. For the ship to have a good weight distribution, there have to be at least as many chests in storage 2 as in storage 1, and at least as many in storage 3 as in storage 4. In how many ways can he place the chests if he puts at least one into each storage?\\\\\n\\textit{The chests are indistinguishable, and a storage can hold any number of chests.}",
       },
     },
   },
@@ -515,10 +517,10 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>Odüsszeusz szeretne bepakolni 7 ládát a hajója 4 tárolójába, melyek 1-től 4-ig vannak számozva. Ahhoz, hogy a hajó súlyeloszlása jó legyen, a 2-es tárolóba legalább annyi ládának kell kerülnie, mint az 1-esbe, és a 3-as tárolóba legalább annyinak, mint a 4-esbe. Hányféleképpen tudja elhelyezni a ládákat, ha minden tárolóba legalább egyet tesz?<br><i>A ládák nincsenek megkülönböztetve, és egy tárolóba akármennyi láda belefér.</i></p>",
+        problemText: "Odüsszeusz szeretne bepakolni 7 ládát a hajója 4 tárolójába, melyek 1-től 4-ig vannak számozva. Ahhoz, hogy a hajó súlyeloszlása jó legyen, a 2-es tárolóba legalább annyi ládának kell kerülnie, mint az 1-esbe, és a 3-as tárolóba legalább annyinak, mint a 4-esbe. Hányféleképpen tudja elhelyezni a ládákat, ha minden tárolóba legalább egyet tesz?\\\\\n\\textit{A ládák nincsenek megkülönböztetve, és egy tárolóba akármennyi láda belefér.}",
       },
       en: {
-        problemText: "<p>Odysseus wants to pack 7 chests into the 4 storages of his ship, numbered from 1 to 4. For the weight distribution of the ship to be right, storage 2 must have at least as many chests as storage 1, and storage 3 must have at least as many as storage 4. In how many ways can he arrange the chests if he puts at least one into each storage?<br><i>The chests are indistinguishable, and a storage can hold any number of chests.</i></p>",
+        problemText: "Odysseus wants to pack 7 chests into the 4 storages of his ship, numbered from 1 to 4. For the weight distribution of the ship to be right, storage 2 must have at least as many chests as storage 1, and storage 3 must have at least as many as storage 4. In how many ways can he arrange the chests if he puts at least one into each storage?\\\\\n\\textit{The chests are indistinguishable, and a storage can hold any number of chests.}",
       },
     },
   },
@@ -526,10 +528,10 @@ export const problems: ProblemBank = {
     answer: 9864,
     content: {
       hu: {
-        problemText: "<p>Melyik a legnagyobb olyan négyjegyű szám, mely osztható mind a négy számjegyével, és számjegyei mind különbözőek?</p>",
+        problemText: "Melyik a legnagyobb olyan négyjegyű szám, mely osztható mind a négy számjegyével, és számjegyei mind különbözőek?",
       },
       en: {
-        problemText: "<p>Which is the largest four-digit number that has all four of its digits among its divisors, and whose digits are all different?</p>",
+        problemText: "Which is the largest four-digit number that has all four of its digits among its divisors, and whose digits are all different?",
       },
     },
   },
@@ -537,10 +539,10 @@ export const problems: ProblemBank = {
     answer: 13,
     content: {
       hu: {
-        problemText: "<p>Eldorádóban egy év 20 hónapból és minden hónap 20 napból áll. Egy nap Brigi megkérdezte az Eldorádóban lakó Adélt, hogy mikor van a születésnapja. Adél azt felelte, hogy csak azt árulja el, hogy a születésnapjában mennyi a hónap és a nap számának a szorzata (például ha a 4. hónap 19. napján született, akkor \\(4\\cdot 19=76\\)-ot mondott). Ebből Brigi már meg tudta határozni, hogy mikor van Adél születésnapja. Ezen információk alapján hány olyan napja van az évnek, amelyen Adél születhetett?</p>",
+        problemText: "Eldorádóban egy év 20 hónapból és minden hónap 20 napból áll. Egy nap Brigi megkérdezte az Eldorádóban lakó Adélt, hogy mikor van a születésnapja. Adél azt felelte, hogy csak azt árulja el, hogy a születésnapjában mennyi a hónap és a nap számának a szorzata (például ha a 4. hónap 19. napján született, akkor \\(4\\cdot 19=76\\)-ot mondott). Ebből Brigi már meg tudta határozni, hogy mikor van Adél születésnapja. Ezen információk alapján hány olyan napja van az évnek, amelyen Adél születhetett?",
       },
       en: {
-        problemText: "<p>In Eldorado a year has 20 months, and each month has 20 days. One day Brigi asked Adél, who lives in Eldorado, what day her birthday is. Adél answered that she is only going to tell her the product of the month and the day of her birthday. (For example, if she was born on the 19th day of the 4th month, she would say \\(4\\cdot 19=76\\).) From this, Brigi was able to tell Adél’s birthday. Based on this information, how many days of the year can be Adél’s birthday?</p>",
+        problemText: "In Eldorado a year has 20 months, and each month has 20 days. One day Brigi asked Adél, who lives in Eldorado, what day her birthday is. Adél answered that she is only going to tell her the product of the month and the day of her birthday. (For example, if she was born on the 19th day of the 4th month, she would say \\(4\\cdot 19=76\\).) From this, Brigi was able to tell Adél’s birthday. Based on this information, how many days of the year can be Adél’s birthday?",
       },
     },
   },
@@ -548,10 +550,10 @@ export const problems: ProblemBank = {
     answer: 0,
     content: {
       hu: {
-        problemText: "<p>Adott az \\(ABC\\) háromszög és két kör (\\(k_1\\) és \\(k_2\\)) úgy, hogy a \\(k_1\\) kör átmérője \\(AB\\) és a \\(k_2\\) kör átmérője \\(AC\\). Legyen a \\(BC\\) szakasz és a \\(k_1\\) kör \\(B\\)-től különböző metszéspontja \\(P\\), valamint a \\(BC\\) szakasz és a \\(k_2\\) kör \\(C\\)-től különböző metszéspontja \\(Q\\). Tudjuk, hogy \\(AB=3003\\), \\(AC=4004\\) és \\(BC=5005\\). Mennyi a \\(P\\) és \\(Q\\) pontok távolsága?</p>",
+        problemText: "Adott az \\(ABC\\) háromszög és két kör (\\(k_1\\) és \\(k_2\\)) úgy, hogy a \\(k_1\\) kör átmérője \\(AB\\) és a \\(k_2\\) kör átmérője \\(AC\\). Legyen a \\(BC\\) szakasz és a \\(k_1\\) kör \\(B\\)-től különböző metszéspontja \\(P\\), valamint a \\(BC\\) szakasz és a \\(k_2\\) kör \\(C\\)-től különböző metszéspontja \\(Q\\). Tudjuk, hogy \\(AB=3003\\), \\(AC=4004\\) és \\(BC=5005\\). Mennyi a \\(P\\) és \\(Q\\) pontok távolsága?",
       },
       en: {
-        problemText: "<p>We are given a triangle \\(ABC\\) and two circles, \\(k_1\\) and \\(k_2\\), such that the diameter of \\(k_1\\) is \\(AB\\) and the diameter of \\(k_2\\) is \\(AC\\). Let the intersection of the segment \\(BC\\) and \\(k_1\\) other than \\(B\\) be \\(P\\), and the intersection of the segment \\(BC\\) and \\(k_2\\) other than \\(C\\) be \\(Q\\). We know that \\(AB=3003\\), \\(AC=4004\\) and \\(BC=5005\\). What is the distance between \\(P\\) and \\(Q\\)?</p>",
+        problemText: "We are given a triangle \\(ABC\\) and two circles, \\(k_1\\) and \\(k_2\\), such that the diameter of \\(k_1\\) is \\(AB\\) and the diameter of \\(k_2\\) is \\(AC\\). Let the intersection of the segment \\(BC\\) and \\(k_1\\) other than \\(B\\) be \\(P\\), and the intersection of the segment \\(BC\\) and \\(k_2\\) other than \\(C\\) be \\(Q\\). We know that \\(AB=3003\\), \\(AC=4004\\) and \\(BC=5005\\). What is the distance between \\(P\\) and \\(Q\\)?",
       },
     },
   },
@@ -559,11 +561,11 @@ export const problems: ProblemBank = {
     answer: 19,
     content: {
       hu: {
-        problemText: "<p>Egy polisz \\(90\\) db négyzet alapú házból áll (lásd az alábbi térképet). A polisznak két része van: a szürke rész a belváros, mely \\(40\\) házból áll, a maradék rész pedig a külváros, mely \\(50\\)-ből. A várost \\(30\\) db, három házból álló összefüggő körzetre osztják. Minden körzetnek lesz egy képviselője, azon részből, amelyhez a benne lévő házak többsége tartozik. Mi a belvárosi képviselők lehető legnagyobb száma?<br><i>Egy három házból álló körzet akkor összefüggő, ha van olyan ház a három közül, melynek mindkét másikkal van közös oldala.</i></p>",
+        problemText: "Egy polisz \\(90\\) db négyzet alapú házból áll (lásd az alábbi térképet). A polisznak két része van: a szürke rész a belváros, mely \\(40\\) házból áll, a maradék rész pedig a külváros, mely \\(50\\)-ből. A várost \\(30\\) db, három házból álló összefüggő körzetre osztják. Minden körzetnek lesz egy képviselője, azon részből, amelyhez a benne lévő házak többsége tartozik. Mi a belvárosi képviselők lehető legnagyobb száma?\\\\\n\\textit{Egy három házból álló körzet akkor összefüggő, ha van olyan ház a három közül, melynek mindkét másikkal van közös oldala.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/polisz_kepviselok_kep.svg',
       },
       en: {
-        problemText: "<p>A city consists of \\(90\\) square-based houses (as shown in the figure). The grey area marks the downtown, which has \\(40\\) houses, while the remaining part is the suburb, which has \\(50\\) houses. The city is divided into thirty connected districts of 3 houses each. Each district will have one representative, from the part to which the majority of its houses belong. How many representatives can belong to the downtown at most?<br><i>A district of three houses is connected if one of its houses shares a side with both of the other houses.</i></p>",
+        problemText: "A city consists of \\(90\\) square-based houses (as shown in the figure). The grey area marks the downtown, which has \\(40\\) houses, while the remaining part is the suburb, which has \\(50\\) houses. The city is divided into thirty connected districts of 3 houses each. Each district will have one representative, from the part to which the majority of its houses belong. How many representatives can belong to the downtown at most?\\\\\n\\textit{A district of three houses is connected if one of its houses shares a side with both of the other houses.}",
       },
     },
   },
@@ -571,10 +573,10 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>Egy téglalap köréírt körének sugara \\(7~\\text{cm}\\), területe pedig \\(64~\\text{cm}^2\\). Hány centiméter a téglalap kerülete?</p>",
+        problemText: "Egy téglalap köréírt körének sugara \\(7~\\text{cm}\\), területe pedig \\(64~\\text{cm}^2\\). Hány centiméter a téglalap kerülete?",
       },
       en: {
-        problemText: "<p>The area of a rectangle is \\(64~\\text{cm}^2\\), and the radius of its circumscribed circle is \\(7~\\text{cm}\\). What is the perimeter of the rectangle in centimetres?</p>",
+        problemText: "The area of a rectangle is \\(64~\\text{cm}^2\\), and the radius of its circumscribed circle is \\(7~\\text{cm}\\). What is the perimeter of the rectangle in centimetres?",
       },
     },
   },
@@ -582,11 +584,11 @@ export const problems: ProblemBank = {
     answer: 1296,
     content: {
       hu: {
-        problemText: "<p>Arkhimédész rajzolt a homokba egy \\(36~\\text{cm}\\) oldalú négyzetet, majd annak minden csúcsa köré egy \\(36~\\text{cm}\\) sugarú kört is. Ha a szürke részek összterülete \\(n\\cdot \\pi~\\text{cm}^2\\), mennyi \\(n\\) értéke?<br><i>Ne zavard a köreimet!</i></p>",
+        problemText: "Arkhimédész rajzolt a homokba egy \\(36~\\text{cm}\\) oldalú négyzetet, majd annak minden csúcsa köré egy \\(36~\\text{cm}\\) sugarú kört is. Ha a szürke részek összterülete \\(n\\cdot \\pi~\\text{cm}^2\\), mennyi \\(n\\) értéke?\\\\\n\\textit{Ne zavard a köreimet!}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/korok_megzavarasa_3_kep.svg',
       },
       en: {
-        problemText: "<p>Archimedes drew a square with side length \\(36~\\text{cm}\\) into the sand, and he also drew a circle of radius \\(36~\\text{cm}\\) around each vertex of the square. If the total area of the grey parts is \\(n\\cdot \\pi~\\text{cm}^2\\), what is the value of \\(n\\)?<br><i>Do not disturb my circles!</i></p>",
+        problemText: "Archimedes drew a square with side length \\(36~\\text{cm}\\) into the sand, and he also drew a circle of radius \\(36~\\text{cm}\\) around each vertex of the square. If the total area of the grey parts is \\(n\\cdot \\pi~\\text{cm}^2\\), what is the value of \\(n\\)?\\\\\n\\textit{Do not disturb my circles!}",
       },
     },
   },
@@ -594,10 +596,10 @@ export const problems: ProblemBank = {
     answer: 1000,
     content: {
       hu: {
-        problemText: "<p>Mnémoszüné az egyik nap úgy döntött, hogy kiszínezi az összes természetes számot növekvő sorrendben. A 0-t, az 1-et és a 2-t barnára színezte, a kedvenc számát, a 3-at viszont aranyszínűre. Innentől minden olyan számot, amiben (tízes számrendszerben) a számjegyek összege egy nála kisebb aranyszínű szám, aranyszínűre színezett, a többit barnára. Hány négyjegyű számot színezett aranyszínűre Mnémoszüné?</p>",
+        problemText: "Mnémoszüné az egyik nap úgy döntött, hogy kiszínezi az összes természetes számot növekvő sorrendben. A 0-t, az 1-et és a 2-t barnára színezte, a kedvenc számát, a 3-at viszont aranyszínűre. Innentől minden olyan számot, amiben (tízes számrendszerben) a számjegyek összege egy nála kisebb aranyszínű szám, aranyszínűre színezett, a többit barnára. Hány négyjegyű számot színezett aranyszínűre Mnémoszüné?",
       },
       en: {
-        problemText: "<p>One day Mnemosyne decided to colour all natural numbers in increasing order. She coloured \\(0\\), \\(1\\) and \\(2\\) brown, and her favourite number, \\(3\\), gold. From then on, any number whose sum of digits (in the decimal system) was a golden number less than the number itself she coloured gold, and the rest of the numbers brown. How many four-digit numbers did Mnemosyne colour gold?<br><i>The set of natural numbers includes 0.</i></p>",
+        problemText: "One day Mnemosyne decided to colour all natural numbers in increasing order. She coloured \\(0\\), \\(1\\) and \\(2\\) brown, and her favourite number, \\(3\\), gold. From then on, any number whose sum of digits (in the decimal system) was a golden number less than the number itself she coloured gold, and the rest of the numbers brown. How many four-digit numbers did Mnemosyne colour gold?\\\\\n\\textit{The set of natural numbers includes 0.}",
       },
     },
   },
@@ -605,10 +607,10 @@ export const problems: ProblemBank = {
     answer: 50,
     content: {
       hu: {
-        problemText: "<p>Minósz király a 3 fia között a téglalap alakú, Kréta nevű szigetét a következőképpen osztotta fel: felhúzatott egy falat a sziget egyik átlójában, és a sziget egyik felét odaadta a legnagyobb fiának. Majd a maradék háromszög alakú területen a fal nélküli csúcsból építtetett egy merőleges falat a másik falra. Az így kapott két területből a nagyobbat a középső, a kisebbet a legkisebb fia kapta. Mindhárom fiú a saját területére megépíttette a lehető legnagyobb alapterületű négyzet alakú palotát. Hányszor nagyobb a legnagyobb fiú palotájának a területe a legkisebb fiúénál, ha a sziget oldalai \\(30~\\text{m}\\) és \\(210~\\text{m}\\) hosszúak?</p>",
+        problemText: "Minósz király a 3 fia között a téglalap alakú, Kréta nevű szigetét a következőképpen osztotta fel: felhúzatott egy falat a sziget egyik átlójában, és a sziget egyik felét odaadta a legnagyobb fiának. Majd a maradék háromszög alakú területen a fal nélküli csúcsból építtetett egy merőleges falat a másik falra. Az így kapott két területből a nagyobbat a középső, a kisebbet a legkisebb fia kapta. Mindhárom fiú a saját területére megépíttette a lehető legnagyobb alapterületű négyzet alakú palotát. Hányszor nagyobb a legnagyobb fiú palotájának a területe a legkisebb fiúénál, ha a sziget oldalai \\(30~\\text{m}\\) és \\(210~\\text{m}\\) hosszúak?",
       },
       en: {
-        problemText: "<p>King Minos divided his rectangular island of Crete between his 3 sons as follows: he built a wall along one diagonal of the island and gave one half of the island to his eldest son. Then, in the remaining triangular area, from the right-angled vertex he built a wall perpendicular to the other wall. Of the two areas thus obtained, the larger was given to the middle son and the smaller to the youngest. Each of the three sons had the largest possible square palace built on his own land. How many times is the area of the eldest son’s palace larger than the area of the youngest son’s palace if the side lengths of the island are \\(30~\\text{m}\\) and \\(210~\\text{m}\\)?</p>",
+        problemText: "King Minos divided his rectangular island of Crete between his 3 sons as follows: he built a wall along one diagonal of the island and gave one half of the island to his eldest son. Then, in the remaining triangular area, from the right-angled vertex he built a wall perpendicular to the other wall. Of the two areas thus obtained, the larger was given to the middle son and the smaller to the youngest. Each of the three sons had the largest possible square palace built on his own land. How many times is the area of the eldest son’s palace larger than the area of the youngest son’s palace if the side lengths of the island are \\(30~\\text{m}\\) and \\(210~\\text{m}\\)?",
       },
     },
   },
@@ -616,10 +618,10 @@ export const problems: ProblemBank = {
     answer: 6732,
     content: {
       hu: {
-        problemText: "<p>Csongi vett egy 12 oldalú konvex sokszög alapú pizzát, melynek belsejében nincs olyan pont, amin 3 átló menne át. Áron fel szeretné vágni a pizzát 3 átló mentén úgy, hogy pontosan 6 pizzadarab keletkezzen. Hányféle módon teheti ezt meg?<br><i>Két felvágási mód különböző, ha valamelyikben van olyan vágásvonal, ami a másikban nincs.</i></p>",
+        problemText: "Csongi vett egy 12 oldalú konvex sokszög alapú pizzát, melynek belsejében nincs olyan pont, amin 3 átló menne át. Áron fel szeretné vágni a pizzát 3 átló mentén úgy, hogy pontosan 6 pizzadarab keletkezzen. Hányféle módon teheti ezt meg?\\\\\n\\textit{Két felvágási mód különböző, ha valamelyikben van olyan vágásvonal, ami a másikban nincs.}",
       },
       en: {
-        problemText: "<p>Csongi bought a pizza shaped like a 12-sided convex polygon. The pizza has no interior point through which three diagonals pass. Áron wants to cut the pizza along 3 diagonals so that exactly 6 pieces of pizza are created. In how many ways can he do this?<br><i>Two ways of slicing are different if one of them has a cut line that the other does not have.</i></p>",
+        problemText: "Csongi bought a pizza shaped like a 12-sided convex polygon. The pizza has no interior point through which three diagonals pass. Áron wants to cut the pizza along 3 diagonals so that exactly 6 pieces of pizza are created. In how many ways can he do this?\\\\\n\\textit{Two ways of slicing are different if one of them has a cut line that the other does not have.}",
       },
     },
   },
@@ -627,10 +629,10 @@ export const problems: ProblemBank = {
     answer: 224,
     content: {
       hu: {
-        problemText: "<p>Reggel Csenge s egy feneketlen beles remete, Eszter egy rekesz meggyet ettek meg. Eme meggyek egynegyedét ette meg Csenge, négyhetedét s még negyvenet Eszter. Mely egész szem meggy lehetett e rekeszben?</p>",
+        problemText: "Reggel Csenge s egy feneketlen beles remete, Eszter egy rekesz meggyet ettek meg. Eme meggyek egynegyedét ette meg Csenge, négyhetedét s még negyvenet Eszter. Mely egész szem meggy lehetett e rekeszben?",
       },
       en: {
-        problemText: "<p>Csenge and Eszter ate a whole basket of cherries. Csenge ate a quarter of all the cherries, while Eszter ate four-sevenths of all the cherries and forty more. How many cherries were in the basket in total?</p>",
+        problemText: "Csenge and Eszter ate a whole basket of cherries. Csenge ate a quarter of all the cherries, while Eszter ate four-sevenths of all the cherries and forty more. How many cherries were in the basket in total?",
       },
     },
   },
@@ -638,10 +640,10 @@ export const problems: ProblemBank = {
     answer: 2505,
     content: {
       hu: {
-        problemText: "<p>Benedek leírta az alábbi számokat egy lapra: 1 db 1-est, 2 db 2-est, 3 db 3-ast, \\(\\ldots,\\) 50 db 50-est. Hány számjegyet írt le Benedek összesen?</p>",
+        problemText: "Benedek leírta az alábbi számokat egy lapra: 1 db 1-est, 2 db 2-est, 3 db 3-ast, \\(\\ldots,\\) 50 db 50-est. Hány számjegyet írt le Benedek összesen?",
       },
       en: {
-        problemText: "<p>Benedek wrote down the following numbers: one 1, two 2s, three 3s, \\(\\ldots,\\) fifty 50s. How many digits did Benedek write down in total?</p>",
+        problemText: "Benedek wrote down the following numbers: one 1, two 2s, three 3s, \\(\\ldots,\\) fifty 50s. How many digits did Benedek write down in total?",
       },
     },
   },
@@ -649,10 +651,10 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Marvin nagyon szereti a palacsintát, ezért megkéri a nagymamáját, hogy időnként készítsen neki. Nagymama a palacsintákat 32 darabos adagokban küldi. Marvin amikor megkívánja a palacsintát, megeszi a nála lévő palacsinták felét. A mai ebédre Marvin 157 palacsintát evett meg. Legalább hány alkalommal küldött eddig nagymama palacsintát Marvinnak?<br><i>Marvin egy alkalommal nem feltétlenül egész mennyiségű palacsintát eszik és egy nap legfeljebb egyszer kívánja meg a palacsintát.</i></p>",
+        problemText: "Marvin nagyon szereti a palacsintát, ezért megkéri a nagymamáját, hogy időnként készítsen neki. Nagymama a palacsintákat 32 darabos adagokban küldi. Marvin amikor megkívánja a palacsintát, megeszi a nála lévő palacsinták felét. A mai ebédre Marvin 157 palacsintát evett meg. Legalább hány alkalommal küldött eddig nagymama palacsintát Marvinnak?\\\\\n\\textit{Marvin egy alkalommal nem feltétlenül egész mennyiségű palacsintát eszik és egy nap legfeljebb egyszer kívánja meg a palacsintát.}",
       },
       en: {
-        problemText: "<p>Marvin really likes pancakes, so he asks his grandma to make some for him from time to time. Every time Grandma sends pancakes, she sends a package of 32. When Marvin is in the mood for pancakes, he eats half of the pancakes he has. Marvin ate 157 pancakes for lunch today. At least how many times has Grandma sent pancakes to Marvin so far?<br><i>Marvin does not necessarily eat a whole number of pancakes at once, and he is in the mood for pancakes at most once a day.</i></p>",
+        problemText: "Marvin really likes pancakes, so he asks his grandma to make some for him from time to time. Every time Grandma sends pancakes, she sends a package of 32. When Marvin is in the mood for pancakes, he eats half of the pancakes he has. Marvin ate 157 pancakes for lunch today. At least how many times has Grandma sent pancakes to Marvin so far?\\\\\n\\textit{Marvin does not necessarily eat a whole number of pancakes at once, and he is in the mood for pancakes at most once a day.}",
       },
     },
   },
@@ -660,10 +662,10 @@ export const problems: ProblemBank = {
     answer: 1349,
     content: {
       hu: {
-        problemText: "<p>Egy ország 2023 városa közt repülőjáratok vannak. Minden repülőjárat két várost köt össze, mindkét irányban. Tudjuk, hogy bármely városból el lehet jutni bármelyik másikba ezekkel a repülőjáratokkal, valamint minden városból legfeljebb 4 másik városba indul repülőjárat. Legfeljebb hány olyan város lehet az országban, ahonnan csak 1 városba van repülőjárat?</p>",
+        problemText: "Egy ország 2023 városa közt repülőjáratok vannak. Minden repülőjárat két várost köt össze, mindkét irányban. Tudjuk, hogy bármely városból el lehet jutni bármelyik másikba ezekkel a repülőjáratokkal, valamint minden városból legfeljebb 4 másik városba indul repülőjárat. Legfeljebb hány olyan város lehet az országban, ahonnan csak 1 városba van repülőjárat?",
       },
       en: {
-        problemText: "<p>A country has 2023 cities, and there are flights between these cities. Each flight connects two cities, in both directions. We know that you can get from any city to any other using these flights, and from each city there are flights to at most 4 other cities. What is the maximum possible number of cities in the country from which there is a flight to only one city?</p>",
+        problemText: "A country has 2023 cities, and there are flights between these cities. Each flight connects two cities, in both directions. We know that you can get from any city to any other using these flights, and from each city there are flights to at most 4 other cities. What is the maximum possible number of cities in the country from which there is a flight to only one city?",
       },
     },
   },
@@ -671,11 +673,11 @@ export const problems: ProblemBank = {
     answer: 900,
     content: {
       hu: {
-        problemText: "<p>Zeusz villámát egy 60 egység hosszú rézrúdból készítik úgy, hogy 4-szer meghajlítják váltakozó irányban olyan módon, hogy két szomszédos rész által bezárt szög mindig \\(60^{\\circ}\\) legyen. Az így kovácsolt villámnak legkevesebb mennyi lesz a két végpontjának a távolságának a négyzete?<br><i>A villám mind az öt szakasza azonos síkban van.</i></p>",
+        problemText: "Zeusz villámát egy 60 egység hosszú rézrúdból készítik úgy, hogy 4-szer meghajlítják váltakozó irányban olyan módon, hogy két szomszédos rész által bezárt szög mindig \\(60^{\\circ}\\) legyen. Az így kovácsolt villámnak legkevesebb mennyi lesz a két végpontjának a távolságának a négyzete?\\\\\n\\textit{A villám mind az öt szakasza azonos síkban van.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/villam_kep.svg',
       },
       en: {
-        problemText: "<p>Zeus’s lightning bolt is made of a copper rod of length 60 by bending it 4 times in alternating directions so that the angle between two adjacent parts is always \\(60^{\\circ}\\). What is the minimum value of the square of the distance between the two endpoints of the lightning bolt?<br><i>All five segments of the lightning bolt lie in the same plane.</i></p>",
+        problemText: "Zeus’s lightning bolt is made of a copper rod of length 60 by bending it 4 times in alternating directions so that the angle between two adjacent parts is always \\(60^{\\circ}\\). What is the minimum value of the square of the distance between the two endpoints of the lightning bolt?\\\\\n\\textit{All five segments of the lightning bolt lie in the same plane.}",
       },
     },
   },
@@ -683,10 +685,10 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "<p>A Dürer döntő eredményhirdetésén a terem kihangosításához négy hangszórót szeretnének használni. Azonban a falban csak két konnektor van, amiből jön áram. A probléma megoldásához Ádám szerzett két hosszabbítót és két elosztót. A hosszabbítókba 1-1, az elosztókba 2-2 dugaszt lehet bedugni. Gábor az eredményhirdetés előtti sietségben gyorsan bedugja a 8 dugaszt a 8 lyukba. A bedugások minden lehetséges módjának ugyanakkora az esélye, az is lehetséges, hogy Gábor valamit önmagába dug be. Mekkora annak a valószínűsége, hogy az eredményhirdetésen mind a 4 hangszóró szólni fog?<br><i>A megoldáshoz az egyszerűsített alakban a számláló és a nevező összegét adjátok meg. Egy hangszóró akkor szól, ha közvetlenül vagy közvetetten be van dugva a falba.</i></p>",
+        problemText: "A Dürer döntő eredményhirdetésén a terem kihangosításához négy hangszórót szeretnének használni. Azonban a falban csak két konnektor van, amiből jön áram. A probléma megoldásához Ádám szerzett két hosszabbítót és két elosztót. A hosszabbítókba 1-1, az elosztókba 2-2 dugaszt lehet bedugni. Gábor az eredményhirdetés előtti sietségben gyorsan bedugja a 8 dugaszt a 8 lyukba. A bedugások minden lehetséges módjának ugyanakkora az esélye, az is lehetséges, hogy Gábor valamit önmagába dug be. Mekkora annak a valószínűsége, hogy az eredményhirdetésen mind a 4 hangszóró szólni fog?\\\\\n\\textit{A megoldáshoz az egyszerűsített alakban a számláló és a nevező összegét adjátok meg. Egy hangszóró akkor szól, ha közvetlenül vagy közvetetten be van dugva a falba.}",
       },
       en: {
-        problemText: "<p>At the Dürer final’s results announcement, four loudspeakers are to provide sound in the hall. However, there are only two sockets in the wall from which the power comes. To solve the problem, Ádám got two extension cords and two power strips. One plug can be plugged into an extension cord, and two plugs into a power strip. Gábor, in his haste before the announcement, quickly plugs the 8 plugs into the 8 holes. Every possible way of plugging has the same probability, and it is also possible for Gábor to plug something into itself. What is the probability that all 4 speakers will sound at the results announcement?<br><i>As the answer, give the sum of the numerator and the denominator of the probability in its simplest form. A speaker sounds when it is plugged directly or indirectly into the wall.</i></p>",
+        problemText: "At the Dürer final’s results announcement, four loudspeakers are to provide sound in the hall. However, there are only two sockets in the wall from which the power comes. To solve the problem, Ádám got two extension cords and two power strips. One plug can be plugged into an extension cord, and two plugs into a power strip. Gábor, in his haste before the announcement, quickly plugs the 8 plugs into the 8 holes. Every possible way of plugging has the same probability, and it is also possible for Gábor to plug something into itself. What is the probability that all 4 speakers will sound at the results announcement?\\\\\n\\textit{As the answer, give the sum of the numerator and the denominator of the probability in its simplest form. A speaker sounds when it is plugged directly or indirectly into the wall.}",
       },
     },
   },
@@ -694,10 +696,10 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Nüxnek három moira lánya van, akiknek az életkora három különböző prímszám, és ezek négyzetösszege is prímszám. Hány éves a legfiatalabb moira?</p>",
+        problemText: "Nüxnek három moira lánya van, akiknek az életkora három különböző prímszám, és ezek négyzetösszege is prímszám. Hány éves a legfiatalabb moira?",
       },
       en: {
-        problemText: "<p>Nyx has three Moirai daughters, whose ages are three distinct prime numbers, and the sum of their squares is also a prime number. How old is the youngest Moira?</p>",
+        problemText: "Nyx has three Moirai daughters, whose ages are three distinct prime numbers, and the sum of their squares is also a prime number. How old is the youngest Moira?",
       },
     },
   },
@@ -705,11 +707,11 @@ export const problems: ProblemBank = {
     answer: 40,
     content: {
       hu: {
-        problemText: "<p>Hápi, a Nílus éves áradásának istene épp készül az idei áradásra. A Nílus medrének alakját az \\(y = \\frac{-1000}{x^2+100}\\) függvény írja le, ahol az \\(x\\) és \\(y\\) koordináták méterben értendőek. A folyó vízmélysége jelenleg \\(5\\) méter, és Hápi \\(3\\) méterrel tervezi megnövelni a vízszintet. Hány méter széles lesz a folyó az áradás után?<br><i>A folyó mélységét mindig a meder legmélyebb pontjánál mérjük.</i></p>",
+        problemText: "Hápi, a Nílus éves áradásának istene épp készül az idei áradásra. A Nílus medrének alakját az \\(y = \\frac{-1000}{x^2+100}\\) függvény írja le, ahol az \\(x\\) és \\(y\\) koordináták méterben értendőek. A folyó vízmélysége jelenleg \\(5\\) méter, és Hápi \\(3\\) méterrel tervezi megnövelni a vízszintet. Hány méter széles lesz a folyó az áradás után?\\\\\n\\textit{A folyó mélységét mindig a meder legmélyebb pontjánál mérjük.}",
         imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/fuggveny_folyo_kep.svg',
       },
       en: {
-        problemText: "<p>Hapi, the god of the annual flooding of the Nile, is preparing for this year’s flood. The shape of the channel of the Nile can be described by the function \\(y = \\frac{-1000}{x^2+100}\\), where the \\(x\\) and \\(y\\) coordinates are in metres. The depth of the river is \\(5\\) metres now. Hapi plans to raise the water level by \\(3\\) metres. How many metres wide will the river be after the flood?<br><i>The depth of the river is always measured at its deepest point.</i></p>",
+        problemText: "Hapi, the god of the annual flooding of the Nile, is preparing for this year’s flood. The shape of the channel of the Nile can be described by the function \\(y = \\frac{-1000}{x^2+100}\\), where the \\(x\\) and \\(y\\) coordinates are in metres. The depth of the river is \\(5\\) metres now. Hapi plans to raise the water level by \\(3\\) metres. How many metres wide will the river be after the flood?\\\\\n\\textit{The depth of the river is always measured at its deepest point.}",
       },
     },
   },
@@ -717,10 +719,10 @@ export const problems: ProblemBank = {
     answer: 240,
     content: {
       hu: {
-        problemText: "<p>Melyik az a legnagyobb pozitív egész szám, mely mindenképpen osztja \\(p^4-q^4\\)-t, ahol \\(p\\) és \\(q\\) 10-nél nagyobb prímszámok?</p>",
+        problemText: "Melyik az a legnagyobb pozitív egész szám, mely mindenképpen osztja \\(p^4-q^4\\)-t, ahol \\(p\\) és \\(q\\) 10-nél nagyobb prímszámok?",
       },
       en: {
-        problemText: "<p>What is the largest positive integer which divides \\(p^4-q^4\\) for all primes \\(p\\) and \\(q\\) greater than 10?</p>",
+        problemText: "What is the largest positive integer which divides \\(p^4-q^4\\) for all primes \\(p\\) and \\(q\\) greater than 10?",
       },
     },
   },
@@ -728,10 +730,10 @@ export const problems: ProblemBank = {
     answer: 1514,
     content: {
       hu: {
-        problemText: "<p>Mennyi a \\(2025^\\wedge(2024^\\wedge(2022^\\wedge(2021^\\wedge(2020^\\wedge\\ldots^\\wedge(2^\\wedge1)\\ldots))))\\) értékének \\(2023\\)-as maradéka?<br><i>A \\(^\\wedge\\) jel a hatványozást jelenti, például \\(2^\\wedge(3^\\wedge 2)=2^\\wedge9=512\\). A hatványtoronyban \\(2025\\)-től \\(1\\)-ig szerepelnek az egész számok, melyek közül csak a \\(2023\\) marad ki.</i></p>",
+        problemText: "Mennyi a \\(2025^\\wedge(2024^\\wedge(2022^\\wedge(2021^\\wedge(2020^\\wedge\\ldots^\\wedge(2^\\wedge1)\\ldots))))\\) értékének \\(2023\\)-as maradéka?\\\\\n\\textit{A \\(^\\wedge\\) jel a hatványozást jelenti, például \\(2^\\wedge(3^\\wedge 2)=2^\\wedge9=512\\). A hatványtoronyban \\(2025\\)-től \\(1\\)-ig szerepelnek az egész számok, melyek közül csak a \\(2023\\) marad ki.}",
       },
       en: {
-        problemText: "<p>What is the remainder of \\(2025^\\wedge(2024^\\wedge(2022^\\wedge(2021^\\wedge(2020^\\wedge\\ldots^\\wedge(2^\\wedge1)\\ldots))))\\) when divided by \\(2023\\)?<br><i>Here \\(^\\wedge\\) denotes exponentiation, for example \\(2^\\wedge(3^\\wedge 2)=2^\\wedge9=512\\). The power tower contains the integers from \\(2025\\) down to \\(1\\) exactly once each, except that \\(2023\\) is missing.</i></p>",
+        problemText: "What is the remainder of \\(2025^\\wedge(2024^\\wedge(2022^\\wedge(2021^\\wedge(2020^\\wedge\\ldots^\\wedge(2^\\wedge1)\\ldots))))\\) when divided by \\(2023\\)?\\\\\n\\textit{Here \\(^\\wedge\\) denotes exponentiation, for example \\(2^\\wedge(3^\\wedge 2)=2^\\wedge9=512\\). The power tower contains the integers from \\(2025\\) down to \\(1\\) exactly once each, except that \\(2023\\) is missing.}",
       },
     },
   },
