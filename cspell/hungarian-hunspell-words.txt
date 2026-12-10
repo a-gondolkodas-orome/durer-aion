@@ -96,6 +96,8 @@ berajzolta
 besatírozza
 besorszámozták
 beszínezett
+beszínezik
+beszínezte
 beszínezve
 beszúrni
 betartásával
@@ -182,6 +184,7 @@ elhelyeztük
 Elhelyeztünk
 elhelyezünk
 elhelyezve
+elhordja
 élhossznyit
 elindíthatja
 elindíthatják
@@ -202,6 +205,7 @@ elkezdhetjük
 elkezdi
 elkezdik
 elkezdte
+elküldte
 elosztania
 elosztást
 elosztjuk
@@ -225,6 +229,7 @@ eltévedne
 eltolásokat
 eltolódva
 eltoltjára
+eltünteti
 elütött
 elválasztva
 elvégeznénk
@@ -347,6 +352,7 @@ Hasonlósággal
 hasonlóságot
 használatosak
 használhatjuk
+használhattok
 használhatunk
 hatszöget
 hátulról
@@ -355,6 +361,7 @@ házasságok
 hegyesszöget
 helyezéseinek
 helyezését
+helyezést
 helyezhetünk
 hételemű
 hétfejű
@@ -492,6 +499,7 @@ kihasználni
 kihúzunk
 kihúzzuk
 kiinduló
+kiindulóhelyre
 kiírják
 kiírni
 kiírt
@@ -542,6 +550,7 @@ kiszínezve
 kiszínezzük
 kitakarják
 kitalálós
+kitalálták
 kitöltenetek
 kitölteniük
 kitöltés
@@ -584,6 +593,7 @@ korongokból
 korongokkal
 korongoknak
 kölcsönkérne
+kőmennyiséget
 könyvet
 körbejárni
 körbejárták
@@ -705,9 +715,12 @@ megdöntöttük
 megelőző
 megelőzően
 megelőzött
+megépítéséhez
+megérkezni
 megérkezzen
 megfelezze
 megfigyelte
+megfordítanánk
 megfordítani
 megfordítanunk
 megfordíthatjuk
@@ -717,6 +730,7 @@ megfordulnak
 meggondolásából
 meggondolni
 meggondolta
+meghaladja
 meghatározhatók
 meghatároznak
 meghatározni
@@ -779,6 +793,7 @@ megszámolhatóak
 megszámoljátok
 megszámolni
 megszámolt
+megszámolta
 megszámozta
 megszámozva
 megszerezhető
@@ -812,6 +827,7 @@ megváltoztathatatlanul
 megvásárlásuktól
 megvizsgálni
 mentésig
+mennyiséget
 mérésen
 mérésre
 mérést
@@ -850,9 +866,11 @@ odaadja
 odaadná
 odaírta
 odajutni
+odaszállítani
 oldalit
 oldhatjuk
 osztagokból
+osztálykirándulók
 osztáshoz
 osztásokat
 osztást
@@ -885,6 +903,7 @@ oszthatót
 összeget
 összegyűjtitek
 összehívja
+összeírta
 összekeverednek
 összekötjük
 összekötött
@@ -931,6 +950,7 @@ pozitívat
 Prímesen
 Próbálgasd
 rábízta
+ragasztásnál
 ragaszthattam
 ráírjuk
 ráírt
@@ -1047,6 +1067,7 @@ tulajdonsággal
 tulajdonságok
 tulajdonságot
 tükrözéssel
+ugrálást
 újraértékeljük
 újrakezdjük
 Újraosztom
@@ -1087,6 +1108,7 @@ visszaadni
 visszaállítani
 visszacsinált
 visszafordult
+visszajusson
 visszakapjuk
 visszanézve
 Visszaragasztottam

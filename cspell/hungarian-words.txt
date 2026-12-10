@@ -8,10 +8,12 @@ ahányadikán
 Albrechtke
 Aromo
 Aromó
+Atonce
 Baldvin
 beleszámítanak
 Bendi
 Billynek
+Boldi
 Bélafalván
 Cila
 Ciprián
@@ -61,7 +63,9 @@ Holle
 homorúszöge
 homorúszögnek
 honfoglalózni
+hápfalvi
 hármon
+háromhónapos
 Imolay
 Jansrud
 Jerryhez
@@ -117,6 +121,7 @@ Lizuska
 Lizuskának
 Lorenzkirche
 majlandi
+Mallardville
 Maracanã
 Marvinnak
 Marvinnal
@@ -137,10 +142,15 @@ oldalközépső
 olvashatjátok
 osak
 osnak
+Oxis
 Pinturault
+Piripócs
 Páhán
+páratlanadik
 párbaállítások
+párosadik
 pótforduló
+Quackton
 Rainville
 reciprokösszege
 reciprokösszegét
