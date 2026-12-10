@@ -185,7 +185,7 @@
         "packages/problem-bank/banks/**"
       ],
       "ignoreRegExpList": [
-        "/\\\\+[a-zA-Z]+/g",
+        "/\\\\+(?!n[A-ZÁÉÍÓÖŐÚÜŰ])[a-zA-Z]+/g",
         "/&[a-z]+;/g",
         "/\\b[A-Z]{2,}\\b/g"
       ]
