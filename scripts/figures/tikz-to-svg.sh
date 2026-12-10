@@ -29,7 +29,7 @@ else
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,lmodern,tikz}
+\usepackage{amsmath,amssymb,lmodern,tikz,bbding,tikzsymbols}
 \usetikzlibrary{arrows,arrows.meta,calc,patterns}
 \usepackage[active,tightpage]{preview}
 \PreviewEnvironment{tikzpicture}
