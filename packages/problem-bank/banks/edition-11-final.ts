@@ -396,7 +396,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dani a karácsonyfa alatt 6 doboz ajándékot talált, amelyek az ábrán látható módon voltak egymásra pakolva. Mindig csak olyan dobozt vehet el, amelyen nincs másik. Hányféle sorrendben veheti el a 6 dobozt?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_B_13.svg",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/CHJPfqQJeE3EdTMB-11_D_B_13.svg",
         help1: "Ha úgy szedjük el az ajándékokat, hogy mindig a legfelső sort ürítjük le először, könnyen számolható, hogy mennyi lehetőség volt. Hogyan történhetett az, hogy nem így vettük el a csomagokat?",
         help2: "Lényegében egyféleképpen (tükrözés miatt 2-féleképpen). ilyen esetben mara egy kicsi piramis, amit már tudjuk, hányféleképpen szedhetünk le.",
       },

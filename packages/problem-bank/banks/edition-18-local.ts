@@ -104,7 +104,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Bogyó és Babóca az ábrán látható háromszögkirakósból egy cicát és egy teknőst készített. A játék után Bogyó szeretné leutánozni Babóca cicáját. Legkevesebb hány háromszöglapot kell átpakolnia, hogy a teknősből cicát kapjon, ha az ábrák tetszőlegesen elforgathatóak?\n\n\\textit{Az ábrán látható háromszögek azonos méretű egyenlő szárú derékszögű háromszögek.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/nokg9OB2mUYoiroi-tangram_A.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/s7adhicmLmXKKp4Z-tangram_A.svg',
       },
     },
   },

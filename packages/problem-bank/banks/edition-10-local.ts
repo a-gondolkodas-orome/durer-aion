@@ -288,7 +288,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet kiszínezni az ábrán látható alakzat öt tartományát pirossal, sárgával és kékkel, az alábbi feltételek betartásával?\n\n\\begin{itemize}\n\n\\item Minden tartományt ki kell színezni;\n\\item Szomszédos tartományok nem lehetnek azonos színűek;\n\\item A forgatással egymásba vihető színezéseket nem tekintjük különbözőnek.\n\\end{itemize}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_11.svg",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/8LoRxU9IgLusHoh5-10_H_B_11.svg",
         help1: "Mindhárom színt használnunk kell. Lesz olyan szín, amellyel pontosan egy tartományt színezünk ki.",
         help2: "Ha piros tartományból van egy, akkor hányféle különböző színezés lehet?",
       },
