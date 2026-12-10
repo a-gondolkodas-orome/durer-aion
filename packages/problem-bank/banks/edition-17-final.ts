@@ -9,8 +9,9 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 //
 // A problem has one image, so where the source has two pictures the figure is
 // both, one above the other: the lighthouses' TikZ, and the burnt-out
-// display's two PNGs. Those PNGs, and the broken line's dot grid, are the
-// source's own, with no TikZ to convert, so the figures stay raster.
+// display's two PNGs. Those PNGs are the source's own, with no TikZ to
+// convert, and clear enough to keep. The broken line's dot grid is redrawn
+// in TikZ: its PNG is a blurry 154 pixels wide.
 
 export const competitions: CompetitionBank = {
   '9sm50cynf5--17-final-a': {
@@ -537,7 +538,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán szereplő $3 \\times 4$-es rács $12$ pontját összekötöttük valamilyen sorrendben úgy, hogy egy olyan sokszöget kaptunk, melynek kerülete minden rácsponton pontosan egyszer halad át és minden csúcsa a pontok egyike. Hányféle lehetett a kapott sokszög?\n\n\\textit{A sokszög kerülete nem lehet önmetsző, és nem is érintkezhet saját magával. A forgatással vagy tükrözéssel egymásba vihető eseteket is különbözőnek tekintjük.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/Q9k914bUOJzxz15b-torottvonal.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/xScsYE79iZFhjQd0-torottvonal.svg",
       },
     },
   },

@@ -6,6 +6,9 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 //
 // Its answers are the solutions': the source's answer key is an older year's.
 // The source gives no points, so these are edition 19's and 20's.
+//
+// The wind map is redrawn in TikZ rather than kept as the source's table,
+// whose cells are oblong where the map's are square.
 
 export const competitions: CompetitionBank = {
   'q0ophp9vvw--17-online-c': {
@@ -120,7 +123,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi térképen a szélcsendes A, B és C szigeteken kívül minden négyzetben fúj a szél a négy irány valamelyikébe (az ábrán: fel, le, jobbra vagy balra). Ha egy csónak a térkép egy mezőjén van, akkor onnan a szél irányában továbbsodródik a szomszédos mezőre. Tudjuk, hogy az X négyzetről induló csónakok elsodródnak a B szigetre, az Y-ról indulók pedig a C szigetre anélkül, hogy elhagynák a térképet. Ha egy hajó valamikor egy szigeten van, onnan a szélcsend miatt nem tud továbbmenni. Legfeljebb hány olyan mező lehet, ahonnan indulva a szél sodrása az A szigetre visz a térkép elhagyása nélkül (magát az A szigetet is beleértve)?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/xtgYJbKo6axoyMJr-szelfujas.svg",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/r69fSviTSpBj0yuK-szelfujas.svg",
       },
     },
   },
