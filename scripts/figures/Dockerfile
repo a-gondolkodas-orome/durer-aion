@@ -8,11 +8,14 @@ FROM debian:13-slim
 
 # latex-extra for standalone, which a figure given as a whole document often
 # uses; preview-latex-style for preview, which the script's own document uses;
-# poppler-utils for pdfinfo and pdftocairo.
+# fonts-extra for bbding, whose four-leaf clovers the sources draw (the bulk of
+# the image, and nothing smaller packages it); poppler-utils for pdfinfo and
+# pdftocairo.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-    texlive-pictures texlive-fonts-recommended lmodern preview-latex-style \
+    texlive-pictures texlive-fonts-recommended texlive-fonts-extra lmodern \
+    preview-latex-style \
     poppler-utils \
   && rm -rf /var/lib/apt/lists/*
 

@@ -36,6 +36,8 @@ pages/                # static content the Pages deploy serves but no app builds
 (`apps/relay-practise-frontend`, `/valto/`) and the offline *dry run*
 (`apps/offline-frontend`, `/proba-verseny/`) are three different apps. The first
 two are the practice sites; the dry run is a rehearsal of the competition round.
+A past round's relay joins the relay practice site by the `relay-practice-set`
+skill, `.claude/skills/relay-practice-set/`.
 
 **`apps/strategy-practice` is a workspace, but not like the others**: it keeps
 its own ESLint and vitest configs, which turbo and the root `vitest.config.mts`
