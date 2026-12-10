@@ -189,7 +189,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Anett meghívta 8 barátját egy társasjátékpartira. A partira egyesével érkeztek meg az emberek, és mindenki az érkezéskor lerakta az általa hozott társasokat vagy a padlóra, vagy valamelyik másik társasjáték tetejére. A nyolcadik vendég megérkezése után az ábrán látható módon álltak a társasok. Hányadikként érkezett meg Benedek a partira?\\\\\n\\textit{A nevek a társasokon azt jelölik, hogy ki hozta azt a játékot. A megérkezett emberek közé Anettet nem számoljuk bele.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/dobozoknehez_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/PMr5y8tEoOG8JN3I-dobozoknehez_kep.svg',
       },
     },
   },
@@ -238,7 +238,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán egy ősi tábla látható, melyen \\(5 \\times 5\\) mező található. A tábla néhány mezője aranyra volt festve, valamint a nem aranyra festett mezőkre rá volt írva, hogy a velük szomszédos mezők közül hány darab volt aranyra festve. Sajnos az évek során a tábláról lekopott a festék, valamint néhány szám is. Mennyi volt eredetileg a táblán szereplő számok összege?\\\\\n\\textit{Két mező akkor szomszédos, ha van közös élük vagy csúcsuk.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/aknakereso_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/OgVbh40yNWW3Cqlt-aknakereso_kep.svg',
       },
     },
   },
@@ -271,7 +271,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ramszesz fáraó építtetett alattvalóival egy piramist. A piramist \\(5\\) méter oldalhosszúságú kocka alakú kövekből építették. A kockák minden szinten négyzet alakban lettek lerakva úgy, hogy minden szinten eggyel több kőből állt a négyzet oldala, mint a felette lévő szinten. A piramis az ábrán látható módon nézett ki oldalról, mind a négy irányból. Hány olyan kő van, ami legalább részben látható felülnézetből, ha a piramis magassága 120 méter?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/piramis2_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Rboep6qbYaSoQ4tu-piramis2_kep.svg',
       },
     },
   },
@@ -280,7 +280,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Áron az iskolai táblán digitális számjegyeket használva összeadott két háromjegyű számot, eredményként egy újabb háromjegyű számot kapott. Az órák után a takarítónő letörölte a számolás egy részét a tábláról. Emiatt a következő reggel Áron már csak az ábrán felül látható részletét látta a számolásnak. Mennyi volt Áron két összeadott száma közül a kisebbik?\\\\\n\\textit{Az ábra alján látható, hogy a lehetséges digitális számjegyek pontosan hogyan néznek ki 0-tól 9-ig.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/digitalisosszeadas_kep.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/s02cAPiijvp6ujdb-digitalisosszeadas_kep.svg',
       },
     },
   },
@@ -381,11 +381,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hermész be szeretné járni a világ \\(7\\) csodáját úgy, hogy Babilonból indul és oda is érkezik vissza, közben pedig minden más csodát pontosan egyszer látogat meg. Az ábrán látható vonalakon utazhat, mindegyik annyi óráig tart, amennyi rá van írva. Legkevesebb hány óra alatt fejezheti be az útját?\\\\\n\\textit{A pöttyök a csodákat jelölik. Feltételezzük, hogy Hermész azonnal továbbindul minden csoda után.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/hermesz_ut_hu.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/glDQpQk1KobBLe1I-hermesz_ut_hu.svg',
       },
       en: {
         problemText: "Hermes wants to visit the 7 wonders of the world by starting from Babylon and ending up there, visiting every other wonder exactly once. He can travel on the lines in the figure, each one taking as many hours as is written on it. In how many hours at least can he complete his journey?\\\\\n\\textit{The dots represent the wonders. Assume that Hermes moves on immediately after each wonder.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/hermesz_ut_en.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/6UhzMhBkur7qIsD1-hermesz_ut_en.svg',
       },
     },
   },
@@ -405,10 +405,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Lilla beírta egy \\(3\\times 3\\)-as négyzetrácsba a 11, 12, 13, 21, 22, 23, 31, 32, 33 számokat valamilyen sorrendben. Készített róla 4 fényképet, hogy ne felejtse el a kitöltést. Sajnos a négyzetrács elveszett, és a képek is megrongálódtak, csak az alábbi ábrán látható részletek maradtak belőlük. Mi volt az alsó sorba írt három szám összege?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Logeo_v1_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/xI1YQRuG3VlkS0zj-Logeo_v1_kep.svg',
       },
       en: {
         problemText: "Lilla has written the numbers 11, 12, 13, 21, 22, 23, 31, 32, 33 in a \\(3 \\times 3\\) table in some order. She took 4 photos of it so she wouldn’t forget how she filled it in. Unfortunately, the grid was lost and the pictures were damaged, leaving only the details shown in the figure below. What was the sum of the three numbers in the bottom row?",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/xI1YQRuG3VlkS0zj-Logeo_v1_kep.svg',
       },
     },
   },
@@ -439,10 +440,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Zoli az alábbi \\(4\\times 4\\)-es táblázatot szeretné kitölteni az \\(1\\), \\(2\\), \\(3\\) és \\(4\\) számjegyekkel úgy, hogy minden sorban, oszlopban, valamint a bal felső mezőtől a jobb alsóig haladó átlóban minden számjegy pontosan egyszer szerepeljen. Legfeljebb mennyi lehet a hat szürke mezőbe írt szám összege?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/4x4_tablazat_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Bicp3jYH2iQogBuf-4x4_tablazat_kep.svg',
       },
       en: {
         problemText: "Zoli wants to fill the given \\(4\\times 4\\) table with the digits \\(1\\), \\(2\\), \\(3\\) and \\(4\\), such that in every row and column, and also in the diagonal going from the top left cell to the bottom right, each digit appears exactly once. What is the highest possible value of the sum of the digits in the six grey cells?",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Bicp3jYH2iQogBuf-4x4_tablazat_kep.svg',
       },
     },
   },
@@ -473,10 +475,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A \\textit{bináris sudoku} egy olyan rejtvény, amiben úgy kell kitölteni egy táblázatot 0 és 1 számjegyekkel, hogy minden sorban és minden oszlopban ugyanannyi 0 legyen, mint 1, és ne legyen három cella egymás mellett egy sorban vagy egy oszlopban, melyben ugyanaz a számjegy szerepel. Az alábbi bináris sudoku feladványt megoldva mi lesz a két átlóban szereplő számjegyek összege?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/Binaris_Sudoku_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/RFu5SE3A5c7SazX6-Binaris_Sudoku_kep.svg',
       },
       en: {
         problemText: "The \\textit{binary sudoku} is a puzzle in which a table should be filled with digits \\(0\\) and \\(1\\) such that in each row and column, the number of \\(0\\)s is equal to the number of \\(1\\)s. Furthermore, there cannot exist three adjacent cells in a row or in a column such that they have the same digit written in them. Solving the given binary sudoku, what is the sum of the numbers in the two diagonals?",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/RFu5SE3A5c7SazX6-Binaris_Sudoku_kep.svg',
       },
     },
   },
@@ -562,10 +565,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy polisz \\(90\\) db négyzet alapú házból áll (lásd az alábbi térképet). A polisznak két része van: a szürke rész a belváros, mely \\(40\\) házból áll, a maradék rész pedig a külváros, mely \\(50\\)-ből. A várost \\(30\\) db, három házból álló összefüggő körzetre osztják. Minden körzetnek lesz egy képviselője, azon részből, amelyhez a benne lévő házak többsége tartozik. Mi a belvárosi képviselők lehető legnagyobb száma?\\\\\n\\textit{Egy három házból álló körzet akkor összefüggő, ha van olyan ház a három közül, melynek mindkét másikkal van közös oldala.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/polisz_kepviselok_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/c9vfIDNKEBiwfne1-polisz_kepviselok_kep.svg',
       },
       en: {
         problemText: "A city consists of \\(90\\) square-based houses (as shown in the figure). The grey area marks the downtown, which has \\(40\\) houses, while the remaining part is the suburb, which has \\(50\\) houses. The city is divided into thirty connected districts of 3 houses each. Each district will have one representative, from the part to which the majority of its houses belong. How many representatives can belong to the downtown at most?\\\\\n\\textit{A district of three houses is connected if one of its houses shares a side with both of the other houses.}",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/c9vfIDNKEBiwfne1-polisz_kepviselok_kep.svg',
       },
     },
   },
@@ -585,10 +589,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Arkhimédész rajzolt a homokba egy \\(36~\\text{cm}\\) oldalú négyzetet, majd annak minden csúcsa köré egy \\(36~\\text{cm}\\) sugarú kört is. Ha a szürke részek összterülete \\(n\\cdot \\pi~\\text{cm}^2\\), mennyi \\(n\\) értéke?\\\\\n\\textit{Ne zavard a köreimet!}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/korok_megzavarasa_3_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/v4gPLMv5GUvU8A3E-korok_megzavarasa_3_kep.svg',
       },
       en: {
         problemText: "Archimedes drew a square with side length \\(36~\\text{cm}\\) into the sand, and he also drew a circle of radius \\(36~\\text{cm}\\) around each vertex of the square. If the total area of the grey parts is \\(n\\cdot \\pi~\\text{cm}^2\\), what is the value of \\(n\\)?\\\\\n\\textit{Do not disturb my circles!}",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/v4gPLMv5GUvU8A3E-korok_megzavarasa_3_kep.svg',
       },
     },
   },
@@ -674,10 +679,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Zeusz villámát egy 60 egység hosszú rézrúdból készítik úgy, hogy 4-szer meghajlítják váltakozó irányban olyan módon, hogy két szomszédos rész által bezárt szög mindig \\(60^{\\circ}\\) legyen. Az így kovácsolt villámnak legkevesebb mennyi lesz a két végpontjának a távolságának a négyzete?\\\\\n\\textit{A villám mind az öt szakasza azonos síkban van.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/villam_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/72vfA3cn8e7UwLHD-villam_kep.svg',
       },
       en: {
         problemText: "Zeus’s lightning bolt is made of a copper rod of length 60 by bending it 4 times in alternating directions so that the angle between two adjacent parts is always \\(60^{\\circ}\\). What is the minimum value of the square of the distance between the two endpoints of the lightning bolt?\\\\\n\\textit{All five segments of the lightning bolt lie in the same plane.}",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/72vfA3cn8e7UwLHD-villam_kep.svg',
       },
     },
   },
@@ -708,10 +714,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hápi, a Nílus éves áradásának istene épp készül az idei áradásra. A Nílus medrének alakját az \\(y = \\frac{-1000}{x^2+100}\\) függvény írja le, ahol az \\(x\\) és \\(y\\) koordináták méterben értendőek. A folyó vízmélysége jelenleg \\(5\\) méter, és Hápi \\(3\\) méterrel tervezi megnövelni a vízszintet. Hány méter széles lesz a folyó az áradás után?\\\\\n\\textit{A folyó mélységét mindig a meder legmélyebb pontjánál mérjük.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/fuggveny_folyo_kep.svg',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/nqsyZ0G5JemUdYmW-fuggveny_folyo_kep.svg',
       },
       en: {
         problemText: "Hapi, the god of the annual flooding of the Nile, is preparing for this year’s flood. The shape of the channel of the Nile can be described by the function \\(y = \\frac{-1000}{x^2+100}\\), where the \\(x\\) and \\(y\\) coordinates are in metres. The depth of the river is \\(5\\) metres now. Hapi plans to raise the water level by \\(3\\) metres. How many metres wide will the river be after the flood?\\\\\n\\textit{The depth of the river is always measured at its deepest point.}",
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16d/nqsyZ0G5JemUdYmW-fuggveny_folyo_kep.svg',
       },
     },
   },
