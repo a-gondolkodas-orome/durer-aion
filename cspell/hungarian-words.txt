@@ -15,10 +15,14 @@ Billynek
 Bélafalván
 Cila
 Ciprián
+Cloudford
 csodaszép
 csupaegyes
 Czeller
 Damján
+Doofy
+Duckchurch
+Duckton
 duplánkezdő
 Dínó
 Dínónak
@@ -65,6 +69,11 @@ Jerryt
 Jánosik
 jótündér
 Jótündér
+Kacsaújváros
+Kacsaújvárosból
+Kacsvárda
+Kacsvárdára
+Kacsvárdáról
 kavicso
 Kempf
 ketkupac
@@ -104,6 +113,8 @@ lapösszefüggőséget
 legyőzitek
 legyőznötök
 Ligety
+Lizuska
+Lizuskának
 Lorenzkirche
 majlandi
 Maracanã
@@ -130,6 +141,7 @@ Pinturault
 Páhán
 párbaállítások
 pótforduló
+Rainville
 reciprokösszege
 reciprokösszegét
 Redáz
@@ -141,6 +153,7 @@ Sixland
 skarabeusz
 sorbaírjuk
 Sperner
+Stormland
 Svindal
 Sydneyben
 Szemerédi
@@ -148,6 +161,8 @@ szerezhettek
 szjö
 szöröse
 tizenkétszöget
+Totyogi
+Totyogit
 Tredecima
 triminó
 triminókat
