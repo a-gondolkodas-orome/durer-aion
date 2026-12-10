@@ -233,7 +233,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy négyzetet az ábrán látható módon feldaraboltunk: minden egyenes vagy a nagy négyzet oldalaival, vagy annak átlóival párhuzamos. Hány négyzetcentiméter a nagy négyzet területe, ha a fekete színűé 8 cm<sup>2</sup>?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_A_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_A_8.svg",
         help1: "A nagy négyzetet az átlói 4 egyenlő területű háromszögre bontják.",
         help2: "A fekete négyzetet ketté tudjuk vágni, hogy a darabokból kirakjuk az alsó háromszöget.",
       },
@@ -264,7 +264,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kocka minden oldalára ráragasztottunk egy ugyanakkora kockát. Mekkora az így létrejött test felszíne négyzetdeciméterben, ha a térfogata 7 dm<sup>3</sup>?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_A_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_A_11.svg",
         help1: "Mekkora egy kocka térfogata?",
         help2: "Egy kocka hozzáragasztása mennyivel növeli meg a felszínt?",
       },
@@ -285,7 +285,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány háromszöget határolnak az ábra vonalai?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_A_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_A_13.svg",
         help1: "Hány olyan háromszög van, amelynek pontosan egy oldala egyezik meg az ötszögével?",
         help2: "Egy külső oldalhoz 3 különböző háromszöget rajzolhatunk. Ezenkívül milyen típusú háromszögek lehetnek? (külső csúcsok száma szerint)",
       },
@@ -296,7 +296,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán a Dürer Kreatív Névkitaláló Kft. irodájának alaprajza látható. A pontok oszlopokat jelölnek, melyek segítségével 16 egyforma négyzet alakú mezőre fel lehet osztani az irodát. Minden ilyen mezőben egy ember dolgozik. Néhány szomszédos oszlop közé kelet-nyugati vagy észak-déli irányú falakat is építettek, bár ezeket (az iroda külső falán kívül) az ábrán nem jelöltük. Egy mezőn ülő ember északi, déli, nyugati, illetve keleti irányban látja az összes kollégáját, kivéve ha valahol falat építettek kettőjük közé. Néhány mezőre rá is írtuk, hogy az ott ülő hány munkatársát látja. Milyen számot írhattunk a kérdőjeles mezőre?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_A_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_A_14.svg",
         help1: "A 6-os mező oszlopában és sorában nem lehetnek falak.",
         help2: "A baloldali oszlop két 4-ese közt sem lehetnek falak. Érdemes egyesével megnézni a mezőket, hogy hol vannak/nincsenek falak.",
       },
@@ -347,7 +347,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Albrecht Dürer újabb üvegablakot tervez a nürnbergi Lorenzkirche számára. Az ábrán látható a tervrajz, melyen minden kis négyzet egységnyi területű (tehát az egész ablaktábla éppen 100 egységnyi területű). Hány egységnyi a szürke rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_5.svg",
         help1: "A részek területét külön határozzuk meg, érdemes téglalapokba írni őket.",
         help2: "A külső rész területe köré egy 2×4-es téglalap írható. A leeső részeket ki tudjuk számolni.",
       },
@@ -358,7 +358,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen egy szabályos háromszög, egy szabályos hétszög és egy szürke szabályos sokszög találkozik. Hány oldalú a szürke szabályos sokszög?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_8.svg",
         help1: "Egy hétszög belső szöge 5/7*180, egy háromszögé 1/3*180.",
         help2: "A keresett sokszög külső szöge 1/21*180 fok.",
       },
@@ -379,7 +379,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABCDE\\) szabályos ötszög \\(DE\\) oldalára kifelé megszerkesztettük az \\(EDX\\) szabályos háromszöget. Valamint a \\(BC\\) oldalára kifelé megszerkesztettük a \\(CBPQ\\) négyzetet. Hány fokos a \\(PAX\\) szög?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_10.svg",
         help1: "Keress egyenlőszárú háromszögeket.",
         help2: "Az EAX és a PAB háromszögek egyenlőszárúak.",
       },
@@ -390,7 +390,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kockából minden élével párhuzamosan kivágtunk egy-egy négyzet alapú hasábot az ábrán látható módon. A hasáb alapjának (a négyzetnek) oldalhossza harmada a\r kocka élhosszának. Mekkora az így kapott test felszíne dm<sup>2</sup>-ben, ha a térfogata 160 dm<sup>3</sup>?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_11.svg",
         help1: "Egy 3×3×3-as kockából vettünk ki 7 kiskockát. Milyen hosszú egy kiskocka éle?",
         help2: "Mennyivel növeli a felszínt egy lapközép kiskocka kivétele?",
       },
@@ -401,7 +401,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány háromszöget határolnak az ábra vonalai?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_12.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_12.svg",
         help1: "Hány olyan háromszög van, amelynek pontosan egy oldala egyezik meg az ötszögével?",
         help2: "Egy külső oldalhoz 3 különböző háromszöget rajzolhatunk. Ezenkívül milyen típusú háromszögek lehetnek? (külső csúcsok száma szerint)",
       },
@@ -412,7 +412,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán a Dürer Kreatív Névkitaláló Kft. irodájának alaprajza látható. A pontok oszlopokat jelölnek, melyek segítségével 16 egyforma négyzet alakú mezőre fel lehet osztani az irodát. Minden ilyen mezőben egy ember dolgozik. Néhány szomszédos oszlop közé kelet-nyugati vagy észak-déli irányú falakat is építettek, bár ezeket (az iroda külső falán kívül) az ábrán nem jelöltük. Egy mezőn ülő ember északi, déli, nyugati, illetve keleti irányban látja az összes kollégáját, kivéve ha valahol falat építettek kettőjük közé. Néhány mezőre rá is írtuk, hogy az ott ülő hány munkatársát látja. Milyen számot írhattunk a kérdőjeles mezőre?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_B_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_B_13.svg",
         help1: "A 6-os mező oszlopában és sorában nem lehetnek falak.",
         help2: "A baloldali oszlop két 4-ese közt sem lehetnek falak. Érdemes egyesével megnézni a mezőket, hogy hol vannak/nincsenek falak.",
       },
@@ -463,7 +463,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABCDE\\) szabályos ötszög \\(DE\\) oldalára kifelé megszerkesztettük az \\(EDX\\) szabályos háromszöget. Valamint a \\(BC\\) oldalára kifelé megszerkesztettük a \\(CBPQ\\) négyzetet. Hány fokos a \\(PAX\\) szög?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_C_4.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_C_4.svg",
         help1: "Keress egyenlőszárú háromszögeket.",
         help2: "Az EAX és a PAB háromszögek egyenlőszárúak.",
       },
@@ -524,7 +524,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kockából minden élével párhuzamosan kivágtunk egy-egy négyzet alapú hasábot az ábrán látható módon. A hasáb alapjának (a négyzetnek) oldalhossza harmada a kocka élhosszának. Mekkora az így kapott test felszíne dm<sup>2</sup>-ben, ha a térfogata 160 dm<sup>3</sup>?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_C_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_C_10.svg",
         help1: "Egy 3×3×3-as kockából vettünk ki 7 kiskockát. Milyen hosszú egy kiskocka éle?",
         help2: "Mennyivel növeli a felszínt egy lapközép kiskocka kivétele?",
       },
@@ -535,7 +535,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy hangya sétál az ábrán. Az 1-es pontból indul, és mindig csak a nyílnak megfelelő irányban halad. Bármelyik vonalon 1 percig tart végigmennie. Ha egy pontba érkezik, és ezelőtt páratlan számú alkalommal járt itt, akkor egyenesen továbbmegy az eggyel nagyobb sorszámú pontba. Ellenben, ha ezelőtt páros számú alkalommal járt itt, akkor visszamegy az 1-es pontba. Kivétel ez alól az 1-es pont, ahonnan mindig továbbmegy a 2-esbe, és a 7-es pont, ahol befejezi a sétáját. Hány percig sétál a hangya?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_C_12.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_C_12.svg",
         help1: "Hogyan indul a sétája? Hogyan néz ki az első 10 lépés?",
         help2: "Hány perc alatt jut el a 2, 3, 4 mezőkre? Észreveszel valamilyen szabályosságot?",
       },
@@ -546,7 +546,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(C\\) csúcsánál derékszög van. Állítsunk egy \\(BADE\\) négyzetet az átfogóra. Messe a \\(C\\) csúcsnál lévő szögfelező \\(BA\\)-t \\(F\\)-ben és \\(ED\\)-t \\(G\\)-ben. Ha \\(CA=24\\) és \\(CB=10\\), mennyi az \\(ADGF\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_C_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_C_13.svg",
         help1: "Egészítsd ki az ábrát.",
         help2: "A derékszögű háromszöget a négyzet oldalaira másolva egy nagyobb négyzetet kapsz. Ezt a négyzetet hol metszi a szögfelező?",
       },
@@ -557,7 +557,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Melyik a legkisebb \\(n\\), hogy egy \\(n\\) cm oldalú szabályos háromszög kirakható az alábbi alakzat néhány példányából? Az alakzat kis háromszögeinek oldala 1 cm.</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_C_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_C_14.svg",
         help1: "Hány kis háromszögből áll egy n cm oldalú háromszög?",
         help2: "A 6 oldalú háromszög nem rakható ki ezekből az idomokból.",
       },
@@ -588,7 +588,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kockából minden élével párhuzamosan kivágtunk egy-egy négyzet alapú hasábot az ábrán látható módon. A hasáb alapjának (a négyzetnek) oldalhossza harmada a kocka élhosszának. Mekkora az így kapott test felszíne dm<sup>2</sup>-ben, ha a térfogata 160 dm<sup>3</sup>?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Cp_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Cp_6.svg",
         help1: "Egy 3×3×3-as kockából vettünk ki 7 kiskockát. Milyen hosszú egy kiskocka éle?",
         help2: "Mennyivel növeli a felszínt egy lapközép kiskocka kivétele?",
       },
@@ -599,7 +599,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy hangya sétál az ábrán. Az 1-es pontból indul, és mindig csak a nyílnak megfelelő irányban halad. Bármelyik vonalon 1 percig tart végigmennie. Ha egy pontba érkezik, és ezelőtt páratlan számú alkalommal járt itt, akkor egyenesen továbbmegy az eggyel nagyobb sorszámú pontba. Ellenben, ha ezelőtt páros számú alkalommal járt itt, akkor visszamegy az 1-es pontba. Kivétel ez alól az 1-es pont, ahonnan mindig továbbmegy a 2-esbe, és a 7-es pont, ahol befejezi a sétáját. Hány percig sétál a hangya?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Cp_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Cp_8.svg",
         help1: "Hogyan indul a sétája? Hogyan néz ki az első 10 lépés?",
         help2: "Hány perc alatt jut el a 2, 3, 4 mezőkre? Észreveszel valamilyen szabályosságot?",
       },
@@ -610,7 +610,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(C\\) csúcsánál derékszög van. Állítsunk egy \\(BADE\\) négyzetet az átfogóra. Messe a \\(C\\) csúcsnál lévő szögfelező \\(BA\\)-t \\(F\\)-ben és \\(ED\\)-t \\(G\\)-ben. Ha \\(CA=24\\) és \\(CB=10\\), mennyi az \\(ADGF\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Cp_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Cp_9.svg",
         help1: "Egészítsd ki az ábrát.",
         help2: "A derékszögű háromszöget a négyzet oldalaira másolva egy nagyobb négyzetet kapsz. Ezt a négyzetet hol metszi a szögfelező?",
       },
@@ -621,7 +621,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Melyik a legkisebb \\(n\\), hogy egy \\(n\\) cm oldalú szabályos háromszög kirakható az alábbi alakzat néhány példányából? Az alakzat kis háromszögeinek oldala 1 cm.</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Cp_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Cp_10.svg",
         help1: "Hány kis háromszögből áll egy n cm oldalú háromszög?",
         help2: "A 6 oldalú háromszög nem rakható ki ezekből az idomokból.",
       },
@@ -702,7 +702,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán a Dürer Kreatív Névkitaláló Kft. irodájának alaprajza látható. A pontok oszlopokat jelölnek, melyek segítségével 16 egyforma négyzet alakú mezőre fel lehet osztani az irodát. Minden ilyen mezőben egy ember dolgozik. Néhány szomszédos oszlop közé kelet-nyugati vagy észak-déli irányú falakat is építettek, bár ezeket (az iroda külső falán kívül) az ábrán nem jelöltük. Egy mezőn ülő ember északi, déli, nyugati, illetve keleti irányban látja az összes kollégáját, kivéve ha valahol falat építettek kettőjük közé. Néhány mezőre rá is írtuk, hogy az ott ülő hány munkatársát látja. Milyen számot írhattunk a kérdőjeles mezőre?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_D_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_D_5.svg",
         help1: "A 6-os mező oszlopában és sorában nem lehetnek falak.",
         help2: "A baloldali oszlop két 4-ese közt sem lehetnek falak. Érdemes egyesével megnézni a mezőket, hogy hol vannak/nincsenek falak.",
       },
@@ -723,7 +723,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy hangya sétál az ábrán. Az 1-es pontból indul, és mindig csak a nyílnak megfelelő irányban halad. Bármelyik vonalon 1 percig tart végigmennie. Ha egy pontba érkezik, és ezelőtt páratlan számú alkalommal járt itt, akkor egyenesen továbbmegy az eggyel nagyobb sorszámú pontba. Ellenben, ha ezelőtt páros számú alkalommal járt itt, akkor visszamegy az 1-es pontba. Kivétel ez alól az 1-es pont, ahonnan mindig továbbmegy a 2-esbe, és a 7-es pont, ahol befejezi a sétáját. Hány percig sétál a hangya? </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_D_7.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_D_7.svg",
         help1: "Hogyan indul a sétája? Hogyan néz ki az első 10 lépés?",
         help2: "Hány perc alatt jut el a 2, 3, 4 mezőkre? Észreveszel valamilyen szabályosságot?",
       },
@@ -744,7 +744,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(C\\) csúcsánál derékszög van. Állítsunk egy \\(BADE\\) négyzetet az átfogóra. Messe a \\(C\\) csúcsnál levő szögfelező \\(BA\\)-t \\(F\\)-ben és \\(ED\\)-t \\(G\\)-ben. Ha \\(CA=24\\) és \\(CB=10\\), mennyi az \\(ADGF\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_D_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_D_9.svg",
         help1: "Egészítsd ki az ábrát.",
         help2: "A derékszögű háromszöget a négyzet oldalaira másolva egy nagyobb négyzetet kapsz. Ezt a négyzetet hol metszi a szögfelező?",
       },
@@ -765,7 +765,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(8\\times8\\)-as sakktáblára pakolunk [KÉP] alakú triminókat átfedés nélkül. Mennyi a lehető legkevesebb triminó, amit feltehetünk úgy, hogy többet már ne lehessen feltenni?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_D_12.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_D_12.svg",
         help1: "Minden 2×2-es mezőben kell lennie legalább két lefedett mezőnek.",
         help2: "Érdemes a 2. és 7. sort teljesen lefedni.",
       },
@@ -816,7 +816,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán a Dürer Kreatív Névkitaláló Kft. irodájának alaprajza látható. A pontok oszlopokat jelölnek, melyek segítségével 16 egyforma négyzet alakú mezőre fel lehet osztani az irodát. Minden ilyen mezőben egy ember dolgozik. Néhány szomszédos oszlop közé kelet-nyugati vagy észak-déli irányú falakat is építettek, bár ezeket (az iroda külső falán kívül) az ábrán nem jelöltük. Egy mezőn ülő ember északi, déli, nyugati, illetve keleti irányban látja az összes kollégáját, kivéve ha valahol falat építettek kettőjük közé. Néhány mezőre rá is írtuk, hogy az ott ülő hány munkatársát látja. Milyen számot írhattunk a kérdőjeles mezőre?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Dp_1.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Dp_1.svg",
         help1: "A 6-os mező oszlopában és sorában nem lehetnek falak.",
         help2: "A baloldali oszlop két 4-ese közt sem lehetnek falak. Érdemes egyesével megnézni a mezőket, hogy hol vannak/nincsenek falak.",
       },
@@ -827,7 +827,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy hangya sétál az ábrán. Az 1-es pontból indul, és mindig csak a nyílnak megfelelő irányban halad. Bármelyik vonalon 1 percig tart végigmennie. Ha egy pontba érkezik, és ezelőtt páratlan számú alkalommal járt itt, akkor egyenesen továbbmegy az eggyel nagyobb sorszámú pontba. Ellenben, ha ezelőtt páros számú alkalommal járt itt, akkor visszamegy az 1-es pontba. Kivétel ez alól az 1-es pont, ahonnan mindig továbbmegy a 2-esbe, és a 7-es pont, ahol befejezi a sétáját. Hány percig sétál a hangya? </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Dp_3.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Dp_3.svg",
         help1: "Hogyan indul a sétája? Hogyan néz ki az első 10 lépés?",
         help2: "Hány perc alatt jut el a 2, 3, 4 mezőkre? Észreveszel valamilyen szabályosságot?",
       },
@@ -838,7 +838,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(C\\) csúcsánál derékszög van. Állítsunk egy \\(BADE\\) négyzetet az átfogóra. Messe a \\(C\\) csúcsnál levő szögfelező \\(BA\\)-t \\(F\\)-ben és \\(ED\\)-t \\(G\\)-ben. Ha \\(CA=24\\) és \\(CB=10\\), mennyi az \\(ADGF\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Dp_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Dp_5.svg",
         help1: "Egészítsd ki az ábrát.",
         help2: "A derékszögű háromszöget a négyzet oldalaira másolva egy nagyobb négyzetet kapsz. Ezt a négyzetet hol metszi a szögfelező?",
       },
@@ -849,7 +849,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy \\(8\\times8\\)-as sakktáblára pakolunk [KÉP] alakú triminókat átfedés nélkül. Mennyi a lehető legkevesebb triminó, amit feltehetünk úgy, hogy többet már ne lehessen feltenni?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_D_Dp_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10d/10_D_Dp_8.svg",
         help1: "Minden 2×2-es mezőben kell lennie legalább két lefedett mezőnek.",
         help2: "Érdemes a 2. és 7. sort teljesen lefedni.",
       },

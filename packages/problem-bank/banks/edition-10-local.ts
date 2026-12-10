@@ -111,7 +111,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható sokszög szomszédos oldalai merőlegesek egymásra. Néhány oldal hosszát megadtuk egységben mérve. Hány egység a sokszög kerülete?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_A_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_A_6.svg",
         help1: "Külön vizsgáld meg a függőleges és vízszintes szakaszokat.",
         help2: "A baloldali és a jobboldali függőleges szakaszok összege egyenlő. Hasonló igaz a vízszintesekre is.",
       },
@@ -132,7 +132,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Óxisz szigetének 14 országa látható a térképen. Bergengócia (egy másik szigeten található ország) szeretné megszervezni saját külképviseletét Óxisz szigetén. Akkor tekinthető Bergengócia egy óxiszi országbeli külképviselete megoldottnak, ha az országban vagy annak valamely szomszédjában van Bergengóc Nagykövetség. Legkevesebb hány országban szükséges Bergengóc Nagykövetséget létesíteni, hogy Óxisz minden országának külképviselete megoldott legyen?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_A_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_A_8.svg",
         help1: "Nem érdemes kiválasztani a legnagyobb országot.",
         help2: "A felső két országból a baloldalit érdemes kiválasztani.",
       },
@@ -153,7 +153,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány olyan egyenes van, amely az alábbi kilenc pont közül pontosan kettőn megy át?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_A_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_A_10.svg",
         help1: "Vizsgáld külön a pontokat típus szerint (csúcs, oldalközépső, középső).",
         help2: "Egy csúcson keresztül két ilyen egyenest húzhatunk.",
       },
@@ -204,7 +204,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Négy kör a mellékelt ábrán látható módon helyezkedik el. Írjátok be a körökön belül létrejött tíz tartományba a 0, 1, \\(\\ldots\\), 9 számokat úgy, hogy mindegyik pontosan egyszer szerepeljen és az egyes körökön belüli számok összege egyenlő legyen egymással. Legfeljebb mekkora lehet ez az összeg?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_A_15.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_A_15.svg",
         help1: "Egy külső részbe írt szám egyenlő három másik összegével. Ha ezt mindhárom részre felírod, akkor kiderül, hogy a külsők összege legalább 15 (ezt javítani is lehet 18-ra). Ebből az összeg maximális értékére adhatunk egy (még nem pontos) becslést.",
         help2: "Ha a külső részek összege 18, akkor a középső köré 27 lenne. De ez nem lehet, mert a középső körben lévő számok összege ennél mindenképpen kisebb. Emiatt a 27 csökkenthető. Hol találkozik ez a két érték? Erre keressetek konstrukciót.",
       },
@@ -225,7 +225,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Óxisz szigetének 14 országa látható a térképen. Bergengócia (egy másik szigeten található ország) szeretné megszervezni saját külképviseletét Óxisz szigetén. Akkor tekinthető Bergengócia egy óxiszi országbeli külképviselete megoldottnak, ha az országban vagy annak valamely szomszédjában van Bergengóc Nagykövetség. Legkevesebb hány országban szükséges Bergengóc Nagykövetséget létesíteni, hogy Óxisz minden országának külképviselete megoldott legyen?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_4.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_4.svg",
         help1: "Nem érdemes kiválasztani a legnagyobb országot.",
         help2: "A felső két országból a baloldalit érdemes kiválasztani.",
       },
@@ -246,7 +246,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Albrecht Dürer üvegablakot tervez a nürnbergi Lorenzkirche számára. Az ábrán látható a tervrajz, melyen minden kis négyzet egységnyi területű (tehát az egész ablaktábla épp 100 egységnyi területű). Hány egységnyi a szürke rész területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_6.svg",
         help1: "Minden levél ugyanolyan területű. Egy levél felosztható háromszögekre.",
         help2: "Egy levél köré tudunk rajzolni egy 4×5-ös téglalapot.",
       },
@@ -257,7 +257,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A képen egy négyzet, egy szabályos hatszög és egy szürke szabályos sokszög találkozik.</p><p>Hány oldalú a szürke szabályos sokszög?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_8.svg",
         help1: "Egy négyzetnek 90, egy hatszögnek 120 fokos egy szöge.",
         help2: "A sokszög egy szöge 360-90-120=150 fok.",
       },
@@ -288,7 +288,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hányféleképpen lehet kiszínezni az ábrán látható alakzat öt tartományát pirossal, sárgával és kékkel, az alábbi feltételek betartásával?</p><p><ul><li>Minden tartományt ki kell színezni;<li>Szomszédos tartományok nem lehetnek azonos színűek; <li>A forgatással egymásba vihető színezéseket nem tekintjük különbözőnek.</ul> </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_11.svg",
         help1: "Mindhárom színt használnunk kell. Lesz olyan szín, amellyel pontosan egy tartományt színezünk ki.",
         help2: "Ha piros tartományból van egy, akkor hányféle különböző színezés lehet?",
       },
@@ -309,7 +309,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány olyan egyenes van, amely az alábbi 16 pont közül pontosan kettőn megy át?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_13.svg",
         help1: "Nézzük meg az egy ponton átmenő egyeneseket.",
         help2: "Egy ponton mindenképpen 6 kétpontú egyenes megy át.",
       },
@@ -320,7 +320,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Négy kör a mellékelt ábrán látható módon helyezkedik el. Írjátok be a körökön belül létrejött tíz tartományba a 0, 1, \\(\\ldots\\), 9 számokat úgy, hogy mindegyik pontosan egyszer szerepeljen és az egyes körökön belüli számok összege egyenlő legyen egymással. Legfeljebb mekkora lehet ez az összeg?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/10_H_B_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/10h/10_H_B_14.svg",
         help1: "Egy külső részbe írt szám egyenlő három másik összegével. Ha ezt mindhárom részre felírod, akkor kiderül, hogy a külsők összege legalább 15 (ezt javítani is lehet 18-ra). Ebből az összeg maximális értékére adhatunk egy (még nem pontos) becslést.",
         help2: "Ha a külső részek összege 18, akkor a középső köré 27 lenne. De ez nem lehet, mert a középső körben lévő számok összege ennél mindenképpen kisebb. Emiatt a 27 csökkenthető. Hol találkozik ez a két érték? Erre keressetek konstrukciót.",
       },

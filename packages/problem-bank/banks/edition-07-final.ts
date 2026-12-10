@@ -135,7 +135,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Anti, a hangya, az ábrán látható kocka A-val jelölt csúcsában lakik. Anti csak a kocka élein hajlandó közlekedni: egy élen pont egy óra alatt tud végigmenni. Szeretne körutazást tenni a kockán, melynek során az összes csúcsot bejárja.  Legalább hány óra szükséges egy ilyen körutazáshoz (a végén vissza is kell érnie a lakhelyére)?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_A_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_A_6.svg",
         help1: "Minden csúcsba legalább egyszer eljut, megteheti-e ezt úgy, hogy csak az A csúcsban jár kétszer?",
         help2: "Az felső lap bejárása után hogyan járja be az alsó lapot?",
       },
@@ -207,7 +207,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy olyan hurkolt sokszöget szeretnénk készíteni, amelynek mindegyik oldala pontosan egy másik oldalát metszi; és egyetlen oldala sem megy át a végeitől különböző csúcson. Legkevesebb hány oldala kell legyen egy ilyen hurkolt sokszögnek?<br><i>Az alábbi ábra egy olyan hurkolt hétszöget mutat be, ami sajnos nem felel meg a feltételeknek, mert van egy oldala – a legalsó – amely egyetlen másik oldalt sem metsz.</i> </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_A_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_A_13.svg",
         help1: "Az oldalak száma lehet-e páratlan?",
         help2: "Elég-e négy oldal?",
       },
@@ -218,7 +218,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kaput furcsa zár őriz. Annak, aki be akar jutni, a mellékelt rajz vonalain kell végigvezetni mutatóujját úgy, hogy a hét csomópont közti tíz szakasz mindegyikét pontosan egyszer járja végig egyetlen folytonos vonalban, tehát az ujj elemelése nélkül. A sok lehetőség közül csak az egyik nyitja az ajtót. Ha mindenképpen be szeretnénk menni, legrosszabb esetben hányszor kell próbálkoznunk? </p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_A_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_A_14.svg",
         help1: "Melyik csomópontból indulhat és melyikbe érkezhet a mutatóujja?",
         help2: "A szimmetria segít az esetek leszámolásában.",
       },
@@ -349,7 +349,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy olyan hurkolt sokszöget szeretnénk készíteni, amelynek mindegyik oldala pontosan egy másik oldalát metszi; és egyetlen oldala sem megy át a végeitől különböző csúcson. Legkevesebb hány oldala kell legyen egy ilyen hurkolt sokszögnek?<br><i>Az alábbi ábra egy olyan hurkolt hétszöget mutat be, ami sajnos nem felel meg a feltételeknek, mert van egy oldala – a legalsó – amely egyetlen másik oldalt sem metsz.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_B_12.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_B_12.svg",
         help1: "Az oldalak száma lehet-e páratlan?",
         help2: "Elég-e négy oldal?",
       },
@@ -360,7 +360,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy kaput furcsa zár őriz. Annak, aki be akar jutni, a mellékelt rajz vonalain kell végigvezetni mutatóujját úgy, hogy a hét csomópont közti tíz szakasz mindegyikét pontosan egyszer járja végig egyetlen folytonos vonalban, tehát az ujj elemelése nélkül. A sok lehetőség közül csak az egyik nyitja az ajtót. Ha mindenképpen be szeretnénk menni, legrosszabb esetben hányszor kell próbálkoznunk?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_B_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_B_13.svg",
         help1: "Melyik csomópontból indulhat és melyikbe érkezhet a mutatóujja?",
         help2: "A szimmetria segít az esetek leszámolásában.",
       },
@@ -441,7 +441,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Mekkora a szabályos 9 ágú csillag ábrán jelölt külső szöge?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_C_8.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_C_8.svg",
         help1: "Rajzoljatok egy egyszerűbb ábrát, amin csak néhány oldal szerepel.",
         help2: "Kerületi szögekkel számoljatok.",
       },
@@ -462,7 +462,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legyen \\(AB=30\\) az ábrán látható kör átmérője. Ha \\(CE=3EB\\), és \\(DC=2DA\\), akkor mennyi az \\(ABC\\) háromszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/7_D_C_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7d/7_D_C_11.svg",
         help1: "Hogyan szerkesztenétek meg a C pontot?",
         help2: "Nagyítsátok a kört megfelelően.",
       },

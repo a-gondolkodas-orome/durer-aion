@@ -153,7 +153,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Hány téglalapot határolnak az alábbi ábra vonalai?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_A_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_A_5.svg",
         help1: "Hány \"nagy\" téglalap van?",
         help2: "Van az ábrán téglalap a \"nagyok\" és a \"kicsiken\" kívül?",
       },
@@ -204,7 +204,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABCD\\) négyzet területe 16 négyzetméter. \\(F\\), \\(G\\) és \\(H\\) a négyzet oldalainak felezőpontjai. Hány négyzetméter a szürkére festett \\(AFGH\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_A_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_A_10.svg",
         help1: "Számoljátok ki, hogy a fehér háromszögek területe hanyadrészét alkotják a négyzetnek!",
         help2: "A két kisebb háromszög területe a négyzet területének nyolcada.",
       },
@@ -305,7 +305,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABCD\\) négyzet oldalai 6 egység hosszúak. \\(E\\), \\(F\\) és \\(G\\) a négyzet oldalainak harmadolópontjai. Hány négyzetegység a szürkére festett \\(AEFG\\) négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_B_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_B_5.svg",
         help1: "Számoljátok ki a fehér háromszögek területeit!",
         help2: "A két kisebb háromszög területe négy egység.",
       },
@@ -396,7 +396,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A <i>kacskaringós krikszkrakszok</i> olyan magukat nem metsző töröttvonalak, amelyek 21 egyenes részszakaszból állnak, és két végpontjuk különbözik. Legkevesebb hány egyenessel lehet lefedni egy kacskaringós krikszkrakszot? (Azaz mi a legkisebb \\(k\\) pozitív egész szám, amelyre teljesül a következő állítás: van olyan kacskaringós krikszkraksz, amelyhez kijelölhető \\(k\\) egyenes úgy, hogy az összes részszakasz valamelyik kijelölt egyenesre essék?)<br><i>Az ábra egy kacskaringós krikszkrakszot ábrázol. Szaggatottal egy három részszakaszt lefedő egyenest is jelöltünk.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_B_16.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_B_16.svg",
         help1: "Hány pontban metszi egymást <em>n</em> általános helyzetű egyenes a síkban?",
         help2: "Konstrukció keresésénél próbáljátok meg előbb lerajzolni az egyeneseket, és utána azokon keresni a kacskaringós krikszkrakszot!",
       },
@@ -497,7 +497,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy 13 oldalhosszúságú szabályos háromszöget az ábrához hasonló módon egységnyi oldalú kis háromszögekre bontottunk. Legfeljebb hány kisháromszög-oldal választható ki úgy, hogy a kiválasztottak közül semely kettőnek ne legyen azonos végpontja?<br><i>Az ábra a 8 oldalhosszúságú esetet mutatja.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_C_10.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_C_10.svg",
         help1: "Hány kis háromszögcsúcs van a 13 oldalhosszúságú esetben?",
         help2: "Fel tudunk használni minden csúcsot?",
       },
@@ -528,7 +528,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>A <i>kacskaringós krikszkrakszok</i> olyan magukat nem metsző töröttvonalak, amelyek 21 egyenes részszakaszból állnak, és két végpontjuk különbözik. Legkevesebb hány egyenessel lehet lefedni egy kacskaringós krikszkrakszot? (Azaz mi a legkisebb \\(k\\) pozitív egész szám, amelyre teljesül a következő állítás: van olyan kacskaringós krikszkraksz, amelyhez kijelölhető \\(k\\) egyenes úgy, hogy az összes részszakasz valamelyik kijelölt egyenesre essék?)<br><i>Az ábra egy kacskaringós krikszkrakszot ábrázol. Szaggatottal egy három részszakaszt lefedő egyenest is jelöltünk.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_C_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_C_13.svg",
         help1: "Hány pontban metszi egymást <em>n</em> általános helyzetű egyenes a síkban?",
         help2: "Konstrukció keresésénél próbáljátok meg előbb lerajzolni az egyeneseket, és utána azokon keresni a kacskaringós krikszkrakszot!",
       },
@@ -539,7 +539,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az egységnyi sugarú \\(k_{1}\\) és \\(k_{2}\\) körök a \\(P\\) pontban érintik egymást. A két kör egyik \\(P\\)-n át nem menő közös érintője az \\(e\\) egyenes. Legyen minden \\(i>2\\) esetén \\(k_{i}\\) az a \\(k_{i-2}\\)-től különböző kör, amely érinti \\(k_{1}\\)-et, \\(k_{i-1}\\)-et és \\(e\\)-t. Határozzuk meg \\(k_{100}\\) sugarának reciprokát.</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_C_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_C_14.svg",
         help1: "Használjátok a Pitagorasz-tételt!",
         help2: "A rekurziós képlet, amit kapunk: <em>a<sub>i+1</sub>=a<sub>i</sub> / (1+a<sub>i</sub>)</em>, ahol <em>a<sub>i</sub></em> a <em>k<sub>i</sub></em> gyöke.",
       },
@@ -670,7 +670,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható kis szakaszokat szeretnénk kiszínezni 3 színnel úgy, hogy a kis háromszögek egyikét se határolja pontosan két szín. Hányféleképpen tehetjük ezt meg?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/8_D_D_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8d/8_D_D_11.svg",
         help1: "Bontsátok esetekre a feladatot egy- vagy többszínűség szerint.",
         help2: "A középső háromszög meghatározó.",
       },

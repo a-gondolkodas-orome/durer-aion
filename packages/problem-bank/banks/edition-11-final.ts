@@ -293,7 +293,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható négyzetrácsban egy tündér néhány kincset rejtett el. Egyes üres mezőkre ráírta, hogy a velük éllel vagy csúccsal szomszédos (legfeljebb) 8 mezőben összesen hány kincs található. Hány kincset rejtett el a tündér balról a 7. oszlopban?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_A_14.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_A_14.svg",
         help1: "Kezdjétek el bejelölgetni, hogy hol van biztosan kincs, és hol nincs biztosan kincs. Jó kiindulások az alsó 3-as szomszédai, illetve a balszélső sor felső kettesének szomszédai. Ha ez az elindulás megvan, egy ponton ívül egyértelmű, hogyan kell előrehaladnunk a kitöltéssel.",
         help2: "Ha egy onton elakadtok ez a gondolat kell még nektek: A középső oszlop felülről második mezőjében van kincs (gondoljátok meg, mi lenne, ha nem lenne!)",
       },
@@ -314,7 +314,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható a szultán palotájának alaprajza. A testőr azt a feladatot kapja, hogy éjfélkor járjon körbe a palotában úgy, hogy minden ajtón pontosan egyszer menjen át és az X jelű teremből induljon, illetve oda érkezzen vissza. Hányféleképpen tud körbejárni, ha csak az számít, hogy milyen sorrendben megy át az ajtókon?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_A_16.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_A_16.svg",
         help1: "A bal és jobb oldali termekben egyértelmű, hogy milyen sorrendben megyünk végig, ők csak egy-egy bonyolultabb ösvény az x-es szoba fölötti szobába. A jobb felső sarokszoba pedig csak egy hurok az X fölötti szobához. Tehát a bejárás ,,térképe,, 3 csúcsból áll, ahol az első 2 csúcs között 4 ösvény megy, a 2. és 3. között 2.",
         help2: "Az 1 és a 2 között 4*3*2 féleképpen tudunk ingázni, és 2 helyre szúrhatjuk be a sarokszobába menő hurkot, azt kétféle menetirányban ejthetjük meg.",
       },
@@ -375,7 +375,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható négyzetrácsban egy tündér néhány kincset rejtett el. Egyes üres mezőkre ráírta, hogy a velük éllel vagy csúccsal szomszédos (legfeljebb) 8 mezőben összesen hány kincs található. Hány kincset rejtett el a tündér balról a 7. oszlopban?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_B_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_B_11.svg",
         help1: "Kezdjétek el bejelölgetni, hogy hol van biztosan kincs, és hol nincs biztosan kincs. Jó kiindulások az alsó 3-as szomszédai, illetve a balszélső sor felső kettesének szomszédai. Ha ez az elindulás megvan, egy ponton ívül egyértelmű, hogyan kell előrehaladnunk a kitöltéssel.",
         help2: "Ha egy onton elakadtok ez a gondolat kell még nektek: A középső oszlop felülről második mezőjében van kincs (gondoljátok meg, mi lenne, ha nem lenne!)",
       },
@@ -396,7 +396,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Dani a karácsonyfa alatt 6 doboz ajándékot talált, amelyek az ábrán látható módon voltak egymásra pakolva. Mindig csak olyan dobozt vehet el, amelyen nincs másik. Hányféle sorrendben veheti el a 6 dobozt?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_B_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_B_13.svg",
         help1: "Ha úgy szedjük el az ajándékokat, hogy mindig a legfelső sort ürítjük le először, könnyen számolható, hogy mennyi lehetőség volt. Hogyan történhetett az, hogy nem így vettük el a csomagokat?",
         help2: "Lényegében egyféleképpen (tükrözés miatt 2-féleképpen). ilyen esetben mara egy kicsi piramis, amit már tudjuk, hányféleképpen szedhetünk le.",
       },
@@ -417,7 +417,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható a szultán palotájának alaprajza. A testőr azt a feladatot kapja, hogy éjfélkor járjon körbe a palotában úgy, hogy minden ajtón pontosan egyszer menjen át és az X jelű teremből induljon, illetve oda érkezzen vissza. Hányféleképpen tud körbejárni, ha csak az számít, hogy milyen sorrendben megy át az ajtókon?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_B_15.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_B_15.svg",
         help1: "Vegyük észre, hogy a felső szobák csak egy egyszerű ösvényt határoznak meg, tehát a térképünk egyszerűsíthető 3 szobára, mindegyik között 2-2 ösvénnyel. Ezzel a térképpel játszva kapjuk a megoldást",
         help2: "a szimmetria miatt kijelölhetünk egy élet, amin elindulunk, a vele kezdődő utak 4-szerese a megoldás. Itt tartsunk esetszétválasztást asszerint, hogy a másik élen visszamegyünk-e (innen már egy egyszerű esetbe jutunk), vagy át a harmadik szobába (ahol még egy ugyanilyen esetszétválasztást kell kiviteleznünk).",
       },
@@ -428,7 +428,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>\\(ABC\\) egy olyan egyenlő szárú háromszög, amelyben \\(AC=BC\\). Legyen \\(D\\) az \\(AC\\) oldal felezőpontja. Vegyük fel \\(E\\)-t a \\(BC\\) oldalon úgy, hogy \\(AB=CE\\). Tudjuk, hogy \\(CBA\\angle=AEB\\angle\\). Hány fokos az \\(AED\\angle\\)?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_B_16.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_B_16.svg",
         help1: "A feltételek miatt AE is ugyanolyan hosszú, mint AB. Vizsgáljuk a kapott egyenlő szárú háromszögeket.",
         help2: "Az egyenlő szárú háromszögekből kijön majdnem minden szög. Vegyük észre, hogy ADE háromszögben D-nél derékszög van.",
       },
@@ -559,7 +559,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy négyzetrácson kijelölt \\(20\\times18\\) kis négyzetből álló rácstéglalapban mekkora a legnagyobb kerületű önmagát nem metsző rácssokszög kerülete, ha a sokszög minden oldala a négyzetrács éleire illeszkedik? <i>Az ábrán egy \\(4\\times3\\)-as rácstéglalapba rajzolt 14 kerületű rácssokszög látható. </i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_C_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_C_13.svg",
         help1: "Hány rácspont van?",
         help2: "Színezzük sakktáblaszerűen a rácspontokat!",
       },
@@ -590,7 +590,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(BC\\) oldalán \\(D\\) és \\(E\\) pontok úgy helyezkednek el, hogy \\(BD:DE:EC=1:2:3\\). Az \\(F\\) pont a háromszög \\(AC\\) oldalát \\(AF:FC=1:2\\) arányban osztja. Az \\(M\\) és \\(N\\) pontok a \\(BF\\) szakasznak az \\(AE\\) és \\(AD\\) szakaszokkal való metszéspontjait jelöli. Írjuk fel az \\(MNDE\\) négyszög és az \\(ABC\\) háromszög területének arányát \\(\\frac{P}{Q}\\) alakban, ahol ez a tört már tovább nem egyszerűsíthető.<br><i>Mennyi \\(100P+Q\\) értéke? Például ha a felírt tört \\(\\frac{3}{10}\\), akkor \\(100P+Q= 310\\) legyen a válasz.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_C_16.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_C_16.svg",
         help1: "Számoljuk ki milyen arányban osztja N az AD szakaszt és M az AE szakaszt.",
         help2: "Menelaosz-tétel",
       },
@@ -671,7 +671,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Egy négyzetrácson kijelölt \\(20\\times18\\) kis négyzetből álló rácstéglalapban mekkora a legnagyobb kerületű önmagát nem metsző rácssokszög kerülete, ha a sokszög minden oldala a négyzetrács éleire illeszkedik? <i>Az ábrán egy \\(4\\times3\\)-as rácstéglalapba rajzolt 14 kerületű rácssokszög látható. </i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Cp_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Cp_9.svg",
         help1: "Minden rácsponton max. 2 oldal mehet át, ez ad egy felső korlátot a kerületre.",
         help2: "Egy ilyen konstrukció meg is valósítható, pl. egy \"fésű\"-szerű elrendezéssel.",
       },
@@ -682,7 +682,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(BC\\) oldalán \\(D\\) és \\(E\\) pontok úgy helyezkednek el, hogy \\(BD:DE:EC=1:2:3\\). Az \\(F\\) pont a háromszög \\(AC\\) oldalát \\(AF:FC=1:2\\) arányban osztja. Az \\(M\\) és \\(N\\) pontok a \\(BF\\) szakasznak az \\(AE\\) és \\(AD\\) szakaszokkal való metszéspontjait jelöli. Írjuk fel az \\(MNDE\\) négyszög és az \\(ABC\\) háromszög területének arányát \\(\\frac{P}{Q}\\) alakban, ahol ez a tört már tovább nem egyszerűsíthető.<br><i>Mennyi \\(100P+Q\\) értéke? Például ha a felírt tört \\(\\frac{3}{10}\\), akkor \\(100P+Q= 310\\) legyen a válasz.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Cp_12.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Cp_12.svg",
         help1: "Számoljuk ki milyen arányban osztja N az AD szakaszt és M az AE szakaszt.",
         help2: "Vizsgáljuk meg a BEN és az ENA háromszögeket, ezeknek mekkora része van a beszínezett részben?",
       },
@@ -713,7 +713,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>\\(K_{1}\\) és \\(K_{2}\\) egyenlő sugarú körök, amelyek érintik egymást és az \\(e\\) egyenest. A \\(K_{3}\\) kör érinti az \\(e\\) egyenest, \\(K_{1}\\)-et és \\(K_{2}\\)-t, a \\(K_{4}\\) kör érinti \\(K_{1}\\)-et, \\(K_{2}\\)-t és \\(K_{3}-at, a /[K_{5}\\) kör érinti \\(K_{1}\\)-et, \\(K_{2}\\)-t és \\(K_{4}\\)-et az ábra szerint. Ha \\(K_{5}\\) sugara 1 cm, hány cm \\(K_{1}\\) sugara?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Cp_15.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Cp_15.svg",
         help1: "A körök középpontjai és az érintési pontok egy egyenesre esnek.",
         help2: "Vegyük fel a 2 nagy kör középpontjain át húzott szakasz felezőpontját, e pont segítségével írjunk fel 4 Pitagorasz-tételt.",
       },
@@ -754,7 +754,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányat kell az alábbi ábra 36 kis háromszöge közül feketére festeni ahhoz, hogy minden fehéren maradt kis háromszögnek legyen közös csúcsa feketére festett háromszöggel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_D_6.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_D_6.svg",
         help1: "A 3 sarokban lévő kis háromszög mellé érdemes egy-egy fekete mezőt tenni.",
         help2: "A maradék mezőt próbáljuk meg minél kevesebbel, nem feltétlenül szimmetrikusan.",
       },
@@ -765,7 +765,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(BC\\) oldalán \\(D\\) és \\(E\\) pontok úgy helyezkednek el, hogy \\(BD:DE:EC=1:2:3\\). Az \\(F\\) pont a háromszög \\(AC\\) oldalát \\(AF:FC=1:2\\) arányban osztja. Az \\(M\\) és \\(N\\) pontok a \\(BF\\) szakasznak az \\(AE\\) és \\(AD\\) szakaszokkal való metszéspontjait jelöli. Írjuk fel az \\(MNDE\\) négyszög és az \\(ABC\\) háromszög területének arányát \\(\\frac{P}{Q}\\) alakban, ahol ez a tört már tovább nem egyszerűsíthető.<br><i>Mennyi \\(100P+Q\\) értéke? Például ha a felírt tört \\(\\frac{3}{10}\\), akkor \\(100P+Q= 310\\) legyen a válasz.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_D_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_D_9.svg",
         help1: "Számoljuk ki milyen arányban osztja N az AD szakaszt és M az AE szakaszt.",
         help2: "Menelaosz-tétel",
       },
@@ -776,7 +776,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>\\(K_1\\) és \\(K_2\\) egyenlő sugarú körök, amelyek érintik egymást és az \\(e\\) egyenest. A \\(K_3\\) kör érinti az \\(e\\) egyenest, \\(K_1\\)-et és \\(K_2\\)-t, a \\(K_4\\) kör érinti \\(K_1\\)-et, \\(K_2\\)-t és \\(K_3\\)-at, a \\(K_5\\) kör érinti \\(K_1\\)-et, \\(K_2\\)-t és \\(K_4\\)-et az ábra szerint. Ha \\(K_5\\) sugara 1 cm, hány cm \\(K_1\\) sugara?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_D_11.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_D_11.svg",
         help1: "Két érintő kör középpontja egy egyenesen van az érintési ponttal.",
         help2: "Fejezzük ki a kisebb körök sugarát a nagy kör sugarával Pitagorasz-tételt alkalmazva!",
       },
@@ -797,7 +797,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Gízában a fáraó 6 legfőbb hivatalnokának is állítottak egy-egy piramist. A 6 piramist szorosan egymás mellé építették \\(2\\times3\\)-as formációban, ahogy az ábrán is látható. Ezek a piramisok olyan négyzet alapú gúlák, melyek oldallapjai 18 m oldalú szabályos háromszögek. Egy skarabeusz bogár (aki az oldallapokon is könnyedén tud sétálni) a lehető legrövidebb úton akar átjutni az ábrán jelölt két átellenes sarok között. Ha a legrövidebb út hossza \\(d\\) m, akkor mennyi \\(d^2\\) ?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_D_13.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_D_13.svg",
         help1: "Készítsünk egy síkbeli hálót a piramisok azon oldalaiból amiket használunk.",
         help2: "A síkon két pont között az egyenes a legrövidebb út.",
       },
@@ -838,7 +838,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Legalább hányat kell az alábbi ábra 36 kis háromszöge közül feketére festeni ahhoz, hogy minden fehéren maradt kis háromszögnek legyen közös csúcsa feketére festett háromszöggel?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Dp_2.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Dp_2.svg",
         help1: "A 3 sarokban lévő kis háromszög mellé érdemes egy-egy fekete mezőt tenni.",
         help2: "A maradék mezőt próbáljuk meg minél kevesebbel, nem feltétlenül szimmetrikusan.",
       },
@@ -849,7 +849,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az \\(ABC\\) háromszög \\(BC\\) oldalán \\(D\\) és \\(E\\) pontok úgy helyezkednek el, hogy \\(BD:DE:EC=1:2:3\\). Az \\(F\\) pont a háromszög \\(AC\\) oldalát \\(AF:FC=1:2\\) arányban osztja. Az \\(M\\) és \\(N\\) pontok a \\(BF\\) szakasznak az \\(AE\\) és \\(AD\\) szakaszokkal való metszéspontjait jelöli. Írjuk fel az \\(MNDE\\) négyszög és az \\(ABC\\) háromszög területének arányát \\(\\frac{P}{Q}\\) alakban, ahol ez a tört már tovább nem egyszerűsíthető.<br><i>Mennyi \\(100P+Q\\) értéke? Például ha a felírt tört \\(\\frac{3}{10}\\), akkor \\(100P+Q= 310\\) legyen a válasz.</i></p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Dp_5.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Dp_5.svg",
         help1: "Számoljuk ki milyen arányban osztja N az AD szakaszt és M az AE szakaszt.",
         help2: "Menelaosz-tétel",
       },
@@ -860,7 +860,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>\\(K_1\\) és \\(K_2\\) egyenlő sugarú körök, amelyek érintik egymást és az \\(e\\) egyenest. A \\(K_3\\) kör érinti az \\(e\\) egyenest, \\(K_1\\)-et és \\(K_2\\)-t, a \\(K_4\\) kör érinti \\(K_1\\)-et, \\(K_2\\)-t és \\(K_3\\)-at, a \\(K_5\\) kör érinti \\(K_1\\)-et, \\(K_2\\)-t és \\(K_4\\)-et az ábra szerint. Ha \\(K_5\\) sugara 1 cm, hány cm \\(K_1\\) sugara?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Dp_7.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Dp_7.svg",
         help1: "Két érintő kör középpontja egy egyenesen van az érintési ponttal.",
         help2: "Fejezzük ki a kisebb körök sugarát a nagy kör sugarával Pitagorasz-tételt alkalmazva!",
       },
@@ -871,7 +871,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Gízában a fáraó 6 legfőbb hivatalnokának is állítottak egy-egy piramist. A 6 piramist szorosan egymás mellé építették \\(2\\times3\\)-as formációban, ahogy az ábrán is látható. Ezek a piramisok olyan négyzet alapú gúlák, melyek oldallapjai 18 m oldalú szabályos háromszögek. Egy skarabeusz bogár (aki az oldallapokon is könnyedén tud sétálni) a lehető legrövidebb úton akar átjutni az ábrán jelölt két átellenes sarok között. Ha a legrövidebb út hossza \\(d\\) m, akkor mennyi \\(d^2\\) ?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/11_D_Dp_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/11d/11_D_Dp_9.svg",
         help1: "Készítsünk egy síkbeli hálót a piramisok azon oldalaiból amiket használunk.",
         help2: "A síkon két pont között az egyenes a legrövidebb út.",
       },

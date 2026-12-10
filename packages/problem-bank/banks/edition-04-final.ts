@@ -212,7 +212,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható háromszög oldalai \\(AB=6\\) cm, \\(BC=3\\) cm, valamint \\(AC=5\\) cm. Az \\(ED\\) szakasz érinti a háromszög beírt körét. Hány cm az \\(ADE\\) háromszög kerülete?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/4_D_C_2.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/4d/4_D_C_2.svg",
         help1: "Egy pontból a körhöz húzott két érintőszakasz egyenlő hosszú.",
         help2: "Jelöljétek az ábrán a kör érintési pontjait, és nevezzétek el betűkkel az összes kis szakaszt. Az előző segítség miatt lesznek olyan betűk, amelyeket két helyre is be tudtok írni.",
       },
@@ -324,7 +324,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az ábrán látható háromszög oldalai \\(AB=6\\) cm, \\(BC=3\\) cm, valamint \\(AC=5\\) cm. Az \\(ED\\) szakasz érinti a háromszög beírt körét. Hány cm az \\(ADE\\) háromszög kerülete?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/4_D_D_3.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/4d/4_D_D_3.svg",
         help1: "Egy pontból a körhöz húzott két érintőszakasz egyenlő hosszú.",
         help2: "Jelöljétek az ábrán a kör érintési pontjait, és nevezzétek el betűkkel az összes kis szakaszt. Az előző segítség miatt lesznek olyan betűk, amelyeket két helyre is be tudtok írni.",
       },
@@ -366,7 +366,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "<p>Az alábbi négyzet oldalhossza 30. \\(E\\) a \\(CD\\) oldal felezőpontja, \\(F\\) a \\(DA\\) oldal felezőpontja. \\(BD\\), \\(BE\\) és \\(CF\\) mind szakasz. Mekkora a szürkített négyszög területe?</p>",
-        imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/4_D_D_9.png",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/4d/4_D_D_9.svg",
         help1: "Keressetek hasonló sokszögeket az ábrán (akár új szakaszok berajzolásával is)!",
         help2: "Milyen arányban osztja egymást <em>BD</em> és <em>CF</em>? <em>BE</em> egyenese milyen háromszöget vág le a <em>CDF</em> háromszögből, és ennek a területe hányadrésze <em>CDF</em> területének?",
       },
