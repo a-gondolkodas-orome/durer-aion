@@ -18,6 +18,7 @@ import * as edition11Local from './banks/edition-11-local';
 import * as edition12Final from './banks/edition-12-final';
 import * as edition12Local from './banks/edition-12-local';
 import * as edition13Final from './banks/edition-13-final';
+import * as edition13Local from './banks/edition-13-local';
 import * as edition13Online from './banks/edition-13-online';
 import * as edition14Final from './banks/edition-14-final';
 import * as edition14Online from './banks/edition-14-online';
@@ -54,6 +55,7 @@ export const registry = createRegistry([
   edition12Final,
   edition12Local,
   edition13Final,
+  edition13Local,
   edition13Online,
   edition14Final,
   edition14Online,
