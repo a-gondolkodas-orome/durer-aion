@@ -63,6 +63,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Három hajó el akar jutni az ábrán látható útvonalakon az X pontba, ahol a kincs található. Hányas számú hajó ér oda először, ha a hajók egyszerre indulnak, és ugyanolyan gyorsak?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/1805Maifkfjx1OXh-hajozasakincshezA.svg",
       },
     },
   },
@@ -87,6 +88,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Anita kisgyerekként az egyik nap kiment a tengerpartra kagylókat gyűjteni. Kétféle kagylót gyűjtött: szürkét és rózsaszínt. Sikeres kalandja után felírta magának egy lapra, hogy a kétféle kagylóból külön-külön hányat gyűjtött és azt is, hogy összesen hány kagylót talált. Anita néhány évvel később megtalálta a lapot, amin már elmosódott néhány számjegy, így csak ez olvasható: \\\\ Mennyivel több rózsaszín kagylót gyűjtött, mint szürkét?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/AY9Bpi0Q9sFtIIYy-kagylok.png",
       },
     },
   },
@@ -135,6 +137,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy nagy $8 \\times 8$-as táblázat egyik mezőjében két bábu állt. A bábuk minden lépésben egy oldalszomszédos mezőre léptek át. Mindkét bábu megtett három lépést úgy, hogy egyik sem lépett olyan mezőre, amelyen korábban már járt. Végül az ábrán látható két mezőn kötöttek ki. Ezek alapján hány mezőről indulhattak a táblán?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/3xw4L4gtHUKn4OM9-burgonya.svg",
       },
     },
   },
@@ -159,6 +162,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy szirén minden éjszakáját az ábrán látható 7 szikla valamelyikén töltötte úgy, hogy a szikla, amire kiúszott, szomszédos azzal a sziklával, amin az előző éjszakát töltötte. (Az ábrán a szomszédos sziklákat kötöttük össze.) Egy hajó matrózai hétfő éjszaka az A-val, majd péntek éjjel a B-vel jelölt sziklán látták a szirént. Hányféleképpen választhatta ki a szirén, hogy hol tölti a köztes három éjszakáját? \\\\ \\textit{Két eset akkor különböző, ha van olyan éjszaka, amelyet nem ugyanazon a sziklán töltött a két esetben.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/DhIBRR3I8xkJdk2V-sziren.svg",
       },
     },
   },
@@ -167,6 +171,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható hajó vitorlájának területe 700 $\\mathrm{m}^2$. Hány négyzetméter a szürke rész területe, ha az ábrán az összes körív ugyanakkora körhöz tartozik?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/WSYXhuBbz2ozqjmK-hajoterulet.png",
       },
     },
   },
@@ -183,6 +188,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Öt hajó el akar jutni az ábrán látható útvonalakon az X pontba, ahol a kincs található. Hányas számú hajó ér oda először, ha a hajók egyszerre indulnak, és ugyanolyan gyorsak?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/RaRgxQjsGqr3GcYz-hajozasakincshezB.svg",
       },
     },
   },
@@ -199,6 +205,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány centiméteresek az ábrán látható $A$ kocka élei? A legnagyobb kocka élei 57, a sötétszürke kockák élei 13 centiméteresek. \\\\ \\textit{Az ábrán minden test kocka.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/rAQFZ7wetYrId06n-kockak.png",
       },
     },
   },
@@ -207,6 +214,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Jack, a kalóz egy eldugott szigeten egy láda kincsre bukkant. Az alábbi táblázat mutatja a nyolc talált kincs nevét, térfogatát és értékét. Sajnos Jack csónakjában nem fér el a ládában található összes kincs. Legfeljebb hány pengő összértékű kincset vihet magával, ha a csónakba rajta kívül még 15 gallonnyi kincs fér?",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/GKdScK40kNeKwOSV-maxertek.svg",
       },
     },
   },
