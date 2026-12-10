@@ -6,6 +6,7 @@ abszolútértékét
 Abszurdisztán
 ahányadikán
 Albrechtke
+arewa
 Aromo
 Aromó
 Atonce
@@ -18,6 +19,7 @@ Billynek
 Boldi
 Billyt
 Bélafalván
+Chaac
 Brastow
 Cila
 Ciprián
@@ -49,11 +51,13 @@ Eseminus
 esével
 Ferencfalva
 franciakártyával
+frutti
 fukk
 fukkok
 féle
 féleképpen
 Füllöntöde
+gabas
 Girard
 grossz
 Gruner
@@ -63,6 +67,7 @@ Gézaházát
 Gízában
 habarítanak
 habarítsd
+Hápi
 Hercule
 Hermione
 Hirscher
@@ -76,12 +81,14 @@ háromhónapos
 hotdogot
 háromszögkirakósból
 Imolay
+Itzamna
 Jansrud
 Jerryhez
 Jerryt
 Jánosik
 jótündér
 Jótündér
+Kaax
 Kacsaújváros
 Kacsaújvárosból
 Kacsvárda
@@ -138,6 +145,8 @@ Marvinnal
 Melján
 Menelaosz
 Mikkamakka
+Minósz
+Mnémoszüné
 Moriartyt
 mézescsuprait
 nagygrossz
@@ -149,11 +158,13 @@ nemnagyobb
 nemnulla
 nemtompa
 nemüres
+Nüxnek
 odik
 oldalközépső
 olvashatjátok
 osak
 osnak
+Pawahtun
 Oxis
 Pinturault
 Piripócs
@@ -202,6 +213,7 @@ Törpkertész
 törögetés
 töröttvonalak
 töröttvonallal
+útbaigazítást
 Vacskamati
 Viète
 Willynek
@@ -215,3 +227,4 @@ Watsont
 összéletkor
 összéletkora
 újrakezditek
+yamma
