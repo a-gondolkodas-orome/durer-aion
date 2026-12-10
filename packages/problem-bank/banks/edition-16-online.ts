@@ -9,7 +9,8 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // where the two disagree. Neither source has hints, and neither gives the
 // points: they are the 3, 3, 4, 4, 4, 5, 5, 6, 6 of the other online rounds.
 //
-// The figures are the source's PNGs, as they have no TikZ source.
+// The figures are PNGs in the source, with no TikZ source, redrawn in TikZ
+// for their low resolution.
 
 export const competitions: CompetitionBank = {
   'qi68wm3z20--16-online-c': {
@@ -74,11 +75,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dionüszosz szőlőskertjében egy fürt szőlő egyik szeme megpenészedett (az ábrán a szürke). Minden nap pontosan azok a szemek fognak még megpenészedni, amik érintkeznek penészes szemmel. Hány nap múlva lesz penészes az egész szőlőfürt? (Az ábrán a teljes fürt látható.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/8ujXjUKR2Qk8lLqH-szolo.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/H0GkUkRw6Nbl3glu-szolo.svg',
       },
       en: {
         problemText: "In Dionysus’ garden, one of the grapes in a bunch of grapes went mouldy (it is marked grey in the figure). Every day, the grapes that are in contact with at least one mouldy grape also go mouldy. In how many days will the entire bunch be mouldy? (The figure shows the entire bunch.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/8ujXjUKR2Qk8lLqH-szolo.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/H0GkUkRw6Nbl3glu-szolo.svg',
       },
     },
   },
@@ -98,11 +99,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Morpheusznak, az álmok istenének egy olyan négyzet alakú kertje van, aminek egy oldalának a hossza \\(30\\)~m (az ábrán a kert az \\(ABCD\\) négyzet). Az oldalak harmadolópontjai által meghatározott nyolcszögbe mákot szeretne ültetni (az ábrán ez az \\(EFGHIJKL\\) szürke nyolcszög). Hány négyzetméternyi területre szeretne mákot ültetni Morpheusz?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/nBkuNlkEAf7WL3qm-nyolcszog.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/IDpLAQfplTVyJG6R-nyolcszog.svg',
       },
       en: {
         problemText: "Morpheus, the god of dreams, has a square-shaped garden. Each side of the garden is \\(30\\)~m long (the garden is the square \\(ABCD\\) in the figure). He wants to plant poppies in the octagon defined by the points that divide the sides into thirds (this is the grey octagon \\(EFGHIJKL\\) in the figure). On how many square metres does Morpheus want to plant poppies?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/nBkuNlkEAf7WL3qm-nyolcszog.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/IDpLAQfplTVyJG6R-nyolcszog.svg',
       },
     },
   },
@@ -177,11 +178,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dionüszosz szőlőskertjében egy fürt szőlő két szeme megpenészedett (az ábrán a szürkék). Minden nap pontosan azok a szemek fognak még megpenészedni, amik legalább két penészes szemmel érintkeznek. Hány nap múlva lesz penészes az egész szőlőfürt? (Az ábrán a teljes fürt látható.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/3236D8Zup49bOj8T-szolo2.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/GTfbb5ewFz94AkQX-szolo2.svg',
       },
       en: {
         problemText: "In Dionysus’ garden, two of the grapes in a bunch of grapes went mouldy (they are marked grey in the figure). Every day, the grapes that are in contact with at least two mouldy grapes also go mouldy. In how many days will the entire bunch be mouldy? (The figure shows the entire bunch.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/3236D8Zup49bOj8T-szolo2.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16o/GTfbb5ewFz94AkQX-szolo2.svg',
       },
     },
   },

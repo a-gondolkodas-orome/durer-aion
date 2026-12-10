@@ -10,6 +10,10 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 //
 // The dominoes and the digital clock have two figures in the source, with text
 // between them; a problem has one image, so theirs stacks the two in order.
+//
+// The grid cut by a line, the opened-up grid and the digital clock are
+// low-resolution PNGs in the source, redrawn in TikZ for that. The knight's
+// jumps and the triangles pushed together stay PNGs.
 
 export const competitions: CompetitionBank = {
   'gkzko9kin8--14-final-c': {
@@ -176,7 +180,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi ábrán egy négyzetrácsba belemetsző egyenest láthatunk. Néhány keletkező négyszög területét az ábrába beírtuk. Mekkora a kérdőjellel jelölt rész területe?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/6WeF2BLfKKYu4aD6-teruletek_abra.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/OQ5cVPwbDTrW83P0-teruletek_abra.svg',
       },
       en: {
         problemText: "The figure below shows a line cutting through a square grid. The areas of some of the resulting quadrilaterals are written in the figure. What is the area of the region marked with a question mark?",
@@ -256,7 +260,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális óra az alábbi módon, vonalkákkal jelzi ki a számjegyeket:\n\nAz óra mindig négy számjeggyel mutatja az aktuális időt (00:00-tól 23:59-ig). Például 09:45-kor ez látható a kijelzőjén:\n\nHány olyan percváltás van egy nap során - az éjfélre váltást is beleértve -, amikor ezen az órán legalább 10 vonalka állapotot vált (azaz bekapcsoltról kikapcsoltra változik, vagy fordítva)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/wXxlcOCjzZkbcHNL-digitalis_ora.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
       },
       en: {
         problemText: "A digital clock displays the digits with dashes as follows:\n\nThe clock always displays the current time with four digits, from 00:00 to 23:59. For instance, at 09:45 the display shows the following:\n\nHow many times in a day – including the change at midnight – does the minute change make at least 10 dashes of the clock change state (that is, turn from off to on or the other way round)?",
@@ -379,7 +383,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális óra az alábbi módon, vonalkákkal jelzi ki a számjegyeket:\n\nAz óra mindig négy számjeggyel mutatja az aktuális időt (00:00-tól 23:59-ig). Például 09:45-kor ez látható a kijelzőjén:\n\nHány olyan percváltás van egy nap során - az éjfélre váltást is beleértve -, amikor ezen az órán legalább 8 vonalka állapotot vált (azaz bekapcsoltról kikapcsoltra változik, vagy fordítva)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/wXxlcOCjzZkbcHNL-digitalis_ora.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
       },
       en: {
         problemText: "A digital clock displays the digits with dashes as follows:\n\nThe clock always displays the current time with four digits, from 00:00 to 23:59. For instance, at 09:45 the display shows the following:\n\nHow many times in a day – including the change at midnight – does the minute change make at least 8 dashes of the clock change state (that is, turn from off to on or the other way round)?",
@@ -482,7 +486,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy \\(2\\times 7\\) egységnégyzetből álló négyzetrács. A rácsban található mezőket minden oldalról falak szegélyezik (a belső falak két-két mező közös határoló falai). Szeretnénk egybenyitni a négyzetrács mezőit. Ehhez a belső falak közül lerombolunk néhányat úgy, hogy ezután a négyzetrács bármely mezőjéről bármely másikra el lehessen jutni úgy, hogy közben nem lépünk át falon. Hányféleképpen nyithatjuk egybe a rácsot, ha ehhez minimális számú falat döntünk le?\n\n\\textit{Az ábrán egy lehetséges egybenyitás látható. A jobb oldali ábrán a megmaradó belső falakat pirossal, a leromboltakat halvány rózsaszínnel jelöltük. Két egybenyitást akkor tekintünk azonosnak, ha mindkettőben pontosan ugyanazokat a falakat romboljuk le.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/h7gpFykrgB3XFdgx-egybenyitas_abra.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/m1RWp77tfXQ3fPpf-egybenyitas_abra.svg',
       },
       en: {
         problemText: "Consider a grid of \\(2\\times 7\\) unit squares. The squares of the grid are bordered by walls on every side (an inner wall is the common wall of two squares). We want to open the squares of the grid up into one: we demolish some of the inner walls so that afterwards one can get from any square of the grid to any other without crossing a wall. In how many ways can we open up the grid if we demolish as few walls as possible?\n\n\\textit{The figure shows one possible way. In the figure on the right, the remaining inner walls are red and the demolished ones light pink. Two ways are considered the same if exactly the same walls are demolished in both.}",

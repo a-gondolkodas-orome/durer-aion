@@ -9,8 +9,8 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // booklet, corrected against the Hungarian where the two disagree.
 //
 // The area-product figure is cut from the English booklet, where it is
-// vector. The angle figure and the safe's puzzle stay PNGs: they have no TikZ
-// source.
+// vector. The safe's puzzle is a low-resolution PNG in the source, redrawn in
+// TikZ for that. The angle figure stays a PNG: it has no TikZ source.
 
 export const competitions: CompetitionBank = {
   '1dhvh156r1--15-online-c': {
@@ -164,7 +164,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dagobert bácsi egy széfben tárolja a rengeteg pénzét, de nem bízik senkiben, ezért a széf kódját csak ő tudja. Azért, hogy semmiképp ne felejtse el, készít egy trükkös rejtvényt, ahol az üres fehér mezőkbe kell \\(1\\)-től \\(9\\)-ig beírni a számokat úgy, hogy mindegyiket pontosan egyszer használhatjuk fel. Ebből a táblázatból a széf kódját úgy kaphatjuk meg, hogy soronként kiolvassuk a három háromjegyű számot és ezeket összeadjuk. Mi Dagobert bácsi kódja?\\\\\n\\textit{A táblázatot úgy kell kitölteni, hogy az egyenletek soronként és oszloponként is teljesüljenek. A / osztást, a × szorzást jelöl. A műveleti sorrendre figyeljetek!}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15o/Uq6nXKF3ERnMEKKD-rejtveny.png',
+        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15o/B2XgiNmNsd7JU5o8-rejtveny.svg',
       },
       en: {
         problemText: "Scrooge McDuck keeps his huge fortune in a safe, but he trusts no one, so only he knows the code of the safe. To be sure he never forgets it, he makes a tricky puzzle: the numbers from \\(1\\) to \\(9\\) are to be written in the empty white squares, each used exactly once. The code of the safe is obtained from this table by reading the three three-digit numbers row by row and adding them up. What is Scrooge McDuck’s code?\\\\\n\\textit{The table is to be filled in so that the equations hold both in the rows and in the columns. / means division and × multiplication. Mind the order of operations!}",
