@@ -78,7 +78,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>Mennyi annak a legkisebb 36-tal osztható, pozitív egész számnak a számjegyösszege, amely csak 0 és 1 számjegyekből áll?</p>",
+        problemText: "Mennyi annak a legkisebb 36-tal osztható, pozitív egész számnak a számjegyösszege, amely csak 0 és 1 számjegyekből áll?",
         help1: "Egy 36-tal osztható szám osztható 4-el és 9-cel is.",
         help2: "4-el akkor osztható egy szám, ha az utolsó két jegyéből alkotott kétjegyű szám osztható 4-gyel. Elevenítsétek fel a 9-cel való oszthatóságot is!",
       },
@@ -88,7 +88,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>Hány jegyű a 100 pozitív osztóinak a szorzata?</p>",
+        problemText: "Hány jegyű a 100 pozitív osztóinak a szorzata?",
         help1: "Párosítsátok a 100 osztóit!",
         help2: "Az <em>n</em> szám osztói párokba állíthatóak úgy, hogy a szorzatuk külön-külön <em>n</em> legyen.<br><i>Lehetséges hogy valamelyik osztót önmagával \"párosítjuk\".</i>",
       },
@@ -98,7 +98,7 @@ export const problems: ProblemBank = {
     answer: 31,
     content: {
       hu: {
-        problemText: "<p>Egy szultán a születésnapja alkalmából néhány foglyot szabadon szeretne engedni. Az 1000 cellás börtönben 1000 őr van. Az első őr minden cellát kinyit. A második őr minden második cellát bezár. A harmadik minden harmadik cellát bezárja, ha nyitva volt, és kinyitja, ha zárva volt. A negyedik őr minden negyedik cellát bezárja, ha nyitva volt, és kinyitja, ha zárva volt. És így tovább, egészen az ezredik őrig. Azok a rabok szabadulnak a folyamat végén, akiknek a cellája nyitva van. Hány rab szabadul?</p>",
+        problemText: "Egy szultán a születésnapja alkalmából néhány foglyot szabadon szeretne engedni. Az 1000 cellás börtönben 1000 őr van. Az első őr minden cellát kinyit. A második őr minden második cellát bezár. A harmadik minden harmadik cellát bezárja, ha nyitva volt, és kinyitja, ha zárva volt. A negyedik őr minden negyedik cellát bezárja, ha nyitva volt, és kinyitja, ha zárva volt. És így tovább, egészen az ezredik őrig. Azok a rabok szabadulnak a folyamat végén, akiknek a cellája nyitva van. Hány rab szabadul?",
         help1: "Egy rab akkor szabadul, ha páratlan sok őr változtat a cellájának a nyitottságán.",
         help2: "Például az első és a negyedik rab kiszabadul, de a második nem.",
       },
@@ -108,7 +108,7 @@ export const problems: ProblemBank = {
     answer: 23,
     content: {
       hu: {
-        problemText: "<p>Mennyi azon prímszámok összege, amelyekből 14-et kivonva egy-egy prímszám négyzetét kapjuk?</p>",
+        problemText: "Mennyi azon prímszámok összege, amelyekből 14-et kivonva egy-egy prímszám négyzetét kapjuk?",
         help1: "Keressetek megoldást kis prímszámok esetén!",
         help2: "Nézzétek meg, hogy hárommal osztva mennyi maradékot adhat egy négyzetszám.",
       },
@@ -118,7 +118,7 @@ export const problems: ProblemBank = {
     answer: 32,
     content: {
       hu: {
-        problemText: "<p>Maximum hány huszárt lehet elhelyezni a sakktáblán úgy, hogy egyik se üsse semelyik másikat?</p>",
+        problemText: "Maximum hány huszárt lehet elhelyezni a sakktáblán úgy, hogy egyik se üsse semelyik másikat?",
         help1: "Egy huszár csak a saját mezőjétől különböző színű mezőket lát.",
         help2: "Párosítsátok a mezőket úgy, hogy egy huszárt lehelyezve a pár egyik mezőjére, az lássa a másikat.",
       },
@@ -128,7 +128,7 @@ export const problems: ProblemBank = {
     answer: 39,
     content: {
       hu: {
-        problemText: "<p>Két kerékpáros egymás felé teker egy egyenes úton. Mindkettejük sebessége 10 km/h. Kezdetben 20 km-re vannak egymástól. Egyikőjüktől a másik felé elindul egy légy 39 km/h sebességgel. Mikor eléri a másik biciklistát, rögtön visszafordul. Ezt a lavírozást egészen a két biciklista találkozásáig teszi. Hány km-t tett meg a légy a találkozásig?</p>",
+        problemText: "Két kerékpáros egymás felé teker egy egyenes úton. Mindkettejük sebessége 10 km/h. Kezdetben 20 km-re vannak egymástól. Egyikőjüktől a másik felé elindul egy légy 39 km/h sebességgel. Mikor eléri a másik biciklistát, rögtön visszafordul. Ezt a lavírozást egészen a két biciklista találkozásáig teszi. Hány km-t tett meg a légy a találkozásig?",
         help1: "A légy végig ugyanakkora sebességgel halad.",
         help2: "Mennyi ideig repül a légy?",
       },
@@ -138,7 +138,7 @@ export const problems: ProblemBank = {
     answer: 2,
     content: {
       hu: {
-        problemText: "<p>Felosztottuk a teret síkokkal. A kapott térrészeket úgy szeretnénk kiszínezni, hogy a lapszomszédos térrészek különböző színűek legyenek. Mennyi a legkevesebb szín, amennyivel ezt minden lehetséges felosztásnál megtehetjük?</p>",
+        problemText: "Felosztottuk a teret síkokkal. A kapott térrészeket úgy szeretnénk kiszínezni, hogy a lapszomszédos térrészek különböző színűek legyenek. Mennyi a legkevesebb szín, amennyivel ezt minden lehetséges felosztásnál megtehetjük?",
         help1: "Nézzétek meg, mennyi szín szükséges kevés sík esetén!",
         help2: "Nézzétek meg, mi történik, amikor egy újabb síkot helyeztek le!",
       },
@@ -148,7 +148,7 @@ export const problems: ProblemBank = {
     answer: 3339,
     content: {
       hu: {
-        problemText: "<p>Tudjuk, hogy \\(a|\\overline{abc9}\\), \\(b|\\overline{abc9}\\), \\(c|\\overline{abc9}\\), \\(9|\\overline{abc9}\\). Mennyi az \\(\\overline{abc9}\\) szám lehetséges legkisebb értéke?</p>",
+        problemText: "Tudjuk, hogy \\(a|\\overline{abc9}\\), \\(b|\\overline{abc9}\\), \\(c|\\overline{abc9}\\), \\(9|\\overline{abc9}\\). Mennyi az \\(\\overline{abc9}\\) szám lehetséges legkisebb értéke?",
         help1: "Egy szám akkor osztható 9-cel, ha a jegyösszege osztható 9-cel.",
         help2: "a, b, c egyike sem lehet se páros, se 5. Ha valamelyik 1, 3 vagy 9, akkor az nem korlátozza a megoldásokat, mert tudjuk, hogy a 9 osztja <em>abc9</em>-et.",
       },
@@ -158,7 +158,7 @@ export const problems: ProblemBank = {
     answer: 5051,
     content: {
       hu: {
-        problemText: "<p>100 egyenes legfeljebb hány részre osztja a síkot?</p>",
+        problemText: "100 egyenes legfeljebb hány részre osztja a síkot?",
         help1: "Nézzétek meg, mi történik kevés egyenes esetén!",
         help2: "Mennyivel növeli a részek számát az <em>n</em>-edik egyenes?",
       },
@@ -168,7 +168,7 @@ export const problems: ProblemBank = {
     answer: 0,
     content: {
       hu: {
-        problemText: "<p>Mennyi az alábbi kifejezés értéke, ha a különböző betűk különböző számjegyeket jelölnek?<br><center>\\(\\frac{A\\cdot L\\cdot B\\cdot E\\cdot R\\cdot T}{D\\cdot U\\cdot R\\cdot E\\cdot R}\\)</center></p>",
+        problemText: "Mennyi az alábbi kifejezés értéke, ha a különböző betűk különböző számjegyeket jelölnek?\n\n\\begin{center}\n\\(\\frac{A\\cdot L\\cdot B\\cdot E\\cdot R\\cdot T}{D\\cdot U\\cdot R\\cdot E\\cdot R}\\)\n\\end{center}",
         help1: "Tízféle számjegy van.",
         help2: "Hányféle betű szerepel az ábrán?",
       },
@@ -178,7 +178,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>A \\(99^{99}\\) szám számjegyeinek összege <em>B</em>. <em>B</em> számjegyeinek összege <em>C</em>. Mennyi <em>C</em> számjegyeinek összege?</p>",
+        problemText: "A \\(99^{99}\\) szám számjegyeinek összege \\textit{B}. \\textit{B} számjegyeinek összege \\textit{C}. Mennyi \\textit{C} számjegyeinek összege?",
         help1: "Adjatok felső korlátot a szám számjegyeinek összegére, ha az legfeljebb <em>k</em> jegyű!",
         help2: "Mikor osztható egy szám 9-cel?",
       },
@@ -188,7 +188,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>Egy trapézt az átlói 4 háromszögre osztanak fel. Tudjuk, hogy két szemközti háromszög\r területe 1, illetve 25 egység. Hány egység a trapéz területe?</p>",
+        problemText: "Egy trapézt az átlói 4 háromszögre osztanak fel. Tudjuk, hogy két szemközti háromszög területe 1, illetve 25 egység. Hány egység a trapéz területe?",
         help1: "A megadott területű háromszögek hasonlók.",
         help2: "Milyen arányban osztja az átlókat a metszéspontjuk? Vezessetek be rá egy változót, és fejezzétek ki vele az ismert és ismeretlen területű háromszögek területarányát!",
       },
@@ -198,7 +198,7 @@ export const problems: ProblemBank = {
     answer: 57,
     content: {
       hu: {
-        problemText: "<p>Egy sakktáblán legalább hány mezőt kell befesteni ahhoz, hogy biztosan legyen legalább egy teljesen befestett sor vagy oszlop?</p>",
+        problemText: "Egy sakktáblán legalább hány mezőt kell befesteni ahhoz, hogy biztosan legyen legalább egy teljesen befestett sor vagy oszlop?",
         help1: "Keressetek ilyen \"maximális festéseket\" kis táblákon!",
         help2: "Ha egy sor vagy oszlop nincs teljesen befestve, van benne befestetlen mező.",
       },
@@ -208,7 +208,7 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Minden pozitív \\(x\\), \\(y\\)-ra igaz, hogy \\(2x^2+18y^2\\geq kxy\\). Legfeljebb mekkora lehet \\(k\\)?</p>",
+        problemText: "Minden pozitív \\(x\\), \\(y\\)-ra igaz, hogy \\(2x^2+18y^2\\geq kxy\\). Legfeljebb mekkora lehet \\(k\\)?",
         help1: "Próbáljatok meg teljes négyzetet kialakítani a bal oldalon!",
         help2: "Használjátok (x-3y)<sup>2</sup>-t!",
       },
@@ -218,7 +218,7 @@ export const problems: ProblemBank = {
     answer: 98,
     content: {
       hu: {
-        problemText: "<p>Egy \\(10\\times10\\)-es táblára babszemeket teszünk le. Ha olyan mezőre tettünk babot, amellyel élben szomszédos mezőn már van bab, akkor levesszük az egyik szomszédos babot. Ezt a lépést ismételgetve legfeljebb hány bab kerülhet a táblára?</p>",
+        problemText: "Egy \\(10\\times10\\)-es táblára babszemeket teszünk le. Ha olyan mezőre tettünk babot, amellyel élben szomszédos mezőn már van bab, akkor levesszük az egyik szomszédos babot. Ezt a lépést ismételgetve legfeljebb hány bab kerülhet a táblára?",
         help1: "Először 2&times;2-es és 3&times;3-as táblákon vizsgáljátok meg a feladatot!<br>Ha csak egy mezőre nem kerül bab, akkor mi lehet az utolsó lépés?",
         help2: "A felső sor és a bal oldalsó oszlop kirakható babokkal. Ezután már csak egy 9&times;9-es táblázatot kell kitöltenetek.",
       },
@@ -228,7 +228,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>A \\(99^{99}\\) szám számjegyeinek összege <em>B</em>. <em>B</em> számjegyeinek összege <em>C</em>. Mennyi <em>C</em> számjegyeinek összege?</p>",
+        problemText: "A \\(99^{99}\\) szám számjegyeinek összege \\textit{B}. \\textit{B} számjegyeinek összege \\textit{C}. Mennyi \\textit{C} számjegyeinek összege?",
         help1: "Legfeljebb mekkora lehet egy szám számjegyösszege a jegyei számának függvényében?",
         help2: "Egy szám pontosan akkor osztható 9-cel, ha a számjegyösszege is osztható 9-cel.",
       },
@@ -238,7 +238,7 @@ export const problems: ProblemBank = {
     answer: 20,
     content: {
       hu: {
-        problemText: "<p>Egy osztályban 6 tárgyat tanítanak. Félévkor mindenki pontosan ugyanannyi tárgyból volt ötös, de nem volt két olyan diák, akiknél az ötössel teljesített tárgyak megegyeztek volna. Legfeljebb hányan járhatnak az osztályba?</p>",
+        problemText: "Egy osztályban 6 tárgyat tanítanak. Félévkor mindenki pontosan ugyanannyi tárgyból volt ötös, de nem volt két olyan diák, akiknél az ötössel teljesített tárgyak megegyeztek volna. Legfeljebb hányan járhatnak az osztályba?",
         help1: "Feleltessétek meg a diákokat azon tárgyak halmazának, amelyekből ötöst kaptak!",
         help2: "Ha mindenki <em>k</em> tárgyból kapott ötöst, hányféle különböző tárgy <em>k</em>-as lehetséges?",
       },
@@ -248,7 +248,7 @@ export const problems: ProblemBank = {
     answer: 70,
     content: {
       hu: {
-        problemText: "<p>Legfeljebb hány metszéspontja lehet egy konvex nyolcszög átlóinak a sokszög belsejében?</p>",
+        problemText: "Legfeljebb hány metszéspontja lehet egy konvex nyolcszög átlóinak a sokszög belsejében?",
         help1: "Egy-egy metszéspont mely átlókhoz tartozik?",
         help2: "Mindegyik átlónak két-két végpontja van. Ez alapján miknek feleltethetők meg a metszéspontok?",
       },
@@ -258,7 +258,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>Egy trapézt az átlói négy háromszögre osztanak fel. Tudjuk, hogy két szemközti háromszög területe 1, illetve 25 egység. Hány egység a trapéz területe?</p>",
+        problemText: "Egy trapézt az átlói négy háromszögre osztanak fel. Tudjuk, hogy két szemközti háromszög területe 1, illetve 25 egység. Hány egység a trapéz területe?",
         help1: "A megadott területű háromszögek hasonlók.",
         help2: "Milyen arányban osztja az átlókat a metszéspontjuk? Mekkora az ismert és ismeretlen területű háromszögek területaránya?",
       },
@@ -268,7 +268,7 @@ export const problems: ProblemBank = {
     answer: 0,
     content: {
       hu: {
-        problemText: "<p>Jelölje \\(B\\) azt a tízes számrendszerbeli számot, ahányféleképpen 127 különböző elemből ki tudunk választani 63-at. Hány 0-ra végződik \\(B\\)?</p>",
+        problemText: "Jelölje \\(B\\) azt a tízes számrendszerbeli számot, ahányféleképpen 127 különböző elemből ki tudunk választani 63-at. Hány 0-ra végződik \\(B\\)?",
         help1: "127 elemből 63-at 127! / (63!&sdot;64!)-féleképpen lehet kiválasztani.",
         help2: "Számoljátok ki, hogy hányadik hatványon szerepel a 2 a 127!, a 63! illetve a 64! számok prímtényezős felbontásaiban!",
       },
@@ -278,7 +278,7 @@ export const problems: ProblemBank = {
     answer: 31,
     content: {
       hu: {
-        problemText: "<p>Adott egy körön hat pont. Behúztuk az általuk meghatározott összes húrt. Legfeljebb hány síkrész keletkezhetett a kör belsejében?</p>",
+        problemText: "Adott egy körön hat pont. Behúztuk az általuk meghatározott összes húrt. Legfeljebb hány síkrész keletkezhetett a kör belsejében?",
         help1: "Nézzétek meg, hogy hány síkrész keletkezik kevesebb pont esetén.",
         help2: "Hány új síkrész jöhet létre egy új pont felvételével?",
       },
@@ -288,7 +288,7 @@ export const problems: ProblemBank = {
     answer: 3792,
     content: {
       hu: {
-        problemText: "<p>\\(A\\)={1, 2, 3, 4, \\(\\ldots\\), 12}. Hány olyan részhalmaza van \\(A\\)-nak, amelyben az elemek szorzata osztható 6-tal?</p>",
+        problemText: "\\(A\\)=\\{1, 2, 3, 4, \\(\\ldots\\), 12\\}. Hány olyan részhalmaza van \\(A\\)-nak, amelyben az elemek szorzata osztható 6-tal?",
         help1: "A megfelelő részhalmazok száma <em>A</em> részhalmazai számának és a nem megfelelő részhalmazok számának a különbsége.",
         help2: "Egy részhalmaz nem megfelelő, ha nem tartalmaz 3-mal osztható számot vagy páros számot.",
       },
@@ -298,7 +298,7 @@ export const problems: ProblemBank = {
     answer: 1005,
     content: {
       hu: {
-        problemText: "<p>\\(A\\)={1, 2, 3, 4, \\(\\ldots\\), 2008}. Tudjuk, hogy az \\(A\\) halmazból bárhogyan is választunk ki \\(x\\) darab elemet, mindig található közöttük kettő, amelyek különbsége 4. Mennyi \\(x\\) minimális értéke?</p>",
+        problemText: "\\(A\\)=\\{1, 2, 3, 4, \\(\\ldots\\), 2008\\}. Tudjuk, hogy az \\(A\\) halmazból bárhogyan is választunk ki \\(x\\) darab elemet, mindig található közöttük kettő, amelyek különbsége 4. Mennyi \\(x\\) minimális értéke?",
         help1: "Osszátok fel <em>A</em>-t négy részre úgy, hogy az egyes részekben a számok néggyel való osztási maradéka egyenlő legyen!",
         help2: "Mennyi ugyanezen kérdésre a válasz a <em>B = {1, 5, 9, 13, 17, ... , 4k+1}</em> halmaz esetén?",
       },
@@ -308,7 +308,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>Hányféleképpen áll elő az 1155 két négyzetszám különbségeként?</p>",
+        problemText: "Hányféleképpen áll elő az 1155 két négyzetszám különbségeként?",
         help1: "Írjátok fel a feladat feltételét egy egyenlettel!",
         help2: "<em>a<sup>2</sup>-b<sup>2</sup> = (a-b)(a+b)</em>.",
       },
@@ -318,7 +318,7 @@ export const problems: ProblemBank = {
     answer: 128,
     content: {
       hu: {
-        problemText: "<p>Egy \\(8\\times8\\)-as sakktábla széttört, csak a főátlóján lévő mezők és a velük élben szomszédosak maradtak meg. Hányféleképpen lehet eljutni az egyik sarokból a másikba, ha mindig csak élben szomszédos mezőkre léphetünk, és egy mezőn csak egyszer járhatunk?</p>",
+        problemText: "Egy \\(8\\times8\\)-as sakktábla széttört, csak a főátlóján lévő mezők és a velük élben szomszédosak maradtak meg. Hányféleképpen lehet eljutni az egyik sarokból a másikba, ha mindig csak élben szomszédos mezőkre léphetünk, és egy mezőn csak egyszer járhatunk?",
         help1: "Nézzétek meg, hogy egy kisebb sakktáblán hányféleképpen lehetséges a sarkok közti eljutás a megadott módon!",
         help2: "A tábla minden mezőjét töltsétek ki azzal a számmal, ahányféleképpen egy adott sarokmezőről oda lehet jutni!",
       },
@@ -328,7 +328,7 @@ export const problems: ProblemBank = {
     answer: 64,
     content: {
       hu: {
-        problemText: "<p>\\(log_{10}\\left(9\\cdot11\\cdot101\\cdot10001\\cdot(10^8+1)\\cdot(10^{16}+1)\\cdot(10^{32}+1)+1\\right)\\)=?</p>",
+        problemText: "\\(log_{10}\\left(9\\cdot11\\cdot101\\cdot10001\\cdot(10^8+1)\\cdot(10^{16}+1)\\cdot(10^{32}+1)+1\\right)\\)=?",
         help1: "Mennyi 11&sdot;101&sdot;10001?",
         help2: "9&sdot;11&sdot;101&sdot;+1 = 10<sup>4</sup>",
       },
@@ -338,7 +338,7 @@ export const problems: ProblemBank = {
     answer: 9,
     content: {
       hu: {
-        problemText: "<p>Egy csiga mászik ki a 20 méteres gödörből. Nappal felmászik 5 métert, éjjel visszacsúszik 3-at. Ha reggel indul az aljáról, akkor hány nap alatt jut fel?</p>",
+        problemText: "Egy csiga mászik ki a 20 méteres gödörből. Nappal felmászik 5 métert, éjjel visszacsúszik 3-at. Ha reggel indul az aljáról, akkor hány nap alatt jut fel?",
         help1: "Hány méterrel változik a magassága egy egész nap elteltével?",
         help2: "Hány méter magasan kell hogy legyen egy nap végén, hogy a következő nap felérjen a gödör tetejére?",
       },
@@ -348,7 +348,7 @@ export const problems: ProblemBank = {
     answer: 1,
     content: {
       hu: {
-        problemText: "<p>Mi a \\(11^{10}\\) utolsó két számjegye?</p>",
+        problemText: "Mi a \\(11^{10}\\) utolsó két számjegye?",
         help1: "Nézzétek meg, mire végződnek a kisebb 11-hatványok!",
         help2: "Mitől függ két szám szorzatának az utolsó jegye?",
       },
@@ -358,7 +358,7 @@ export const problems: ProblemBank = {
     answer: 31,
     content: {
       hu: {
-        problemText: "<p>Adott egy körön hat pont. Behúztuk az általuk meghatározott összes húrt. Legfeljebb hány síkrész keletkezhetett a kör belsejében?</p>",
+        problemText: "Adott egy körön hat pont. Behúztuk az általuk meghatározott összes húrt. Legfeljebb hány síkrész keletkezhetett a kör belsejében?",
         help1: "Nézzétek meg, hány síkrész keletkezik kevesebb pont esetén.",
         help2: "Hány új síkrész jöhet létre egy új pont felvételével?",
       },
@@ -368,7 +368,7 @@ export const problems: ProblemBank = {
     answer: 99,
     content: {
       hu: {
-        problemText: "<p>100 valós számról csak annyit tudunk, hogy az összegük pozitív. A 100 számból képezhető 4950 darab kéttagú összegből legalább hány lesz biztosan pozitív?</p>",
+        problemText: "100 valós számról csak annyit tudunk, hogy az összegük pozitív. A 100 számból képezhető 4950 darab kéttagú összegből legalább hány lesz biztosan pozitív?",
         help1: "Keressetek konstrukciót, ahol minél kevesebb pozitív pár van, akár kevés számra!",
         help2: "Legyenek a számaink <em>a<sub>1</sub>, a<sub>2</sub>, ..., a <sub>100</sub></em>. Fix <em>k</em>-kra legalább hány darab pozitív összeg kell, hogy legyen az <em>a<sub>n</sub>+a<sub>n+k</sub></em> alakú összegek között?",
       },
@@ -378,7 +378,7 @@ export const problems: ProblemBank = {
     answer: 64,
     content: {
       hu: {
-        problemText: "<p>\\(log_{10}\\left(9\\cdot11\\cdot101\\cdot10001\\cdot(10^8+1)\\cdot(10^{16}+1)\\cdot(10^{32}+1)+1\\right)\\)=?</p>",
+        problemText: "\\(log_{10}\\left(9\\cdot11\\cdot101\\cdot10001\\cdot(10^8+1)\\cdot(10^{16}+1)\\cdot(10^{32}+1)+1\\right)\\)=?",
         help1: "Végezzétek el a szorzásokat, először csak az első néhányat!",
         help2: "Mennyi 11&sdot;101&sdot;10001?",
       },
@@ -388,7 +388,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>A totón 14 eseménynek 3-féle kimenetele lehetséges (1, 2, X), ezekre kell tippelni. Hány totószelvényt kell kitölteni ahhoz, hogy biztosan legyen öttalálatos szelvényünk?</p>",
+        problemText: "A totón 14 eseménynek 3-féle kimenetele lehetséges (1, 2, X), ezekre kell tippelni. Hány totószelvényt kell kitölteni ahhoz, hogy biztosan legyen öttalálatos szelvényünk?",
         help1: "Elég egy szelvényt feladnunk? Kettőt? Hármat? Négyet? Többet?",
         help2: "A 14-et három természetes szám összegeként felírva, mindenképp lesz olyan tag, amelyik legalább 5.",
       },
@@ -398,7 +398,7 @@ export const problems: ProblemBank = {
     answer: 1005,
     content: {
       hu: {
-        problemText: "<p>\\(A\\) = {1, 2, 3, 4, \\(\\ldots\\), 2008}. Az \\(A\\) halmazból legalább hány elemet kell kiválasztani ahhoz, hogy legyen köztük két egymáshoz relatív prím?</p>",
+        problemText: "\\(A\\) = \\{1, 2, 3, 4, \\(\\ldots\\), 2008\\}. Az \\(A\\) halmazból legalább hány elemet kell kiválasztani ahhoz, hogy legyen köztük két egymáshoz relatív prím?",
         help1: "A páros számok nem relatív prímek.",
         help2: "Két egész szám, amelyek különbsége 1, relatív prímek.",
       },
@@ -408,7 +408,7 @@ export const problems: ProblemBank = {
     answer: 3,
     content: {
       hu: {
-        problemText: "<p>Gyermekeim években kifejezett életkorának szorzata 1664. A legfiatalabb legalább feleannyi idős, mint a legidősebb. Én 50 éves vagyok. Hány gyermekem van?</p>",
+        problemText: "Gyermekeim években kifejezett életkorának szorzata 1664. A legfiatalabb legalább feleannyi idős, mint a legidősebb. Én 50 éves vagyok. Hány gyermekem van?",
         help1: "Bontsátok prímtényezőire az 1664-et!",
         help2: "1664 = 2<sup>7</sup>&sdot;13, így a legidősebb gyerek legalább 13 éves.",
       },

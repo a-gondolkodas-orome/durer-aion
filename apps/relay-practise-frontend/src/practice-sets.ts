@@ -18,10 +18,21 @@ import * as edition11Local from "problem-bank/banks/edition-11-local";
 import * as edition12Final from "problem-bank/banks/edition-12-final";
 import * as edition12Local from "problem-bank/banks/edition-12-local";
 import * as edition13Final from "problem-bank/banks/edition-13-final";
+import * as edition13Local from "problem-bank/banks/edition-13-local";
+import * as edition13Online from "problem-bank/banks/edition-13-online";
 import * as edition14Final from "problem-bank/banks/edition-14-final";
+import * as edition14Local from "problem-bank/banks/edition-14-local";
+import * as edition14Online from "problem-bank/banks/edition-14-online";
+import * as edition15Final from "problem-bank/banks/edition-15-final";
+import * as edition15Local from "problem-bank/banks/edition-15-local";
+import * as edition15Online from "problem-bank/banks/edition-15-online";
+import * as edition16Final from "problem-bank/banks/edition-16-final";
+import * as edition16Local from "problem-bank/banks/edition-16-local";
+import * as edition16Online from "problem-bank/banks/edition-16-online";
 import * as edition17Final from "problem-bank/banks/edition-17-final";
 import * as edition17Local from "problem-bank/banks/edition-17-local";
 import * as edition17Online from "problem-bank/banks/edition-17-online";
+import * as edition18Local from "problem-bank/banks/edition-18-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
 import { judgeProblems } from "game/relay-judge";
@@ -50,10 +61,21 @@ export const registry = createRegistry([
   edition12Final,
   edition12Local,
   edition13Final,
+  edition13Local,
+  edition13Online,
   edition14Final,
+  edition14Local,
+  edition14Online,
+  edition15Final,
+  edition15Local,
+  edition15Online,
+  edition16Final,
+  edition16Local,
+  edition16Online,
   edition17Final,
   edition17Local,
   edition17Online,
+  edition18Local,
   edition19Online,
   edition20Online,
 ]);
@@ -84,6 +106,7 @@ const listedIds: readonly CompetitionId[] = [
   "pyy0ajnbqk--07-final-a",
   "hv9jl6i3ym--07-final-b",
   "r0ztthwwxb--07-final-c",
+  "8figo15x7j--07-final-d",
   "s6hbysgvtf--07-local-a",
   "9f0243kxkm--07-local-b",
   "eewtetfejl--08-final-a",
@@ -130,10 +153,42 @@ const listedIds: readonly CompetitionId[] = [
   "xpdxne81bw--13-final-d",
   "hc80e4lrah--13-final-e",
   "jub63698tz--13-final-e-plus",
+  "bn2y1sn4fh--13-local-a",
+  "9yzrq47wbl--13-local-b",
+  "f3645sav6b--13-online-c",
+  "1b5g2t52z4--13-online-d",
+  "pfn3d7rvqi--13-online-e",
   "gkzko9kin8--14-final-c",
   "2tp03zdo03--14-final-d",
   "9wy0z6ceyl--14-final-e",
   "h16ip3a59p--14-final-e-plus",
+  "chxhl5cvnl--14-local-a",
+  "b9xc3mvuvz--14-local-b",
+  "cqz9lhtj77--14-online-c",
+  "8nqk4zu1up--14-online-d",
+  "i4jrsuh7e5--14-online-e",
+  "ze4cuu92ca--15-final-a",
+  "hak80w0sqn--15-final-b",
+  "9cy2q016wf--15-final-c",
+  "eub9nzc0d1--15-final-d",
+  "8xgwbw9xqc--15-final-e",
+  "850ik7yaty--15-final-e-plus",
+  "trfx7pyob7--15-local-a",
+  "on7j0j3omo--15-local-b",
+  "1dhvh156r1--15-online-c",
+  "bva3fk2kfr--15-online-d",
+  "36q0haf2c7--15-online-e",
+  "hvaf8rh6lo--16-final-a",
+  "36ecmlkqg5--16-final-b",
+  "7l10nmr7fh--16-final-c",
+  "5hk4mnf71q--16-final-d",
+  "3up0nr9yhs--16-final-e",
+  "j9utkqc0ql--16-final-e-plus",
+  "g0wdjfbba2--16-local-a",
+  "teoz5080s1--16-local-b",
+  "qi68wm3z20--16-online-c",
+  "3uhvgnf1gd--16-online-d",
+  "6q5xwzg94c--16-online-e",
   "9sm50cynf5--17-final-a",
   "g46vz4vqcp--17-final-b",
   "waggj7s1b0--17-final-c",
@@ -145,6 +200,8 @@ const listedIds: readonly CompetitionId[] = [
   "q0ophp9vvw--17-online-c",
   "40x17a67ns--17-online-d",
   "qkkecdnnbs--17-online-e",
+  "i32m668l4u--18-local-a",
+  "ox5cf7xc84--18-local-b",
   "oxhy1gzqgo--19-online-c",
   "wa72dtu688--19-online-d",
   "j9y0ga3led--19-online-e",

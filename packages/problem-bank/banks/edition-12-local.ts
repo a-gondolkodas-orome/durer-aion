@@ -60,7 +60,7 @@ export const problems: ProblemBank = {
     answer: 54,
     content: {
       hu: {
-        problemText: "<p>Hány csillag van az ábrán?</p>",
+        problemText: "Hány csillag van az ábrán?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_1.svg",
         help1: "Nézzétek soronként!",
         help2: "A legtöbb sorban 6 csillag van.",
@@ -71,7 +71,7 @@ export const problems: ProblemBank = {
     answer: 32,
     content: {
       hu: {
-        problemText: "<p>Nagymama palacsintát sütött unokáinak. Anna három palacsintát evett, Bori kettővel többet, mint Anna. Cézár pont annyi palacsintát evett, mint a két lány együttvéve. Amikor nagymama elrakta a maradékot, megállapította, hogy pont ugyanannyi palacsinta maradt meg, mint ahányat megettek az unokák.</p><p>Hány palacsintát sütött összesen Nagymama, ha ő maga nem evett meg egyet sem?</p>",
+        problemText: "Nagymama palacsintát sütött unokáinak. Anna három palacsintát evett, Bori kettővel többet, mint Anna. Cézár pont annyi palacsintát evett, mint a két lány együttvéve. Amikor nagymama elrakta a maradékot, megállapította, hogy pont ugyanannyi palacsinta maradt meg, mint ahányat megettek az unokák.\n\nHány palacsintát sütött összesen Nagymama, ha ő maga nem evett meg egyet sem?",
         help1: "Cézár 8 palacsintát evett meg.",
         help2: "Nagymama éppen kétszer annyi palacsintát sütött, mint amennyit a három unokája összesen megevett.",
       },
@@ -81,7 +81,7 @@ export const problems: ProblemBank = {
     answer: 16,
     content: {
       hu: {
-        problemText: "<p>Az Amerikában használatos űrmértékeket az alábbi szabályok szerint lehet átváltani egymásra:</p><p><br><center>2 pint = 1 quart</center><br><center>1 gallon = 8 pint</center><br><center>1 quart = 32 uncia</center><br><center>1 cup = 8 uncia<br>Hány cup folyadék egyenlő egy gallonnal?</p>",
+        problemText: "Az Amerikában használatos űrmértékeket az alábbi szabályok szerint lehet átváltani egymásra:\n\n\\begin{center} 2 pint = 1 quart\n\\end{center}\n\n\\begin{center} 1 gallon = 8 pint\n\\end{center}\n\n\\begin{center} 1 quart = 32 uncia\n\\end{center}\n\n\\begin{center} 1 cup = 8 uncia\n\\end{center}\n\nHány cup folyadék egyenlő egy gallonnal?",
         help1: "1 gallon = 4 quart.",
         help2: "1 quart = 4 cup.",
       },
@@ -91,7 +91,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>A képen egy űrállomás tervrajza látható. A körök kabinokat jelölnek, közöttük csövek jelentenek összeköttetéseket.</p><p>Az űrállomáson lakó űrhajósok számára a következő szabályokat írták elő:</p><p><ul><li> Űrhajós csak kabinban lakhat (csőben nem), egy kabinban egyszerre csak egy űrhajós fér el.<li>A megfelelő oxigénellátás érdekében szomszédos (azaz csővel közvetlenül összekötött) kabinokban sem lakhat egyszerre űrhajós.</ul> Legfeljebb hány űrhajós lakhat az űrállomáson?</p>",
+        problemText: "A képen egy űrállomás tervrajza látható. A körök kabinokat jelölnek, közöttük csövek jelentenek összeköttetéseket.\n\nAz űrállomáson lakó űrhajósok számára a következő szabályokat írták elő:\n\n\\begin{itemize}\n\n\\item Űrhajós csak kabinban lakhat (csőben nem), egy kabinban egyszerre csak egy űrhajós fér el.\n\\item A megfelelő oxigénellátás érdekében szomszédos (azaz csővel közvetlenül összekötött) kabinokban sem lakhat egyszerre űrhajós.\n\\end{itemize} Legfeljebb hány űrhajós lakhat az űrállomáson?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_4.svg",
         help1: "Színezzétek ki sakktáblaszerűen az űrállomás kabinjait!",
         help2: "Az a legjobb, ha csak az egyik színű kabinokba költöznek be, de azok közül az összesbe.",
@@ -102,7 +102,7 @@ export const problems: ProblemBank = {
     answer: 17,
     content: {
       hu: {
-        problemText: "<p>Albrecht macska épp egy létra középső fokán üldögél. Úgy jutott ide, hogy miután felmászott a nyolcadik létrafokra, meghallotta, hogy Bodri kutya lent ugat, ezért lejjebb mászott három fokot, hogy lássa, miért ugat. Ezután ugrott felfelé két nagyot, majd visszanézve megállapította, hogy mindkét ugrásával egy-egy fok fölött ugrott át. Ekkor döntött úgy, hogy megpihen. Hány fokos a létra?</p>",
+        problemText: "Albrecht macska épp egy létra középső fokán üldögél. Úgy jutott ide, hogy miután felmászott a nyolcadik létrafokra, meghallotta, hogy Bodri kutya lent ugat, ezért lejjebb mászott három fokot, hogy lássa, miért ugat. Ezután ugrott felfelé két nagyot, majd visszanézve megállapította, hogy mindkét ugrásával egy-egy fok fölött ugrott át. Ekkor döntött úgy, hogy megpihen. Hány fokos a létra?",
         help1: "Kíváncsiságában az ötödik fokig mászott le, majd kettőket ugrott felfelé.",
         help2: "Az ugrások után a kilencedik fokon ül, ami a középső.",
       },
@@ -112,7 +112,7 @@ export const problems: ProblemBank = {
     answer: 13,
     content: {
       hu: {
-        problemText: "<p>A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.</p><p>Dürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanazon kereszteződésben.</p><p>Legfeljebb hány utcán sétálhatott végig? </p>",
+        problemText: "A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.\n\nDürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanazon kereszteződésben.\n\nLegfeljebb hány utcán sétálhatott végig?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_6.svg",
         help1: "Ha egy kereszteződésben 4 út találkozik, Dürer maximum kétszer járhatott ott.",
         help2: "Ha pedig egy kereszteződésben 3 út találkozik, ott legfeljebb csak egyszer járhatott.",
@@ -123,7 +123,7 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "<p>A Transz-Óxisz Vasútvonalon közlekedő szerelvényeknek a következő előírásokat kell teljesíteniük:</p><p><ul><li> Bármely két másodosztályú ülőkocsi között kell legyen legalább egy elsőosztályú ülőkocsi.</p><p>- Bármely két elsőosztályú ülőkocsi között kell legyen legalább egy hálókocsi.<li> Bármely két hálókocsi között kell legyen legalább egy étkezőkocsi.<li> Legfeljebb két étkezőkocsi lehet egy szerelvényben. </ul> Legfeljebb hány kocsiból állhat egy ilyen vasúti szerelvény, ha a mozdonyokat és a felsoroltaktól különböző típusú kocsikat nem számoljuk?</p>",
+        problemText: "A Transz-Óxisz Vasútvonalon közlekedő szerelvényeknek a következő előírásokat kell teljesíteniük:\n\n\\begin{itemize}\n\n\\item Bármely két másodosztályú ülőkocsi között kell legyen legalább egy elsőosztályú ülőkocsi.\n\n- Bármely két elsőosztályú ülőkocsi között kell legyen legalább egy hálókocsi.\n\\item Bármely két hálókocsi között kell legyen legalább egy étkezőkocsi.\n\\item Legfeljebb két étkezőkocsi lehet egy szerelvényben.\n\\end{itemize} Legfeljebb hány kocsiból állhat egy ilyen vasúti szerelvény, ha a mozdonyokat és a felsoroltaktól különböző típusú kocsikat nem számoljuk?",
         help1: "Legfeljebb 3 hálókocsi lehet a vonatban.",
         help2: "Legfeljebb 4 elsőosztályú kocsi lehet a vonatban.",
       },
@@ -133,7 +133,7 @@ export const problems: ProblemBank = {
     answer: 315,
     content: {
       hu: {
-        problemText: "<p>A következő műveletsor értékét szerettem volna számológéppel kiszámítani: \\(17 \\cdot 5 + 13 \\cdot 6 + 23 \\cdot 4\\) </p><p>De nem 255-öt kaptam eredményül, mert a feladatban szereplő kilenc számjegy egyike helyett véletlenül a nála eggyel nagyobbat ütöttem be a számológépebe.</p><p>Mi a lehetséges legnagyobb eredmény, amit megkaphattam?</p>",
+        problemText: "A következő műveletsor értékét szerettem volna számológéppel kiszámítani: \\(17 \\cdot 5 + 13 \\cdot 6 + 23 \\cdot 4\\)\n\nDe nem 255-öt kaptam eredményül, mert a feladatban szereplő kilenc számjegy egyike helyett véletlenül a nála eggyel nagyobbat ütöttem be a számológépebe.\n\nMi a lehetséges legnagyobb eredmény, amit megkaphattam?",
         help1: "Érdemes a jó és az elütött eredmény különbségét néznetek!",
         help2: "Ha például rögtön az első jegyet ütnék el, 50-nel nagyobb számot kapnánk.",
       },
@@ -143,7 +143,7 @@ export const problems: ProblemBank = {
     answer: 16,
     content: {
       hu: {
-        problemText: "<p>Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?</p>",
+        problemText: "Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_9.svg",
         help1: "A körzőt csak metszéspontba érdemes leszúrni.",
         help2: "Az összes metszéspontba le kell szúrni a körzőt.",
@@ -154,7 +154,7 @@ export const problems: ProblemBank = {
     answer: 80,
     content: {
       hu: {
-        problemText: "<p>Ha az asztalom tetejére állítom a macskámat, akkor a földön álló teknősöm fejéhez képest a macska feje 105 cm-rel van feljebb. Ha a teknőst állítom az asztal tetejére, és a macskát hagyom a földön, akkor 55 cm-rel van magasabban a teknős feje.</p><p>Hány cm magas az asztalom?</p>",
+        problemText: "Ha az asztalom tetejére állítom a macskámat, akkor a földön álló teknősöm fejéhez képest a macska feje 105 cm-rel van feljebb. Ha a teknőst állítom az asztal tetejére, és a macskát hagyom a földön, akkor 55 cm-rel van magasabban a teknős feje.\n\nHány cm magas az asztalom?",
         help1: "Rajzoljatok ábrát mindkét esethez!",
         help2: "Mi a helyzet például akkor, ha a teknős 10 cm magas?",
       },
@@ -164,7 +164,7 @@ export const problems: ProblemBank = {
     answer: 10,
     content: {
       hu: {
-        problemText: "<p>Legfeljebb hány metszéspontja lehet egy ötszögnek és egy körnek?</p>",
+        problemText: "Legfeljebb hány metszéspontja lehet egy ötszögnek és egy körnek?",
         help1: "Legfeljebb hány metszéspontja lehet egy körnek és egy egyenesnek?",
         help2: "Legfeljebb hány metszéspontja lehet a körnek az ötszög egy oldalával?",
       },
@@ -174,7 +174,7 @@ export const problems: ProblemBank = {
     answer: 1996,
     content: {
       hu: {
-        problemText: "<p>Lord Hesketh egy gazdag, de bohókás autógyűjtő. Az első autóját még 1968. november 16-án vásárolta. Ezután mindig a következő szabály szerint bővítette gyűjteményét: amint a legutóbb vásárolt autója annyi éves lett, mint ahány autója éppen volt, másnap rögtön vett egy új példányt a gyűjteményébe.</p><p>Melyik évben vette meg az első Rolls Royce-ját, ha a kedvenc Jaguarja 13 éves volt akkor?</p><p><i>Lord Hesketh csak vadonatúj autókat vásárol és az autói életkorát mindig a megvásárlásuktól számolja.</i></p>",
+        problemText: "Lord Hesketh egy gazdag, de bohókás autógyűjtő. Az első autóját még 1968. november 16-án vásárolta. Ezután mindig a következő szabály szerint bővítette gyűjteményét: amint a legutóbb vásárolt autója annyi éves lett, mint ahány autója éppen volt, másnap rögtön vett egy új példányt a gyűjteményébe.\n\nMelyik évben vette meg az első Rolls Royce-ját, ha a kedvenc Jaguarja 13 éves volt akkor?\n\n\\textit{Lord Hesketh csak vadonatúj autókat vásárol és az autói életkorát mindig a megvásárlásuktól számolja.}",
         help1: "Írjátok fel, hogy amikor a lord új autót vett, melyik kocsija hány éves volt!<br><i>Például a legelső autója éppen 1+2 = 3 éves volt akkor, amikor megvette a harmadikat, és 1+2+3 = 6 éves akkor, amikor a negyediket vette.</i>",
         help2: "Kedvenc Jaguárja a 6. autója volt.",
       },
@@ -184,7 +184,7 @@ export const problems: ProblemBank = {
     answer: 43,
     content: {
       hu: {
-        problemText: "<p>Legfeljebb hányat lehet kiválasztani az \\(1, 2, \\ldots, 64\\) számok közül úgy, hogy ne legyen a kiválasztottak közt két olyan szám, amelyek közül az egyik kétszerese a másiknak?</p>",
+        problemText: "Legfeljebb hányat lehet kiválasztani az \\(1, 2, \\ldots, 64\\) számok közül úgy, hogy ne legyen a kiválasztottak közt két olyan szám, amelyek közül az egyik kétszerese a másiknak?",
         help1: "Legfeljebb hány számot lehet kiválasztani az 1, 2, 4, 8, 16, 32 és a 64 közül?",
         help2: "Válasszátok ki a páratlan számokat! Továbbá a 4-gyel osztható, de 8-cal nem osztható számokat. Meg a 16-tal osztható, de 32-vel nem oszthatóakat. És a 64-et is.",
       },
@@ -194,7 +194,7 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "<p>Az ábrán egy szabályos hétszög látható a középpontjával.</p><p>Hány olyan háromszög van, amelynek a csúcsai a hétszög csúcsai közül valók és a háromszög tartalmazza a hétszög középpontját?</p>",
+        problemText: "Az ábrán egy szabályos hétszög látható a középpontjával.\n\nHány olyan háromszög van, amelynek a csúcsai a hétszög csúcsai közül valók és a háromszög tartalmazza a hétszög középpontját?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_14.svg",
         help1: "Ha találtatok egy jó háromszöget, akkor az elforgatásával is jó háromszögeket kaptok.",
         help2: "Nézzétek meg, hogy mi lehet, ha a háromszög legrövidebb oldala olyan hosszú, mint az <em>AB</em> oldal, és mi lehet, ha olyan hosszú, mint az <em>AC</em> oldal. Lehet-e olyan hosszú, mint <em>AD</em>?",
@@ -205,7 +205,7 @@ export const problems: ProblemBank = {
     answer: 42,
     content: {
       hu: {
-        problemText: "<p>Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2,\\dots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok. </p><p>Hányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?</p>",
+        problemText: "Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2,\\dots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok.\n\nHányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_A_15.svg",
         help1: "A bal felső sarokba mindenképpen az 1 kerül, a jobb alsóba pedig a 9.",
         help2: "A kettes két helyre kerülhet. Kezdjétek el vizsgálni az eseteket! Hova kerülhet ezek után a 3-as, a 4-es és a többi szám?",
@@ -216,7 +216,7 @@ export const problems: ProblemBank = {
     answer: 35,
     content: {
       hu: {
-        problemText: "<p>Az ábrán látható csillagok számából kivontam a karikák számát.  Mennyit kaptam eredményül?</p>",
+        problemText: "Az ábrán látható csillagok számából kivontam a karikák számát. Mennyit kaptam eredményül?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_1.svg",
         help1: "Nézzétek soronként!",
         help2: "A legtöbb sorban 6 csillag van.",
@@ -227,7 +227,7 @@ export const problems: ProblemBank = {
     answer: 15,
     content: {
       hu: {
-        problemText: "<p>Albrecht macska épp egy létra középső fokán üldögél. Úgy jutott ide, hogy miután felmászott a tizedik létrafokra, meghallotta, hogy Bodri kutya ugat a szomszédban, ezért feljebb mászott még négy fokot, hogy lássa, miért ugat. Ezután ugrott lefelé két nagyot, majd visszanézve megállapította, hogy mindkét ugrásával két-két fok fölött ugrott át. Ekkor döntött úgy, hogy megpihen. Hány fokos a létra?</p>",
+        problemText: "Albrecht macska épp egy létra középső fokán üldögél. Úgy jutott ide, hogy miután felmászott a tizedik létrafokra, meghallotta, hogy Bodri kutya ugat a szomszédban, ezért feljebb mászott még négy fokot, hogy lássa, miért ugat. Ezután ugrott lefelé két nagyot, majd visszanézve megállapította, hogy mindkét ugrásával két-két fok fölött ugrott át. Ekkor döntött úgy, hogy megpihen. Hány fokos a létra?",
         help1: "Lefelé kétszer 3 foknyit ugrott.",
         help2: "Az ugrások után a nyolcadik fokon ül, ami a középső.",
       },
@@ -237,7 +237,7 @@ export const problems: ProblemBank = {
     answer: 768,
     content: {
       hu: {
-        problemText: "<p>Az Amerikában használatos űrmértékeket az alábbi szabályok szerint lehet átváltani egymásra:</p><p><center>1 gallon  =  8 pint</center><br><center>1 quart  =  2 pint</center><br><center>1 quart  =  32 folyékony uncia</center><br><center>1 cup  =  8 folyékony uncia</center><br><center>1 cup  =  16 evőkanál</center><br><center>1 evőkanál  =  3 teáskanál</center></p><p>Hány teáskanálnyi folyadék egyenlő 1 gallonnal?</p>",
+        problemText: "Az Amerikában használatos űrmértékeket az alábbi szabályok szerint lehet átváltani egymásra:\n\n\\begin{center} 1 gallon = 8 pint\n\\end{center}\n\n\\begin{center} 1 quart = 2 pint\n\\end{center}\n\n\\begin{center} 1 quart = 32 folyékony uncia\n\\end{center}\n\n\\begin{center} 1 cup = 8 folyékony uncia\n\\end{center}\n\n\\begin{center} 1 cup = 16 evőkanál\n\\end{center}\n\n\\begin{center} 1 evőkanál = 3 teáskanál\n\\end{center}\n\nHány teáskanálnyi folyadék egyenlő 1 gallonnal?",
         help1: "1 gallon = 4 quart.",
         help2: "1 quart = 4 cup, és így tovább.",
       },
@@ -247,7 +247,7 @@ export const problems: ProblemBank = {
     answer: 15,
     content: {
       hu: {
-        problemText: "<p>A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.<br>Dürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanabban a kereszteződésben.</p><p>Legfeljebb hány utcán sétálhatott végig?</p>",
+        problemText: "A képen Nürnberg egy részének térképe látható, minden egyenes szakasz egy-egy utcát jelöl. Dürer festőműhelye az M-mel, lakása az L-lel jelölt kereszteződésnél található.\\\\ Dürer nagyon kedvel errefelé sétálni, ezért egyik nap úgy ment haza, hogy közben minél több utcát járhasson végig. Ha egy utcába bement, akkor azon végig is sétált. Egyetlen utcát sem járt végig egynél többször, de többször is járhatott ugyanabban a kereszteződésben.\n\nLegfeljebb hány utcán sétálhatott végig?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_4.svg",
         help1: "Ha egy kereszteződésben 4 út találkozik, Dürer maximum kétszer járhatott ott.",
         help2: "Ha pedig egy kereszteződésben 3 út találkozik, ott legfeljebb csak egyszer járhatott.",
@@ -258,7 +258,7 @@ export const problems: ProblemBank = {
     answer: 19,
     content: {
       hu: {
-        problemText: "<p>Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?</p>",
+        problemText: "Legalább hányszor kell leszúrni a körzőt a képen látható alakzat megrajzolásához?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_5.svg",
         help1: "A körzőt csak metszéspontba érdemes leszúrni.",
         help2: "Az összes metszéspontba le kell szúrni a körzőt.",
@@ -269,7 +269,7 @@ export const problems: ProblemBank = {
     answer: 15,
     content: {
       hu: {
-        problemText: "<p>A Transz-Óxisz Vasútvonalon közlekedő szerelvényeknek a következő előírásokat kell teljesíteniük:<ul><li> Bármely két elsőosztályú ülőkocsi között kell legyen legalább két másodosztályú ülőkocsi.<li> Bármely két másodosztályú ülőkocsi között kell legyen legalább egy hálókocsi.<li> Bármely két hálókocsi között kell legyen legalább egy étkezőkocsi.<li> Legfeljebb három étkezőkocsi lehet egy szerelvényben.</ul> </p><p> Legfeljebb hány kocsiból állhat egy ilyen vasúti szerelvény, ha a mozdonyokat és a felsoroltaktól különböző típusú kocsikat nem számoljuk?</p>",
+        problemText: "A Transz-Óxisz Vasútvonalon közlekedő szerelvényeknek a következő előírásokat kell teljesíteniük:\n\\begin{itemize}\n\n\\item Bármely két elsőosztályú ülőkocsi között kell legyen legalább két másodosztályú ülőkocsi.\n\\item Bármely két másodosztályú ülőkocsi között kell legyen legalább egy hálókocsi.\n\\item Bármely két hálókocsi között kell legyen legalább egy étkezőkocsi.\n\\item Legfeljebb három étkezőkocsi lehet egy szerelvényben.\n\\end{itemize} Legfeljebb hány kocsiból állhat egy ilyen vasúti szerelvény, ha a mozdonyokat és a felsoroltaktól különböző típusú kocsikat nem számoljuk?",
         help1: "Legfeljebb 4 hálókocsi lehet a vonatban.",
         help2: "Legfeljebb 5 másodosztályú kocsi lehet a vonatban.",
       },
@@ -279,7 +279,7 @@ export const problems: ProblemBank = {
     answer: 192,
     content: {
       hu: {
-        problemText: "<p>A következő műveletsor értékét szerettem volna számológéppel kiszámítani: </p><p><center>\\((11 + 2)\\cdot5 + 41-3\\cdot2 + 21\\cdot2\\),</center></p><p>de nem 142-t kaptam eredményül, mert a feladatban szereplő tizenegy számjegy valamelyike helyett véletlenül a nála eggyel nagyobbat ütöttem be a számológépebe. Mi a legnagyobb lehetséges eredmény, amit így megkaphattam?</p>",
+        problemText: "A következő műveletsor értékét szerettem volna számológéppel kiszámítani:\n\n\\begin{center}\n\\((11 + 2)\\cdot5 + 41-3\\cdot2 + 21\\cdot2\\),\n\\end{center}\n\nde nem 142-t kaptam eredményül, mert a feladatban szereplő tizenegy számjegy valamelyike helyett véletlenül a nála eggyel nagyobbat ütöttem be a számológépebe. Mi a legnagyobb lehetséges eredmény, amit így megkaphattam?",
         help1: "Érdemes a jó és az elütött eredmény különbségét néznetek!",
         help2: "Ha például rögtön az első jegyet ütnék el, 50-nel nagyobb számot kapnánk.",
       },
@@ -289,7 +289,7 @@ export const problems: ProblemBank = {
     answer: 90,
     content: {
       hu: {
-        problemText: "<p>Ha az asztalom tetejére állítom a macskámat, akkor a földön álló teknősöm fejéhez képest a macska feje 115 cm-rel van feljebb. Ha a teknőst állítom az asztal tetejére, és a macskát hagyom a földön, akkor 65 cm-rel van magasabban a teknős feje. Hány cm magas az asztalom?</p>",
+        problemText: "Ha az asztalom tetejére állítom a macskámat, akkor a földön álló teknősöm fejéhez képest a macska feje 115 cm-rel van feljebb. Ha a teknőst állítom az asztal tetejére, és a macskát hagyom a földön, akkor 65 cm-rel van magasabban a teknős feje. Hány cm magas az asztalom?",
         help1: "Rajzoljatok ábrát mindkét esethez!",
         help2: "Mi a helyzet például akkor, ha a teknős 10 cm magas?",
       },
@@ -299,7 +299,7 @@ export const problems: ProblemBank = {
     answer: 40,
     content: {
       hu: {
-        problemText: "<p>Az ábrán három négyzet látható. A legnagyobb négyzet oldalainak harmadolópontjait összekötve kaptuk meg az eggyel kisebb négyzetet, végül ennek oldalfelezőpontjait összekötve kaptuk meg a legkisebb négyzetet.</p><p>Ha a legnagyobb négyzet oldala 12 cm hosszú, akkor hány cm<sup>2</sup> a legkisebb négyzet területe?</p>",
+        problemText: "Az ábrán három négyzet látható. A legnagyobb négyzet oldalainak harmadolópontjait összekötve kaptuk meg az eggyel kisebb négyzetet, végül ennek oldalfelezőpontjait összekötve kaptuk meg a legkisebb négyzetet.\n\nHa a legnagyobb négyzet oldala 12 cm hosszú, akkor hány \\(cm^{2}\\) a legkisebb négyzet területe?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_9.svg",
         help1: "A közepes méretű négyzet területe kétszerese a kicsiének.",
         help2: "Mekkora a nagy négyzetből levágott kis háromszögek területe?",
@@ -310,7 +310,7 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "<p>Legfeljebb hány metszéspontja lehet egy hétszögnek és egy körnek?</p>",
+        problemText: "Legfeljebb hány metszéspontja lehet egy hétszögnek és egy körnek?",
         help1: "Legfeljebb hány metszéspontja lehet egy körnek és egy egyenesnek?",
         help2: "Legfeljebb hány metszéspontja lehet a körnek a hétszög egy oldalával?",
       },
@@ -320,7 +320,7 @@ export const problems: ProblemBank = {
     answer: 2004,
     content: {
       hu: {
-        problemText: "<p>Lord Hesketh egy gazdag, de bohókás autógyűjtő. Az első autóját még 1968. november 16-án vásárolta. Ezután mindig a következő szabály szerint bővítette gyűjteményét: amint a legutóbb vásárolt autója annyi éves lett, mint ahány autója éppen volt, másnap rögtön vett egy új példányt a gyűjteményébe.</p><p>Melyik évben vette meg az első Aston Martinját, ha a kedvenc Jaguarja 26 éves volt akkor?<br><i>Lord Hesketh csak vadonatúj autókat vásárol és az autói életkorát mindig a megvásárlásuktól számolja.</i></p>",
+        problemText: "Lord Hesketh egy gazdag, de bohókás autógyűjtő. Az első autóját még 1968. november 16-án vásárolta. Ezután mindig a következő szabály szerint bővítette gyűjteményét: amint a legutóbb vásárolt autója annyi éves lett, mint ahány autója éppen volt, másnap rögtön vett egy új példányt a gyűjteményébe.\n\nMelyik évben vette meg az első Aston Martinját, ha a kedvenc Jaguarja 26 éves volt akkor?\\\\\n\\textit{Lord Hesketh csak vadonatúj autókat vásárol és az autói életkorát mindig a megvásárlásuktól számolja.}",
         help1: "Írjátok fel, hogy amikor a lord új autót vett, melyik kocsija hány éves volt!<br><i>Például a legelső autója éppen 1+2 = 3 éves volt akkor, amikor megvette a harmadikat, és 1+2+3 = 6 éves akkor, amikor a negyediket vette.</i>",
         help2: "Kedvenc Jaguárja az 5. autója volt.",
       },
@@ -330,7 +330,7 @@ export const problems: ProblemBank = {
     answer: 85,
     content: {
       hu: {
-        problemText: "<p>Legfeljebb hányat lehet kiválasztani az \\(1, 2, \\ldots, 128\\) számok közül úgy, hogy ne legyen a kiválasztottak közt két olyan szám, amelyek közül az egyik kétszerese a másiknak?</p>",
+        problemText: "Legfeljebb hányat lehet kiválasztani az \\(1, 2, \\ldots, 128\\) számok közül úgy, hogy ne legyen a kiválasztottak közt két olyan szám, amelyek közül az egyik kétszerese a másiknak?",
         help1: "Legfeljebb hány számot lehet kiválasztani az 1, 2, 4, 8, 16, 32, 64 és a 128 közül?",
         help2: "Válasszátok ki a páratlan számokat! Továbbá a 4-gyel osztható, de 8-cal nem osztható számokat. Meg a 16-tal osztható, de 32-vel nem oszthatóakat. Végül a 64-et is.",
       },
@@ -340,7 +340,7 @@ export const problems: ProblemBank = {
     answer: 30,
     content: {
       hu: {
-        problemText: "<p>Az ábrán egy szabályos kilencszög látható a középpontjával.</p><p>Hány olyan háromszög van, amelynek a csúcsai a kilencszög csúcsai közül valók és a háromszög tartalmazza a kilencszög középpontját?</p>",
+        problemText: "Az ábrán egy szabályos kilencszög látható a középpontjával.\n\nHány olyan háromszög van, amelynek a csúcsai a kilencszög csúcsai közül valók és a háromszög tartalmazza a kilencszög középpontját?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_13.svg",
         help1: "Ha találtatok egy jó háromszöget, akkor azt elforgatva is jó háromszöget kaptok.",
         help2: "Nézzétek meg, hogy mi lehet, ha a háromszög legrövidebb oldala olyan hosszú, mint az <em>AB</em> oldal, és mi lehet, ha olyan hosszú, mint az <em>AC</em> oldal. Lehet-e olyan hosszú, mint <em>AD</em>?",
@@ -351,7 +351,7 @@ export const problems: ProblemBank = {
     answer: 6,
     content: {
       hu: {
-        problemText: "<p>Bolondos Baldvin király három új típusú pénzérmét vezetett be Bergengóciában: a 7 krajcárost, a 11 krajcárost és a 13 krajcárost. Hányféleképpen lehet pontosan 100 krajcárt kifizetni ezekkel az új érmékkel?</p>",
+        problemText: "Bolondos Baldvin király három új típusú pénzérmét vezetett be Bergengóciában: a 7 krajcárost, a 11 krajcárost és a 13 krajcárost. Hányféleképpen lehet pontosan 100 krajcárt kifizetni ezekkel az új érmékkel?",
         help1: "Bontsátok esetekre a feladatot aszerint, hogy hány 13-as van. Vagyis, hogy hányféleképpen lehet csak 7-esekkel és 11-esekkel kifizetni 100, 87, 74, 61, 48, 35, 22, illetve 9 krajcárt.",
         help2: "Például 100-at ki lehet fizetni 8 darab 7-essel és 4 darab 11-essel, a 35-öt 5 darab 7-essel, de 48-at sehogy sem lehet kifizetni 7-esekkel és 11-esekkel.",
       },
@@ -361,7 +361,7 @@ export const problems: ProblemBank = {
     answer: 42,
     content: {
       hu: {
-        problemText: "<p>Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2, \\ldots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok.</p><p>Hányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?</p>",
+        problemText: "Az ábrán látható táblázat kilenc mezőjébe szeretnénk beírni az \\(1, 2, \\ldots, 9\\) számokat úgy, hogy minden sorban balról jobbra és minden oszlopban fentről lefelé növekvő sorrendben kövessék egymást a számok.\n\nHányféleképpen tehetjük ezt meg, ha minden számot pontosan egyszer használunk fel?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/12h/12_H_B_15.svg",
         help1: "A bal felső sarokba mindenképpen az 1 kerül, a jobb alsóba pedig a 9.",
         help2: "A kettes két helyre kerülhet. Kezdjétek el vizsgálni az eseteket! Hova kerülhet ezek után a 3-as, a 4-es és a többi szám?",
