@@ -6,6 +6,7 @@ abszolútértékét
 Abszurdisztán
 ahányadikán
 Albrechtke
+arewa
 Aromo
 Aromó
 Baldvin
@@ -13,6 +14,7 @@ beleszámítanak
 Bendi
 Billynek
 Bélafalván
+Chaac
 Cila
 Ciprián
 csodaszép
@@ -38,11 +40,13 @@ Eseminus
 esével
 Ferencfalva
 franciakártyával
+frutti
 fukk
 fukkok
 féle
 féleképpen
 Füllöntöde
+gabas
 Girard
 grossz
 Győrffi
@@ -51,6 +55,7 @@ Gézaházát
 Gízában
 habarítanak
 habarítsd
+Hápi
 Hermione
 Hirscher
 Holle
@@ -59,12 +64,14 @@ homorúszögnek
 honfoglalózni
 hármon
 Imolay
+Itzamna
 Jansrud
 Jerryhez
 Jerryt
 Jánosik
 jótündér
 Jótündér
+Kaax
 kavicso
 Kempf
 ketkupac
@@ -112,6 +119,8 @@ Marvinnal
 Melján
 Menelaosz
 Mikkamakka
+Minósz
+Mnémoszüné
 nagygrossz
 nagygrosszban
 nagykockát
@@ -121,11 +130,13 @@ nemnagyobb
 nemnulla
 nemtompa
 nemüres
+Nüxnek
 odik
 oldalközépső
 olvashatjátok
 osak
 osnak
+Pawahtun
 Pinturault
 Páhán
 párbaállítások
@@ -159,6 +170,7 @@ Törpkertész
 törögetés
 töröttvonalak
 töröttvonallal
+útbaigazítást
 Vacskamati
 Viète
 Áttentő
@@ -169,3 +181,4 @@ Viète
 összéletkor
 összéletkora
 újrakezditek
+yamma
