@@ -79,6 +79,7 @@ belebújások
 belebújnak
 beleértve
 beleírni
+beletalált
 beletehetünk
 bélyeget
 benéznek
@@ -205,6 +206,7 @@ elrendezni
 elrendezve
 elszállásolni
 elszámolni
+eltalálta
 eltalálták
 eltávolítandó
 eltávolíts
@@ -253,6 +255,7 @@ felérjen
 felfedezni
 felfedezték
 felhasználandó
+felhasználni
 felhasználnia
 felhasználnunk
 felhúzott
@@ -337,6 +340,7 @@ hétfejű
 hétjegyű
 hétszöget
 hibakereséshez
+hígabb
 hívhatnak
 Holdimádók
 hosszúak
@@ -486,6 +490,7 @@ kinyitni
 kinyitva
 kiolvasni
 kipróbálni
+kirabolják
 kirabolták
 kirakót
 kirándulása
@@ -506,12 +511,14 @@ kiszíneztük
 kiszínezve
 kiszínezzük
 kitalálós
+kiterveléséért
 kitöltenetek
 kitölteniük
 kitöltés
 kitöltése
 kitöltéseket
 kitöltésére
+kitöltéshez
 kitöltéssel
 kitölthető
 kitöltöttük
@@ -540,6 +547,7 @@ kivonta
 kivontam
 kivonva
 kizárt
+kockapárok
 korlátozást
 korongok
 korongokat
@@ -556,6 +564,7 @@ követően
 közvetítésben
 különbséget
 labdázást
+lapszomszédosak
 látogathatja
 lavírozást
 leejtünk
@@ -601,8 +610,10 @@ leírni
 leírt
 leírta
 lekérése
+lekéste
 lelegelhető
 lelegelni
+Lemérte
 leosztva
 léphettek
 lerajzolni
@@ -658,9 +669,12 @@ megcserélgette
 megcserélni
 megcsinálni
 megdöntöttük
+megduplázza
 megelőző
 megelőzően
 megelőzött
+megelőzte
+megépítéséhez
 megfelezze
 megfigyelte
 megfordítani
@@ -696,6 +710,7 @@ megkétszerezi
 megkétszereződött
 megkétszerezte
 megköti
+megkülönböztetjük
 megkülönböztetni
 meglátogatja
 meglépnie
@@ -917,6 +932,7 @@ szedhetünk
 szélességét
 szerese
 szeresét
+szerezhette
 szervezője
 szervezőknek
 szervezőt
