@@ -64,6 +64,9 @@ a `<` in math starts a tag that cuts the text short.
 **A table becomes a figure** (§ 4), and the text says *az alábbi táblázat*,
 since the figure is shown below the text. A table that is only a list, such as
 a race's finishing order, reads better as a sentence or a column of lines.
+Numbered lines, as in a list of statements, are an `enumerate` with the
+source's numbers as labels, `\item[\textbf{99.}]`, and `\item[] \(\vdots\)`
+for a gap: centred lines broken by `\\` do not align.
 
 ## 4. Figures
 
@@ -75,7 +78,16 @@ a race's finishing order, reads better as a sentence or a column of lines.
   script.
 - A raster with no TikZ source stays the source's PNG. Two pictures one
   problem shows go into one `standalone` document, one above the other.
-- Look at every result on a contact sheet before handing them over.
+- Look at every result on a contact sheet before handing them over, zoomed
+  in too. The sources' TikZ is often careless, and three faults recur: line
+  widths mixed by accident (`line width=0mm` is a hairline beside the 0.4pt
+  default), pieces that share an edge but have their corners computed
+  separately, so the edge is drawn twice slightly apart, and an invisible
+  bounding box that leaves a wide margin. Redraw such a figure: one width,
+  each shared point defined once (a rotation for a symmetric figure), the
+  picture's own bounds.
+- A figure corrected after the user uploaded it gets a new random name, so no
+  cached copy of the old one is shown.
 
 ## 5. Images live on S3, and the user uploads them
 
