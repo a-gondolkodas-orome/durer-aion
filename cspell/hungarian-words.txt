@@ -6,6 +6,8 @@ abszolútértékét
 Abszurdisztán
 ahányadikán
 Albrechtke
+amögött
+aranytömbö
 Anubisz
 Aphroditénak
 arewa
@@ -15,6 +17,7 @@ Atonce
 Asterias
 Babóca
 Baldvin
+Bartolomeu
 beleszámítanak
 Bendi
 Billynek
@@ -25,11 +28,13 @@ Chaac
 Brastow
 Cila
 Ciprián
+Csed
 Cloudford
 csodaszép
 csupaegyes
 Czeller
 Damján
+Doma
 Démétért
 Doofy
 Duckchurch
@@ -47,6 +52,8 @@ egyenlőszárú
 egyenlőszárúak
 egyesblokk
 egysátorban
+elsőtiszt
+elsőtiszti
 emailben
 emailjeidet
 esekkel
@@ -124,6 +131,7 @@ kiskockák
 kiskockákból
 kiskockákkal
 kiskockát
+kismajommal
 kisnégyzetek
 kisnégyzetet
 kisnégyzetre
@@ -191,6 +199,7 @@ páratlanadik
 párbaállítások
 párosadik
 pótforduló
+Quadropoly
 Quackton
 Rainville
 Raltak
@@ -198,6 +207,7 @@ reciprokösszege
 reciprokösszegét
 Redáz
 Reichelt
+Rokko
 Rontól
 Sehallselát
 semely
@@ -246,4 +256,6 @@ Watsont
 összéletkor
 összéletkora
 újrakezditek
+Zorka
+Zorkának
 yamma

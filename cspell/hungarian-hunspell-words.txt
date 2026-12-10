@@ -33,6 +33,7 @@ aranyszínűre
 átlépések
 átlépi
 átlépni
+átnéznek
 átpakolnia
 átrendeződő
 átrendeződőnek
@@ -103,6 +104,8 @@ beletehetünk
 bélyeget
 bemutatja
 benéznek
+bepakolás
+bepakolást
 bepakolni
 beporozva
 berajzolása
@@ -153,9 +156,11 @@ dobásnál
 dobást
 dobásunk
 dollárokban
+dollárosa
 döntheted
 döntheti
 dönthetitek
+égen
 egybenyitás
 egybenyitást
 egybenyitni
@@ -181,6 +186,8 @@ elakadjon
 elaltatja
 Eláruljuk
 elárulta
+elárulták
+elbújt
 elcsente
 elcserélni
 elcsúsztatásával
@@ -193,15 +200,20 @@ eldöntve
 elemelése
 elérhetett
 elérni
+elfogják
 elfoglalják
 elfoglaltságot
 elfoglalva
 elfogyasztották
 elfogyasztva
+elfordította
+elfordult
 elforgatásával
 elforgathatóak
 elforgatva
+elfújt
 elhagyhatók
+elhagynák
 elhaladni
 elhatározta
 elhatározták
@@ -223,6 +235,7 @@ elhordja
 elindíthatja
 elindíthatják
 elindított
+elindulnak
 elindulni
 elindult
 elindulunk
@@ -230,11 +243,13 @@ elindulva
 eljutni
 eljuttatni
 eljutunk
+eljutva
 elkanyarodott
 elkapnák
 elkapni
 elképzelhető
 elkerüli
+elkészíthető
 elkészítjük
 elkeveri
 elkezdett
@@ -244,6 +259,7 @@ elkezdik
 elkezdte
 elküldte
 elmondják
+elmondta
 elosztania
 elosztást
 elosztják
@@ -262,10 +278,12 @@ elrendezve
 elsétálni
 elszállásolni
 elszámolni
+eltalált
 eltalálta
 eltalálták
 eltávolítandó
 eltávolíts
+eltekintve
 eltévedne
 eltolásokat
 eltolódva
@@ -291,6 +309,7 @@ eredményhirdetésén
 értesítést
 esetszétválasztással
 esetszétválasztást
+eshetnek
 észrevette
 etetéssel
 évet
@@ -309,6 +328,7 @@ feladni
 feladnunk
 feladva
 felajánlja
+félbeszakítani
 felbontani
 felbontása
 felbontásában
@@ -329,6 +349,7 @@ felérjen
 felfedezni
 felfedezte
 felfedezték
+felfűzve
 felhasználandó
 felhasználni
 felhasználnia
@@ -354,6 +375,7 @@ Felírtam
 felírva
 feljegyeznie
 feljutni
+felkapcsolt
 felkérték
 fellelhető
 felmászni
@@ -378,6 +400,7 @@ feltűnt
 feltüntettük
 felülírja
 felülírt
+felvágnak
 felváltva
 Fenntartjuk
 festhetjük
@@ -390,8 +413,11 @@ fordításához
 fordulhatnak
 forgatásával
 Földimádók
+fújásnál
 függően
 gondolhattak
+gyakorisággal
+gyakoriságok
 Gyöktelenítsétek
 gyűjthetnek
 gyűjthettek
@@ -403,6 +429,7 @@ halasztásánál
 hányszorosa
 háromágyas
 háromágyasak
+háromárbócos
 háromdimenziós
 háromelemű
 háromfejű
@@ -430,6 +457,7 @@ hazaindult
 hazajutni
 házasságok
 hegyesszöget
+helyezéseik
 helyezéseinek
 helyezését
 helyezést
@@ -444,6 +472,7 @@ hibakereséshez
 hígabb
 hívhatnak
 Holdimádók
+horgászáshoz
 horgászásról
 hosszabbítókba
 hosszabbítót
@@ -471,6 +500,7 @@ indíthatja
 indíthatjátok
 indulása
 indulásakor
+indulhattak
 ingadozások
 írhattunk
 írhatunk
@@ -519,6 +549,7 @@ kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
+készíthetne
 készíthetnek
 kétágyas
 kételemű
@@ -552,6 +583,8 @@ kialakuljon
 kialakulni
 kialkudta
 kiállítani
+kiállított
+kiálthatnak
 kibővítve
 kicserélése
 kicseréli
@@ -580,9 +613,11 @@ kigyűjtötte
 kihagyhatott
 kihagyta
 kihagyva
+kihalászni
 kihalófélben
 kihangosításához
 kihasználni
+kihúzni
 kihúzunk
 kihúzzuk
 kiinduló
@@ -592,6 +627,7 @@ kiírni
 kiírt
 kijavítani
 kijavította
+kijelezni
 kijelölhető
 kijelölni
 kijelölt
@@ -600,6 +636,7 @@ kijelöltünk
 Kijelölünk
 kijelölve
 kijelzőjén
+kijelzőt
 kijutni
 kikapcsoltra
 kiköpte
@@ -617,6 +654,7 @@ kinyitni
 kinyitva
 kiolvasni
 kiolvassuk
+kiolvasva
 kipróbálni
 kirabolja
 kirabolják
@@ -627,6 +665,7 @@ kirajzolódjanak
 kirakót
 kirándulása
 kisétált
+kiszabadulni
 kiszállításához
 kiszámítani
 Kiszámította
@@ -661,11 +700,13 @@ kitöltéshez
 kitöltéssel
 kitöltést
 kitölthető
+kitölti
 kitöltöttük
 kitöltve
 kitöröljük
 kitörölve
 kitüntetett
+kiúszott
 kiürülése
 kiürült
 kivágnak
@@ -675,6 +716,7 @@ kiválasztása
 kiválaszthatja
 kiválasztja
 kiválasztjuk
+kiválasztotta
 kiválasztottunk
 kiválasztunk
 kiválasztva
@@ -715,9 +757,12 @@ labdázást
 lapszomszédosak
 látogathatja
 lavírozást
+lebilincselni
+lecsendesedése
 leejtünk
 leellenőrizhető
 leelőzik
+leérni
 lefedése
 lefedéséhez
 lefedéshez
@@ -742,6 +787,7 @@ legkisebbet
 legkisebbnek
 legmagasabb
 legmélyebb
+legnagyobba
 legnagyobbat
 legnagyobbika
 legnagyobbtól
@@ -753,11 +799,13 @@ legrövidebb
 legtöbbet
 legtöbbje
 leggyorsabb
+lehallgattak
 lehelyezése
 lehelyezni
 lehelyezve
 lehelyezz
 lehetőséget
+lehorgonyzott
 leírja
 leírjuk
 leírnak
@@ -784,6 +832,7 @@ leromboltakat
 lerombolunk
 leszámítva
 leszámolni
+leszedett
 leszúrni
 leszúrt
 letaszítják
@@ -830,6 +879,8 @@ megakadályozza
 megalkotja
 megállapítja
 megállapította
+Megállapították
+megállnának
 megállnia
 megbetegedett
 megbízónak
@@ -858,11 +909,13 @@ megfordíthatjuk
 megfordítjuk
 megfordítva
 megfordulnak
+megfordulnának
 meggondolásából
 meggondolni
 meggondolta
 meghajlítják
 meghaladja
+meghallgatni
 meghatározhatók
 meghatároznak
 meghatározni
@@ -878,6 +931,7 @@ megjelölni
 megjelöltem
 megjelölve
 megkaphatjátok
+megkaphatók
 megkaphattam
 megkapjátok
 megkapjuk
@@ -886,6 +940,7 @@ megkérdezte
 megkérdeztünk
 megkéri
 megkérik
+megkérte
 megkerüli
 megkerülni
 megkétszerezi
@@ -897,6 +952,8 @@ megkülönböztetjük
 megkülönböztetni
 megkülönböztetve
 meglátogatja
+meglátogatnak
+meglátogatott
 meglátogatta
 meglépnie
 megmaradnak
@@ -943,7 +1000,9 @@ megszámolt
 megszámolta
 megszámozta
 megszámozva
+megszáradás
 megszerezhető
+megszerezzen
 megszerkesztettük
 megszervezni
 megszerzi
@@ -961,6 +1020,7 @@ megszüntetni
 megtalálja
 megtaláljuk
 megtalálni
+megtalálta
 megtaláltátok
 megtámadta
 megtanította
@@ -974,10 +1034,12 @@ megtudhatjátok
 megünnepelt
 megütötte
 megüzenik
+megüzente
 megvalósítani
 megváltoztathatatlanul
 megvásárlásuktól
 megvizsgálni
+mélysége
 mélységét
 mentésig
 mennyiséget
@@ -1020,6 +1082,7 @@ nyolcszorosa
 odaadja
 odaadná
 odaadta
+odaírja
 odaírta
 odajutni
 odaszállítani
@@ -1054,7 +1117,9 @@ oszthatót
 összeadva
 összeállítani
 összeállítottunk
+összebilincselve
 összefirkálta
+összefonják
 összefüggő
 összefüggőnek
 összegen
@@ -1063,7 +1128,9 @@ oszthatót
 összehasonlítani
 összehívja
 összeírta
+összekapcsolódni
 összekeverednek
+összekeverésével
 összekeverte
 összekötjük
 összekötött
@@ -1075,9 +1142,11 @@ oszthatót
 összepárosítása
 összepárosítva
 összeragasztott
+összeragasztottunk
 összességében
 összeszámlálása
 összeszámolni
+összeszámolták
 összeszoroztam
 összeszorozva
 összeszorozza
@@ -1147,6 +1216,7 @@ szabályosságot
 szabályszerűséget
 számlálóba
 számlálójának
+számlálóját
 Számlálók
 számlálót
 számolásnak
@@ -1173,6 +1243,7 @@ szétdarabolni
 szétosztani
 szétosztja
 szétosztjuk
+szétszedte
 széttörés
 széttört
 szétvágni
@@ -1230,10 +1301,13 @@ téren
 terjedése
 tévedésből
 tippelők
+tisztséget
+titkosítást
 tizenkettőt
 tízjegyű
 tízszerese
 tolhatunk
+továbbhaladni
 Továbbjutás
 továbbjutási
 továbbjutnak
@@ -1249,9 +1323,12 @@ tükrözéssel
 ugrálást
 újraértékeljük
 újrakezdjük
+újraosztja
 Újraosztom
 úszást
 úszhatsz
+utasításait
+utasítást
 Ügyesné
 ülhetnek
 ülhettek
@@ -1277,16 +1354,19 @@ végigkérdezi
 végignézve
 végigpróbálni
 végigszámolni
+végigugrálni
 végigvezetni
 végrehajtása
 vetítésre
 virágok
+virágokat
 virágokért
 virágom
 viselkedésén
 visszaadni
 visszaállítani
 visszacsinált
+visszadobnak
 visszafordult
 visszajusson
 visszakapjuk
