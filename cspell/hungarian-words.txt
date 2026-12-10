@@ -6,9 +6,11 @@ abszolútértékét
 Abszurdisztán
 ahányadikán
 Albrechtke
+aranytömbö
 Aromo
 Aromó
 Baldvin
+Bartolomeu
 beleszámítanak
 Bendi
 Billynek
@@ -86,6 +88,7 @@ kiskockák
 kiskockákból
 kiskockákkal
 kiskockát
+kismajommal
 kisnégyzetek
 kisnégyzetet
 kisnégyzetre
@@ -130,6 +133,7 @@ Pinturault
 Páhán
 párbaállítások
 pótforduló
+Quadropoly
 reciprokösszege
 reciprokösszegét
 Redáz
@@ -169,3 +173,5 @@ Viète
 összéletkor
 összéletkora
 újrakezditek
+Zorka
+Zorkának
