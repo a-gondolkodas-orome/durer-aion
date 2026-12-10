@@ -167,6 +167,7 @@ elfordította
 elfordult
 elforgatásával
 elforgatva
+elfújt
 elhagyhatók
 elhagynák
 elhatározta
@@ -256,6 +257,7 @@ feladjuk
 feladnunk
 feladva
 felajánlja
+félbeszakítani
 felbontani
 felbontása
 felbontásában
@@ -271,6 +273,7 @@ feleltethetők
 felérjen
 felfedezni
 felfedezték
+felfűzve
 felhasználandó
 felhasználnia
 felhasználnunk
@@ -308,6 +311,7 @@ felszállni
 felszállnunk
 feltehetjük
 feltehetünk
+Feltételezzük
 feltüntettük
 felülírja
 felülírt
@@ -323,6 +327,7 @@ fordításához
 fordulhatnak
 forgatásával
 Földimádók
+fújásnál
 függően
 gondolhattak
 gyakorisággal
@@ -336,6 +341,7 @@ halasztásánál
 hányszorosa
 háromágyas
 háromágyasak
+háromárbócos
 háromdimenziós
 háromelemű
 háromfejű
@@ -391,6 +397,7 @@ indíthatja
 indíthatjátok
 indulása
 indulásakor
+indulhattak
 ingadozások
 írhattunk
 írhatunk
@@ -432,6 +439,7 @@ kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
+készíthetne
 kétágyas
 kételemű
 kétfős
@@ -557,6 +565,7 @@ kitöltve
 kitöröljük
 kitörölve
 kitüntetett
+kiúszott
 kiürülése
 kiválasztani
 Kiválasztás
@@ -602,6 +611,7 @@ lecsendesedése
 leejtünk
 leellenőrizhető
 leelőzik
+leérni
 lefedése
 lefedéséhez
 lefedéshez
@@ -697,6 +707,7 @@ megakadályozza
 megalkotja
 megállapítja
 megállapította
+Megállapították
 megállnának
 megállnia
 megbetegedett
@@ -708,6 +719,7 @@ megdöntöttük
 megelőző
 megelőzően
 megelőzött
+megérkezett
 megfelezze
 megfigyelte
 megfordítani
@@ -720,6 +732,7 @@ megfordulnának
 meggondolásából
 meggondolni
 meggondolta
+meghallgatni
 meghatározhatók
 meghatároznak
 meghatározni
@@ -801,6 +814,7 @@ megszüntetni
 megtalálja
 megtaláljuk
 megtalálni
+megtalálta
 megtaláltátok
 megtámadta
 megtartod
@@ -879,6 +893,7 @@ oszthatót
 összeadtam
 összeadunk
 összeadva
+összeállítani
 összeállítottunk
 összebilincselve
 összefirkálta
@@ -1038,6 +1053,7 @@ téren
 terjedése
 tévedésből
 tippelők
+tisztséget
 titkosítást
 tízszerese
 tolhatunk
@@ -1095,6 +1111,7 @@ virágom
 viselkedésén
 visszaadni
 visszaállítani
+visszadobnak
 visszakapjuk
 visszanézve
 Visszaragasztottam

@@ -6,6 +6,7 @@ abszolútértékét
 Abszurdisztán
 ahányadikán
 Albrechtke
+amögött
 aranytömbö
 Aromo
 Aromó
@@ -17,10 +18,12 @@ Billynek
 Bélafalván
 Cila
 Ciprián
+Csed
 csodaszép
 csupaegyes
 Czeller
 Damján
+Doma
 duplánkezdő
 Dínó
 Dínónak
@@ -33,6 +36,8 @@ egyenlőszárú
 egyenlőszárúak
 egyesblokk
 egysátorban
+elsőtiszt
+elsőtiszti
 emailben
 emailjeidet
 esekkel
@@ -138,6 +143,7 @@ reciprokösszege
 reciprokösszegét
 Redáz
 Reichelt
+Rokko
 Rontól
 Sehallselát
 semely
