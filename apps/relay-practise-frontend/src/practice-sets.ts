@@ -21,6 +21,7 @@ import * as edition13Final from "problem-bank/banks/edition-13-final";
 import * as edition13Local from "problem-bank/banks/edition-13-local";
 import * as edition13Online from "problem-bank/banks/edition-13-online";
 import * as edition14Final from "problem-bank/banks/edition-14-final";
+import * as edition14Local from "problem-bank/banks/edition-14-local";
 import * as edition14Online from "problem-bank/banks/edition-14-online";
 import * as edition18Local from "problem-bank/banks/edition-18-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
@@ -54,6 +55,7 @@ export const registry = createRegistry([
   edition13Local,
   edition13Online,
   edition14Final,
+  edition14Local,
   edition14Online,
   edition18Local,
   edition19Online,
@@ -142,6 +144,8 @@ const listedIds: readonly CompetitionId[] = [
   "2tp03zdo03--14-final-d",
   "9wy0z6ceyl--14-final-e",
   "h16ip3a59p--14-final-e-plus",
+  "chxhl5cvnl--14-local-a",
+  "b9xc3mvuvz--14-local-b",
   "cqz9lhtj77--14-online-c",
   "8nqk4zu1up--14-online-d",
   "i4jrsuh7e5--14-online-e",
