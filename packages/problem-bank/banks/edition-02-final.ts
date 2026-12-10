@@ -78,7 +78,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "<p>Adott egy \\(2\\times2\\times2\\)-es, 8 kiskockából álló fehér kocka. A felületén a kiskockák lapjai közül néhányat feketére festhetünk. Legfeljebb hány kis négyzet lehet fekete, ha két élszomszédos négyzet közül legfeljebb egyet festhetünk be?</p>",
+        problemText: "Adott egy \\(2\\times2\\times2\\)-es, 8 kiskockából álló fehér kocka. A felületén a kiskockák lapjai közül néhányat feketére festhetünk. Legfeljebb hány kis négyzet lehet fekete, ha két élszomszédos négyzet közül legfeljebb egyet festhetünk be?",
         help1: "Nézzük meg, mi történik az egyes kiskockákkal a színezés során.",
         help2: "Mindegyik kiskocka sarokkocka.",
       },
@@ -88,7 +88,7 @@ export const problems: ProblemBank = {
     answer: 1,
     content: {
       hu: {
-        problemText: "<p>A Tücsök úgy felizgatta magát a Hangya viselkedésén, hogy ugrálni kezdett egy kör mentén. A kör mentén 5 pontra ugorhat, ezek negatív körüljárási irányban 1-től 5-ig számozottak. Az 5. pontból indul, és ha páratlan számú ponton áll, akkor egyet ugrik negatív körüljárás szerint, ha pedig páros számú ponton, akkor kettőt. Hol lesz a századik ugrás után?</p>",
+        problemText: "A Tücsök úgy felizgatta magát a Hangya viselkedésén, hogy ugrálni kezdett egy kör mentén. A kör mentén 5 pontra ugorhat, ezek negatív körüljárási irányban 1-től 5-ig számozottak. Az 5. pontból indul, és ha páratlan számú ponton áll, akkor egyet ugrik negatív körüljárás szerint, ha pedig páros számú ponton, akkor kettőt. Hol lesz a századik ugrás után?",
         help1: "Ugráljunk együtt a tücsökkel, írjuk le merre járt!",
         help2: "Nincs semmi mintázat a leírt számokban?",
       },
@@ -98,7 +98,7 @@ export const problems: ProblemBank = {
     answer: 27,
     content: {
       hu: {
-        problemText: "<p>Dürerék telke környékén 15 libalegelőt kerítettek el, így összesen 16 egymáshoz csatlakozó téglalap alakú telek jött létre az ábra szerint. Ezek közül hétnek a területét ismerjük, ezeket az ábrán feltüntettük. Mekkora volt Dürerék telke?</p><p><i>Az ábra nem méretarányos.</i></p>",
+        problemText: "Dürerék telke környékén 15 libalegelőt kerítettek el, így összesen 16 egymáshoz csatlakozó téglalap alakú telek jött létre az ábra szerint. Ezek közül hétnek a területét ismerjük, ezeket az ábrán feltüntettük. Mekkora volt Dürerék telke?\n\n\\textit{Az ábra nem méretarányos.}",
         imageUrl: "https://durerinfo.hu/wp-content/uploads/2019/07/2_D_B_3.png",
         help1: "Próbáljátok kifejezni a többi területtel. A megadott területeken kívül nincs szükség másra.",
         help2: "Bizonyos legelők területeinek a szorzata megegyezik... Na de melyikeké? Ne feledd a téglalapok területképletét.<br><i>(Sőt, úgy is lehet gondolkodni, hogy bizonyos téglalapok kerületeinek az összege egyezik meg más téglalapok kerületösszegével.)</i>",
@@ -109,7 +109,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>A hajó és a kapitány együtt 84 évesek. A hajó ma kétszer annyi idős, mint a kapitány volt akkor, amikor a hajó annyi idős volt, mint a kapitány most. Hány éves a kapitány?</p>",
+        problemText: "A hajó és a kapitány együtt 84 évesek. A hajó ma kétszer annyi idős, mint a kapitány volt akkor, amikor a hajó annyi idős volt, mint a kapitány most. Hány éves a kapitány?",
         help1: "Írjatok fel egyenleteket, vagy készítsetek táblázatot a kapitány és a hajó koráról! Fejezzétek ki a hajó életkorát a bonyolultabb egyenletből, és helyettesítsétek be az egyszerűbbe.",
         help2: "Ha a hajó most <em>h</em> éves, a kapitány <em>k</em>, akkor hány év telt el azóta, hogy a hajó <em>k</em> éves volt?",
       },
@@ -119,7 +119,7 @@ export const problems: ProblemBank = {
     answer: 6,
     content: {
       hu: {
-        problemText: "<p>Egy 24 egység területű konvex négyszöget az átlói háromszögekre bontják, melyek közül két szomszédosnak a területe 3, illetve 5 egység. Mekkora a másik két háromszög közül a kisebbik területe?</p>",
+        problemText: "Egy 24 egység területű konvex négyszöget az átlói háromszögekre bontják, melyek közül két szomszédosnak a területe 3, illetve 5 egység. Mekkora a másik két háromszög közül a kisebbik területe?",
         help1: "Gondoljátok át, hogyan lehet kiszámolni egy háromszög területét. Mit mondhatunk ekkor a feladatbeli háromszögek területeinek arányáról?",
         help2: "A két ismeretlen területű háromszögnek mekkora a területe összesen? Hogy viszonyul a területeik aránya a megadottakéhoz?",
       },
@@ -129,7 +129,7 @@ export const problems: ProblemBank = {
     answer: 11,
     content: {
       hu: {
-        problemText: "<p>Egy egyenes faágon egymástól egységnyi távolságra levő tizenkét hangya egységnyi sebességgel indul el. Ha két hangya találkozik, mindkettő megfordul és ugyanakkora sebességgel folytatja útját. Mennyi idő alatt esik le biztosan az összes hangya a tizenegy egység hosszú faágról?</p>",
+        problemText: "Egy egyenes faágon egymástól egységnyi távolságra levő tizenkét hangya egységnyi sebességgel indul el. Ha két hangya találkozik, mindkettő megfordul és ugyanakkora sebességgel folytatja útját. Mennyi idő alatt esik le biztosan az összes hangya a tizenegy egység hosszú faágról?",
         help1: "Mi történne, ha nem fordulnának meg?",
         help2: "Lényegében semmi sem változott, ugye?",
       },
@@ -139,7 +139,7 @@ export const problems: ProblemBank = {
     answer: 10,
     content: {
       hu: {
-        problemText: "<p>Egy ország városai közt repülőjáratok közlekednek, minden városból legfeljebb három járat indul ki. Emellett minden városból el lehet jutni bármelyik másikba legfeljebb egy átszállással. Legfeljebb hány város lehet az országban?</p><p><i>Ha egy városból indul ki egy másikba repülőjárat, akkor az ellentétes irányba is van repülőjárat.</i></p>",
+        problemText: "Egy ország városai közt repülőjáratok közlekednek, minden városból legfeljebb három járat indul ki. Emellett minden városból el lehet jutni bármelyik másikba legfeljebb egy átszállással. Legfeljebb hány város lehet az országban?\n\n\\textit{Ha egy városból indul ki egy másikba repülőjárat, akkor az ellentétes irányba is van repülőjárat.}",
         help1: "Rajzold le a városokat egy tetszőleges városból indulva. Így legfeljebb mekkora távolságra juthatunk el?",
         help2: "Vajon be lehet-e fejezni ezt ügyesen? Minden alsó szinten levő csúcsból még két él indulhat ki!",
       },
@@ -149,7 +149,7 @@ export const problems: ProblemBank = {
     answer: 70,
     content: {
       hu: {
-        problemText: "<p>Egy szigeten a lovagok mindig igazat mondanak, a lókötők mindig hazudnak. A szigetnek száz lakosa és három felekezete van: a Napimádók, a Holdimádók és a Földimádók. Minden lakos, akár lovag, akár lókötő, pontosan egy felekezethez tartozik. Egy felmérés alkalmával minden lakosnak meg kellett válaszolnia a következő három kérdés mindegyikét: Te Napimádó vagy? Te Holdimádó vagy? Te Földimádó vagy? Az első kérdésre hatvan, a másodikra negyven, a harmadikra harminc IGEN válasz érkezett. Hány lovag él a szigeten?</p>",
+        problemText: "Egy szigeten a lovagok mindig igazat mondanak, a lókötők mindig hazudnak. A szigetnek száz lakosa és három felekezete van: a Napimádók, a Holdimádók és a Földimádók. Minden lakos, akár lovag, akár lókötő, pontosan egy felekezethez tartozik. Egy felmérés alkalmával minden lakosnak meg kellett válaszolnia a következő három kérdés mindegyikét: Te Napimádó vagy? Te Holdimádó vagy? Te Földimádó vagy? Az első kérdésre hatvan, a másodikra negyven, a harmadikra harminc IGEN válasz érkezett. Hány lovag él a szigeten?",
         help1: "Egy Holdimádó lókötő hány kérdésre válaszol igennel? És egy Holdimádó lovag?",
         help2: "Ne feledjétek, mindenki pontosan egy felekezethez tartozik. A felmérés során kiket számoltak többször? (Azaz összesen hány igen válasz érkezett?)",
       },
@@ -159,7 +159,7 @@ export const problems: ProblemBank = {
     answer: 5050,
     content: {
       hu: {
-        problemText: "<p>Mennyi az alábbi kifejezés értéke:</p><p>\\(100^2 - 99^2 + 98^2 - ... + 2^2 - 1^2\\)?</p>",
+        problemText: "Mennyi az alábbi kifejezés értéke:\n\n\\(100^2 - 99^2 + 98^2 - ... + 2^2 - 1^2\\)?",
         help1: "Vajon melyik azonosság segíthet egyszerűbb alakra hozni a kifejezést?",
         help2: "Valóban, <em>a<sup>2</sup>-b<sup>2</sup> = (a-b)(a+b)</em> segít. Érdemes lehet ezek után <em>a+b</em>-t külön kiírni, majd a legkisebb és legnagyobb tagokat párosítani. Így nem lesz olyan nehéz az összeadás.",
       },
@@ -169,7 +169,7 @@ export const problems: ProblemBank = {
     answer: 3783,
     content: {
       hu: {
-        problemText: "<p>A pozitív egész számok közül kitöröljük azokat, amelyek tartalmazzák az egyes számjegyet. Az így kapott új listában mi áll a 2009. helyen?</p>",
+        problemText: "A pozitív egész számok közül kitöröljük azokat, amelyek tartalmazzák az egyes számjegyet. Az így kapott új listában mi áll a 2009. helyen?",
         help1: "Érdemes külön vizsgálni, hogy 100 vagy 1000 szám közül mennyi marad ki. Például 200-tól 299-ig.",
         help2: "Haladjunk a cél felé, egyre finomítva a becslést. Például a keresett szám nagyobb 3000-nél, de már 5000-nél kisebb. Na de mennyivel?",
       },
@@ -179,7 +179,7 @@ export const problems: ProblemBank = {
     answer: 12,
     content: {
       hu: {
-        problemText: "<p>Egy \\(3 \\times 3\\)-as táblázat minden négyzetét pirosra, kékre vagy zöldre festjük. Hányféleképpen tehetjük ezt meg, ha azt akarjuk, hogy minden sorban és minden oszlopban mindhárom szín előforduljon?</p>",
+        problemText: "Egy \\(3 \\times 3\\)-as táblázat minden négyzetét pirosra, kékre vagy zöldre festjük. Hányféleképpen tehetjük ezt meg, ha azt akarjuk, hogy minden sorban és minden oszlopban mindhárom szín előforduljon?",
         help1: "Hányféleképpen lehet kitölteni az első sort?",
         help2: "Ha az első sort már kitöltöttük, hogyan folytathatjuk tovább? Például a második sorban hová kerülhet a bal felső saroknak megfelelő színű mező?",
       },
@@ -189,7 +189,7 @@ export const problems: ProblemBank = {
     answer: 840,
     content: {
       hu: {
-        problemText: "<p>A 840 összes pozitív osztójának összegét elosztjuk ugyanezen osztók reciprokainak összegével. Mit kapunk eredményül?</p>",
+        problemText: "A 840 összes pozitív osztójának összegét elosztjuk ugyanezen osztók reciprokainak összegével. Mit kapunk eredményül?",
         help1: "A 840 osztói sorra 1, 2, 3, 4, 5, 6, 7, 8, 10, ..., 420, 840. Ekkor a válasz (1+2+3+4+5+6+7+8+10+....+420+840) /(1/1+1/2+1/3+1/4+1/5+1/6+1/7+1/8+1/10+...+1/420+1/840).",
         help2: "A 840 osztói párokba állíthatóak úgy, hogy a szorzatuk pont 840 legyen.",
       },
@@ -199,7 +199,7 @@ export const problems: ProblemBank = {
     answer: 2,
     content: {
       hu: {
-        problemText: "<p>Írjuk fel a számokat 1-től 9-ig egy kör kerületére úgy, hogy semelyik két szomszédos szám összege se legyen többszöröse a 3, 5, 7 számok egyikének sem! Mi lesz a 9-es kisebbik szomszédja?</p>",
+        problemText: "Írjuk fel a számokat 1-től 9-ig egy kör kerületére úgy, hogy semelyik két szomszédos szám összege se legyen többszöröse a 3, 5, 7 számok egyikének sem! Mi lesz a 9-es kisebbik szomszédja?",
         help1: "Nézzétek végig, hogy melyik szám mellé mi kerülhet.",
         help2: "Érdemes megvizsgálni, hogy mi lehet a 9 kicsi szomszédja, és ennek milyen lehetséges további szomszédai vannak.",
       },
@@ -209,7 +209,7 @@ export const problems: ProblemBank = {
     answer: 60,
     content: {
       hu: {
-        problemText: "<p>Egy szó anagrammáinak nevezzük az olyan, nem feltétlenül értelmes szavakat, amelyeket az eredeti szó betűinek felcserélésével kaphatunk. Hány anagrammája van a DÜRER szónak?</p>",
+        problemText: "Egy szó anagrammáinak nevezzük az olyan, nem feltétlenül értelmes szavakat, amelyeket az eredeti szó betűinek felcserélésével kaphatunk. Hány anagrammája van a DÜRER szónak?",
         help1: "Hányféleképpen rakhatnánk sorrendbe a betűket? Hányféleképpen tehetnénk meg ezt, ha csupa különböző betű lenne?",
         help2: "Az R-ek tetszőleges sorrendben lehetnek (nincs köztük különbség), így osztani kell a lehetséges sorrendjeik számával.",
       },
@@ -219,7 +219,7 @@ export const problems: ProblemBank = {
     answer: 6,
     content: {
       hu: {
-        problemText: "<p>Egy 24 egység területű konvex négyszöget az átlói háromszögekre bontanak, amelyek közül két szomszédosnak a területe 3 illetve 5. Mekkora a másik két háromszög közül a kisebbik területe?</p>",
+        problemText: "Egy 24 egység területű konvex négyszöget az átlói háromszögekre bontanak, amelyek közül két szomszédosnak a területe 3 illetve 5. Mekkora a másik két háromszög közül a kisebbik területe?",
         help1: "Gondoljátok át, hogyan lehet kiszámolni egy háromszög területét. Mit mondhatunk ekkor a feladatbeli háromszögek területeinek arányáról?",
         help2: "A két ismeretlen területű háromszögnek mekkora a területe összesen? Hogy  viszonyul területeik aránya a megadottakéhoz?",
       },
@@ -229,7 +229,7 @@ export const problems: ProblemBank = {
     answer: 110,
     content: {
       hu: {
-        problemText: "<p>Napóleon \\(n\\) huszárt vezet a majlandi csatába. Ha 10-esével osztja őket egy osztagba, akkor éppen eggyel több teljes létszámú csoportot tud kiállítani, mintha 11-esével osztaná fel huszárjait. Hányféle értéke lehet \\(n\\)-nek a pozitív egész számok körében?</p>",
+        problemText: "Napóleon \\(n\\) huszárt vezet a majlandi csatába. Ha 10-esével osztja őket egy osztagba, akkor éppen eggyel több teljes létszámú csoportot tud kiállítani, mintha 11-esével osztaná fel huszárjait. Hányféle értéke lehet \\(n\\)-nek a pozitív egész számok körében?",
         help1: "Vizsgáljátok meg a megoldásokat <em>n</em><110-re, valamint <em>n</em>&ge;110-re, vagy pedig írjatok fel egyenleteket.",
         help2: "Gyűjtsétek össze a megoldásokat! Milyen összefüggés fedezhető fel a 110-nél kisebb és a legalább akkora megoldások között?",
       },
@@ -239,7 +239,7 @@ export const problems: ProblemBank = {
     answer: 10,
     content: {
       hu: {
-        problemText: "<p>Egy ország városai között repülőjáratok közlekednek, minden városból legfeljebb három járat indul ki. Emellett minden városból el lehet jutni bármelyik másikba legfeljebb egy átszállással. Legfeljebb hány város lehet az országban?</p><p><i>Ha egy városból indul ki egy másikba repülőjárat, akkor az ellentétes irányba is van repülőjárat.</i></p>",
+        problemText: "Egy ország városai között repülőjáratok közlekednek, minden városból legfeljebb három járat indul ki. Emellett minden városból el lehet jutni bármelyik másikba legfeljebb egy átszállással. Legfeljebb hány város lehet az országban?\n\n\\textit{Ha egy városból indul ki egy másikba repülőjárat, akkor az ellentétes irányba is van repülőjárat.}",
         help1: "Rajzoljátok le a városokat egy tetszőleges városból indulva. Így legfeljebb mekkora távolságra juthatunk el?",
         help2: "Vajon be lehet-e fejezni ezt ügyesen? Minden alsó szinten levő csúcsból még két él indulhat ki!",
       },
@@ -249,7 +249,7 @@ export const problems: ProblemBank = {
     answer: 252,
     content: {
       hu: {
-        problemText: "<p>Dürer uraság elment egy vásárba, és hogy meghatározza az árát egy festménynek, vett két pozitív egész számot, kivonta a nagyobbikból a kisebbiket és a különbséget hozzáadta a két szám összegéhez. Az eredményhez hozzáadta még a két szám szorzatát és a hányadosukat is, így 343-at kapott. Az árussal kialkudta, hogy a festmény ára az eredeti két szám szorzata legyen. Milyen árat szabott meg Dürer uraság?</p>",
+        problemText: "Dürer uraság elment egy vásárba, és hogy meghatározza az árát egy festménynek, vett két pozitív egész számot, kivonta a nagyobbikból a kisebbiket és a különbséget hozzáadta a két szám összegéhez. Az eredményhez hozzáadta még a két szám szorzatát és a hányadosukat is, így 343-at kapott. Az árussal kialkudta, hogy a festmény ára az eredeti két szám szorzata legyen. Milyen árat szabott meg Dürer uraság?",
         help1: "A két szám hányadosa is egész szám.",
         help2: "A 343 egyenlő 7<sup>3</sup>-nal.",
       },
@@ -259,7 +259,7 @@ export const problems: ProblemBank = {
     answer: 2010,
     content: {
       hu: {
-        problemText: "<p>A \\(2^{2009}\\) számjegyeinek száma \\(x\\), az \\(5^2009\\) számjegyeinek száma pedig \\(y\\). Mennyi az \\(x+y\\) összeg?</p>",
+        problemText: "A \\(2^{2009}\\) számjegyeinek száma \\(x\\), az \\(5^2009\\) számjegyeinek száma pedig \\(y\\). Mennyi az \\(x+y\\) összeg?",
         help1: "Mennyi a két szám szorzata?",
         help2: "Próbáljátok meg nagyságrendileg becsülni a számokat.",
       },
@@ -269,7 +269,7 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "<p>Adott egy háromszög, amelynek oldalai (méterben mérve) egymást követő egész számok. Ennek a háromszögnek a középső oldalához tartozó magassága két olyan részre osztja a középső oldalt, amelyek különbsége \\(x\\).</p><p>Hány méter hosszú \\(x\\)?</p>",
+        problemText: "Adott egy háromszög, amelynek oldalai (méterben mérve) egymást követő egész számok. Ennek a háromszögnek a középső oldalához tartozó magassága két olyan részre osztja a középső oldalt, amelyek különbsége \\(x\\).\n\nHány méter hosszú \\(x\\)?",
         help1: "Egy derékszögű háromszög oldalai között mi a kapcsolat?",
         help2: "Két, ügyesen felírt Pitagorasz-tételt kell átalakítani.",
       },
@@ -279,7 +279,7 @@ export const problems: ProblemBank = {
     answer: 3600,
     content: {
       hu: {
-        problemText: "<p>Határozzuk meg a 200 darab kilences számjegyből álló szám köbében a számjegyek összegét!</p>",
+        problemText: "Határozzuk meg a 200 darab kilences számjegyből álló szám köbében a számjegyek összegét!",
         help1: "Egy csupa kilencesekből álló szám az majdnem tízhatvány. Érdemes ilyen alakban gondolkodni, vagy pedig kisebb eseteket megvizsgálni.",
         help2: "A (10<sup>200</sup>-1)<sup>3</sup> kifejezést bontsátok ki, azután végezzétek el a kivonásokat és az összeadásokat a szokásos módon. Az egyes számjegyekből mennyit tartalmaz a kapott szám?",
       },
@@ -289,7 +289,7 @@ export const problems: ProblemBank = {
     answer: 140,
     content: {
       hu: {
-        problemText: "<p>Adott a síkon hét pont, semelyik három sincs egy egyenesen. Behúzzuk az általuk alkotott szakaszok felezőmerőlegeseit. A sík minden pontját, ahol legalább két felezőmerőleges találkozik, pirosra festjük. Legfeljebb hány piros pont keletkezhet?</p>",
+        problemText: "Adott a síkon hét pont, semelyik három sincs egy egyenesen. Behúzzuk az általuk alkotott szakaszok felezőmerőlegeseit. A sík minden pontját, ahol legalább két felezőmerőleges találkozik, pirosra festjük. Legfeljebb hány piros pont keletkezhet?",
         help1: "Mit mondhatunk három pont által meghatározott szakaszfelező merőlegesek metszéspontjáról?",
         help2: "Valóban, csak a háromszögeket kell megszámolni! Hét pontból hányféleképpen választható ki három?",
       },
@@ -299,7 +299,7 @@ export const problems: ProblemBank = {
     answer: 213,
     content: {
       hu: {
-        problemText: "<p>Melyik a legkisebb olyan hatjegyű négyzetszám első három jegye, amely 444-re végződik?</p>",
+        problemText: "Melyik a legkisebb olyan hatjegyű négyzetszám első három jegye, amely 444-re végződik?",
         help1: "Hány jegyű a hatjegyű szám gyöke? Milyen számjegyre végződhet?",
         help2: "Mi szükséges ezentúl ahhoz, hogy a 100-as maradék 44 legyen? Írjátok fel algebrailag! <i>(Például a 12-re vagy a 88-ra végződő számok ilyenek.)</i><br>Ez alapján milyen számjegy állhat a négyzetgyök százas helyiértékén az egyes esetekben?",
       },
@@ -309,7 +309,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Jelölje \\(\\mathcal{S}(n)\\) az \\(n\\) szám számjegyeinek összegét. Mennyi \\([\\mathcal{S}([\\mathcal{S}([\\mathcal{S}(2^{2009}))\\)?</p>",
+        problemText: "Jelölje \\(\\mathcal{S}(n)\\) az \\(n\\) szám számjegyeinek összegét. Mennyi \\(\\mathcal{S}(\\mathcal{S}(\\mathcal{S}(2^{2009})))\\)?",
         help1: "Becsüljétek meg, hogy milyen gyorsan csökken a számjegyek száma! Hány jegye lehet a 2<sup>2009</sup>-nek?<br>Ismertek-e olyan tulajdonságot, amely egy számra és a számjegyeinek összegére is igaz?",
         help2: "Gondoljatok az oszthatósági szabályokra!",
       },
@@ -319,7 +319,7 @@ export const problems: ProblemBank = {
     answer: 11,
     content: {
       hu: {
-        problemText: "<p>Kilenc tábla csokoládét szeretnénk elosztani igazságosan \\(n\\geq2\\) gyerek között. Hány különböző \\(n\\) értékre lehet megvalósítani az elosztást úgy, hogy minden csokoládét legfeljebb egyszer törhetünk ketté?</p>",
+        problemText: "Kilenc tábla csokoládét szeretnénk elosztani igazságosan \\(n\\geq2\\) gyerek között. Hány különböző \\(n\\) értékre lehet megvalósítani az elosztást úgy, hogy minden csokoládét legfeljebb egyszer törhetünk ketté?",
         help1: "Lehetséges-e 18-nál több gyerek esetén igazságosan elosztani a csokikat? Mi a helyzet legfeljebb 9 gyerek esetén?",
         help2: "Vizsgáljátok meg a feladatot például <em>n</em>=12-re, 14-re, illetve 11-re! Legalább mekkoráknak kell lennie a törések során keletkező legkisebb daraboknak?",
       },
@@ -329,7 +329,7 @@ export const problems: ProblemBank = {
     answer: 17,
     content: {
       hu: {
-        problemText: "<p>Kétszer egymás után dobunk egy hatoldalú szabályos dobókockával. Annak a valószínűsége, hogy a második dobásunk határozottan nagyobb, mint az első, \\(\\frac{p}q\\). Mennyi a \\(p+q\\) összeg (\\(p\\) és \\(q\\) pozitív egészek és relatív prímek)?</p>",
+        problemText: "Kétszer egymás után dobunk egy hatoldalú szabályos dobókockával. Annak a valószínűsége, hogy a második dobásunk határozottan nagyobb, mint az első, \\(\\frac{p}q\\). Mennyi a \\(p+q\\) összeg (\\(p\\) és \\(q\\) pozitív egészek és relatív prímek)?",
         help1: "Számoljátok meg a kedvező eseteket! Ügyeljetek a kapott tört egyszerűsítésére.",
         help2: "Bontsátok esetekre a megoldásokat az első dobás szerint! <i>Például ha először 1-est dobtunk, akkor a második dobás 5-féle lehet.</i>",
       },
@@ -339,7 +339,7 @@ export const problems: ProblemBank = {
     answer: 60,
     content: {
       hu: {
-        problemText: "<p>Egy szó anagrammáinak nevezzük az olyan, nem feltétlenül értelmes szavakat, amelyeket az eredeti szó betűinek felcserélésével kaphatunk. Hány anagrammája van a DÜRER szónak?</p>",
+        problemText: "Egy szó anagrammáinak nevezzük az olyan, nem feltétlenül értelmes szavakat, amelyeket az eredeti szó betűinek felcserélésével kaphatunk. Hány anagrammája van a DÜRER szónak?",
         help1: "Hányféleképpen rakhattok sorba öt különböző betűt?",
         help2: "Az <em>R</em>-ek tetszőleges sorrendben lehetnek (nincs köztük különbség).",
       },
@@ -349,7 +349,7 @@ export const problems: ProblemBank = {
     answer: 110,
     content: {
       hu: {
-        problemText: "<p>Napóleon \\(n\\) huszárt vezet a majlandi csatába. Ha 10-esével osztja őket egy osztagba, akkor éppen eggyel több teljes létszámú csoportot tud kiállítani, mintha 11-esével osztaná fel huszárjait. Hányféle értéke lehet \\(n\\)-nek a pozitív egész számok körében?<br><i>Lehetséges, hogy lesznek az osztagokból kimaradó huszárok is.</i></p>",
+        problemText: "Napóleon \\(n\\) huszárt vezet a majlandi csatába. Ha 10-esével osztja őket egy osztagba, akkor éppen eggyel több teljes létszámú csoportot tud kiállítani, mintha 11-esével osztaná fel huszárjait. Hányféle értéke lehet \\(n\\)-nek a pozitív egész számok körében?\\\\\n\\textit{Lehetséges, hogy lesznek az osztagokból kimaradó huszárok is.}",
         help1: "Vizsgáljátok meg a megoldásokat <em>n</em><110-re, valamint 110&le;<em>n</em><220 esetén!<br>(Vagy pedig írjatok fel egyenleteket a 10-es és 11-es maradékokra!)",
         help2: "<em>n</em><220 esetén legfeljebb eggyel több 10-es csoport tud kialakulni, mint 11-es.<br>Ha <em>n</em><110, akkor mi az összefüggés <em>n</em> és <em>n</em>+110 huszár esete között?",
       },
@@ -359,7 +359,7 @@ export const problems: ProblemBank = {
     answer: 5050,
     content: {
       hu: {
-        problemText: "<p>Mennyi az alábbi kifejezés értéke: \\(100^2-99^2+98^2-\\dots+2^2-1^2\\)?</p>",
+        problemText: "Mennyi az alábbi kifejezés értéke: \\(100^2-99^2+98^2-\\dots+2^2-1^2\\)?",
         help1: "Vajon melyik azonosság segíthet egyszerűbb alakra hozni a kifejezést?",
         help2: "Valóban, <em>a<sup>2</sup>-b<sup>2</sup> = (a-b)(a+b)</em> segít, ami után már csak összegezni kell a megmaradó (a+b) alakú tagokat.",
       },
@@ -369,7 +369,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>A hajó és a kapitány együtt 84 évesek. A hajó ma kétszer annyi idős, mint a kapitány volt akkor, amikor a hajó annyi idős volt, mint a kapitány most. Hány éves a kapitány?</p>",
+        problemText: "A hajó és a kapitány együtt 84 évesek. A hajó ma kétszer annyi idős, mint a kapitány volt akkor, amikor a hajó annyi idős volt, mint a kapitány most. Hány éves a kapitány?",
         help1: "Vezessetek be változókat, és írjatok fel egyenleteket, vagy pedig készítsetek táblázatot a kapitány és a hajó koráról!",
         help2: "Ha a hajó most <em>h</em> éves, és a kapitány <em>k</em>, akkor hány év telt el azóta, hogy a hajó <em>k</em> éves volt?",
       },
@@ -379,7 +379,7 @@ export const problems: ProblemBank = {
     answer: 666,
     content: {
       hu: {
-        problemText: "<p>Melyik a legnagyobb \\(n\\) pozitív egész, melyre \\(n\\cdot(\\sqrt{1000004}-\\sqrt{1000001})<1\\)?</p>",
+        problemText: "Melyik a legnagyobb \\(n\\) pozitív egész, melyre \\(n\\cdot(\\sqrt{1000004}-\\sqrt{1000001})\\lt 1\\)?",
         help1: "Egy jól ismert algebrai azonosság a hasznotokra válhat.",
         help2: "Gyöktelenítsétek a számlálót, azután becsüljétek a nevezőt!",
       },
@@ -389,7 +389,7 @@ export const problems: ProblemBank = {
     answer: 140,
     content: {
       hu: {
-        problemText: "<p>Adott a síkon hét pont, semelyik három sincs egy egyenesen. Behúzzuk az általuk alkotott szakaszok felezőmerőlegeseit. A sík minden pontját, ahol legalább két felezőmerőleges találkozik, pirosra festjük. Legfeljebb hány piros pont keletkezhet?</p>",
+        problemText: "Adott a síkon hét pont, semelyik három sincs egy egyenesen. Behúzzuk az általuk alkotott szakaszok felezőmerőlegeseit. A sík minden pontját, ahol legalább két felezőmerőleges találkozik, pirosra festjük. Legfeljebb hány piros pont keletkezhet?",
         help1: "Hány egyenest húztunk be? Hány háromszöget határoznak meg a pontok?",
         help2: "Mit mondhatunk három pont által meghatározott szakaszfelező merőlegesek metszéspontjáról? Háromszögenként hányszor számoltuk feleslegesen?",
       },
@@ -399,7 +399,7 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "<p>Mennyi a következő egyenlet pozitív gyökeinek összege?</p><p><center>\\(2x^4-3x^3-16x^2-3x+2=0\\)</center></p>",
+        problemText: "Mennyi a következő egyenlet pozitív gyökeinek összege?\n\n\\begin{center}\n\\(2x^4-3x^3-16x^2-3x+2=0\\)\n\\end{center}",
         help1: "Az egyenlet mindkét oldalát leosztva <em>x<sup>2</sup></em>-tel egy, az <em>x</em> kitevőiben szimmetrikus kifejezést kaptok.",
         help2: "Fejezzétek ki a kapott egyenlet bal oldalát (<em>y = x+1/x</em>) függvényében! Ha megoldjátok az egyenletet <em>y</em>-ra, akkor megkaphatjátok a megfelelő megoldásokat <em>x</em>-re is.",
       },
@@ -409,7 +409,7 @@ export const problems: ProblemBank = {
     answer: 99,
     content: {
       hu: {
-        problemText: "<p>Adott száz valós szám, amelyek összege pozitív. A száz számból képezhető 4950 darab kéttagú összeg közül legalább hány lesz biztosan pozitív?</p>",
+        problemText: "Adott száz valós szám, amelyek összege pozitív. A száz számból képezhető 4950 darab kéttagú összeg közül legalább hány lesz biztosan pozitív?",
         help1: "Keressetek konstrukciót, ahol minél kevesebb pozitív pár van, akár kevés számra!",
         help2: "Legyenek a számaink <em>a<sub>1</sub>, a<sub>2</sub>, ..., a <sub>100</sub></em>. Fix <em>k</em>-kra legalább hány darab pozitív összeg kell, hogy legyen az <em>a<sub>n</sub>+a<sub>n+k</sub></em> alakú összegek között?",
       },
@@ -419,7 +419,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "<p>Csodaországban a következő pénzérmék használatosak: 1, 2, 4, 8, valamint 16 fityinges érmék. Hányféleképpen lehet kifizetni 16 fityinget, ha bármely használatos pénzérméből akármennyi rendelkezésre áll?</p>",
+        problemText: "Csodaországban a következő pénzérmék használatosak: 1, 2, 4, 8, valamint 16 fityinges érmék. Hányféleképpen lehet kifizetni 16 fityinget, ha bármely használatos pénzérméből akármennyi rendelkezésre áll?",
         help1: "Válogassátok szét az eseteket aszerint, hogy hány fityinges a legnagyobb érme, amit felhasználtok a fizetéshez!",
         help2: "Egy-egy lehetséges fizetéshez csökkenő sorrendben írjátok fel a felhasználandó érméket. Érdemes táblázatot is készítenetek.",
       },
@@ -429,7 +429,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "<p>Legyenek \\(x\\), \\(y\\)valósak. Mennyi az alábbi kifejezés minimuma:</p><p><center>\\(\\sqrt{(x+3)^2+(y-1)^2}+\\sqrt{(x-1)^2+(y+2)^2}\\)?</center></p>",
+        problemText: "Legyenek \\(x\\), \\(y\\)valósak. Mennyi az alábbi kifejezés minimuma:\n\n\\begin{center}\n\\(\\sqrt{(x+3)^2+(y-1)^2}+\\sqrt{(x-1)^2+(y+2)^2}\\)?\n\\end{center}",
         help1: "A képletek hasonlítanak valamire, amit koordinátageometriából ismerünk!",
         help2: "Két távolság összegét kell minimalizálni. A kérdés az, hogy mely két ponttól vett távolságokról van szó.",
       },
@@ -439,7 +439,7 @@ export const problems: ProblemBank = {
     answer: 242,
     content: {
       hu: {
-        problemText: "<p>Mennyi a következő egyenlet gyökei negyedik hatványainak összege:</p><p><center>\\(x^3-11x+13=0\\)?</center></p>",
+        problemText: "Mennyi a következő egyenlet gyökei negyedik hatványainak összege:\n\n\\begin{center}\n\\(x^3-11x+13=0\\)?\n\\end{center}",
         help1: "Írjátok fel az egyenletet gyöktényezős alakban (ismeretlen gyökökkel), végezzétek el a szorzást, és hasonlítsátok össze a két polinom együtthatóit! (Ezzel a Viète-formulákat kapjátok.)",
         help2: "A gyökök negyedik hatványainak összege a kapott képletekből kifejezhetők.<br>(A Newton-Girard-formulák és az elemi szimmetrikus polinomok jól használhatóak.)",
       },
