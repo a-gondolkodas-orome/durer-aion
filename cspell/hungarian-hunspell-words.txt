@@ -82,6 +82,7 @@ beleírni
 beletehetünk
 bélyeget
 benéznek
+beporozva
 berajzolása
 berajzolásával
 Berajzoljuk
@@ -93,6 +94,7 @@ beszínezve
 beszúrni
 betartásával
 Betöltés
+beültetett
 beválthatjuk
 beváltotok
 bevezetett
@@ -132,6 +134,7 @@ egyenlőséget
 egyenlőtlenséget
 egyesítéshez
 egyezhetnek
+egyhetes
 egyjegyű
 egynapos
 egyrétegű
@@ -184,6 +187,7 @@ eljuttatni
 eljutunk
 elkapnák
 elképzelhető
+elkerüli
 elkészítjük
 elkezdett
 elkezdhetjük
@@ -247,6 +251,7 @@ felcserélhető
 felcserélne
 felcserélte
 felcseréltem
+felcserélve
 feldarabolni
 feleltethetők
 felérjen
@@ -255,6 +260,7 @@ felfedezték
 felhasználandó
 felhasználnia
 felhasználnunk
+felhasználva
 felhúzott
 felhúzta
 felírhatjátok
@@ -327,6 +333,7 @@ használatosak
 használhatunk
 hatszöget
 hátulról
+hazaindult
 házasságok
 hegyesszöget
 helyezéseinek
@@ -339,6 +346,7 @@ hétszöget
 hibakereséshez
 hívhatnak
 Holdimádók
+horgászásról
 hosszúak
 hosszúságúak
 hozzáadandó
@@ -603,11 +611,13 @@ leírta
 lekérése
 lelegelhető
 lelegelni
+lemérte
 leosztva
 léphettek
 lerajzolni
 lerombold
 lerombolhatják
+lerombolni
 leromboltakat
 lerombolunk
 leszámítva
@@ -632,6 +642,7 @@ levágja
 levonhatjuk
 levonjuk
 levonni
+levontak
 lóghatnak
 lókötők
 magassága
@@ -661,6 +672,7 @@ megdöntöttük
 megelőző
 megelőzően
 megelőzött
+megérkezett
 megfelezze
 megfigyelte
 megfordítani
@@ -753,6 +765,7 @@ megteheti
 megtehetjük
 megtippelte
 megtudhatjátok
+megünnepelt
 megüzenik
 megvalósítani
 megváltoztathatatlanul
@@ -785,6 +798,7 @@ nekünk
 néven
 nevezőjűnek
 Névkitaláló
+nézhetnek
 nullázása
 nyaralásról
 nyithatjuk
@@ -911,6 +925,7 @@ számozásokat
 számozást
 számpárok
 számpárokat
+számúval
 szavazást
 Százholdas
 szedhetünk
@@ -957,6 +972,7 @@ tanácskozást
 tányérok
 tárolásúak
 távolságok
+távolságokat
 távolságokra
 távolságokról
 távolságunkra
