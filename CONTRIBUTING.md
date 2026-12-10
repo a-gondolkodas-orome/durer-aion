@@ -78,8 +78,9 @@ this.
 
 Commit subjects are imperative and name the *effect*, not the file touched —
 `Refuse a socket sync for a match that does not exist`, `Give nginx a TLS include
-point instead of an edited config`. The pull request number is appended when the
-pull request is merged; you do not write it yourself.
+point instead of an edited config`. The squash merge appends the pull request
+number, so you need not write it; a branch commit that already names an issue or
+pull request is fine, and is not worth a rewrite or a force-push.
 
 **Pull requests are split by atomicity, not size.** One independent change each,
 so a reviewer can take or leave them separately. A big mechanical change is one
