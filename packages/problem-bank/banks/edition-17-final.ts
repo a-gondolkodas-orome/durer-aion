@@ -7,9 +7,10 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // The Hungarian is the relays' LaTeX source, E+ in English too, from its own
 // English source; the other categories have none. Neither has hints.
 //
-// The lighthouse figure is two pictures in the source, and the burnt-out
-// display's two images; a problem has one image, so each is one of the two
-// together.
+// A problem has one image, so where the source has two pictures the figure is
+// both, one above the other: the lighthouses' TikZ, and the burnt-out
+// display's two PNGs. Those PNGs, and the broken line's dot grid, are the
+// source's own, with no TikZ to convert, so the figures stay raster.
 
 export const competitions: CompetitionBank = {
   '9sm50cynf5--17-final-a': {
@@ -185,7 +186,7 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "Egy kalóz az alábbi térképen X-szel jelölt városban rejtette el a kincsét, mielőtt a helyőrség üldözni kezdte. Legkevesebb hány másik várost kell érintenie azelőtt, mielőtt vissza tud térni a kincséhez, ha csak a térképen jelölt utakon haladhat és az üldözői miatt sosem fordulhat vissza? \\\\ \\textit{Az ábrán a pontok a városokat, a szakaszok az utakat jelölik. Ha a kalóz egy úton elindul, akkor csak a következő városban változtathat irányt.}",
+        problemText: "Egy kalóz az alábbi térképen X-szel jelölt városban rejtette el a kincsét, mielőtt a helyőrség üldözni kezdte. Legkevesebb hány másik várost kell érintenie azelőtt, mielőtt vissza tud térni a kincséhez, ha csak a térképen jelölt utakon haladhat és az üldözői miatt sosem fordulhat vissza?\n\n\\textit{Az ábrán a pontok a városokat, a szakaszok az utakat jelölik. Ha a kalóz egy úton elindul, akkor csak a következő városban változtathat irányt.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/tQuUfkUTbqYDcUak-korut.svg",
       },
     },
@@ -203,7 +204,7 @@ export const problems: ProblemBank = {
     answer: 4,
     content: {
       hu: {
-        problemText: "Az ábrán látható, csillag alakú jégtábla úszott az óceán felszínén, rajta pingvinekkel. Egyszer csak a jégtábla háromszög alakú darabokra tört úgy, hogy minden darabon pontosan egy pingvin volt. Legkevesebb hány pingvin állhatott a jégtáblán, mielőtt darabokra tört volna? \\\\ \\textit{A csillag szabályos, azaz a csillag oldalai páronként egy-egy egyenesre esnek.}",
+        problemText: "Az ábrán látható, csillag alakú jégtábla úszott az óceán felszínén, rajta pingvinekkel. Egyszer csak a jégtábla háromszög alakú darabokra tört úgy, hogy minden darabon pontosan egy pingvin volt. Legkevesebb hány pingvin állhatott a jégtáblán, mielőtt darabokra tört volna?\n\n\\textit{A csillag szabályos, azaz a csillag oldalai páronként egy-egy egyenesre esnek.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/UkLCLaeIfXVF6qJM-jegtabla.svg",
       },
     },
@@ -244,7 +245,7 @@ export const problems: ProblemBank = {
     answer: 72,
     content: {
       hu: {
-        problemText: "Két nagy és öt kis polip elindulnak hazafelé a korallzátonyról. Csak az egyikük tudja az utat hazafelé, ezért összekapaszkodnak egy összefüggő alakzattá, hogy ne tévedjenek el. Két polip úgy tud összekapcsolódni, hogy egy-egy csápjukat összefonják. Minden nagy polip minden szabad csápjában $3$ igazgyöngyöt, minden kis polip minden szabad csápjában $1$ igazgyöngyöt tud vinni. Azokkal a csápokkal amikkel egymást fogják, nem tudnak gyöngyöt fogni. Legfeljebb hány gyöngyöt tudnak hazavinni, ha ők döntik el, hogy hogyan kapaszkodnak össze? \\\\ \\textit{Mindegyik polipnak 8 csápja van.}",
+        problemText: "Két nagy és öt kis polip elindulnak hazafelé a korallzátonyról. Csak az egyikük tudja az utat hazafelé, ezért összekapaszkodnak egy összefüggő alakzattá, hogy ne tévedjenek el. Két polip úgy tud összekapcsolódni, hogy egy-egy csápjukat összefonják. Minden nagy polip minden szabad csápjában $3$ igazgyöngyöt, minden kis polip minden szabad csápjában $1$ igazgyöngyöt tud vinni. Azokkal a csápokkal amikkel egymást fogják, nem tudnak gyöngyöt fogni. Legfeljebb hány gyöngyöt tudnak hazavinni, ha ők döntik el, hogy hogyan kapaszkodnak össze?\n\n\\textit{Mindegyik polipnak 8 csápja van.}",
       },
     },
   },
@@ -252,7 +253,7 @@ export const problems: ProblemBank = {
     answer: 7,
     content: {
       hu: {
-        problemText: "Zsombor házában minden helyiségnek pontosan három ajtaja van. Hány helyiségből áll Zsombor háza, ha összesen $11$ ajtaja van, és ezek közül az egyik a bejárati ajtó? \\\\ \\textit{A házban minden helyiség téglalap alakú.}",
+        problemText: "Zsombor házában minden helyiségnek pontosan három ajtaja van. Hány helyiségből áll Zsombor háza, ha összesen $11$ ajtaja van, és ezek közül az egyik a bejárati ajtó?\n\n\\textit{A házban minden helyiség téglalap alakú.}",
       },
     },
   },
@@ -260,7 +261,7 @@ export const problems: ProblemBank = {
     answer: 526,
     content: {
       hu: {
-        problemText: "Csenge rajzolt a négyzetrácsos füzetébe egy $30$ egység hosszú, $20$ egység széles téglalapot, aminek az oldalai a rácsvonalakra esnek. Hány olyan téglalap van a rajzolt téglalapban, aminek az oldalai 10 és 8 egység hosszúak és az oldalak szintén a rácsvonalakra esnek? \\\\ \\textit{A nagy és a kis téglalap határai eshetnek egybe.}",
+        problemText: "Csenge rajzolt a négyzetrácsos füzetébe egy $30$ egység hosszú, $20$ egység széles téglalapot, aminek az oldalai a rácsvonalakra esnek. Hány olyan téglalap van a rajzolt téglalapban, aminek az oldalai 10 és 8 egység hosszúak és az oldalak szintén a rácsvonalakra esnek?\n\n\\textit{A nagy és a kis téglalap határai eshetnek egybe.}",
       },
     },
   },
@@ -268,7 +269,7 @@ export const problems: ProblemBank = {
     answer: 32,
     content: {
       hu: {
-        problemText: "Lili szeretne eljutni a vitorlásával az $\\times$ jellel jelölt mezőre az éjszaka közepén. Ahhoz, hogy ne tévedjen el, megkérte barátját, Sárát, hogy kapcsolja fel néhány világítótorony fényét. A felkapcsolt világítótornyok négy irányba (balra, jobbra, felfelé, lefelé) világítanak a legközelebbi szárazföldet tartalmazó mezőig (lásd ábra). Sára úgy kapcsolt fel három világítótornyot, hogy Lili végig megvilágított úton tudjon eljutni az ${\\mathbf\\times}$-szel jelölt mezőre. Melyik világítótornyokat kapcsolta fel Sára? \\textbf{Válaszként a három felkapcsolt világítótorony számának szorzatát adjátok meg.} \\\\ \\textit{A hajó mindig csak oldalszomszédos mezőre tud továbbhaladni. A kezdő és végmezőt is meg kell világítaniuk a tornyoknak.}",
+        problemText: "Lili szeretne eljutni a vitorlásával az $\\times$ jellel jelölt mezőre az éjszaka közepén. Ahhoz, hogy ne tévedjen el, megkérte barátját, Sárát, hogy kapcsolja fel néhány világítótorony fényét. A felkapcsolt világítótornyok négy irányba (balra, jobbra, felfelé, lefelé) világítanak a legközelebbi szárazföldet tartalmazó mezőig (lásd ábra). Sára úgy kapcsolt fel három világítótornyot, hogy Lili végig megvilágított úton tudjon eljutni az ${\\mathbf\\times}$-szel jelölt mezőre. Melyik világítótornyokat kapcsolta fel Sára? \\textbf{Válaszként a három felkapcsolt világítótorony számának szorzatát adjátok meg.}\n\n\\textit{A hajó mindig csak oldalszomszédos mezőre tud továbbhaladni. A kezdő és végmezőt is meg kell világítaniuk a tornyoknak.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/kCkmN8iagOMihPV2-vilagitotorony.svg",
       },
     },
@@ -310,7 +311,7 @@ export const problems: ProblemBank = {
     answer: 2697,
     content: {
       hu: {
-        problemText: "Hányadik olyan nap a mostani évezredben a mai nap (2024. 01. 13.), amelyet számokkal leírva a nap, a hónap és az év közül legalább az egyik tartalmaz $3$-as számjegyet? \\\\ \\textit{A mostani évezred első napja 2001. 01. 01.}",
+        problemText: "Hányadik olyan nap a mostani évezredben a mai nap (2024. 01. 13.), amelyet számokkal leírva a nap, a hónap és az év közül legalább az egyik tartalmaz $3$-as számjegyet?\n\n\\textit{A mostani évezred első napja 2001. 01. 01.}",
       },
     },
   },
@@ -367,8 +368,8 @@ export const problems: ProblemBank = {
     answer: 5,
     content: {
       hu: {
-        problemText: "Egy digitális kijelző egy $1$ és $9999$ közti egész számot képes kijelezni, és egyesével számol másodpercenként, vagy mindig növekvő, vagy mindig csökkenő irányban. Sajnos az egyesek helyiértékén álló számjegynek kiégett a jobb felső vonalkája (minden más működik). Béla valamennyi ideig folyamatosan nézte a kijelzőt, és ez alapján nem tudta eldönteni, hogy a számlálás felfelé, vagy lefelé megy-e. Legfeljebb hány különböző számot próbált a kijelző megjeleníteni ezalatt? \\\\ \\textit{Amikor a kijelző eléri növekvő irányban a $9999$-et, vagy csökkenő irányban az $1$-et, megáll. A kijelző a szám előtt nem jelez ki nullákat, és a négy rész rendre az ezresek, százasok, tízesek és egyesek helyén lévő számjegyet mutatja.} \\\\ \\textit{A bal oldalon látható példaként, hogy a kijelző hogyan jelzi ki a $637$ számot. A jobb oldalon pedig az látszik, hogy a kijelző (ha minden pálcika jól működne) melyik számjegyet hogyan jelezné ki.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/QkTQFwZNGA6ZNnYV-kiegett_vonal.svg",
+        problemText: "Egy digitális kijelző egy $1$ és $9999$ közti egész számot képes kijelezni, és egyesével számol másodpercenként, vagy mindig növekvő, vagy mindig csökkenő irányban. Sajnos az egyesek helyiértékén álló számjegynek kiégett a jobb felső vonalkája (minden más működik). Béla valamennyi ideig folyamatosan nézte a kijelzőt, és ez alapján nem tudta eldönteni, hogy a számlálás felfelé, vagy lefelé megy-e. Legfeljebb hány különböző számot próbált a kijelző megjeleníteni ezalatt?\n\n\\textit{Amikor a kijelző eléri növekvő irányban a $9999$-et, vagy csökkenő irányban az $1$-et, megáll. A kijelző a szám előtt nem jelez ki nullákat, és a négy rész rendre az ezresek, százasok, tízesek és egyesek helyén lévő számjegyet mutatja.}\n\n\\textit{Az ábra felső részén látható példaként, hogy a kijelző hogyan jelzi ki a $637$ számot. Az alsó részén pedig az látszik, hogy a kijelző (ha minden pálcika jól működne) melyik számjegyet hogyan jelezné ki.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/NZUalu5pH8kQIcuz-kiegett_vonal.svg",
       },
     },
   },
@@ -376,7 +377,7 @@ export const problems: ProblemBank = {
     answer: 105,
     content: {
       hu: {
-        problemText: "Egy bűnöző polipnak nyolc csápja van. Amikor a rendőrök elfogják, négy bilincs segítségével, párosával akarják lebilincselni a csápjait. Minden csápot pontosan egy másikkal bilincselnek össze. Hányféleképpen tudják ezt megtenni? \\\\ \\textit{Két bilincselési mód akkor különböző, ha van olyan csápja, amelyik másikkal van összebilincselve.}",
+        problemText: "Egy bűnöző polipnak nyolc csápja van. Amikor a rendőrök elfogják, négy bilincs segítségével, párosával akarják lebilincselni a csápjait. Minden csápot pontosan egy másikkal bilincselnek össze. Hányféleképpen tudják ezt megtenni?\n\n\\textit{Két bilincselési mód akkor különböző, ha van olyan csápja, amelyik másikkal van összebilincselve.}",
       },
     },
   },
@@ -392,7 +393,7 @@ export const problems: ProblemBank = {
     answer: 273,
     content: {
       hu: {
-        problemText: "Összeragasztottunk $25$ szabályos dobókockát az ábrán látható módon úgy, hogy bármely két összeragasztott lapon a pöttyök száma megegyezik. Legfeljebb mennyi lehet a felszínen található pöttyök száma? \\\\ \\textit{A pöttyöktől eltekintve a test a másik irányból nézve is ugyanígy néz ki. Egy dobókockát szabályosnak nevezünk, ha a szemközti lapokon a pöttyök száma összesen $7$.}",
+        problemText: "Összeragasztottunk $25$ szabályos dobókockát az ábrán látható módon úgy, hogy bármely két összeragasztott lapon a pöttyök száma megegyezik. Legfeljebb mennyi lehet a felszínen található pöttyök száma?\n\n\\textit{A pöttyöktől eltekintve a test a másik irányból nézve is ugyanígy néz ki. Egy dobókockát szabályosnak nevezünk, ha a szemközti lapokon a pöttyök száma összesen $7$.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/pqVBVK6xfSN93AJe-dobokockatest.svg",
       },
     },
@@ -409,11 +410,11 @@ export const problems: ProblemBank = {
     answer: 14,
     content: {
       hu: {
-        problemText: "Az ábrán látható körvonalakon $9$ hangya járkál, mindannyian azonos, állandó sebességgel, anélkül, hogy megfordulnának vagy megállnának. Amikor egy hangya két kör érintési pontjára ér, választhat, hogy a két egymást érintő körvonal közül melyiken halad tovább előre, de ekkor sem fordulhat meg. Amikor két hangya szembetalálkozik egymással, akkor az egyik átmászik a másikon, és ha útjuk során korábban még nem találkoztak, akkor egyikük felkiált. Legfeljebb hányszor kiálthatnak fel a hangyák összesen, ha kezdetben az ábrán látható helyekről a megjelölt irányokba indulnak el? \\\\ \\textit{Tudjuk, hogy a megadott kezdőhelyzetből indulva nem fordulhat elő olyan, hogy két hangya úgy találkozik, hogy éppen ugyanabba az irányba néznek.}",
+        problemText: "Az ábrán látható körvonalakon $9$ hangya járkál, mindannyian azonos, állandó sebességgel, anélkül, hogy megfordulnának vagy megállnának. Amikor egy hangya két kör érintési pontjára ér, választhat, hogy a két egymást érintő körvonal közül melyiken halad tovább előre, de ekkor sem fordulhat meg. Amikor két hangya szembetalálkozik egymással, akkor az egyik átmászik a másikon, és ha útjuk során korábban még nem találkoztak, akkor egyikük felkiált. Legfeljebb hányszor kiálthatnak fel a hangyák összesen, ha kezdetben az ábrán látható helyekről a megjelölt irányokba indulnak el?\n\n\\textit{Tudjuk, hogy a megadott kezdőhelyzetből indulva nem fordulhat elő olyan, hogy két hangya úgy találkozik, hogy éppen ugyanabba az irányba néznek.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/ZP6UhOBt9Cpd4qab-hangyakor.svg",
       },
       en: {
-        problemText: "On the circles of the diagram there are $9$ ants walking around, all of them with the same constant speed and without turning around or stopping. Whenever an ant reaches a point of tangency of two circles, it can choose which of the two circles it continues on, but without turning around. An ant cannot turn around even when it switches to another circle. Each time two ants meet, one of them climbs over the other and if they have not met before, one of them shouts once. What is the maximum number of times that the ants could have shouted if their initial positions and directions are as shown on the diagram? \\\\ \\textit{We know that it is not possible that two ants meet while travelling in the same direction.}",
+        problemText: "On the circles of the diagram there are $9$ ants walking around, all of them with the same constant speed and without turning around or stopping. Whenever an ant reaches a point of tangency of two circles, it can choose which of the two circles it continues on, but without turning around. An ant cannot turn around even when it switches to another circle. Each time two ants meet, one of them climbs over the other and if they have not met before, one of them shouts once. What is the maximum number of times that the ants could have shouted if their initial positions and directions are as shown on the diagram?\n\n\\textit{We know that it is not possible that two ants meet while travelling in the same direction.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/ZP6UhOBt9Cpd4qab-hangyakor.svg",
       },
     },
@@ -431,7 +432,7 @@ export const problems: ProblemBank = {
     answer: 120,
     content: {
       hu: {
-        problemText: "Egy számot nevezzünk \\textit{kacsaszámnak}, ha a számot visszafelé kiolvasva az eredetinél nagyobb számot kapunk. Csak az $1$-es és $2$-es számjegyek felhasználásával hány nyolcjegyű kacsaszám írható le? \\\\ \\textit{Például a $37145$ kacsaszám, mert $54173>37145$.}",
+        problemText: "Egy számot nevezzünk \\textit{kacsaszámnak}, ha a számot visszafelé kiolvasva az eredetinél nagyobb számot kapunk. Csak az $1$-es és $2$-es számjegyek felhasználásával hány nyolcjegyű kacsaszám írható le?\n\n\\textit{Például a $37145$ kacsaszám, mert $54173\\gt 37145$.}",
       },
     },
   },
@@ -439,7 +440,7 @@ export const problems: ProblemBank = {
     answer: 575,
     content: {
       hu: {
-        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $5\\times 7\\times 9$-es téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú. \\\\ Anita leszedett ebből néhány sárga kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest? \\\\ \\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
+        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $5\\times 7\\times 9$-es téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú.\n\nAnita leszedett ebből néhány sárga kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest?\n\n\\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
       },
     },
   },
@@ -460,7 +461,7 @@ export const problems: ProblemBank = {
     answer: 194,
     content: {
       hu: {
-        problemText: "Ibolya, Hanga, Kamilla és Rózsa virágokat osztanak a Bartolomeu körúton, melynek mindkét oldalán $26$-$26$ ház van. A házak párosával vannak, azaz minden házzal szemben van egy másik ház is az úttest túloldalán. Ibolya és Hanga csak a körút belső oldalán, Kamilla és Rózsa pedig csak a külső oldalán osztják a virágokat. Mind a négyen azonos irányban, ugyanattól a házpártól indulnak, és mindig egyszerre érkeznek meg a soron következő házpárhoz. Az első házpárnál mind a négyen osztanak virágot, majd ezután az út adott oldalán Ibolya és Kamilla minden második házba, Hanga minden harmadikba, Rózsa pedig minden ötödikbe visz virágot. Mennyi virágot osztanak szét összesen, ha addig osztják szét a virágokat ezzel a módszerrel, amíg minden házba jutott legalább egy? \\\\ \\textit{Mind a négyen egyesével osztják a virágokat a meglátogatott házakba. A körút teljes kört zár be.}",
+        problemText: "Ibolya, Hanga, Kamilla és Rózsa virágokat osztanak a Bartolomeu körúton, melynek mindkét oldalán $26$-$26$ ház van. A házak párosával vannak, azaz minden házzal szemben van egy másik ház is az úttest túloldalán. Ibolya és Hanga csak a körút belső oldalán, Kamilla és Rózsa pedig csak a külső oldalán osztják a virágokat. Mind a négyen azonos irányban, ugyanattól a házpártól indulnak, és mindig egyszerre érkeznek meg a soron következő házpárhoz. Az első házpárnál mind a négyen osztanak virágot, majd ezután az út adott oldalán Ibolya és Kamilla minden második házba, Hanga minden harmadikba, Rózsa pedig minden ötödikbe visz virágot. Mennyi virágot osztanak szét összesen, ha addig osztják szét a virágokat ezzel a módszerrel, amíg minden házba jutott legalább egy?\n\n\\textit{Mind a négyen egyesével osztják a virágokat a meglátogatott házakba. A körút teljes kört zár be.}",
       },
     },
   },
@@ -468,7 +469,7 @@ export const problems: ProblemBank = {
     answer: 50,
     content: {
       hu: {
-        problemText: "Leila, a félszemű kalóz egy kör alakú tenger közepén volt hajójával. Naplementekor elindult kifelé valamelyik irányba és hajózott egyenesen 24 kilométert. Ám ekkor óriási vihar támadt, ami elfordította a hajót derékszögben balra. A vihar lecsendesedése után ebben az irányban hajózott még egyenesen 7 kilométert és végül ott ért partot. Hány kilométer a tenger átmérője? \\\\ \\textit{A vihar alatt Leila lehorgonyzott, így a hajó nem mozdult el, csak elfordult.}",
+        problemText: "Leila, a félszemű kalóz egy kör alakú tenger közepén volt hajójával. Naplementekor elindult kifelé valamelyik irányba és hajózott egyenesen 24 kilométert. Ám ekkor óriási vihar támadt, ami elfordította a hajót derékszögben balra. A vihar lecsendesedése után ebben az irányban hajózott még egyenesen 7 kilométert és végül ott ért partot. Hány kilométer a tenger átmérője?\n\n\\textit{A vihar alatt Leila lehorgonyzott, így a hajó nem mozdult el, csak elfordult.}",
       },
     },
   },
@@ -507,7 +508,7 @@ export const problems: ProblemBank = {
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/6I9rNEytwyAh9ZKP-darts.svg",
       },
       en: {
-        problemText: "Captain Morgan threw $9$ darts aiming at the board composed of four sectors, depicted on the diagram. If a dart hit the board, then the Captain received points equal to the number in the sector that the dart hit. If the dart did not hit the board, the Captain received no points for that dart. How many distinct positive integers could be in the place of the X, if the Captain scored a total of $175$ points? \\\\ \\textit{Captain Morgan didn't hit the border of any sector.}",
+        problemText: "Captain Morgan threw $9$ darts aiming at the board composed of four sectors, depicted on the diagram. If a dart hit the board, then the Captain received points equal to the number in the sector that the dart hit. If the dart did not hit the board, the Captain received no points for that dart. How many distinct positive integers could be in the place of the X, if the Captain scored a total of $175$ points?\n\n\\textit{Captain Morgan didn't hit the border of any sector.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/6I9rNEytwyAh9ZKP-darts.svg",
       },
     },
@@ -516,7 +517,7 @@ export const problems: ProblemBank = {
     answer: 180,
     content: {
       hu: {
-        problemText: "Egy iskolából egy egyéni matematikaversenyen a 12.a és 12.b osztályokból három-három tanuló vett részt. Tudjuk, hogy a diákok a versenyen hat különböző pontszámot értek el, így a helyezéseik is különböznek. Matematikatanáruk csak a hat helyezés ismeretében megállapította, hogy a 12.b osztályosok pontszámainak összege nagyobb a 12.a osztályosok pontszámainak összegénél. Hányféle lehetett a hat diák sorrendje a versenyen? \\\\ \\textit{A versenyen két versenyző közül az végez előrébb, akinek több pontja van. Ha két versenyzőnek ugyanannyi pontja van, akkor ugyanannyiadik helyen végeznek. A tanár a versenyen elérhető maximális pontszámot sem ismeri.}",
+        problemText: "Egy iskolából egy egyéni matematikaversenyen a 12.a és 12.b osztályokból három-három tanuló vett részt. Tudjuk, hogy a diákok a versenyen hat különböző pontszámot értek el, így a helyezéseik is különböznek. Matematikatanáruk csak a hat helyezés ismeretében megállapította, hogy a 12.b osztályosok pontszámainak összege nagyobb a 12.a osztályosok pontszámainak összegénél. Hányféle lehetett a hat diák sorrendje a versenyen?\n\n\\textit{A versenyen két versenyző közül az végez előrébb, akinek több pontja van. Ha két versenyzőnek ugyanannyi pontja van, akkor ugyanannyiadik helyen végeznek. A tanár a versenyen elérhető maximális pontszámot sem ismeri.}",
       },
     },
   },
@@ -535,8 +536,8 @@ export const problems: ProblemBank = {
     answer: 62,
     content: {
       hu: {
-        problemText: "Az ábrán szereplő $3 \\times 4$-es rács $12$ pontját összekötöttük valamilyen sorrendben úgy, hogy egy olyan sokszöget kaptunk, melynek kerülete minden rácsponton pontosan egyszer halad át és minden csúcsa a pontok egyike. Hányféle lehetett a kapott sokszög? \\\\ \\textit{A sokszög kerülete nem lehet önmetsző, és nem is érintkezhet saját magával. A forgatással vagy tükrözéssel egymásba vihető eseteket is különbözőnek tekintjük.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/xScsYE79iZFhjQd0-torottvonal.svg",
+        problemText: "Az ábrán szereplő $3 \\times 4$-es rács $12$ pontját összekötöttük valamilyen sorrendben úgy, hogy egy olyan sokszöget kaptunk, melynek kerülete minden rácsponton pontosan egyszer halad át és minden csúcsa a pontok egyike. Hányféle lehetett a kapott sokszög?\n\n\\textit{A sokszög kerülete nem lehet önmetsző, és nem is érintkezhet saját magával. A forgatással vagy tükrözéssel egymásba vihető eseteket is különbözőnek tekintjük.}",
+        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17d/Q9k914bUOJzxz15b-torottvonal.png",
       },
     },
   },
@@ -544,10 +545,10 @@ export const problems: ProblemBank = {
     answer: 8128,
     content: {
       hu: {
-        problemText: "Egy számot nevezzünk \\textit{kacsaszámnak}, ha a számot visszafelé kiolvasva az eredetinél nagyobb számot kapunk. Csak az $1$-es és $2$-es számjegyek felhasználásával hány $14$ jegyű kacsaszám írható le? \\\\ \\textit{Például a $37145$ kacsaszám, mert $54173>37145$.}",
+        problemText: "Egy számot nevezzünk \\textit{kacsaszámnak}, ha a számot visszafelé kiolvasva az eredetinél nagyobb számot kapunk. Csak az $1$-es és $2$-es számjegyek felhasználásával hány $14$ jegyű kacsaszám írható le?\n\n\\textit{Például a $37145$ kacsaszám, mert $54173\\gt 37145$.}",
       },
       en: {
-        problemText: "A number is called a \\textit{duck number} if by reading it backwards, we obtain a greater number than the original one. How many $14$-digit duck numbers can be written using only the digits $1$ and $2$?\\\\ \\textit{For example, $37145$ is a duck number because $54173>37145$.}",
+        problemText: "A number is called a \\textit{duck number} if by reading it backwards, we obtain a greater number than the original one. How many $14$-digit duck numbers can be written using only the digits $1$ and $2$?\n\n\\textit{For example, $37145$ is a duck number because $54173\\gt 37145$.}",
       },
     },
   },
@@ -566,7 +567,7 @@ export const problems: ProblemBank = {
     answer: 399,
     content: {
       hu: {
-        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $3\\times 3\\times 5$-ös téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú. \\\\ Anita leszedett ebből néhány kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest? \\\\ \\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
+        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $3\\times 3\\times 5$-ös téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú.\n\nAnita leszedett ebből néhány kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest?\n\n\\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
       },
     },
   },
@@ -585,10 +586,10 @@ export const problems: ProblemBank = {
     answer: 35,
     content: {
       hu: {
-        problemText: "Hat település, Arka, Bőcs, Cák, Dég, Ete és Füzér egy út mentén egymás mellett helyezkedik el ilyen sorrendben. Az egymást követő falvak között buszjáratok közlekednek, minden szomszédos pár között állandó gyakorisággal. Ezek a gyakoriságok $5$, $7$, $9$, $11$ és $12$ perc az öt falupár között, de nem tudjuk, hogy milyen sorrendben. Egy napon Alex, Áron és Benedek három különböző időpontban ment el Arkáról Füzérre ezekkel a buszokkal: Alex 12:00-kor, Áron 12:01-kor, Benedek pedig 13:00-kor ért az arkai buszmegállóhoz. Azt is tudjuk, hogy míg Alex 14:20-kor, addig Áron csak 15:00-kor érkezett Füzérre. Hány perccel Áron után érkezett Benedek Füzérre? \\\\ \\textit{A buszok pontosak, egész percben indulnak és érkeznek, az azonos falvak közt közlekedő buszok menetideje ugyanannyi, az átszállás nem kerül időbe, és mindhárman minden faluban az első lehetséges busszal mentek tovább.}",
+        problemText: "Hat település, Arka, Bőcs, Cák, Dég, Ete és Füzér egy út mentén egymás mellett helyezkedik el ilyen sorrendben. Az egymást követő falvak között buszjáratok közlekednek, minden szomszédos pár között állandó gyakorisággal. Ezek a gyakoriságok $5$, $7$, $9$, $11$ és $12$ perc az öt falupár között, de nem tudjuk, hogy milyen sorrendben. Egy napon Alex, Áron és Benedek három különböző időpontban ment el Arkáról Füzérre ezekkel a buszokkal: Alex 12:00-kor, Áron 12:01-kor, Benedek pedig 13:00-kor ért az arkai buszmegállóhoz. Azt is tudjuk, hogy míg Alex 14:20-kor, addig Áron csak 15:00-kor érkezett Füzérre. Hány perccel Áron után érkezett Benedek Füzérre?\n\n\\textit{A buszok pontosak, egész percben indulnak és érkeznek, az azonos falvak közt közlekedő buszok menetideje ugyanannyi, az átszállás nem kerül időbe, és mindhárman minden faluban az első lehetséges busszal mentek tovább.}",
       },
       en: {
-        problemText: "Six villages, Arc, Bock, Chap, Deck, Et and Fuse are situated along a road in this order. There is a bus service between any pair of consecutive villages. For the five services, buses leave every $5$, $7$, $9$, $11$ and $12$ minutes, but we don't know which pair of consecutive villages corresponds to which frequency (between any two given villages, the frequency is constant). Today, Alex, Aron and Ben arrived at different times at the bus station in Arc: Alex arrived at 12:00, Aron at 12:01 and Ben at 13:00. They all aimed to get to Fuse; Alex arrived at the bus station in Fuse at 14:20, but Aron arrived only at 15:00. How many minutes elapsed between the arrivals of Aron and Ben in Fuse? \\\\ \\textit{The buses come on time, they leave and arrive in a whole minute, buses between the same pair of villages always take the same time, transfer doesn't take any time, and they all took the earliest possible bus at each station.}",
+        problemText: "Six villages, Arc, Bock, Chap, Deck, Et and Fuse are situated along a road in this order. There is a bus service between any pair of consecutive villages. For the five services, buses leave every $5$, $7$, $9$, $11$ and $12$ minutes, but we don't know which pair of consecutive villages corresponds to which frequency (between any two given villages, the frequency is constant). Today, Alex, Aron and Ben arrived at different times at the bus station in Arc: Alex arrived at 12:00, Aron at 12:01 and Ben at 13:00. They all aimed to get to Fuse; Alex arrived at the bus station in Fuse at 14:20, but Aron arrived only at 15:00. How many minutes elapsed between the arrivals of Aron and Ben in Fuse?\n\n\\textit{The buses come on time, they leave and arrive in a whole minute, buses between the same pair of villages always take the same time, transfer doesn't take any time, and they all took the earliest possible bus at each station.}",
       },
     },
   },
@@ -607,10 +608,10 @@ export const problems: ProblemBank = {
     answer: 8064,
     content: {
       hu: {
-        problemText: "Egy iskolából egy egyéni matematikaversenyen a 12.a és 12.b osztályokból négy-négy tanuló vett részt. Tudjuk, hogy a diákok a versenyen nyolc különböző pontszámot értek el, így a helyezéseik is különböznek. Matematikatanáruk csak a nyolc helyezés ismeretében megállapította, hogy a 12.b osztályosok pontszámainak összege nagyobb a 12.a osztályosok pontszámainak összegénél. Hányféle lehetett a nyolc diák sorrendje a versenyen? \\\\ \\textit{A versenyen két versenyző közül az végez előrébb, akinek több pontja van. Ha két versenyzőnek ugyanannyi pontja van, akkor ugyanannyiadik helyen végeznek. A tanár a versenyen elérhető maximális pontszámot sem ismeri.}",
+        problemText: "Egy iskolából egy egyéni matematikaversenyen a 12.a és 12.b osztályokból négy-négy tanuló vett részt. Tudjuk, hogy a diákok a versenyen nyolc különböző pontszámot értek el, így a helyezéseik is különböznek. Matematikatanáruk csak a nyolc helyezés ismeretében megállapította, hogy a 12.b osztályosok pontszámainak összege nagyobb a 12.a osztályosok pontszámainak összegénél. Hányféle lehetett a nyolc diák sorrendje a versenyen?\n\n\\textit{A versenyen két versenyző közül az végez előrébb, akinek több pontja van. Ha két versenyzőnek ugyanannyi pontja van, akkor ugyanannyiadik helyen végeznek. A tanár a versenyen elérhető maximális pontszámot sem ismeri.}",
       },
       en: {
-        problemText: "At an individual maths competition there were $4$ students participating from each of the two classes 12.a and 12.b. We know that the students got 8 different total scores, meaning that their overall positions were also different. Simply by looking at the 8 positions, their teacher was able to conclude that the sum of scores of the students from class 12.b is greater than the sum from 12.a. What is the number of the possible orders of the eight students? \\\\ \\textit{For any two students, the one having more points will have a higher position. If two students have the same score then their position is the same. The teacher does not even know the maximum possible score for the competition. }",
+        problemText: "At an individual maths competition there were $4$ students participating from each of the two classes 12.a and 12.b. We know that the students got 8 different total scores, meaning that their overall positions were also different. Simply by looking at the 8 positions, their teacher was able to conclude that the sum of scores of the students from class 12.b is greater than the sum from 12.a. What is the number of the possible orders of the eight students?\n\n\\textit{For any two students, the one having more points will have a higher position. If two students have the same score then their position is the same. The teacher does not even know the maximum possible score for the competition. }",
       },
     },
   },
@@ -618,10 +619,10 @@ export const problems: ProblemBank = {
     answer: 1041,
     content: {
       hu: {
-        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $3\\times 5\\times 5$-ös téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú. \\\\ Anita leszedett ebből néhány kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest? \\\\ \\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
+        problemText: "Azonos méretű kiskockákból összeragasztottunk egy $3\\times 5\\times 5$-ös téglatestet, melynek a középső kiskockája piros színű, a többi kiskocka pedig sárga, azonban mind különböző árnyalatú.\n\nAnita leszedett ebből néhány kiskockát (legalább egyet) úgy, hogy egy olyan téglatest maradt, amelynek a felszínén nem látható piros szín. Hányféleképpen nézhetett ki a kapott téglatest?\n\n\\textit{Anita a téglatest aljáról is szedhetett le kiskockát, és a megmaradt téglatest minden lapja látható volt.}",
       },
       en: {
-        problemText: "We glued together a $3\\times 5\\times 5$ cuboid from small cubes of the same size, where the middle cube is red and the rest of the cubes are yellow, each with a different shade.\\\\ Anita removed some cubes (at least one) in such a way that the remaining object was a cuboid, with no visible red on its surface. In how many different ways could the resulting cuboid have looked?\\\\ \\textit{Anita could have also removed cubes from the bottom of the cuboid, and all the faces of the remaining cuboid were visible.}",
+        problemText: "We glued together a $3\\times 5\\times 5$ cuboid from small cubes of the same size, where the middle cube is red and the rest of the cubes are yellow, each with a different shade.\n\nAnita removed some cubes (at least one) in such a way that the remaining object was a cuboid, with no visible red on its surface. In how many different ways could the resulting cuboid have looked?\n\n\\textit{Anita could have also removed cubes from the bottom of the cuboid, and all the faces of the remaining cuboid were visible.}",
       },
     },
   },
@@ -643,7 +644,7 @@ export const problems: ProblemBank = {
         problemText: "Mennyi $\\sum\\limits_{k=1}^{17} \\frac{1}{k(k+1)(k+2)(k+3)}$? \\textbf{Válaszként a tört legegyszerűbb alakjának számlálóját adjátok meg.}",
       },
       en: {
-        problemText: "What is the value of $\\sum\\limits_{k=1}^{17} \\frac{1}{k(k+1)(k+2)(k+3)}$? \\\\ \\textit{As an answer, give the numerator of the simplest form of the fraction.}",
+        problemText: "What is the value of $\\sum\\limits_{k=1}^{17} \\frac{1}{k(k+1)(k+2)(k+3)}$?\n\n\\textit{As an answer, give the numerator of the simplest form of the fraction.}",
       },
     },
   },
@@ -651,10 +652,10 @@ export const problems: ProblemBank = {
     answer: 117,
     content: {
       hu: {
-        problemText: "Benjamin gondolt egy $x$ valós számra, és elmondta Timinek az $\\left\\lfloor x^3\\right\\rfloor$ értéket. Timi azt elmondta nekünk, hogy ez egy $100$-nál nem nagyobb pozitív egész szám, valamint hogy $\\left\\lfloor x^3\\right\\rfloor$ ismeretében $\\left\\lfloor x^2\\right\\rfloor$ nem határozható meg egyértelműen. Jelölje $A$ azt, hogy ezen feltételek mellett a Timi által hallott szám értéke hányféle lehet. Ezután Benjamin gondolt egy $y$ valós számra is, és elmondta Timinek az $\\left\\lfloor y^4\\right\\rfloor$ értéket, majd Timi ismét elmondta nekünk, hogy ez egy $100$-nál nem nagyobb pozitív egész szám, továbbá azt is, hogy $\\left\\lfloor y^4\\right\\rfloor$ ismeretében $\\left\\lfloor y^3\\right\\rfloor$ nem határozható meg egyértelműen. Jelölje $B$ azt, hogy ezen feltételek mellett a Timi által másodjára hallott szám értéke hányféle lehet. Mennyi $A+B$? \\\\ \\textit{Az $\\left\\lfloor r\\right\\rfloor$ jelölés az $r$ valós szám egészrészét jelöli, ami a legnagyobb olyan egész szám, amely $r$-nél nem nagyobb.}",
+        problemText: "Benjamin gondolt egy $x$ valós számra, és elmondta Timinek az $\\left\\lfloor x^3\\right\\rfloor$ értéket. Timi azt elmondta nekünk, hogy ez egy $100$-nál nem nagyobb pozitív egész szám, valamint hogy $\\left\\lfloor x^3\\right\\rfloor$ ismeretében $\\left\\lfloor x^2\\right\\rfloor$ nem határozható meg egyértelműen. Jelölje $A$ azt, hogy ezen feltételek mellett a Timi által hallott szám értéke hányféle lehet. Ezután Benjamin gondolt egy $y$ valós számra is, és elmondta Timinek az $\\left\\lfloor y^4\\right\\rfloor$ értéket, majd Timi ismét elmondta nekünk, hogy ez egy $100$-nál nem nagyobb pozitív egész szám, továbbá azt is, hogy $\\left\\lfloor y^4\\right\\rfloor$ ismeretében $\\left\\lfloor y^3\\right\\rfloor$ nem határozható meg egyértelműen. Jelölje $B$ azt, hogy ezen feltételek mellett a Timi által másodjára hallott szám értéke hányféle lehet. Mennyi $A+B$?\n\n\\textit{Az $\\left\\lfloor r\\right\\rfloor$ jelölés az $r$ valós szám egészrészét jelöli, ami a legnagyobb olyan egész szám, amely $r$-nél nem nagyobb.}",
       },
       en: {
-        problemText: "Benjamin thought of a real number $x$ and told Timi the value of $\\left\\lfloor x^3\\right\\rfloor$. We know from Timi that this is a positive integer not larger than $100$ and that by knowing the value of $\\left\\lfloor x^3\\right\\rfloor$, the value of $\\left\\lfloor x^2\\right\\rfloor$ cannot be determined uniquely. Let $A$ denote the number of possible values that Timi could have heard. After this Benjamin thought of a real number $y$ and told Timi the value of $\\left\\lfloor y^4\\right\\rfloor$. Timi also says that this second value is a positive integer not larger than $100$ and that by knowing the value of $\\left\\lfloor y^4\\right\\rfloor$, the value of $\\left\\lfloor y^3\\right\\rfloor$ cannot be determined uniquely. Let $B$ denote the number of possible values that Timi could have heard as the second value. What is the value of $A+B$? \\\\ \\textit{The notation $\\left\\lfloor r\\right\\rfloor$ denotes the integer part of the real number $r$, which is the largest integer not greater than $r$.}",
+        problemText: "Benjamin thought of a real number $x$ and told Timi the value of $\\left\\lfloor x^3\\right\\rfloor$. We know from Timi that this is a positive integer not larger than $100$ and that by knowing the value of $\\left\\lfloor x^3\\right\\rfloor$, the value of $\\left\\lfloor x^2\\right\\rfloor$ cannot be determined uniquely. Let $A$ denote the number of possible values that Timi could have heard. After this Benjamin thought of a real number $y$ and told Timi the value of $\\left\\lfloor y^4\\right\\rfloor$. Timi also says that this second value is a positive integer not larger than $100$ and that by knowing the value of $\\left\\lfloor y^4\\right\\rfloor$, the value of $\\left\\lfloor y^3\\right\\rfloor$ cannot be determined uniquely. Let $B$ denote the number of possible values that Timi could have heard as the second value. What is the value of $A+B$?\n\n\\textit{The notation $\\left\\lfloor r\\right\\rfloor$ denotes the integer part of the real number $r$, which is the largest integer not greater than $r$.}",
       },
     },
   },

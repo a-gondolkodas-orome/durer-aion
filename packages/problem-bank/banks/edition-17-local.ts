@@ -5,6 +5,10 @@ import type { CompetitionBank, ProblemBank } from '../src/sources';
 // once. Released, so the practice site may import it.
 //
 // The treasure table of `kincsek-a-csonakba` is in its figure, not its text.
+//
+// Three figures are PNGs, for want of a source to convert: the shell note is
+// the source's PDF rendered, the ship and the cubes the source's own images,
+// the ship scaled down from 3072 pixels wide.
 
 export const competitions: CompetitionBank = {
   '2zjm1jq8qz--17-local-a': {
@@ -71,7 +75,7 @@ export const problems: ProblemBank = {
     answer: 3300,
     content: {
       hu: {
-        problemText: "Szása egy százlábú, aki édesanyjával, édesapjával és két testvérével él. A család tagjai a héten minden reggel minden lábukra tiszta zoknit vesznek, kivéve Szása, aki szerdán és szombaton nem hord zoknit. Hány zoknit kell varrnia Szásának, hogy mindenkinek legyen egy hétre elegendő zoknija? \\\\ \\textit{Egy százlábúnak száz lába van.}",
+        problemText: "Szása egy százlábú, aki édesanyjával, édesapjával és két testvérével él. A család tagjai a héten minden reggel minden lábukra tiszta zoknit vesznek, kivéve Szása, aki szerdán és szombaton nem hord zoknit. Hány zoknit kell varrnia Szásának, hogy mindenkinek legyen egy hétre elegendő zoknija?\n\n\\textit{Egy százlábúnak száz lába van.}",
       },
     },
   },
@@ -79,7 +83,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "Hanga 7 perc alatt ér be az iskolába, ami közben zenét szokott hallgatni. Nem szereti félbeszakítani a számokat, ezért mindig úgy választja meg a lejátszási listáját, hogy a zene pont akkor érjen véget, amikor megérkezik az iskolába. Hangának 4 kedvenc száma van, ezek 1 perc, 2 perc, 3 perc illetve 4 perc hosszúak. Hányféleképpen tudja Hanga összeállítani a lejátszási listáját az útra, ha a dalok sorrendje is számít? \\\\ \\textit{Az első számot induláskor indítja, a zeneszámok közt nem tart szünetet és egyik számot sem szeretné kétszer meghallgatni az útja során.}",
+        problemText: "Hanga 7 perc alatt ér be az iskolába, ami közben zenét szokott hallgatni. Nem szereti félbeszakítani a számokat, ezért mindig úgy választja meg a lejátszási listáját, hogy a zene pont akkor érjen véget, amikor megérkezik az iskolába. Hangának 4 kedvenc száma van, ezek 1 perc, 2 perc, 3 perc illetve 4 perc hosszúak. Hányféleképpen tudja Hanga összeállítani a lejátszási listáját az útra, ha a dalok sorrendje is számít?\n\n\\textit{Az első számot induláskor indítja, a zeneszámok közt nem tart szünetet és egyik számot sem szeretné kétszer meghallgatni az útja során.}",
       },
     },
   },
@@ -87,7 +91,7 @@ export const problems: ProblemBank = {
     answer: 115,
     content: {
       hu: {
-        problemText: "Anita kisgyerekként az egyik nap kiment a tengerpartra kagylókat gyűjteni. Kétféle kagylót gyűjtött: szürkét és rózsaszínt. Sikeres kalandja után felírta magának egy lapra, hogy a kétféle kagylóból külön-külön hányat gyűjtött és azt is, hogy összesen hány kagylót talált. Anita néhány évvel később megtalálta a lapot, amin már elmosódott néhány számjegy, így csak ez olvasható: \\\\ Mennyivel több rózsaszín kagylót gyűjtött, mint szürkét?",
+        problemText: "Anita kisgyerekként az egyik nap kiment a tengerpartra kagylókat gyűjteni. Kétféle kagylót gyűjtött: szürkét és rózsaszínt. Sikeres kalandja után felírta magának egy lapra, hogy a kétféle kagylóból külön-külön hányat gyűjtött és azt is, hogy összesen hány kagylót talált. Anita néhány évvel később megtalálta a lapot, amin már elmosódott néhány számjegy, így csak ez olvasható:\n\nMennyivel több rózsaszín kagylót gyűjtött, mint szürkét?",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/AY9Bpi0Q9sFtIIYy-kagylok.png",
       },
     },
@@ -104,7 +108,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "5 gyerek tengerészeset szeretne játszani, de nem tudnak megegyezni, hogy kinek milyen szerepe legyen. Ezért felállnak egymás mögé egy sorba úgy, hogy mindenki csak az előtte állókat látja, majd egy felnőtt mindenkinek a fejére feltesz egy sapkát az alábbiakból: 1 kapitányi, 1 elsőtiszti, 1 kormányos, 2 altiszti sapka. Ezután a sor elejétől hátrafelé haladva mindenki mond egy mondatot arról, hogy mit tud a szerepéről: \\begin{enumerate} \\item Sajnos nem tudok semmit róla. \\item Mind a 4-féle tisztséget betölthetem. \\item Nem én vagyok a kapitány. \\item Nem vagyok altiszt. \\item Én vagyok a kormányos. \\end{enumerate} Mennyi az elsőtiszt és a kapitány sorszámának a szorzata? \\\\ \\textit{Feltételezzük, hogy mindannyian helyesen okoskodtak és igazat mondtak.}",
+        problemText: "5 gyerek tengerészeset szeretne játszani, de nem tudnak megegyezni, hogy kinek milyen szerepe legyen. Ezért felállnak egymás mögé egy sorba úgy, hogy mindenki csak az előtte állókat látja, majd egy felnőtt mindenkinek a fejére feltesz egy sapkát az alábbiakból: 1 kapitányi, 1 elsőtiszti, 1 kormányos, 2 altiszti sapka. Ezután a sor elejétől hátrafelé haladva mindenki mond egy mondatot arról, hogy mit tud a szerepéről: \\begin{enumerate} \\item Sajnos nem tudok semmit róla. \\item Mind a 4-féle tisztséget betölthetem. \\item Nem én vagyok a kapitány. \\item Nem vagyok altiszt. \\item Én vagyok a kormányos. \\end{enumerate} Mennyi az elsőtiszt és a kapitány sorszámának a szorzata?\n\n\\textit{Feltételezzük, hogy mindannyian helyesen okoskodtak és igazat mondtak.}",
       },
     },
   },
@@ -161,7 +165,7 @@ export const problems: ProblemBank = {
     answer: 32,
     content: {
       hu: {
-        problemText: "Egy szirén minden éjszakáját az ábrán látható 7 szikla valamelyikén töltötte úgy, hogy a szikla, amire kiúszott, szomszédos azzal a sziklával, amin az előző éjszakát töltötte. (Az ábrán a szomszédos sziklákat kötöttük össze.) Egy hajó matrózai hétfő éjszaka az A-val, majd péntek éjjel a B-vel jelölt sziklán látták a szirént. Hányféleképpen választhatta ki a szirén, hogy hol tölti a köztes három éjszakáját? \\\\ \\textit{Két eset akkor különböző, ha van olyan éjszaka, amelyet nem ugyanazon a sziklán töltött a két esetben.}",
+        problemText: "Egy szirén minden éjszakáját az ábrán látható 7 szikla valamelyikén töltötte úgy, hogy a szikla, amire kiúszott, szomszédos azzal a sziklával, amin az előző éjszakát töltötte. (Az ábrán a szomszédos sziklákat kötöttük össze.) Egy hajó matrózai hétfő éjszaka az A-val, majd péntek éjjel a B-vel jelölt sziklán látták a szirént. Hányféleképpen választhatta ki a szirén, hogy hol tölti a köztes három éjszakáját?\n\n\\textit{Két eset akkor különböző, ha van olyan éjszaka, amelyet nem ugyanazon a sziklán töltött a két esetben.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/DhIBRR3I8xkJdk2V-sziren.svg",
       },
     },
@@ -179,7 +183,7 @@ export const problems: ProblemBank = {
     answer: 8,
     content: {
       hu: {
-        problemText: "Zsuzsi nyakláncot szeretne készíteni Ludmillának 3 darab narancssárga és 7 darab citromsárga gyöngyből. Hány különböző nyakláncot készíthetne Zsuzsi Ludmillának az összes gyöngy felhasználásával? \\\\ \\textit{A nyaklánc gyöngyei egy zsinórra vannak felfűzve, melynek végeit összecsomóztuk. Két nyaklánc nem számít különbözőnek, ha le lehet helyezni őket egymás mellé az asztalra úgy, hogy pont ugyanúgy helyezkedjenek el rajtuk a gyöngyök. A zsinóron lévő csomó helyzete nem számít.}",
+        problemText: "Zsuzsi nyakláncot szeretne készíteni Ludmillának 3 darab narancssárga és 7 darab citromsárga gyöngyből. Hány különböző nyakláncot készíthetne Zsuzsi Ludmillának az összes gyöngy felhasználásával?\n\n\\textit{A nyaklánc gyöngyei egy zsinórra vannak felfűzve, melynek végeit összecsomóztuk. Két nyaklánc nem számít különbözőnek, ha le lehet helyezni őket egymás mellé az asztalra úgy, hogy pont ugyanúgy helyezkedjenek el rajtuk a gyöngyök. A zsinóron lévő csomó helyzete nem számít.}",
       },
     },
   },
@@ -196,7 +200,7 @@ export const problems: ProblemBank = {
     answer: 16,
     content: {
       hu: {
-        problemText: "Hanga 7 perc alatt ér be az iskolába, ami közben zenét szokott hallgatni. Nem szereti félbeszakítani a számokat, ezért mindig úgy választja meg a lejátszási listáját, hogy a zene pont akkor érjen véget, amikor megérkezik az iskolába. Hangának 5 kedvenc száma van, ezek 1 perc, 2 perc, 3 perc, 3 perc, illetve 4 perc hosszúak. Hányféleképpen tudja Hanga összeállítani a lejátszási listáját az útra, ha a dalok sorrendje is számít? \\\\ \\textit{Az első számot induláskor indítja, a zeneszámok közt nem tart szünetet és egyik számot sem szeretné kétszer meghallgatni az útja során.}",
+        problemText: "Hanga 7 perc alatt ér be az iskolába, ami közben zenét szokott hallgatni. Nem szereti félbeszakítani a számokat, ezért mindig úgy választja meg a lejátszási listáját, hogy a zene pont akkor érjen véget, amikor megérkezik az iskolába. Hangának 5 kedvenc száma van, ezek 1 perc, 2 perc, 3 perc, 3 perc, illetve 4 perc hosszúak. Hányféleképpen tudja Hanga összeállítani a lejátszási listáját az útra, ha a dalok sorrendje is számít?\n\n\\textit{Az első számot induláskor indítja, a zeneszámok közt nem tart szünetet és egyik számot sem szeretné kétszer meghallgatni az útja során.}",
       },
     },
   },
@@ -204,7 +208,7 @@ export const problems: ProblemBank = {
     answer: 36,
     content: {
       hu: {
-        problemText: "Hány centiméteresek az ábrán látható $A$ kocka élei? A legnagyobb kocka élei 57, a sötétszürke kockák élei 13 centiméteresek. \\\\ \\textit{Az ábrán minden test kocka.}",
+        problemText: "Hány centiméteresek az ábrán látható $A$ kocka élei? A legnagyobb kocka élei 57, a sötétszürke kockák élei 13 centiméteresek.\n\n\\textit{Az ábrán minden test kocka.}",
         imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17h/rAQFZ7wetYrId06n-kockak.png",
       },
     },
@@ -222,7 +226,7 @@ export const problems: ProblemBank = {
     answer: 820,
     content: {
       hu: {
-        problemText: "Ahogy a Victoria nevű háromárbócos vitorlás megérkezett Sevilla kikötőjébe, egy-egy papagáj szállt az árbócainak csúcsára. Marco, Pedro és Rokko rendre az előárbócra, az 5 méterrel hátrébb lévő főárbócra és az amögött 4 méterre álló tatárbócra ültek. A következőket mondták: \\\\ Pedro: „Két társam épp egyenlő messze van tőlem.” \\\\ Rokko: „Ha Pedro árbóca 20 centiméterrel alacsonyabb lenne, akkor épp $\\frac{3}{5}$ olyan magasan lennék, mint ő.” \\\\ Hány centiméter magas árbócon ül Marco, ha a főárbóc 12,2 méteres, ami a három árbóc közül a legmagasabb?",
+        problemText: "Ahogy a Victoria nevű háromárbócos vitorlás megérkezett Sevilla kikötőjébe, egy-egy papagáj szállt az árbócainak csúcsára. Marco, Pedro és Rokko rendre az előárbócra, az 5 méterrel hátrébb lévő főárbócra és az amögött 4 méterre álló tatárbócra ültek. A következőket mondták:\n\nPedro: „Két társam épp egyenlő messze van tőlem.”\n\nRokko: „Ha Pedro árbóca 20 centiméterrel alacsonyabb lenne, akkor épp $\\frac{3}{5}$ olyan magasan lennék, mint ő.”\n\nHány centiméter magas árbócon ül Marco, ha a főárbóc 12,2 méteres, ami a három árbóc közül a legmagasabb?",
       },
     },
   },
@@ -230,7 +234,7 @@ export const problems: ProblemBank = {
     answer: 20,
     content: {
       hu: {
-        problemText: "Zsuzsi nyakláncot szeretne készíteni Ludmillának 4 darab narancssárga és 7 darab citromsárga gyöngyből. Hány különböző nyakláncot készíthetne Zsuzsi Ludmillának az összes gyöngy felhasználásával? \\\\ \\textit{A nyaklánc gyöngyei egy zsinórra vannak felfűzve, melynek végeit összecsomóztuk. Két nyaklánc nem számít különbözőnek, ha le lehet helyezni őket egymás mellé az asztalra úgy, hogy pont ugyanúgy helyezkedjenek el rajtuk a gyöngyök. A zsinóron lévő csomó helyzete nem számít.}",
+        problemText: "Zsuzsi nyakláncot szeretne készíteni Ludmillának 4 darab narancssárga és 7 darab citromsárga gyöngyből. Hány különböző nyakláncot készíthetne Zsuzsi Ludmillának az összes gyöngy felhasználásával?\n\n\\textit{A nyaklánc gyöngyei egy zsinórra vannak felfűzve, melynek végeit összecsomóztuk. Két nyaklánc nem számít különbözőnek, ha le lehet helyezni őket egymás mellé az asztalra úgy, hogy pont ugyanúgy helyezkedjenek el rajtuk a gyöngyök. A zsinóron lévő csomó helyzete nem számít.}",
       },
     },
   },
