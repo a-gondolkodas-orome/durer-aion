@@ -23,6 +23,9 @@ import * as edition13Online from "problem-bank/banks/edition-13-online";
 import * as edition14Final from "problem-bank/banks/edition-14-final";
 import * as edition14Local from "problem-bank/banks/edition-14-local";
 import * as edition14Online from "problem-bank/banks/edition-14-online";
+import * as edition15Final from "problem-bank/banks/edition-15-final";
+import * as edition15Local from "problem-bank/banks/edition-15-local";
+import * as edition15Online from "problem-bank/banks/edition-15-online";
 import * as edition18Local from "problem-bank/banks/edition-18-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
@@ -57,6 +60,9 @@ export const registry = createRegistry([
   edition14Final,
   edition14Local,
   edition14Online,
+  edition15Final,
+  edition15Local,
+  edition15Online,
   edition18Local,
   edition19Online,
   edition20Online,
@@ -149,6 +155,17 @@ const listedIds: readonly CompetitionId[] = [
   "cqz9lhtj77--14-online-c",
   "8nqk4zu1up--14-online-d",
   "i4jrsuh7e5--14-online-e",
+  "ze4cuu92ca--15-final-a",
+  "hak80w0sqn--15-final-b",
+  "9cy2q016wf--15-final-c",
+  "eub9nzc0d1--15-final-d",
+  "8xgwbw9xqc--15-final-e",
+  "850ik7yaty--15-final-e-plus",
+  "trfx7pyob7--15-local-a",
+  "on7j0j3omo--15-local-b",
+  "1dhvh156r1--15-online-c",
+  "bva3fk2kfr--15-online-d",
+  "36q0haf2c7--15-online-e",
   "i32m668l4u--18-local-a",
   "ox5cf7xc84--18-local-b",
   "oxhy1gzqgo--19-online-c",
