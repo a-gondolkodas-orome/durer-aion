@@ -294,7 +294,9 @@ exportálása
 fagyijába
 fagyit
 fedéshez
+fedhetik
 fedhetőek
+fejbiccentéssel
 fejezheti
 Feladjátok
 feladjuk
@@ -391,6 +393,7 @@ gyűjthettek
 hagyatkozhattok
 hagyhatók
 hajtásokat
+hajthatjuk
 halasztásánál
 hányszorosa
 háromágyas
@@ -419,6 +422,7 @@ hátulról
 hatványozást
 hazaindulni
 hazaindult
+hazajutni
 házasságok
 hegyesszöget
 helyezéseinek
@@ -531,6 +535,7 @@ kezdéssel
 kezdheti
 Kezdhetjük
 kezdhettek
+kezdőbetűssel
 kezdődően
 kézfogások
 kiadtak
@@ -590,6 +595,7 @@ kijelölve
 kijelzőjén
 kijutni
 kikapcsoltra
+kiköpte
 kikötötte
 kikövetkeztetni
 kiküszöbölni
@@ -610,6 +616,7 @@ kirabolják
 kirabolni
 kirabolt
 kirabolták
+kirajzolódjanak
 kirakót
 kirándulása
 kisétált
@@ -685,7 +692,9 @@ korongokkal
 korongoknak
 kölcsönkérne
 kőmennyiséget
+Kőmorzsolóé
 könyvet
+köphette
 körbejárni
 körbejárták
 körbesétálja
@@ -706,6 +715,7 @@ lefedése
 lefedéséhez
 lefedéshez
 lefedni
+lefedte
 lefénymásoltam
 lefoglalta
 lefoglalták
@@ -754,6 +764,7 @@ lekéste
 lelegelhető
 lelegelni
 lemérte
+lenyelte
 lenyírni
 leosztva
 léphettek
@@ -768,6 +779,7 @@ leszámítva
 leszámolni
 leszúrni
 leszúrt
+letaszítják
 létezését
 letörli
 letörni
@@ -825,6 +837,7 @@ megelőző
 megelőzően
 megelőzött
 megelőzte
+megépítése
 megépítéséhez
 megérkezett
 megérkezni
@@ -882,6 +895,7 @@ meglépnie
 megmaradnak
 megmérem
 megmérte
+megmondani
 megmondjuk
 megmozdulnának
 megmutatják
@@ -1016,6 +1030,7 @@ oszthatónak
 oszthatóságokat
 oszthatót
 őket
+öleléssel
 önvégződőnek
 összeadandó
 összeadja
@@ -1039,6 +1054,7 @@ oszthatót
 összehívja
 összeírta
 összekeverednek
+összekeverte
 összekötjük
 összekötött
 összekötöttem
@@ -1120,6 +1136,7 @@ súlyúak
 szabályosságot
 szabályszerűséget
 számlálóba
+számlálójának
 Számlálók
 számlálót
 számolásnak
@@ -1156,6 +1173,7 @@ színezheti
 színezhetjük
 színezhetünk
 Szolgáltatója
+szórakozásból
 szöget
 szögfelezője
 szögfelezők
@@ -1164,6 +1182,7 @@ szögfelezővel
 szúrhatjuk
 születése
 születésemkor
+születésük
 táblázatszerűen
 tagjai
 tagjaiban
@@ -1173,6 +1192,7 @@ tagok
 tagokat
 találkozásáig
 Találkozásaik
+találkozásánál
 találkozásig
 találkozások
 találkozásokat
@@ -1181,6 +1201,7 @@ tányérok
 tárolásúak
 tárolóba
 tárolójába
+tartózkodhattak
 távolságok
 távolságokat
 távolságokra
