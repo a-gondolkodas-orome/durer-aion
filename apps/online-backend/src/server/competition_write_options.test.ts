@@ -2,24 +2,25 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
-import type { CompetitionConfig, Problem, ProblemSource } from "schemas";
+import type { CompetitionConfig, Problem } from "schemas";
 import { importBundle } from "./bundle_import";
-import { createCompetition, writeCompetition } from "./competition_edit";
+import { createCompetition, deleteCompetition, writeCompetition } from "./competition_edit";
 import type { ContentSources } from "./database_sources";
 import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { startTestDatabase } from "./test_database";
 
-// What a caller other than the organisers' routes relies on when it writes a
-// competition: the author the new rows are stored with, and a problem source
-// narrower than the server's limiting what the relay may name.
+// What a writer other than the organisers relies on (#573): the rows it
+// creates are stored as its own, and it changes, deletes and names only its
+// own, as the organisers do only theirs.
 
 const sample = JSON.parse(readFileSync(
   join(__dirname, "..", "..", "..", "..", "packages", "problem-bank", "fixtures", "sample-bundle.json"), "utf8",
 )) as Bundle;
 const PAROS = "roow9oo75t--csomag-paros";
-const KOCKAK = "10iqp4vy6b--csomag-kockak";
+const SAMPLE_COMPETITION = "903xajr9et--csomag-valto";
 const NEW_ID = "n3wc0mpet1--uj-verseny";
+const OTHER_ID = "n3wc0mpet2--masik-verseny";
 const fresh: Problem = { id: "n3wpr0b1em--uj-feladat", answer: 7, content: { hu: { problemText: "Mennyi $3 + 4$?" } } };
 const competition = (...problemIds: string[]): CompetitionConfig => ({
   id: NEW_ID,
@@ -27,6 +28,7 @@ const competition = (...problemIds: string[]): CompetitionConfig => ({
   relay: { durationMinutes: 60, problems: problemIds.map(problemId => ({ problemId, points: 3 })) },
   metadata: { kind: "other", label: { hu: "Próba" } },
 });
+const missing = (id: string) => [expect.stringMatching(new RegExp(`\\(${id}\\) nem létezik$`))];
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
@@ -47,59 +49,112 @@ beforeEach(async () => {
   expect((await importBundle(database.teams, sample, sources)).written).toBe(true);
 });
 
-/** The server's sources, serving only the `allowed` problems. */
-function servingOnly(...allowed: string[]): ContentSources {
-  const problemSource: ProblemSource = {
-    getProblems: async ids => await sources.problemSource.getProblems([...ids].filter(id => allowed.includes(id))),
-  };
-  return { ...sources, problemSource };
+/** The author's competition `NEW_ID`, whose relay uses `fresh`, written as theirs. */
+async function authorsCompetition() {
+  const body = { competition: competition(fresh.id), problems: [fresh] };
+  expect((await createCompetition(database.teams, body, sources, { dryRun: false, createdBy: "szerzo" })).written)
+    .toBe(true);
 }
 
 describe("the author", () => {
   it("is stored with the competition and the problems a creation writes, and is null without one", async () => {
-    const body = { competition: competition(fresh.id, PAROS), problems: [fresh] };
-    expect((await createCompetition(database.teams, body, sources, { dryRun: false, createdBy: "szerzo" })).written)
-      .toBe(true);
+    await authorsCompetition();
     expect((await CompetitionModel.findByPk(NEW_ID))?.createdBy).toBe("szerzo");
     expect((await ProblemModel.findByPk(fresh.id))?.createdBy).toBe("szerzo");
-    // Of a problem the relay only names, the author stays whoever wrote it.
-    expect((await ProblemModel.findByPk(PAROS))?.createdBy).toBeNull();
 
-    const other = { competition: { ...competition(PAROS), id: "n3wc0mpet2--masik" } };
-    expect((await createCompetition(database.teams, other, sources, { dryRun: false })).written).toBe(true);
-    expect((await CompetitionModel.findByPk(other.competition.id))?.createdBy).toBeNull();
+    const organisers = { competition: { ...competition(PAROS), id: OTHER_ID } };
+    expect((await createCompetition(database.teams, organisers, sources, { dryRun: false })).written).toBe(true);
+    expect((await CompetitionModel.findByPk(OTHER_ID))?.createdBy).toBeNull();
   });
 
-  it("is stored with the new problems a change writes, and leaves the competition's own", async () => {
-    await createCompetition(database.teams, { competition: competition(PAROS) }, sources,
-      { dryRun: false, createdBy: "szerzo" });
-    const changed = { competition: competition(PAROS, fresh.id), problems: [fresh] };
-    expect((await writeCompetition(database.teams, NEW_ID, changed, sources, { dryRun: false, createdBy: "masik" }))
+  it("is stored with the new problems a change writes", async () => {
+    await authorsCompetition();
+    const added: Problem = { ...fresh, id: "n3wpr0b1e2--masodik" };
+    const changed = { competition: competition(fresh.id, added.id), problems: [added] };
+    expect((await writeCompetition(database.teams, NEW_ID, changed, sources, { dryRun: false, createdBy: "szerzo" }))
       ?.written).toBe(true);
-    expect((await ProblemModel.findByPk(fresh.id))?.createdBy).toBe("masik");
-    expect((await CompetitionModel.findByPk(NEW_ID))?.createdBy).toBe("szerzo");
+    expect((await ProblemModel.findByPk(added.id))?.createdBy).toBe("szerzo");
+  });
+
+  it("writes nothing in a dry run", async () => {
+    const body = { competition: competition(fresh.id), problems: [fresh] };
+    const report = await createCompetition(database.teams, body, sources, { dryRun: true, createdBy: "szerzo" });
+    expect(report).toMatchObject({ written: false, errors: [] });
+    expect(await CompetitionModel.findByPk(NEW_ID)).toBeNull();
+    expect(await ProblemModel.findByPk(fresh.id)).toBeNull();
   });
 });
 
-describe("a narrower problem source", () => {
-  it("refuses a relay naming a problem it does not serve, on creation and on change, and writes nothing", async () => {
-    const narrow = servingOnly(PAROS);
-    const created = await createCompetition(database.teams, { competition: competition(PAROS, KOCKAK) }, narrow,
-      { dryRun: false });
-    expect(created.written).toBe(false);
-    expect(created.errors).toEqual([expect.stringMatching(new RegExp(`${KOCKAK}.* nem létezik$`))]);
-    expect(await CompetitionModel.findByPk(NEW_ID)).toBeNull();
+describe("a competition someone else wrote", () => {
+  it("is, to another author, as one no one holds, and stays as it is", async () => {
+    await authorsCompetition();
+    const changed = { competition: { ...competition(fresh.id), languages: ["hu", "en"] } };
+    expect(await writeCompetition(database.teams, NEW_ID, changed, sources, { dryRun: false, createdBy: "masik" }))
+      .toBeUndefined();
+    expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false, createdBy: "masik" }))
+      .toBeUndefined();
+    expect((await CompetitionModel.findByPk(NEW_ID))?.body.languages).toEqual(["hu"]);
 
-    expect((await createCompetition(database.teams, { competition: competition(PAROS) }, narrow, { dryRun: false }))
-      .written).toBe(true);
-    const changed = await writeCompetition(database.teams, NEW_ID, { competition: competition(PAROS, KOCKAK) }, narrow,
-      { dryRun: false });
-    expect(changed?.errors).toEqual([expect.stringMatching(new RegExp(`${KOCKAK}.* nem létezik$`))]);
-    expect((await CompetitionModel.findByPk(NEW_ID))?.body.relay?.problems).toEqual(competition(PAROS).relay?.problems);
+    // The organisers' own, held in the database or in code, are not an author's either.
+    const sampleBody = { competition: { ...sample.competitions[SAMPLE_COMPETITION], id: SAMPLE_COMPETITION } };
+    expect(await writeCompetition(database.teams, SAMPLE_COMPETITION, sampleBody, sources,
+      { dryRun: false, createdBy: "szerzo" })).toBeUndefined();
+    const [inCode, config] = [...sources.competitions][0];
+    expect(await writeCompetition(database.teams, inCode, { competition: config }, sources,
+      { dryRun: false, createdBy: "szerzo" })).toBeUndefined();
   });
 
-  it("still lets the relay name the new problems it brings", async () => {
-    const body = { competition: competition(fresh.id), problems: [fresh] };
-    expect((await createCompetition(database.teams, body, servingOnly(), { dryRun: false })).written).toBe(true);
+  it("is refused to the organisers by name, and stays as it is", async () => {
+    await authorsCompetition();
+    const refusal = [expect.stringMatching(/más hozta létre, csak ő módosíthatja$/)];
+    const changed = await writeCompetition(database.teams, NEW_ID, { competition: competition(fresh.id) }, sources,
+      { dryRun: false });
+    expect(changed).toMatchObject({ written: false, errors: refusal });
+    expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false }))
+      .toEqual({ deleted: false, errors: refusal });
+    expect(await CompetitionModel.findByPk(NEW_ID)).not.toBeNull();
+  });
+
+  it("is deleted by its author", async () => {
+    await authorsCompetition();
+    expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false, createdBy: "szerzo" }))
+      .toEqual({ deleted: true, errors: [] });
+  });
+});
+
+describe("the problems a relay names", () => {
+  it("are, for an author, only their own: another's is refused as one that does not exist", async () => {
+    const organisers = await createCompetition(database.teams, { competition: competition(PAROS) }, sources,
+      { dryRun: false, createdBy: "szerzo" });
+    expect(organisers.errors).toEqual(missing(PAROS));
+
+    const [inCode] = [...sources.problems.keys()].filter(id => !(id in sample.problems));
+    const fromCode = await createCompetition(database.teams, { competition: competition(inCode) }, sources,
+      { dryRun: false, createdBy: "szerzo" });
+    expect(fromCode.errors).toEqual(missing(inCode));
+
+    await authorsCompetition();
+    const othersCompetition = { competition: { ...competition(fresh.id), id: OTHER_ID } };
+    expect((await createCompetition(database.teams, othersCompetition, sources, { dryRun: false, createdBy: "masik" })).errors)
+      .toEqual(missing(fresh.id));
+    expect(await CompetitionModel.findByPk(OTHER_ID)).toBeNull();
+  });
+
+  it("may be the author's own problem in another of their competitions", async () => {
+    await authorsCompetition();
+    const second = { competition: { ...competition(fresh.id), id: OTHER_ID } };
+    expect((await createCompetition(database.teams, second, sources, { dryRun: false, createdBy: "szerzo" })).written)
+      .toBe(true);
+  });
+
+  it("are, for the organisers, not an author's: refused by name", async () => {
+    await authorsCompetition();
+    const { relay, ...rest } = structuredClone(sample.competitions[SAMPLE_COMPETITION]);
+    const problems = [...relay?.problems ?? [], { problemId: fresh.id, points: 3 }];
+    const changed = { competition: { ...rest, id: SAMPLE_COMPETITION, relay: { durationMinutes: 60, ...relay, problems } } };
+    const report = await writeCompetition(database.teams, SAMPLE_COMPETITION, changed, sources, { dryRun: false });
+    expect(report?.errors).toEqual([expect.stringMatching(
+      new RegExp(`^feladat ${fresh.id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja$`))]);
+    expect(report?.written).toBe(false);
   });
 });

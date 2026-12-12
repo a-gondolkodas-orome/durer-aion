@@ -222,10 +222,10 @@ export const competitionWindowAttributes: ModelAttributes<
 
 /** The columns a competition and a problem are stored in alike: the id, and
  *  the rest of the entity as JSON, which is validated as it is read rather than
- *  constrained here (database_sources.ts). `createdBy` is the organiser who
- *  wrote the row, for the admin page to tell (#573); null for a row written
- *  without one. It is a column already because `sync()` creates a missing
- *  table but never adds a column to an existing one (#663). */
+ *  constrained here (database_sources.ts). `createdBy` is who wrote the row,
+ *  null for the organisers, and only its writer changes it (`WriteOptions`,
+ *  #573). It is a column already because `sync()` creates a missing table but
+ *  never adds a column to an existing one (#663). */
 function entityAttributes<M extends Model>() {
   return {
     id: {

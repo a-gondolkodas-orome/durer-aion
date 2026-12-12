@@ -27,12 +27,27 @@ export interface CompetitionWriteReport {
 }
 
 /** How a competition is written: `dryRun` writes nothing and answers what
- *  would happen; `createdBy` is the author the rows it creates are stored
- *  with (`entityAttributes`), null for the organisers. */
+ *  would happen; `createdBy` is who writes, null for the organisers
+ *  (`entityAttributes`). The rows a write creates are stored with it, and it
+ *  changes, deletes and names only rows stored with it (`mayChange`). */
 export interface WriteOptions {
   dryRun: boolean;
   createdBy?: string | null;
 }
+
+/** Whether `createdBy` may change or delete a competition stored with
+ *  `owner`, or name a problem stored so: only its own writer may, and a row
+ *  held in code is the organisers' (#573). Without other writers every row is
+ *  the organisers', so this refuses nothing. */
+function mayChange(owner: string | null, createdBy: string | null): boolean {
+  return owner === createdBy;
+}
+
+/** The refusal an organiser gets for a competition someone else wrote. Any
+ *  other writer is answered as for an id no one holds instead, so nothing of
+ *  another's is found out by probing. */
+const notYoursError = (competitionId: string) =>
+  `verseny ${competitionId}: ezt a versenyt más hozta létre, csak ő módosíthatja`;
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'A magyar', en: 'Az angol' };
 
@@ -109,10 +124,7 @@ export async function startedTeams(competitionIds: string | string[], transactio
  *  window given back takes that one away.
  *
  *  A stored competition is read as it is, unvalidated, so one the rules have
- *  since come to refuse can be mended here.
- *
- *  `sources.problemSource` is what the relay may name besides its new
- *  problems (`contentErrors`). */
+ *  since come to refuse can be mended here, by whoever wrote it (`mayChange`). */
 export async function writeCompetition(
   teams: TeamsRepository,
   competitionId: string,
@@ -128,6 +140,9 @@ export async function writeCompetition(
   if (before === undefined) return undefined;
   const report = (errors: string[], warnings: string[], started: number, written = false) =>
     ({ written, errors, warnings, startedTeams: started });
+  if (!mayChange(row?.createdBy ?? null, createdBy)) {
+    return createdBy === null ? report([notYoursError(competitionId)], [], await startedTeams(competitionId)) : undefined;
+  }
 
   const shape = readCompetitionBody(competitionId, value);
   if ('errors' in shape) return report(shape.errors, [], await startedTeams(competitionId));
@@ -151,7 +166,7 @@ export async function writeCompetition(
     return report([], [], started, true);
   }
 
-  const errors = await contentErrors(after, newProblems, sources);
+  const errors = await contentErrors(after, newProblems, sources, createdBy);
 
   return await teams.sequelize.transaction(async (transaction) => {
     const started = await startedTeams(competitionId, transaction);
@@ -169,28 +184,36 @@ export async function writeCompetition(
 
 /** What keeps `competition` and the new problems its relay brings from being
  *  written, the database aside: the rules, a new problem the relay does not
- *  use, and an id the code holds. The problems are read before a transaction
- *  opens, for the reason `importBundle` gives.
+ *  use, an id the code holds, and a problem of someone else's that the relay
+ *  names (`mayChange`). The problems are read before a transaction opens, for
+ *  the reason `importBundle` gives.
  *
- *  The relay may name only what `problemSource` serves, and a problem it does
- *  not is refused as one that does not exist: a narrower source than the
- *  server's is how a caller limits which problems a competition may use. */
+ *  Another's problem is refused to an organiser by name, and to any other
+ *  writer as one that does not exist, as `notYoursError` refuses a
+ *  competition. */
 async function contentErrors(
   competition: CompetitionConfig,
   newProblems: Problem[],
   { problemSource, competitions, problems: problemsInCode }: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
+  createdBy: string | null,
 ): Promise<string[]> {
   const newIds = new Set(newProblems.map(({ id }) => id));
   const used = new Set(competition.relay?.problems.map(({ problemId }) => problemId) ?? []);
+  const named = [...used].filter(id => !newIds.has(id));
+  const foreign = await foreignProblems(named, createdBy);
   const errors: string[] = [
     ...newProblems.flatMap(validateProblem),
     ...newProblems.filter(({ id }) => !used.has(id)).map(({ id }) => `feladat ${id}: új feladat, de a váltó nem használja`),
     ...newProblems.filter(({ id }) => problemsInCode.has(id) || competitions.has(id)).map(({ id }) =>
       `feladat ${id}: ez az azonosító a kódban már egy ${problemsInCode.has(id) ? 'feladaté' : 'versenyé'}`),
+    ...createdBy === null
+      ? [...foreign].map(id => `feladat ${id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja`) : [],
   ];
   try {
     const problems = new Map([
-      ...await problemSource.getProblems([...used].filter(id => !newIds.has(id))),
+      // Left out for a writer other than the organisers, the relay's entry
+      // for it reads "nem létezik", as a misspelt id's does.
+      ...await problemSource.getProblems(createdBy === null ? named : named.filter(id => !foreign.has(id))),
       ...newProblems.map(problem => [problem.id, problem] as const),
     ]);
     return [...errors,
@@ -200,6 +223,19 @@ async function contentErrors(
     return [...errors,
       `feladat ${error.problemId}: a váltó ezt a tárolt feladatot használja, de a tárolt feladat hibás`, ...error.errors];
   }
+}
+
+/** Which of the problems `ids` are not `createdBy`'s to name: a database
+ *  problem stored with another writer, and, for a writer other than the
+ *  organisers, one held in code alone. An id held nowhere is not among them:
+ *  `validateCompetition` refuses it as it does any. */
+async function foreignProblems(ids: string[], createdBy: string | null): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const rows = await ProblemModel.findAll({ attributes: ['id', 'createdBy'], where: { id: ids } });
+  const stored = new Map(rows.map(row => [row.id, row.createdBy]));
+  return new Set(ids.filter(id => stored.has(id)
+    ? !mayChange(stored.get(id) ?? null, createdBy)
+    : createdBy !== null));
 }
 
 /** One line for each of `ids` the database already holds, as a problem or a
@@ -217,8 +253,7 @@ async function takenInDatabase(kind: 'verseny' | 'feladat', ids: string[], trans
  *  with the new problems its relay brings, in the database; or, if it breaks
  *  the rules or its id or a problem's is taken, does not. With `dryRun`, says
  *  what it would do and writes nothing. No team can have started one yet, so
- *  no warning counts started teams. `sources.problemSource` is what the relay
- *  may name besides its new problems (`contentErrors`). */
+ *  no warning counts started teams. */
 export async function createCompetition(
   teams: TeamsRepository,
   value: unknown,
@@ -235,7 +270,7 @@ export async function createCompetition(
     ...sources.competitions.has(id) || sources.problems.has(id)
       ? [`verseny ${id}: ez az azonosító a kódban már egy ${sources.competitions.has(id) ? 'versenyé' : 'feladaté'}`] : [],
     ...newProblems.some(problem => problem.id === id) ? [`verseny ${id}: egy új feladat is ezt az azonosítót kapná`] : [],
-    ...await contentErrors(competition, newProblems, sources),
+    ...await contentErrors(competition, newProblems, sources, createdBy),
   ];
   return await teams.sequelize.transaction(async (transaction) => {
     const allErrors = [
@@ -298,17 +333,20 @@ export interface DeleteReport {
  *  Of an id the code holds too, the database's copy is deleted, so the
  *  code's is served again, as it stands in code: a revert, which the teams
  *  imported into it keep a competition through. One held in code alone is
- *  not deleted. */
+ *  not deleted. Only its writer deletes one (`mayChange`). */
 export async function deleteCompetition(
   teams: TeamsRepository,
   competitionId: string,
   sources: Pick<ContentSources, 'competitions'>,
-  { dryRun }: { dryRun: boolean },
+  { dryRun, createdBy = null }: WriteOptions,
 ): Promise<DeleteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const row = await CompetitionModel.findByPk(competitionId, { transaction });
     const inCode = sources.competitions.has(competitionId);
     if (row === null && !inCode) return undefined;
+    if (!mayChange(row?.createdBy ?? null, createdBy)) {
+      return createdBy === null ? { deleted: false, errors: [notYoursError(competitionId)] } : undefined;
+    }
     const where = `verseny ${competitionId}`;
     const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
     const errors = [
