@@ -26,6 +26,14 @@ export interface CompetitionWriteReport {
   startedTeams: number;
 }
 
+/** How a competition is written: `dryRun` writes nothing and answers what
+ *  would happen; `createdBy` is the author the rows it creates are stored
+ *  with (`entityAttributes`), null for the organisers. */
+export interface WriteOptions {
+  dryRun: boolean;
+  createdBy?: string | null;
+}
+
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'A magyar', en: 'Az angol' };
 
 // Field by field: the database stores the body as JSONB, which orders an
@@ -101,13 +109,16 @@ export async function startedTeams(competitionIds: string | string[], transactio
  *  window given back takes that one away.
  *
  *  A stored competition is read as it is, unvalidated, so one the rules have
- *  since come to refuse can be mended here. */
+ *  since come to refuse can be mended here.
+ *
+ *  `sources.problemSource` is what the relay may name besides its new
+ *  problems (`contentErrors`). */
 export async function writeCompetition(
   teams: TeamsRepository,
   competitionId: string,
   value: unknown,
   sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
-  { dryRun }: { dryRun: boolean },
+  { dryRun, createdBy = null }: WriteOptions,
 ): Promise<CompetitionWriteReport | undefined> {
   // The database's copy of an id the code holds too is the one served, so the
   // one changed.
@@ -148,7 +159,7 @@ export async function writeCompetition(
     const warnings = [...startedWarnings(before, after, started), ...newProblems.flatMap(problemImageWarnings)];
     if (allErrors.length > 0 || dryRun) return report(allErrors, warnings, started);
     const { id, ...body } = after;
-    await ProblemModel.bulkCreate(newProblems.map(({ id, ...problem }) => ({ id, body: problem, createdBy: null })),
+    await ProblemModel.bulkCreate(newProblems.map(({ id, ...problem }) => ({ id, body: problem, createdBy })),
       { transaction });
     await CompetitionModel.update({ body }, { where: { id }, transaction });
     await CompetitionWindowModel.destroy({ where: { competitionId: id }, transaction });
@@ -159,7 +170,11 @@ export async function writeCompetition(
 /** What keeps `competition` and the new problems its relay brings from being
  *  written, the database aside: the rules, a new problem the relay does not
  *  use, and an id the code holds. The problems are read before a transaction
- *  opens, for the reason `importBundle` gives. */
+ *  opens, for the reason `importBundle` gives.
+ *
+ *  The relay may name only what `problemSource` serves, and a problem it does
+ *  not is refused as one that does not exist: a narrower source than the
+ *  server's is how a caller limits which problems a competition may use. */
 async function contentErrors(
   competition: CompetitionConfig,
   newProblems: Problem[],
@@ -202,12 +217,13 @@ async function takenInDatabase(kind: 'verseny' | 'feladat', ids: string[], trans
  *  with the new problems its relay brings, in the database; or, if it breaks
  *  the rules or its id or a problem's is taken, does not. With `dryRun`, says
  *  what it would do and writes nothing. No team can have started one yet, so
- *  no warning counts started teams. */
+ *  no warning counts started teams. `sources.problemSource` is what the relay
+ *  may name besides its new problems (`contentErrors`). */
 export async function createCompetition(
   teams: TeamsRepository,
   value: unknown,
   sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
-  { dryRun }: { dryRun: boolean },
+  { dryRun, createdBy = null }: WriteOptions,
 ): Promise<CompetitionWriteReport> {
   const report = (errors: string[], warnings: string[], written = false) => ({ written, errors, warnings, startedTeams: 0 });
   const id = isRecord(value) && isRecord(value.competition) ? value.competition.id : undefined;
@@ -230,9 +246,9 @@ export async function createCompetition(
     const warnings = newProblems.flatMap(problemImageWarnings);
     if (allErrors.length > 0 || dryRun) return report(allErrors, warnings);
     const { id: competitionId, ...body } = competition;
-    await ProblemModel.bulkCreate(newProblems.map(({ id: problemId, ...problem }) => ({ id: problemId, body: problem, createdBy: null })),
+    await ProblemModel.bulkCreate(newProblems.map(({ id: problemId, ...problem }) => ({ id: problemId, body: problem, createdBy })),
       { transaction });
-    await CompetitionModel.create({ id: competitionId, body, createdBy: null }, { transaction });
+    await CompetitionModel.create({ id: competitionId, body, createdBy }, { transaction });
     return report([], warnings, true);
   });
 }
