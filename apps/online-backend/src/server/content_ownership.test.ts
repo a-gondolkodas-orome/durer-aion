@@ -6,8 +6,9 @@ import type { CompetitionConfig, Problem } from "schemas";
 import { importBundle } from "./bundle_import";
 import { createCompetition, deleteCompetition, writeCompetition } from "./competition_edit";
 import type { ContentSources } from "./database_sources";
-import { openContentSources } from "./database_sources";
+import { exportBundle, openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
+import { deleteProblem, writeProblem } from "./problem_edit";
 import { startTestDatabase } from "./test_database";
 
 // What a writer other than the organisers relies on (#573): the rows it
@@ -156,5 +157,61 @@ describe("the problems a relay names", () => {
     expect(report?.errors).toEqual([expect.stringMatching(
       new RegExp(`^feladat ${fresh.id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja$`))]);
     expect(report?.written).toBe(false);
+  });
+});
+
+describe("a problem someone else wrote", () => {
+  const edited = { problem: { ...fresh, answer: 8 } };
+
+  it("is, to another author, as one no one holds, and stays as it is", async () => {
+    await authorsCompetition();
+    expect(await writeProblem(database.teams, fresh.id, edited, sources, { dryRun: false, createdBy: "masik" }))
+      .toBeUndefined();
+    expect(await deleteProblem(database.teams, fresh.id, sources, { dryRun: false, createdBy: "masik" }))
+      .toBeUndefined();
+    const organisers = { problem: { ...sample.problems[PAROS], id: PAROS } };
+    expect(await writeProblem(database.teams, PAROS, organisers, sources, { dryRun: false, createdBy: "szerzo" }))
+      .toBeUndefined();
+    expect((await ProblemModel.findByPk(fresh.id))?.body.answer).toBe(7);
+  });
+
+  it("is refused to the organisers by name, and stays as it is", async () => {
+    await authorsCompetition();
+    const refusal = [`feladat ${fresh.id}: ezt a feladatot más hozta létre, csak ő módosíthatja`];
+    expect(await writeProblem(database.teams, fresh.id, edited, sources, { dryRun: false }))
+      .toMatchObject({ written: false, errors: refusal });
+    expect(await deleteProblem(database.teams, fresh.id, sources, { dryRun: false }))
+      .toEqual({ deleted: false, errors: refusal });
+    expect((await ProblemModel.findByPk(fresh.id))?.body.answer).toBe(7);
+  });
+
+  it("is changed by its author", async () => {
+    await authorsCompetition();
+    expect((await writeProblem(database.teams, fresh.id, edited, sources, { dryRun: false, createdBy: "szerzo" }))
+      ?.written).toBe(true);
+    expect((await ProblemModel.findByPk(fresh.id))?.body.answer).toBe(8);
+  });
+});
+
+describe("a bundle", () => {
+  it("overwrites none of an author's rows, and names none of their problems", async () => {
+    await authorsCompetition();
+    const overwriting: Bundle = { ...sample, competitions: {}, problems: { [fresh.id]: { content: fresh.content, answer: 8 } } };
+    expect((await importBundle(database.teams, overwriting, sources)).errors)
+      .toEqual([`feladat ${fresh.id}: ezt a feladatot más hozta létre, csak ő módosíthatja`]);
+
+    const { languages, relay, metadata } = competition(fresh.id);
+    const naming: Bundle = { ...sample, competitions: { [OTHER_ID]: { languages, relay, metadata } }, problems: {} };
+    expect((await importBundle(database.teams, naming, sources)).errors)
+      .toEqual([`feladat ${fresh.id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja`]);
+    expect((await ProblemModel.findByPk(fresh.id))?.body.answer).toBe(7);
+    expect(await CompetitionModel.findByPk(OTHER_ID)).toBeNull();
+  });
+
+  it("is exported with the organisers' rows alone", async () => {
+    await authorsCompetition();
+    const exported = await exportBundle(sources);
+    expect(Object.keys(exported.competitions)).toEqual(Object.keys(sample.competitions).sort());
+    expect(Object.keys(exported.problems)).toEqual(Object.keys(sample.problems).sort());
   });
 });

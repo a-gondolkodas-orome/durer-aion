@@ -3,7 +3,7 @@ import { problemsReferredFrom, readBundle, validateBundle } from 'problem-bank';
 import type { CompetitionConfig, Problem } from 'schemas';
 import { problemImageWarnings } from 'schemas';
 import { Op } from 'sequelize';
-import { startedTeams, startedWarnings } from './competition_edit';
+import { foreignProblemError, foreignProblems, notYoursError, startedTeams, startedWarnings } from './competition_edit';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
 import { canonical, competitionsAsStored, InvalidStoredProblemError } from './database_sources';
@@ -48,6 +48,9 @@ export interface BundleImportReport {
  *  time. One overwritten after teams have started is a warning, as an edit on
  *  its page is (`startedWarnings`, `writeProblem`).
  *
+ *  A bundle is the organisers': it overwrites none of someone else's rows,
+ *  and its relays name none of someone else's problems (`mayChange`).
+ *
  *  The problems the bundle builds on are read before the write's transaction
  *  opens: a read outside it would wait for the connection the transaction
  *  holds where the pool has one (test_database.ts). */
@@ -71,6 +74,8 @@ export async function importBundle(
     return holder === undefined ? [] : [`${kind} ${id}: ez az azonosító a kódban már egy ${holder}`];
   });
   if (inCode.length > 0) return refused(inCode);
+  const foreign = await foreignProblems(problemsReferredFrom(bundle), null);
+  if (foreign.size > 0) return refused([...foreign].sort().map(foreignProblemError));
   let referred: Map<string, Problem>;
   try {
     referred = await sources.problemSource.getProblems(problemsReferredFrom(bundle));
@@ -88,14 +93,21 @@ export async function importBundle(
 
   return await teams.sequelize.transaction(async (transaction) => {
     const byId = { where: { id: { [Op.in]: [...competitionIds, ...problemIds] } }, transaction };
-    const problemRows = new Map((await ProblemModel.findAll(byId)).map(row => [row.id, row.body]));
-    const competitionRows = new Map((await CompetitionModel.findAll(byId)).map(row => [row.id, row.body]));
-    // Ids are one namespace, as in a bank (`validateRegistry`).
-    const crossed = [
+    const problemModels = await ProblemModel.findAll(byId);
+    const competitionModels = await CompetitionModel.findAll(byId);
+    const problemRows = new Map(problemModels.map(row => [row.id, row.body]));
+    const competitionRows = new Map(competitionModels.map(row => [row.id, row.body]));
+    // Ids are one namespace, as in a bank (`validateRegistry`), and someone
+    // else's row is not the bundle's to overwrite.
+    const refusedIds = [
       ...competitionIds.filter(id => problemRows.has(id)).map(id => `verseny ${id}: ez az azonosító az adatbázisban már egy feladaté`),
       ...problemIds.filter(id => competitionRows.has(id)).map(id => `feladat ${id}: ez az azonosító az adatbázisban már egy versenyé`),
+      ...competitionModels.filter(row => row.createdBy !== null && row.id in bundle.competitions)
+        .map(({ id }) => notYoursError('verseny', id)),
+      ...problemModels.filter(row => row.createdBy !== null && row.id in bundle.problems)
+        .map(({ id }) => notYoursError('feladat', id)),
     ];
-    if (crossed.length > 0) return refused(crossed);
+    if (refusedIds.length > 0) return refused(refusedIds);
     const status = (stored: object | undefined, body: object) =>
       stored === undefined ? 'new' : canonical(stored) === canonical(body) ? 'same' : 'changed';
 

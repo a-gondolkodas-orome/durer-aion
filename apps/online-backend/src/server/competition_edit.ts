@@ -39,15 +39,19 @@ export interface WriteOptions {
  *  `owner`, or name a problem stored so: only its own writer may, and a row
  *  held in code is the organisers' (#573). Without other writers every row is
  *  the organisers', so this refuses nothing. */
-function mayChange(owner: string | null, createdBy: string | null): boolean {
+export function mayChange(owner: string | null, createdBy: string | null): boolean {
   return owner === createdBy;
 }
 
-/** The refusal an organiser gets for a competition someone else wrote. Any
- *  other writer is answered as for an id no one holds instead, so nothing of
- *  another's is found out by probing. */
-const notYoursError = (competitionId: string) =>
-  `verseny ${competitionId}: ezt a versenyt más hozta létre, csak ő módosíthatja`;
+/** The refusal an organiser gets for a competition or problem someone else
+ *  wrote. Any other writer is answered as for an id no one holds instead, so
+ *  nothing of another's is found out by probing. */
+export const notYoursError = (kind: 'verseny' | 'feladat', id: string) =>
+  `${kind} ${id}: ezt a ${kind === 'verseny' ? 'versenyt' : 'feladatot'} más hozta létre, csak ő módosíthatja`;
+
+/** The refusal an organiser gets for a relay naming someone else's problem. */
+export const foreignProblemError = (problemId: string) =>
+  `feladat ${problemId}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja`;
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'A magyar', en: 'Az angol' };
 
@@ -141,7 +145,7 @@ export async function writeCompetition(
   const report = (errors: string[], warnings: string[], started: number, written = false) =>
     ({ written, errors, warnings, startedTeams: started });
   if (!mayChange(row?.createdBy ?? null, createdBy)) {
-    return createdBy === null ? report([notYoursError(competitionId)], [], await startedTeams(competitionId)) : undefined;
+    return createdBy === null ? report([notYoursError('verseny', competitionId)], [], await startedTeams(competitionId)) : undefined;
   }
 
   const shape = readCompetitionBody(competitionId, value);
@@ -207,7 +211,7 @@ async function contentErrors(
     ...newProblems.filter(({ id }) => problemsInCode.has(id) || competitions.has(id)).map(({ id }) =>
       `feladat ${id}: ez az azonosító a kódban már egy ${problemsInCode.has(id) ? 'feladaté' : 'versenyé'}`),
     ...createdBy === null
-      ? [...foreign].map(id => `feladat ${id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja`) : [],
+      ? [...foreign].map(foreignProblemError) : [],
   ];
   try {
     const problems = new Map([
@@ -229,7 +233,7 @@ async function contentErrors(
  *  problem stored with another writer, and, for a writer other than the
  *  organisers, one held in code alone. An id held nowhere is not among them:
  *  `validateCompetition` refuses it as it does any. */
-async function foreignProblems(ids: string[], createdBy: string | null): Promise<Set<string>> {
+export async function foreignProblems(ids: string[], createdBy: string | null): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const rows = await ProblemModel.findAll({ attributes: ['id', 'createdBy'], where: { id: ids } });
   const stored = new Map(rows.map(row => [row.id, row.createdBy]));
@@ -345,7 +349,7 @@ export async function deleteCompetition(
     const inCode = sources.competitions.has(competitionId);
     if (row === null && !inCode) return undefined;
     if (!mayChange(row?.createdBy ?? null, createdBy)) {
-      return createdBy === null ? { deleted: false, errors: [notYoursError(competitionId)] } : undefined;
+      return createdBy === null ? { deleted: false, errors: [notYoursError('verseny', competitionId)] } : undefined;
     }
     const where = `verseny ${competitionId}`;
     const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
