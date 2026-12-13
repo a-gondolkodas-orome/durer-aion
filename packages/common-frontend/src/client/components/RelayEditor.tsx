@@ -7,11 +7,11 @@ import Edit from '@mui/icons-material/Edit';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import Visibility from '@mui/icons-material/Visibility';
 import { Stack } from '@mui/system';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Language } from 'schemas';
 import { localizeProblem } from 'schemas';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
-import { useImageUpload } from '../hooks/user-hooks';
+import { type ImageUploader, useImageUpload } from '../hooks/user-hooks';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { problemEditPath, slug } from './CompetitionTable';
 import { ProblemContentCards } from './ProblemContentCards';
@@ -35,8 +35,27 @@ export function RelayEditor(props: {
   entries: RelayEntryForm[], setEntries: RelayEntriesUpdate, errors: Record<string, EntryErrors>,
   data: AdminCompetitionDto, locked: boolean, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void,
+  /** Told whether any image upload is under way, so the form can wait for its URL. */
+  onUploadingChange?: (uploading: boolean) => void,
 }) {
-  const { entries, setEntries, data } = props;
+  const { entries, setEntries, data, onUploadingChange } = props;
+  // Counted here rather than in each problem's cards: a card that is closed
+  // while it uploads still puts the URL in its entry.
+  const uploader = useImageUpload();
+  const [uploads, setUploads] = useState(0);
+  useEffect(() => { onUploadingChange?.(uploads > 0); }, [uploads, onUploadingChange]);
+  useEffect(() => () => { onUploadingChange?.(false); }, [onUploadingChange]);
+  const counted: ImageUploader | undefined = uploader && {
+    ...uploader,
+    upload: async (file) => {
+      setUploads(count => count + 1);
+      try {
+        return await uploader.upload(file);
+      } finally {
+        setUploads(count => count - 1);
+      }
+    },
+  };
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [picking, setPicking] = useState(false);
   const held = new Map(data.relayProblems.map(each => [each.problem.id, each]));
@@ -135,6 +154,7 @@ export function RelayEditor(props: {
               </Stack>
               {opened && <CreatedProblemFields entry={entry} errors={errors} serial={index + 1}
                 points={Number(entry.points) || 0} broken={props.broken} onPictureLoad={props.onPictureLoad}
+                uploader={counted}
                 update={(change) => { replace(entry.key, change); }}/>}
             </Stack>
           );
@@ -157,8 +177,8 @@ export function RelayEditor(props: {
 function CreatedProblemFields(props: {
   entry: RelayEntryForm, errors: EntryErrors, serial: number, points: number, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, update: (change: (entry: RelayEntryForm) => RelayEntryForm) => void,
+  uploader: ImageUploader | undefined,
 }) {
-  const uploader = useImageUpload();
   const created = props.entry.created;
   if (created === undefined) return null;
   const change = (update: (current: NonNullable<RelayEntryForm['created']>) => Partial<NonNullable<RelayEntryForm['created']>>) => {
@@ -190,7 +210,7 @@ function CreatedProblemFields(props: {
           }}/>
       </Stack>
       <ProblemContentCards content={created.problem.content} onChange={updateContent} serial={props.serial}
-        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad} uploader={uploader}/>
+        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad} uploader={props.uploader}/>
     </Stack>
   );
 }

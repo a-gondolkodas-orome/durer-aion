@@ -294,6 +294,34 @@ describe('composing the relay', () => {
     expect(repo.saveCompetition).toHaveBeenLastCalledWith(change, { dryRun: false });
   });
 
+  test('holds the review back until a new problem\'s image upload answers, its card closed or not', async () => {
+    const UPLOADED = 'https://images.example/dev/0123.png';
+    let answer: (url: string) => void = () => undefined;
+    vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: true, maxBytes: 1000 });
+    vi.spyOn(repo, 'uploadImage').mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    renderPage();
+    await screen.findByRole('heading', { name: '21 online C' });
+    click('+ Új feladat');
+    type('Név az azonosítóban', 'uj-feladat');
+    type('Válasz', '42');
+    type('Szöveg (LaTeX), magyar', 'Mennyi $6 \\cdot 7$?');
+    const nextButton = screen.getByRole('button', { name: 'Tovább: ellenőrzés' });
+    expect(nextButton).toBeEnabled();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    fireEvent.change(screen.getByTestId('image-file-hu'),
+      { target: { files: [new File([new Uint8Array(10)], 'abra.png', { type: 'image/png' })] } });
+    await waitFor(() => { expect(nextButton).toBeDisabled(); });
+    click('Szerkesztés: 3. feladat');
+    expect(screen.queryByRole('button', { name: 'Kép feltöltése, magyar' })).not.toBeInTheDocument();
+    expect(nextButton).toBeDisabled();
+
+    answer(UPLOADED);
+    await waitFor(() => { expect(nextButton).toBeEnabled(); });
+    next();
+    await screen.findByRole('region', { name: 'A váltó feladatai a mentés után' });
+    expect(lastChange()?.problems[0]?.content.hu?.imageUrl).toBe(UPLOADED);
+  });
+
   test('replaces a shared problem with a copy in this relay only', async () => {
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
