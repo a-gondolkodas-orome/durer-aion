@@ -189,10 +189,22 @@ describe("rotating and revoking", () => {
     expect(await TeacherModel.count()).toBe(1);
   });
 
-  it("answers 404 for a teacher no one issued", async () => {
-    const response = await fetch(url("/team/admin/teachers/00000000-0000-4000-8000-000000000000/revoke"),
-      { method: "POST", headers: admin });
-    expect(response.status).toBe(404);
-    expect(await response.json()).toMatchObject({ code: "TEACHER_NOT_FOUND" });
+  it("answers 404 for a teacher no one issued, and for an id that is no UUID", async () => {
+    for (const id of ["00000000-0000-4000-8000-000000000000", "nincs-ilyen"]) {
+      const response = await fetch(url(`/team/admin/teachers/${id}/revoke`), { method: "POST", headers: admin });
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({ code: "TEACHER_NOT_FOUND" });
+    }
+  });
+
+  it("refuses a rotate or revoke that is not JSON, as a cross-site form would be", async () => {
+    const { teacher, token } = await issue();
+    const form = { authorization: admin.authorization, "content-type": "application/x-www-form-urlencoded" };
+    for (const action of ["rotate", "revoke"]) {
+      const response = await fetch(url(`/team/admin/teachers/${teacher.id}/${action}`), { method: "POST", headers: form });
+      expect(response.status).toBe(415);
+      expect(await response.json()).toMatchObject({ code: "JSON_REQUIRED" });
+    }
+    expect((await login(token)).response.status).toBe(200);
   });
 });

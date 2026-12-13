@@ -21,6 +21,11 @@ export const TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS = 15 * 60;
 
 const MAX_FIELD_LENGTH = 255;
 
+/** The shape of `Teachers.id`. Postgres refuses to compare a `uuid` column with
+ *  anything else, so an id of another shape is answered 404 before the query
+ *  rather than failing it with a 500. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Whether `TEACHER_ACCOUNTS` turns the teacher accounts on: `on`, or off when
  *  unset or `off`. Only a server built from the public repo turns them on
  *  (README.md beside this file). */
@@ -58,7 +63,7 @@ export async function configureTeacherAccounts(
 
   async function teacherOf(ctx: Server.AppCtx): Promise<TeacherModel> {
     const { teacherId } = ctx.params as { teacherId: string };
-    return await TeacherModel.findByPk(teacherId)
+    return (UUID.test(teacherId) ? await TeacherModel.findByPk(teacherId) : null)
       ?? refuse(ctx, 404, "TEACHER_NOT_FOUND", `No teacher with id ${teacherId}.`);
   }
 
@@ -80,9 +85,13 @@ export async function configureTeacherAccounts(
     ctx.body = { teacher: teacherView(teacher), token };
   });
 
+  // Rotating and revoking ask for JSON as issuing does: a cross-site form
+  // cannot send it, and the browser would attach the organisers' cached Basic
+  // credentials to one.
+
   /** A new token for the teacher, which ends the old one and every session
    *  opened with it: for a link that was lost or went astray. */
-  router.post("/team/admin/teachers/:teacherId/rotate", adminAuth, apiErrorBody, async (ctx) => {
+  router.post("/team/admin/teachers/:teacherId/rotate", adminAuth, apiErrorBody, requireJson, async (ctx) => {
     const teacher = await teacherOf(ctx);
     if (teacher.revokedAt !== null) {
       refuse(ctx, 409, "TEACHER_REVOKED", `Teacher ${teacher.id} is revoked.`);
@@ -95,7 +104,7 @@ export async function configureTeacherAccounts(
 
   /** Ends the account and every session of it, for good; what the teacher
    *  wrote stays until it is purged. */
-  router.post("/team/admin/teachers/:teacherId/revoke", adminAuth, apiErrorBody, async (ctx) => {
+  router.post("/team/admin/teachers/:teacherId/revoke", adminAuth, apiErrorBody, requireJson, async (ctx) => {
     const teacher = await teacherOf(ctx);
     if (teacher.revokedAt === null) {
       teacher.revokedAt = new Date();
