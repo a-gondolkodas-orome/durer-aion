@@ -147,7 +147,9 @@ function LinkDialog(props: { link: TeacherLinkDto | null, onClose: () => void })
     }
   };
   return (
-    <Dialog open={props.link !== null} onClose={props.onClose} aria-labelledby={LINK_TITLE_ID}
+    // No `onClose`: only Kész closes it, as a stray click or Escape would lose
+    // the link, which is shown this once.
+    <Dialog open={props.link !== null} aria-labelledby={LINK_TITLE_ID}
       slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', backgroundColor: DIALOG_BACKGROUND, borderRadius: '12px' } } }}>
       {props.link !== null && <Stack sx={{ padding: '20px 24px', gap: '12px' }}>
         <Box component="h2" id={LINK_TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>

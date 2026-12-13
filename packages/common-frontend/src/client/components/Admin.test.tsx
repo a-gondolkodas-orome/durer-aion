@@ -938,6 +938,13 @@ describe('the Tanárok tab (#573)', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Kiss Anna linkje' });
     expect(issue).toHaveBeenCalledWith({ name: 'Kiss Anna', email: 'anna@iskola.hu' });
     expect(within(dialog).getByRole('textbox', { name: 'Link' })).toHaveValue(`${window.location.origin}/tanar#titkos`);
+
+    // Shown this once, so only Kész closes it: not Escape, not a click beside it.
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    fireEvent.click(document.querySelector('.MuiBackdrop-root') as HTMLElement);
+    expect(screen.getByRole('dialog', { name: 'Kiss Anna linkje' })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Kész' }));
+    await waitFor(() => { expect(screen.queryByRole('dialog', { name: 'Kiss Anna linkje' })).not.toBeInTheDocument(); });
   });
 
   test('rotates and revokes a teacher only once confirmed', async () => {

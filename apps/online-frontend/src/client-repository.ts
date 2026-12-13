@@ -229,13 +229,16 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
   }
 
   async getTeachers(): Promise<TeacherAccountDto[] | null> {
-    try {
-      return await request(api => api.get<TeacherAccountDto[]>('/team/admin/teachers'));
-    } catch (e: unknown) {
-      // A server without the teacher accounts has no such route.
-      if (e instanceof I18nError && axios.isAxiosError(e.cause) && e.cause.response?.status === 404) return null;
-      throw e;
-    }
+    // A server without the teacher accounts has no such route. Its 404 is
+    // answered here, before `request` would log it as an unexpected failure.
+    return await request<TeacherAccountDto[] | null>(async api => {
+      try {
+        return await api.get<TeacherAccountDto[]>('/team/admin/teachers');
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e) && e.response?.status === 404) return { data: null };
+        throw e;
+      }
+    });
   }
 
   async issueTeacher(teacher: { name: string, email: string }): Promise<TeacherLinkDto> {
