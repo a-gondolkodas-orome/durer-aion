@@ -3,11 +3,13 @@ import type { Server } from "boardgame.io";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
 import { randomUUID } from "node:crypto";
-import type { Sequelize } from "sequelize";
 import type { requireAdmin } from "../server/admin_session";
+import type { ContentSources } from "../server/database_sources";
+import type { TeamsRepository } from "../server/db";
 import { apiErrorBody, refuse } from "../server/api_error";
 import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
+import { configureTeacherEditing } from "./editing";
 import { openTeacherTable, TeacherModel } from "./model";
 import {
   clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
@@ -52,13 +54,15 @@ function teacherView({ id, name, email, revokedAt, createdAt }: TeacherModel): T
 /** Creates the teachers' table and adds the teacher accounts' routes: the
  *  organisers' under `/team/admin/teachers`, behind their login, and the
  *  teachers' own under `/teacher`, which nginx and the dev server send to the
- *  backend. */
+ *  backend: their login here, and their competitions and problems
+ *  (`editing.ts`). */
 export async function configureTeacherAccounts(
   router: Router<DefaultState, Server.AppCtx>,
-  sequelize: Sequelize,
+  teams: TeamsRepository,
+  sources: ContentSources,
   adminAuth: ReturnType<typeof requireAdmin>,
 ): Promise<void> {
-  await openTeacherTable(sequelize);
+  await openTeacherTable(teams.sequelize);
   // Per router, as the join limit is (`configureTeamsRouter`). One budget for
   // the login and the cookie, so a guess costs the same sent either way.
   const tokenAttempts = attemptLimiter({ limit: TEACHER_LOGIN_ATTEMPT_LIMIT, windowSeconds: TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS });
@@ -141,4 +145,6 @@ export async function configureTeacherAccounts(
     const { id, name } = ctx.state.teacher;
     ctx.body = { id, name };
   });
+
+  configureTeacherEditing(router, teams, sources, teacherSession);
 }

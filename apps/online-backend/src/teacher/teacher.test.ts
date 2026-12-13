@@ -4,6 +4,9 @@ import Koa from "koa";
 import Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
+import { registry } from "problem-bank/all";
+import type { ContentSources } from "../server/database_sources";
+import { openContentSources } from "../server/database_sources";
 import { startTestDatabase } from "../server/test_database";
 import { TeacherModel } from "./model";
 import { configureTeacherAccounts, TEACHER_LOGIN_ATTEMPT_LIMIT, teacherAccountsEnabled, type TeacherView } from "./routes";
@@ -17,6 +20,7 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 const json = { "content-type": "application/json" };
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
+let sources: ContentSources;
 let server: http.Server;
 let port: number;
 let router: Router<Koa.DefaultState, Server.AppCtx>;
@@ -27,6 +31,7 @@ let handle: ReturnType<Koa["callback"]>;
 
 beforeAll(async () => {
   database = await startTestDatabase();
+  sources = await openContentSources(database.teams, registry);
   server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
   await new Promise(resolve => server.once("listening", resolve));
   port = (server.address() as AddressInfo).port;
@@ -43,7 +48,7 @@ beforeEach(async () => {
   app.silent = true;
   router = new Router<Koa.DefaultState, Server.AppCtx>();
   adminAuth = requireAdmin(PASSWORD);
-  await configureTeacherAccounts(router, database.teams.sequelize, adminAuth);
+  await configureTeacherAccounts(router, database.teams, sources, adminAuth);
   app.use(router.routes());
   handle = app.callback();
   await database.reset();

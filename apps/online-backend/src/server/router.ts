@@ -34,7 +34,7 @@ type MatchTransport = Pick<SocketIOButBotMoves, "getMatchQueue" | "publishUpdate
 /** `?dryRun=1` asks for a dry run, and no `dryRun` for the write. Any other
  *  value is refused rather than read as "write": a client that sends
  *  `dryRun=true` means a dry run, and must not get the write. */
-function readDryRun(ctx: Server.AppCtx): boolean {
+export function readDryRun(ctx: Server.AppCtx): boolean {
   const { dryRun } = ctx.query;
   if (dryRun === undefined) return false;
   if (dryRun === "1") return true;
@@ -388,7 +388,7 @@ export function configureTeamsRouter(
     const text = (value: unknown) => typeof value === 'string' && value !== '' ? value : undefined;
     const competition = text(ctx.query.competition);
     const stored = ctx.query.stored === 'database' || ctx.query.stored === 'code' ? ctx.query.stored : undefined;
-    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, stored }, sources)
+    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, stored }, sources, null)
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
   });
 
@@ -400,7 +400,7 @@ export function configureTeamsRouter(
    */
   router.get("/team/admin/problems/:problemId", adminAuth, async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await adminProblemView(problemId, sources)
+    ctx.body = await adminProblemView(problemId, sources, null)
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
