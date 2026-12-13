@@ -1,7 +1,7 @@
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
-import { type DeleteReport, startedTeams } from './competition_edit';
+import { type DeleteReport, mayChange, notYoursError, startedTeams, type WriteOptions } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
@@ -43,6 +43,8 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
     .filter(({ relay }) => relay?.problems.some(each => each.problemId === problemId));
   return {
     problem,
+    /** Who wrote it, a problem held in code being the organisers'. */
+    owner: row?.createdBy ?? null,
     storedIn: storedInOf(sources.problems.get(problemId), row),
     using,
     uses: problemUses(using).get(problemId) ?? [],
@@ -81,9 +83,11 @@ export function problemStartedWarnings(before: Problem, after: Problem, started:
  *  in its languages; with `dryRun`, writes nothing. Undefined for an id no
  *  one holds. A started relay match holds its problems, answers included, in
  *  its setup data (`relaySetup`), so a change once teams have started is a
- *  warning, not a refusal: the teams may be testers, and the count says. */
+ *  warning, not a refusal: the teams may be testers, and the count says.
+ *  Only its writer changes one (`mayChange`). */
 export async function writeProblem(
-  teams: TeamsRepository, problemId: string, value: unknown, sources: Sources, { dryRun }: { dryRun: boolean },
+  teams: TeamsRepository, problemId: string, value: unknown, sources: Sources,
+  { dryRun, createdBy }: WriteOptions,
 ): Promise<ProblemWriteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const stored = await readStored(problemId, sources, transaction);
@@ -91,6 +95,9 @@ export async function writeProblem(
     const { uses, startedTeams: started } = stored;
     const report = (errors: string[], warnings: string[] = [], written = false) =>
       ({ written, errors, warnings, startedTeams: started, uses });
+    if (!mayChange(stored.owner, createdBy)) {
+      return createdBy === null ? report([notYoursError('feladat', problemId)]) : undefined;
+    }
     const where = `feladat ${problemId}`;
     if (stored.storedIn === 'code') return report([`${where}: a kódban tárolt feladat csak telepítéssel változik`]);
 
@@ -114,13 +121,17 @@ export async function writeProblem(
  *  Of an id the code holds too, the database's copy is deleted, so the
  *  code's is served again: a revert, which the relays using it keep a problem
  *  through, unless the code's copy leaves one with no text in its languages.
- *  One held in code alone is not deleted. */
+ *  One held in code alone is not deleted. Only its writer deletes one
+ *  (`mayChange`). */
 export async function deleteProblem(
-  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun }: { dryRun: boolean },
+  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun, createdBy }: WriteOptions,
 ): Promise<DeleteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const stored = await readStored(problemId, sources, transaction);
     if (stored === undefined) return undefined;
+    if (!mayChange(stored.owner, createdBy)) {
+      return createdBy === null ? { deleted: false, errors: [notYoursError('feladat', problemId)] } : undefined;
+    }
     const where = `feladat ${problemId}`;
     const inCode = sources.problems.get(problemId);
     const errors = stored.storedIn === 'code' ? [`${where}: a kódban tárolt feladat nem törölhető`]

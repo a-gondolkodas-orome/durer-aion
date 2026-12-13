@@ -150,8 +150,8 @@ export async function openContentSources(teams: TeamsRepository, registry: Regis
   return { competitionSource, problemSource, competitions: registry.competitions, problems: registry.problems };
 }
 
-/** The bundle of every competition and problem the database holds, as they
- *  are stored, but for a copy identical to the code's: every server's code
+/** The bundle of every competition and problem the database holds of the
+ *  organisers', as they are stored, but for a copy identical to the code's: every server's code
  *  holds that too, and the import refuses an id the code holds. The relays'
  *  problems held in code it refers to. Nothing is validated, so that a stored
  *  competition the rules have since come to refuse can still be taken out and
@@ -159,8 +159,12 @@ export async function openContentSources(teams: TeamsRepository, registry: Regis
 export async function exportBundle({ competitions, problems }: Pick<ContentSources, 'competitions' | 'problems'>): Promise<Bundle> {
   const notAsInCode = (inCode: ReadonlyMap<string, object>) => (row: { id: string, body: object }) =>
     !inCode.has(row.id) || storedInOf(inCode.get(row.id), row) === 'database-overriding-code';
-  const competitionRows = (await CompetitionModel.findAll({ order: [['id', 'ASC']] })).filter(notAsInCode(competitions));
-  const problemRows = (await ProblemModel.findAll({ order: [['id', 'ASC']] })).filter(notAsInCode(problems));
+  // A bundle imported elsewhere is written as the organisers', so another
+  // writer's rows would change hands (`importBundle`).
+  const competitionRows = (await CompetitionModel.findAll({ where: { createdBy: null }, order: [['id', 'ASC']] }))
+    .filter(notAsInCode(competitions));
+  const problemRows = (await ProblemModel.findAll({ where: { createdBy: null }, order: [['id', 'ASC']] }))
+    .filter(notAsInCode(problems));
   return {
     format: 'durer-competitions',
     version: 1,

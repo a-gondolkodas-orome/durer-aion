@@ -477,6 +477,7 @@ hasonlóságból
 Hasonlósággal
 hasonlóságot
 használatosak
+használhatja
 használhatjuk
 használhattok
 használhatunk
@@ -1130,6 +1131,7 @@ mérésre
 mérést
 méretarányosak
 mérkőzésen
+módosíthatja
 mondhatták
 mondhatunk
 morajlást

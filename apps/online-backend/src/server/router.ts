@@ -317,7 +317,7 @@ export function configureTeamsRouter(
    * writes nothing and answers what would happen.
    */
   router.post("/team/admin/competitions", adminAuth, requireJson, koaBody(), async (ctx) => {
-    ctx.body = await createCompetition(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx) });
+    ctx.body = await createCompetition(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: null });
   });
 
   /** Every strategy game a competition can name, for the new competition's form. */
@@ -360,7 +360,7 @@ export function configureTeamsRouter(
    */
   router.put("/team/admin/competitions/:competitionId", adminAuth, requireJson, koaBody(), async (ctx) => {
     const { competitionId } = ctx.params;
-    ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx) })
+    ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
 
@@ -374,7 +374,7 @@ export function configureTeamsRouter(
    */
   router.delete("/team/admin/competitions/:competitionId", adminAuth, async (ctx) => {
     const { competitionId } = ctx.params;
-    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx) })
+    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
 
@@ -415,7 +415,7 @@ export function configureTeamsRouter(
    */
   router.put("/team/admin/problems/:problemId", adminAuth, requireJson, koaBody(), async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx) })
+    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
@@ -428,7 +428,7 @@ export function configureTeamsRouter(
    */
   router.delete("/team/admin/problems/:problemId", adminAuth, async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx) })
+    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
