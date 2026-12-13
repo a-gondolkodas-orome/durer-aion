@@ -161,9 +161,10 @@ export async function exportBundle({ competitions, problems }: Pick<ContentSourc
     !inCode.has(row.id) || storedInOf(inCode.get(row.id), row) === 'database-overriding-code';
   // A bundle imported elsewhere is written as the organisers', so another
   // writer's rows would change hands (`importBundle`).
-  const organisers = { where: { createdBy: null }, order: [['id', 'ASC']] as [string, string][] };
-  const competitionRows = (await CompetitionModel.findAll(organisers)).filter(notAsInCode(competitions));
-  const problemRows = (await ProblemModel.findAll(organisers)).filter(notAsInCode(problems));
+  const competitionRows = (await CompetitionModel.findAll({ where: { createdBy: null }, order: [['id', 'ASC']] }))
+    .filter(notAsInCode(competitions));
+  const problemRows = (await ProblemModel.findAll({ where: { createdBy: null }, order: [['id', 'ASC']] }))
+    .filter(notAsInCode(problems));
   return {
     format: 'durer-competitions',
     version: 1,

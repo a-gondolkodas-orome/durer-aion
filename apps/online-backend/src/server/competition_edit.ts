@@ -242,15 +242,13 @@ async function contentErrors(
 
 /** Which of the problems `ids` are not `createdBy`'s to name: a database
  *  problem stored with another writer, and, for a writer other than the
- *  organisers, one held in code alone. An id held nowhere is not among them:
- *  `validateCompetition` refuses it as it does any. */
+ *  organisers, one held in code alone or nowhere, which the relay's
+ *  validation then reads as one that does not exist. */
 export async function foreignProblems(ids: string[], createdBy: string | null): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   const rows = await ProblemModel.findAll({ attributes: ['id', 'createdBy'], where: { id: ids } });
   const stored = new Map(rows.map(row => [row.id, row.createdBy]));
-  return new Set(ids.filter(id => stored.has(id)
-    ? !mayChange(stored.get(id) ?? null, createdBy)
-    : createdBy !== null));
+  return new Set(ids.filter(id => !mayChange(stored.get(id) ?? null, createdBy)));
 }
 
 /** One line for each of `ids` the database already holds, as a problem or a
