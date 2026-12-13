@@ -86,7 +86,7 @@ Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([so
   // mounted on the prefix they share — server/admin_session.ts says why.
   const adminAuth = requireAdmin(getAdminCredentials());
   configureTeamsRouter(server.router, teams, games, adminAuth, sources);
-  if (teacherAccounts) await configureTeacherAccounts(server.router, teams.sequelize, adminAuth);
+  if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth);
   await server.run(PORT);
 }).catch((e: unknown) => {
   console.error('the server failed to start', e);

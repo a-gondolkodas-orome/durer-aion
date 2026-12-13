@@ -22,6 +22,12 @@ unset.
   `swagger.yaml` documents the core router's routes only, so these are
   described here and in `routes.ts`; their error codes are in its list,
   since every code is
+- `editing.ts` — the teacher's competitions and problems under `/teacher`:
+  listed, opened, created, changed and deleted as the admin page's are, the
+  relay editor's picker, `POST /teacher/problems/own` for the copy a teacher
+  uses an organiser's problem as, and the per-teacher limits. Who may change
+  and name what is the core's (`mayChange`, `ownProblemFor`); these routes
+  only say who the writer is
 
 ## Deleting it
 
