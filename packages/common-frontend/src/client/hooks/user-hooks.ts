@@ -2,9 +2,10 @@ import { UserModel } from "./user-model";
 import { currentTeamState, setTeamState, useTeamStateValue } from "./team-state-store";
 import type { CompetitionChangeDto, TeamModelDto } from "../dto/TeamStateDto";
 import type { Problem } from "schemas";
+import type { ProblemSearchQuery } from "../api-repository-interface";
 import { useEffect } from "react";
 import { useSnackbar } from "notistack";
-import { useAdminRepo, useClientRepo } from "../client-repo-context";
+import { useAdminRepo, useClientRepo, useEditorRepo, useOptionalTeacherRepo } from "../client-repo-context";
 import { errorMessage } from "../utils/i18n-error";
 import i18next from "i18next";
 
@@ -205,53 +206,84 @@ export const useExportCompetitions = () => {
 };
 
 export const useCompetitions = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async () => await repo.getCompetitions();
 };
 
 export const useCompetition = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (competitionId: string) => await repo.getCompetition(competitionId);
 };
 
 export const useSaveCompetition = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (change: CompetitionChangeDto, options: { dryRun: boolean }) =>
     await repo.saveCompetition(change, options);
 };
 
 export const useCreateCompetition = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (change: CompetitionChangeDto, options: { dryRun: boolean }) =>
     await repo.createCompetition(change, options);
 };
 
 export const useStrategyGameIds = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async () => await repo.getStrategyGameIds();
 };
 
 export const useSearchProblems = () => {
-  const repo = useAdminRepo();
-  return async (query: { q: string, competition?: string, stored?: 'database' | 'code' }) => await repo.searchProblems(query);
+  const repo = useEditorRepo();
+  return async (query: ProblemSearchQuery) => await repo.searchProblems(query);
 };
 
 export const useProblem = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (problemId: string) => await repo.getProblem(problemId);
 };
 
 export const useSaveProblem = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (problem: Problem, options: { dryRun: boolean }) => await repo.saveProblem(problem, options);
 };
 
 export const useDeleteCompetition = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (competitionId: string) => await repo.deleteCompetition(competitionId);
 };
 
 export const useDeleteProblem = () => {
-  const repo = useAdminRepo();
+  const repo = useEditorRepo();
   return async (problemId: string) => await repo.deleteProblem(problemId);
+};
+
+/** The teacher's copy of an organisers' problem, made now if need be
+ *  (`TeacherClientRepository.ownProblem`). */
+export const useOwnProblem = () => {
+  // Optional: the picker asks for it on the organisers' page too, which never calls it.
+  const repo = useOptionalTeacherRepo();
+  return async (copyOf: string) => {
+    if (repo === null) throw new Error('TeacherRepoContext not provided');
+    return await repo.ownProblem(copyOf);
+  };
+};
+
+export const useTeachers = () => {
+  const repo = useAdminRepo();
+  return async () => await repo.getTeachers();
+};
+
+export const useIssueTeacher = () => {
+  const repo = useAdminRepo();
+  return async (teacher: { name: string, email: string }) => await repo.issueTeacher(teacher);
+};
+
+export const useRotateTeacher = () => {
+  const repo = useAdminRepo();
+  return async (teacherId: string) => await repo.rotateTeacher(teacherId);
+};
+
+export const useRevokeTeacher = () => {
+  const repo = useAdminRepo();
+  return async (teacherId: string) => await repo.revokeTeacher(teacherId);
 };

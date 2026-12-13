@@ -1,0 +1,152 @@
+import { Box, Button, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Stack } from '@mui/system';
+import { useSnackbar } from 'notistack';
+import { type ReactNode, useState } from 'react';
+import useSWR from 'swr';
+import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
+import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/admin-area';
+import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
+import { CompetitionPage } from '../components/CompetitionPage';
+import { competitionTitle } from '../components/CompetitionTable';
+import { useSavedNotice } from '../components/EditPageParts';
+import { BORDER, MUTED } from '../components/adminStyles';
+import { Loading } from '../components/Loading';
+import { ProblemEditPage } from '../components/ProblemEditPage';
+import type { TeacherDto } from '../dto/TeamStateDto';
+import { useCompetitions } from '../hooks/user-hooks';
+import { I18nError } from '../utils/i18n-error';
+import { useErrorMessage } from '../utils/error-message';
+import { windowText } from '../utils/window-time';
+import { teacherSession } from './teacher-session';
+
+// A teacher's own pages, /tanar (#573): their competitions, made and changed
+// with the organisers' editors, which write through the teacher's routes and
+// link within /tanar (`TEACHER_AREA`). The page opens with the link an
+// organiser issued, `/tanar#<token>`, and a session cookie keeps it open after.
+// Written in Hungarian only, as the admin page is.
+
+/** What the address opens, as `adminPath` in Main.tsx reads it. */
+export interface TeacherPath {
+  competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
+}
+
+export function TeacherPages(props: TeacherPath) {
+  const repo = useTeacherRepo();
+  const errorMessage = useErrorMessage();
+  // Fetched once: the link's token is taken off the address on the first call.
+  const { data: teacher, error } = useSWR('teacher/me', () => teacherSession(repo),
+    { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false });
+
+  if (error !== undefined) {
+    return <Notice title="A tanári oldal nem nyílt meg">
+      {error instanceof I18nError && error.code === 'UNKNOWN_TEACHER_LINK'
+        ? 'Ez a link nem érvényes: lehet, hogy a szervezők újat adtak helyette, vagy visszavonták. Kérj újat tőlük.'
+        : errorMessage(error)}
+    </Notice>;
+  }
+  if (teacher === undefined) return <Loading/>;
+  if (teacher === null) {
+    return <Notice title="Tanári oldal">
+      A tanári oldal a szervezőktől kapott linkkel nyílik meg. Ha nincs meg, vagy már nem működik, kérj újat tőlük.
+    </Notice>;
+  }
+  return (
+    <AdminAreaProvider value={TEACHER_AREA}>
+      <EditorRepoProvider value={repo}>
+        <Stack sx={{ paddingX: { xs: '10px', lg: 0 } }} data-testid="teacherRoot">
+          <TeacherBar teacher={teacher}/>
+          <TeacherRoute {...props}/>
+        </Stack>
+      </EditorRepoProvider>
+    </AdminAreaProvider>
+  );
+}
+
+function Notice(props: { title: string, children: ReactNode }) {
+  return (
+    <Stack sx={{ margin: '40px auto', maxWidth: '560px', gap: '12px', padding: '24px', backgroundColor: '#fff',
+      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
+      <Typography component="h1" sx={{ fontSize: '20px', fontWeight: 600 }}>{props.title}</Typography>
+      <Typography role="status">{props.children}</Typography>
+    </Stack>
+  );
+}
+
+function TeacherBar({ teacher }: { teacher: TeacherDto }) {
+  const repo = useTeacherRepo();
+  const errorMessage = useErrorMessage();
+  const { enqueueSnackbar } = useSnackbar();
+  const [busy, setBusy] = useState(false);
+  const logout = async () => {
+    setBusy(true);
+    try {
+      await repo.logout();
+      window.location.assign(TEACHER_AREA.base);
+    } catch (e: unknown) {
+      enqueueSnackbar(errorMessage(e), { variant: 'error' });
+      setBusy(false);
+    }
+  };
+  return (
+    <Stack sx={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
+      padding: '10px 10px 0', fontSize: '14px', color: MUTED }}>
+      <span>Tanári oldal · {teacher.name}</span>
+      <Button size="small" disabled={busy} onClick={() => { void logout(); }}>Kijelentkezés</Button>
+    </Stack>
+  );
+}
+
+/// The page the address opens, laid out as the admin page's.
+function TeacherRoute(path: TeacherPath) {
+  if (path.newCompetition) return <NewCompetitionPage/>;
+  if (path.problemId !== undefined) return <ProblemEditPage competitionId={path.competitionId} problemId={path.problemId}/>;
+  if (path.competitionId !== undefined) {
+    return path.edit ? <CompetitionEditPage competitionId={path.competitionId}/>
+      : <CompetitionPage competitionId={path.competitionId}/>;
+  }
+  return <TeacherHome/>;
+}
+
+/// The teacher's competitions, and the button making a new one.
+function TeacherHome() {
+  useSavedNotice();
+  const errorMessage = useErrorMessage();
+  const getCompetitions = useCompetitions();
+  const paths = useAdminPaths();
+  const { data, error } = useSWR('team/admin/competitions', getCompetitions);
+  return (
+    <Stack sx={{ padding: '10px', gap: '16px' }} data-testid="teacherHome">
+      <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+        <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>Versenyeim</Typography>
+        <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
+      </Stack>
+      {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
+      {data === undefined && error === undefined && <Loading/>}
+      {data !== undefined && data.length === 0 && <Typography sx={{ color: MUTED }}>
+        Még nincs versenyed. Az Új verseny gombbal készíthetsz egyet: a váltójába saját feladatokat írhatsz, vagy a
+        szervezőkéi közül választhatsz, amelyek a saját másolatodként kerülnek bele.
+      </Typography>}
+      {data !== undefined && data.length > 0 &&
+        <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+          <Table size="small" aria-label="Versenyeim">
+            <TableHead>
+              <TableRow>
+                <TableCell>Verseny</TableCell>
+                <TableCell>Azonosító</TableCell>
+                <TableCell>Indítási ablak</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {[...data].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
+                <TableRow key={each.id}>
+                  <TableCell><Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link></TableCell>
+                  <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}>{each.id}</TableCell>
+                  <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>}
+    </Stack>
+  );
+}

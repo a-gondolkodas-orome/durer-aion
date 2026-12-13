@@ -910,3 +910,56 @@ test('the team list\'s CSV holds no login secret', async () => {
     expect(exported).not.toContain(secret);
   }
 });
+
+describe('the Tanárok tab (#573)', () => {
+  const anna = { id: '0b8e7c1a-1d2e-4f3a-9b4c-5d6e7f8a9b0c', name: 'Kiss Anna', email: 'anna@iskola.hu', revoked: false,
+    createdAt: '2026-12-01T10:00:00.000Z' };
+
+  test('is not there on a server without teacher accounts', async () => {
+    vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
+    window.history.replaceState(null, '', '/admin?tab=teachers');
+    renderAdmin();
+    expect(await screen.findByRole('tab', { name: 'Csapatok' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('tab', { name: 'Tanárok' })).not.toBeInTheDocument();
+  });
+
+  test('issues a teacher, showing their link this once', async () => {
+    vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
+    vi.spyOn(repo, 'getTeachers').mockResolvedValue([]);
+    const issue = vi.spyOn(repo, 'issueTeacher').mockResolvedValue({ teacher: anna, token: 'titkos' });
+    renderAdmin();
+    fireEvent.click(await screen.findByRole('tab', { name: 'Tanárok' }));
+    const tab = screen.getByTestId('teachersTab');
+    expect(within(tab).getByText('Még nincs tanár.')).toBeVisible();
+    fireEvent.change(within(tab).getByRole('textbox', { name: 'Név' }), { target: { value: ' Kiss Anna ' } });
+    fireEvent.change(within(tab).getByRole('textbox', { name: 'E-mail (nem kötelező)' }), { target: { value: 'anna@iskola.hu' } });
+    fireEvent.click(within(tab).getByRole('button', { name: 'Tanár hozzáadása' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Kiss Anna linkje' });
+    expect(issue).toHaveBeenCalledWith({ name: 'Kiss Anna', email: 'anna@iskola.hu' });
+    expect(within(dialog).getByRole('textbox', { name: 'Link' })).toHaveValue(`${window.location.origin}/tanar#titkos`);
+  });
+
+  test('rotates and revokes a teacher only once confirmed', async () => {
+    vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
+    vi.spyOn(repo, 'getTeachers').mockResolvedValue([anna]);
+    const rotate = vi.spyOn(repo, 'rotateTeacher').mockResolvedValue({ teacher: anna, token: 'uj' });
+    const revoke = vi.spyOn(repo, 'revokeTeacher').mockResolvedValue({ ...anna, revoked: true });
+    window.history.replaceState(null, '', '/admin?tab=teachers');
+    renderAdmin();
+    const row = (await screen.findByRole('cell', { name: 'Kiss Anna' })).closest('tr') as HTMLElement;
+
+    fireEvent.click(within(row).getByRole('button', { name: 'Új link' }));
+    expect(rotate).not.toHaveBeenCalled();
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Új link a tanárnak' })).getByRole('button', { name: 'Új link' }));
+    expect(await screen.findByRole('dialog', { name: 'Kiss Anna linkje' })).toBeInTheDocument();
+    expect(rotate).toHaveBeenCalledWith(anna.id);
+    fireEvent.click(screen.getByRole('button', { name: 'Kész' }));
+
+    // Once the link's dialog has closed, and the page is no longer hidden behind it.
+    fireEvent.click(await within(row).findByRole('button', { name: 'Visszavonás' }));
+    const confirm = await screen.findByRole('dialog', { name: 'A tanár hozzáférésének visszavonása' });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Visszavonás' }));
+    await waitFor(() => { expect(revoke).toHaveBeenCalledWith(anna.id); });
+  });
+});

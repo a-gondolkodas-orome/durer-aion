@@ -9,7 +9,7 @@ import '../../common/i18n';
 import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
 import { MockClientRepository } from '../mock-client-repository';
 import { ThemeProvider } from '@mui/material/styles';
-import { Main, adminPath } from './Main';
+import { Main, adminPath, isTeacherPath } from './Main';
 import i18next from 'i18next';
 
 vi.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
@@ -264,6 +264,21 @@ test.each([
   ['/admin/competition/new', { newCompetition: true }],
 ])('the admin path %s opens %o', (pathname, opened) => {
   expect(adminPath(pathname)).toEqual(opened);
+});
+
+test.each([
+  ['/tanar', true],
+  ['/tanar/competition/aqvco71pta--csomag-teljes/edit', true],
+  ['/tanari', false],
+  ['/admin', false],
+  ['/', false],
+])('the path %s is a teacher\'s page: %s', (pathname, teacher) => {
+  expect(isTeacherPath(pathname)).toBe(teacher);
+});
+
+test('a teacher\'s pages are laid out as the admin page\'s', () => {
+  expect(adminPath('/tanar/competition/aqvco71pta--csomag-teljes/edit'))
+    .toEqual({ competitionId: 'aqvco71pta--csomag-teljes', edit: true });
 });
 
 test('a problem\'s editor takes the competition it was opened from as a query parameter', () => {

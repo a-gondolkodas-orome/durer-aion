@@ -15,7 +15,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { SiteFooter } from "./SiteFooter";
 import { EndRoundProvider } from "./end-round";
 import i18next from "i18next";
-import { useClientRepo, useOptionalAdminRepo } from "../client-repo-context";
+import { useClientRepo, useOptionalAdminRepo, useOptionalTeacherRepo } from "../client-repo-context";
 import { useTranslation } from "react-i18next";
 import { competitionHeading } from "./competition-heading";
 import { roundsView } from "./rounds-view";
@@ -27,8 +27,16 @@ import { competitionLanguage, loginLanguage, readChosenLanguage, rememberChosenL
 // therefore not exported from the package, which would pull them back into
 // the entry chunk.
 const Admin = React.lazy(() => import("./Admin").then(module => ({ default: module.Admin })));
+// A teacher's own pages (#573), on a server that has them: a chunk of their own too.
+const TeacherPages = React.lazy(() => import("../teacher/TeacherPages").then(module => ({ default: module.TeacherPages })));
 
-/// What an admin path opens: `/admin/competition/new` the page making a new
+/// Whether the address is a teacher's page, `/tanar` and below.
+export function isTeacherPath(pathname: string): boolean {
+  return pathname === '/tanar' || pathname.startsWith('/tanar/');
+}
+
+/// What an admin path opens, and a teacher's, `/tanar/…`, laid out alike:
+/// `/admin/competition/new` the page making a new
 /// competition, which no id can clash with since an id holds `--`,
 /// `/admin/competition/<id>` a competition's page, `/admin/competition/<id>/edit`
 /// its edit page, `/admin/problem/<problemId>` a problem's editor, with
@@ -52,9 +60,15 @@ export function adminPath(pathname: string, search = ''):
 
 export function Main(props: { gitCommitHash: string }) {
   const teamState = useTeamState();
-  // Only the online app provides an admin repository; elsewhere `/admin` is
-  // just a path, and the team's own pages answer it.
-  const admin = useOptionalAdminRepo() !== null && window.location.pathname.includes('/admin');
+  // Only the online app provides an admin repository, and a teacher one;
+  // elsewhere `/admin` and `/tanar` are just paths, and the team's own pages
+  // answer them.
+  const teacherRepo = useOptionalTeacherRepo();
+  const adminRepo = useOptionalAdminRepo();
+  const teacher = teacherRepo !== null && isTeacherPath(window.location.pathname);
+  const organisers = !teacher && adminRepo !== null && window.location.pathname.includes('/admin');
+  // Neither is a team's page: no team state, no team header, Hungarian only.
+  const admin = organisers || teacher;
 
   const maxWidth = !admin && teamState?.pageState === "STRATEGY" ? STRATEGY_PAGE_MAX_WIDTH : PAGE_MAX_WIDTH;
 
@@ -121,7 +135,8 @@ export function Main(props: { gitCommitHash: string }) {
               or a live, playable board for one still holding a team's session
               from testing. */}
           {admin ? <React.Suspense fallback={<Loading/>}>
-            <Admin {...adminPath(window.location.pathname, window.location.search)}/>
+            {teacher ? <TeacherPages {...adminPath(window.location.pathname, window.location.search)}/>
+              : <Admin {...adminPath(window.location.pathname, window.location.search)}/>}
           </React.Suspense> : <>
             {/* `undefined`, not yet known, renders nothing: see the store */}
             {teamState === null && <LoginLayout><Login /></LoginLayout>}

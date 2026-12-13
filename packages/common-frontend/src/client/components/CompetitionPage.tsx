@@ -15,7 +15,8 @@ import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { BORDER, MUTED } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
-import { ROUND_NAMES, competitionEditPath, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
+import { ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
+import { useAdminArea, useAdminPaths } from './admin-area';
 import { DeleteButton } from './DeleteButton';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
@@ -52,13 +53,14 @@ export function CompetitionPage(props: { competitionId: string }) {
   useSavedNotice();
   const errorMessage = useErrorMessage();
   const getCompetition = useCompetition();
+  const paths = useAdminPaths();
   const { data, error } = useSWR(['team/admin/competitions', props.competitionId],
     ([, id]) => getCompetition(id));
 
   return (
     <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href="/admin?tab=competitions">Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
+        <Link href={paths.competitions}>Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
@@ -71,13 +73,14 @@ function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
   const { competition } = data;
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
+  const paths = useAdminPaths();
   return <>
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
       <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
         {data.storedIn !== 'code' && <DeleteButton title="A verseny törlése" name={competitionTitle(data)}
-          remove={() => deleteCompetition(data.id)} after="/admin?tab=competitions"/>}
-        <Button variant="contained" href={competitionEditPath(data.id)}>Szerkesztés</Button>
+          remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
+        <Button variant="contained" href={paths.competitionEdit(data.id)}>Szerkesztés</Button>
       </Stack>
     </Stack>
     <Settings data={data}/>
@@ -111,9 +114,11 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
   const { competition } = data;
   const { metadata } = competition;
   const windowSet = JSON.stringify(data.startWindow ?? null) !== JSON.stringify(data.configStartWindow ?? null);
+  // A teacher's competitions are all in the database, and none came by import.
+  const { teacher } = useAdminArea();
   const rows: [string, string][] = [
     ['Azonosító', competition.id],
-    ['Tárolás', STORAGE[data.storedIn]],
+    ...teacher ? [] : [['Tárolás', STORAGE[data.storedIn]] satisfies [string, string]],
     ...(metadata.kind === 'competition' ? [
       ['Kiadás', `${metadata.edition}. (${editionSchoolYear(metadata.edition)})`],
       ['Forduló', ROUND_NAMES[metadata.round]],
@@ -159,6 +164,7 @@ function labelRows(name: string, label: Partial<Record<Language, string>> | unde
 
 function RelayTable({ data }: { data: AdminCompetitionDto }) {
   const { languages } = data.competition;
+  const paths = useAdminPaths();
   return (
     <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
       <Table size="small" aria-label="A váltó feladatai" sx={{ minWidth: '900px' }}>
@@ -204,7 +210,7 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
                 {uses.map(use => (
                   <Box key={`${use.competitionId}-${use.position}`}>
                     {use.competitionId === data.id ? describeUse(use)
-                      : <Link href={competitionPath(use.competitionId)}>{describeUse(use)}</Link>}
+                      : <Link href={paths.competition(use.competitionId)}>{describeUse(use)}</Link>}
                   </Box>
                 ))}
               </TableCell>
@@ -220,8 +226,9 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
 /// The link to a problem's editor, which shows one held in code read-only.
 function ProblemEditLink(props: { competitionId: string, problemId: string, storedIn: AdminCompetitionDto['storedIn'] }) {
   const inCode = props.storedIn === 'code';
+  const paths = useAdminPaths();
   return (
-    <IconButton size="small" href={problemEditPath(props.problemId, props.competitionId)}
+    <IconButton size="small" href={paths.problemEdit(props.problemId, props.competitionId)}
       aria-label={`${inCode ? 'Megnyitás' : 'Szerkesztés'}: ${slug(props.problemId)}`}
       title={inCode ? 'Megnyitás (kódban tárolt, nem szerkeszthető)' : 'Szerkesztés'}>
       {inCode ? <Visibility fontSize="inherit"/> : <Edit fontSize="inherit"/>}

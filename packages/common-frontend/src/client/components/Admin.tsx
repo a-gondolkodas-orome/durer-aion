@@ -1,5 +1,5 @@
 import { Stack } from '@mui/system';
-import { useAddMinutes, useAll, useCompetitions } from '../hooks/user-hooks';
+import { useAddMinutes, useAll, useCompetitions, useTeachers } from '../hooks/user-hooks';
 import { Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Fragment, ReactNode, useState } from 'react';
 import useSWR from 'swr';
@@ -22,6 +22,7 @@ import { MAX_ADDED_MINUTES } from 'schemas';
 import { alpha } from '@mui/system'
 import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
+import { TeachersTab } from '../teacher/TeachersTab';
 
 declare module '@mui/x-data-grid' {
   interface ToolbarPropsOverrides {
@@ -58,7 +59,7 @@ const MATCH_STATE_DESCRIPTION = 'NOT STARTED: még nem kezdte el. IN PROGRESS: f
 
 // The open tab is kept in `?tab=`, so a reload or a shared link opens the same
 // one. Anything else in it is read as the default.
-const TABS = ['teams', 'competitions', 'stats', 'import-export'] as const;
+const TABS = ['teams', 'competitions', 'stats', 'import-export', 'teachers'] as const;
 type AdminTab = typeof TABS[number];
 
 function tabFromUrl(): AdminTab {
@@ -109,7 +110,12 @@ function AdminTabs(props: { teamId?: string }) {
   const { data: competitions, mutate: refetchCompetitions } = useSWR('team/admin/competitions', getCompetitions);
   const [selectedRow, setSelectedRow] = useState<TeamModelDto | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogInterface | null>(null);
+  // Null on a server without teacher accounts (#573), which has no Tanárok tab.
+  const getTeachers = useTeachers();
+  const { data: teachers, mutate: refetchTeachers } = useSWR('team/admin/teachers', getTeachers);
   const [tab, setTab] = useState<AdminTab>(tabFromUrl);
+  // Until the teachers load, or on a server without them, their tab is not there to show.
+  const shownTab = tab === 'teachers' && !teachers ? 'teams' : tab;
   const openTab = (next: AdminTab) => {
     setTab(next);
     tabToUrl(next);
@@ -173,7 +179,7 @@ function AdminTabs(props: { teamId?: string }) {
       {teamFromPath && <TeamDetailDialog data={teamFromPath} setConfirmDialog={setConfirmDialog} page/>}
       {teams && <>
       <Tabs
-        value={tab}
+        value={shownTab}
         onChange={(_, value: AdminTab) => { openTab(value); }}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
@@ -181,8 +187,9 @@ function AdminTabs(props: { teamId?: string }) {
         <Tab label="Versenyek" value="competitions" id="admin-tab-competitions" aria-controls="admin-panel-competitions"/>
         <Tab label="Statisztika" value="stats" id="admin-tab-stats" aria-controls="admin-panel-stats"/>
         <Tab label="Import/export" value="import-export" id="admin-tab-import-export" aria-controls="admin-panel-import-export"/>
+        {teachers && <Tab label="Tanárok" value="teachers" id="admin-tab-teachers" aria-controls="admin-panel-teachers"/>}
       </Tabs>
-      <Stack {...panelProps('teams', tab)}>
+      <Stack {...panelProps('teams', shownTab)}>
         <Stack sx={{ height: "635px" }}>
           <DataGrid columns={[
             {
@@ -370,19 +377,22 @@ function AdminTabs(props: { teamId?: string }) {
         </Form>
         </Stack>
       </Stack>
-      <Stack {...panelProps('competitions', tab)}>
+      <Stack {...panelProps('competitions', shownTab)}>
         <Stack sx={{ padding: '10px' }}>
           <CompetitionTable competitions={competitions ?? []} teamCounts={teamCounts}/>
         </Stack>
       </Stack>
-      <Stack {...panelProps('stats', tab)}>
+      <Stack {...panelProps('stats', shownTab)}>
         <Stats data={teams} titleOf={titleOf} known={titles}/>
       </Stack>
-      <Stack {...panelProps('import-export', tab)}>
+      <Stack {...panelProps('import-export', shownTab)}>
         <ImportExport teams={teams} onImported={() => { void mutate(); }}
           onOpenCompetitions={() => { openTab('competitions'); }}
           onCompetitionsImported={() => { void refetchCompetitions(); }}/>
       </Stack>
+      {teachers && <Stack {...panelProps('teachers', shownTab)}>
+        <TeachersTab teachers={teachers} refresh={refetchTeachers}/>
+      </Stack>}
       </>}
     </Stack>
   )

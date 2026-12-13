@@ -2,7 +2,10 @@
 
 Teachers run competitions of their own on a server of their own (#573): an
 organiser issues each one a link, and the link logs the teacher in. The
-decisions are on #573; this folder is the backend of it.
+decisions are on #573; this folder is the backend of it, and
+`packages/common-frontend/src/client/teacher/` the pages: the teacher's own at
+`/tanar`, which reuse the admin page's editors (`admin-area.ts`), and the
+organisers' Tanárok tab.
 
 **Only a server built from the public repo's `main` turns this on**, with
 `TEACHER_ACCOUNTS=on`. Everything in that build's code is already public, so
@@ -36,11 +39,17 @@ The module is built to be removed whole. Nothing outside it imports it but
 
 1. Delete this folder.
 2. Delete its import and its two lines in `server.ts`.
-3. Delete the `/teacher/` proxy entries in `nginx.conf` and
+3. Delete the frontend's side: the `teacher/` folder beside `components/` in
+   `packages/common-frontend`, its two lines in `Admin.tsx` and its lazy
+   import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
+   app's `App.tsx`, and the `TeacherClientRepository` and the teacher methods of
+   `AdminClientRepository` in `api-repository-interface.ts`.
+4. Delete the `/teacher/` proxy entries in `nginx.conf` and
    `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` from the
    backend's environment in `docker-compose.yml`.
-4. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
-   `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and the `teacher` pattern from
-   `eslint.config.mjs`.
-5. Drop the `Teachers` table, once the rows teachers wrote, whose `createdBy`
+5. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
+   `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and from
+   `eslint.config.mjs` the `teacher` pattern and the teacher pages' line among
+   the Hungarian-only files.
+6. Drop the `Teachers` table, once the rows teachers wrote, whose `createdBy`
    starts with `teacher:`, are gone too.

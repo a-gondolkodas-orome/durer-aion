@@ -1,7 +1,7 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
 import { I18nError, apiRefusal, serverOffsetMs, setServerOffsetMs } from "common-frontend/core";
-import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto } from "common-frontend";
+import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, ProblemSearchQuery, DeleteResultDto, ProblemWriteResultDto, TeacherAccountDto, TeacherLinkDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
 
@@ -36,7 +36,7 @@ const LOGIN_TIMEOUT_MS = 30_000;
  * A failure with no code is an unexpected error to the user, and its details
  * go to the console.
  */
-async function request<T>(
+export async function request<T>(
   send: (api: AxiosInstance) => Promise<{ data: T }>,
   { timeoutMs, timedOutKey = 'error.timedOut' }: { timeoutMs?: number, timedOutKey?: string } = {},
 ): Promise<T> {
@@ -182,7 +182,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.get<string[]>('/team/admin/strategy-games'));
   }
 
-  async searchProblems({ q, competition, stored }: { q: string, competition?: string, stored?: 'database' | 'code' }): Promise<ProblemSearchDto> {
+  async searchProblems({ q, competition, stored }: ProblemSearchQuery): Promise<ProblemSearchDto> {
     const url = urlcat('/team/admin/problems', {
       q, ...(competition !== undefined && { competition }), ...(stored !== undefined && { stored }),
     });
@@ -226,6 +226,31 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
 
   async exportCompetitions(): Promise<object> {
     return await request(api => api.get<object>('/team/admin/competitions/export'));
+  }
+
+  async getTeachers(): Promise<TeacherAccountDto[] | null> {
+    try {
+      return await request(api => api.get<TeacherAccountDto[]>('/team/admin/teachers'));
+    } catch (e: unknown) {
+      // A server without the teacher accounts has no such route.
+      if (e instanceof I18nError && axios.isAxiosError(e.cause) && e.cause.response?.status === 404) return null;
+      throw e;
+    }
+  }
+
+  async issueTeacher(teacher: { name: string, email: string }): Promise<TeacherLinkDto> {
+    return await request(api => api.post<TeacherLinkDto>('/team/admin/teachers', teacher));
+  }
+
+  async rotateTeacher(teacherId: string): Promise<TeacherLinkDto> {
+    const url = urlcat('/team/admin/teachers/:teacherId/rotate', { teacherId });
+    // The empty body is what makes it JSON, which the server requires.
+    return await request(api => api.post<TeacherLinkDto>(url, {}));
+  }
+
+  async revokeTeacher(teacherId: string): Promise<TeacherAccountDto> {
+    const url = urlcat('/team/admin/teachers/:teacherId/revoke', { teacherId });
+    return (await request(api => api.post<{ teacher: TeacherAccountDto }>(url, {}))).teacher;
   }
 
   async getMatchState(matchId: string): Promise<MatchStateDto> {

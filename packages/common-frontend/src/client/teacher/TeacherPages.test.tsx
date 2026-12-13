@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+// `toBeInTheDocument` and friends.
+import '@testing-library/jest-dom';
+import { SWRConfig } from 'swr';
+import { ThemeProvider } from '@mui/material/styles';
+import type { CompetitionConfig, Problem } from 'schemas';
+import type { TeacherClientRepository } from '../api-repository-interface';
+import { TeacherRepoProvider } from '../client-repo-context';
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
+import { Layout } from '../components/Layout';
+import { I18nError } from '../utils/i18n-error';
+import { TeacherPages, type TeacherPath } from './TeacherPages';
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  Trans: () => null,
+}));
+
+const ID = 'tq1wniz55w--szakkor';
+const metadata = { kind: 'other', label: { hu: 'Szakkör' } } as const;
+const SAJAT = 'aaaaaaaaaa--sajat';
+const SZERVEZOI = 'bbbbbbbbbb--szervezoi';
+const COPY = 'cccccccccc--szervezoi';
+const problem = (id: string, problemText: string): Problem => ({ id, answer: 5, content: { hu: { problemText } } });
+const config: CompetitionConfig = {
+  id: ID, languages: ['hu'], metadata, relay: { durationMinutes: 30, problems: [{ problemId: SAJAT, points: 3 }] },
+};
+const competition: AdminCompetitionDto = {
+  id: ID, metadata, storedIn: 'database', startWindow: null, configStartWindow: null, competition: config,
+  relayProblems: [{ problem: problem(SAJAT, 'Saját kérdés?'), points: 3, storedIn: 'database', uses: [] }],
+  strategyGameIds: [], startedTeams: 0,
+};
+const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
+
+class FakeTeacherRepository implements TeacherClientRepository {
+  getTeacher = vi.fn(() => Promise.resolve<{ id: string, name: string } | null>({ id: 't1', name: 'Kiss Anna' }));
+  login = vi.fn((_token: string) => Promise.resolve({ id: 't1', name: 'Kiss Anna' }));
+  logout = vi.fn(() => Promise.resolve());
+  ownProblem = vi.fn((_copyOf: string) => Promise.resolve({ problem: problem(COPY, 'Szervezői kérdés?'), created: true, errors: [] }));
+  getCompetitions = vi.fn(() => Promise.resolve([
+    { id: ID, metadata, startWindow: null, configStartWindow: null, storedIn: 'database' as const },
+  ]));
+  getCompetition = vi.fn((_id: string) => Promise.resolve(competition));
+  saveCompetition = vi.fn((_change: unknown, { dryRun }: { dryRun: boolean }) =>
+    Promise.resolve(dryRun ? clean : { ...clean, written: true }));
+  createCompetition = vi.fn(() => Promise.resolve(clean));
+  getStrategyGameIds = vi.fn(() => Promise.resolve([]));
+  searchProblems = vi.fn((_query: { owner?: string }) => Promise.resolve({ truncated: false, problems: [
+    { problem: problem(SAJAT, 'Saját kérdés?'), storedIn: 'database' as const, uses: [], owner: 'own' as const },
+    { problem: problem(SZERVEZOI, 'Szervezői kérdés?'), storedIn: 'code' as const, uses: [], owner: 'organisers' as const },
+  ] }));
+  getProblem = vi.fn((_id: string): Promise<AdminProblemDto> => Promise.reject(new Error('unused')));
+  saveProblem = vi.fn(() => Promise.reject(new Error('unused')));
+  deleteCompetition = vi.fn(() => Promise.reject(new Error('unused')));
+  deleteProblem = vi.fn(() => Promise.reject(new Error('unused')));
+}
+
+let repo: FakeTeacherRepository;
+const assign = vi.fn();
+
+beforeEach(() => {
+  repo = new FakeTeacherRepository();
+  window.history.replaceState(null, '', '/tanar');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  assign.mockReset();
+});
+
+const outerTheme = { palette: { primary: { main: '#11009E', contrastText: '#fff' } } };
+
+const renderPage = (path: TeacherPath = {}) => render(
+  <ThemeProvider theme={outerTheme}><TeacherRepoProvider value={repo}>
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <Layout>
+        <TeacherPages {...path}/>
+      </Layout>
+    </SWRConfig>
+  </TeacherRepoProvider></ThemeProvider>,
+);
+
+test('logs in with the link\'s token, takes it off the address, and lists the teacher\'s competitions', async () => {
+  window.history.replaceState(null, '', '/tanar#titkos-token');
+  renderPage();
+  const table = await screen.findByRole('table', { name: 'Versenyeim' });
+  expect(repo.login).toHaveBeenCalledWith('titkos-token');
+  expect(repo.getTeacher).not.toHaveBeenCalled();
+  expect(window.location.hash).toBe('');
+  expect(window.location.pathname).toBe('/tanar');
+  expect(screen.getByText('Tanári oldal · Kiss Anna')).toBeInTheDocument();
+  expect(within(table).getByRole('link', { name: 'Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
+  expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/tanar/competition/new');
+});
+
+test('opens with the session where the address has no token', async () => {
+  renderPage();
+  await screen.findByRole('table', { name: 'Versenyeim' });
+  expect(repo.getTeacher).toHaveBeenCalled();
+  expect(repo.login).not.toHaveBeenCalled();
+});
+
+test('says the page needs the organisers\' link, with no session and no token', async () => {
+  repo.getTeacher.mockResolvedValue(null);
+  renderPage();
+  expect(await screen.findByRole('status')).toHaveTextContent(/szervezőktől kapott linkkel nyílik meg/);
+  expect(repo.getCompetitions).not.toHaveBeenCalled();
+});
+
+test('says a link no teacher has is not valid', async () => {
+  window.history.replaceState(null, '', '/tanar#regi-token');
+  repo.login.mockRejectedValue(new I18nError('error.unexpected', { code: 'UNKNOWN_TEACHER_LINK' }));
+  renderPage();
+  expect(await screen.findByRole('status')).toHaveTextContent(/^Ez a link nem érvényes/);
+});
+
+test('links the competition\'s page within /tanar, without the organisers\' storage row', async () => {
+  renderPage({ competitionId: ID });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
+  expect(screen.getByRole('link', { name: 'Szerkesztés' })).toHaveAttribute('href', `/tanar/competition/${ID}/edit`);
+  // In the relay's table and on the problem's preview.
+  for (const link of screen.getAllByRole('link', { name: 'Szerkesztés: sajat' })) expect(link)
+    .toHaveAttribute('href', `/tanar/problem/${SAJAT}?competition=${ID}`);
+  expect(within(screen.getByRole('table', { name: 'Beállítások' })).queryByText('Tárolás')).not.toBeInTheDocument();
+});
+
+test('picks among the teacher\'s problems and the organisers\', an organisers\' one joining as the teacher\'s copy', async () => {
+  renderPage({ competitionId: ID, edit: true });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  fireEvent.click(screen.getByRole('button', { name: '+ Meglévő feladat' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+  await waitFor(() => { expect(repo.searchProblems).toHaveBeenLastCalledWith({ q: '' }); });
+  expect(within(dialog).queryByRole('combobox', { name: 'Tárolás' })).not.toBeInTheDocument();
+  fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Kié' }));
+  fireEvent.click(await screen.findByRole('option', { name: 'Szervezői' }));
+  await waitFor(() => { expect(repo.searchProblems).toHaveBeenLastCalledWith({ q: '', owner: 'organisers' }); });
+
+  const theirs = await within(dialog).findByRole('listitem', { name: 'szervezoi' });
+  expect(within(theirs).getByText('szervezői')).toBeInTheDocument();
+  // Where a problem is stored is the organisers' business.
+  expect(within(theirs).queryByText('kód')).not.toBeInTheDocument();
+  expect(within(within(dialog).getByRole('listitem', { name: 'sajat' })).getByText('saját')).toBeInTheDocument();
+  fireEvent.click(within(theirs).getByRole('checkbox', { name: 'Kiválasztás: szervezoi' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
+  await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+  expect(repo.ownProblem).toHaveBeenCalledWith(SZERVEZOI);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
+  await waitFor(() => { expect(repo.saveCompetition).toHaveBeenCalled(); });
+  const [change] = repo.saveCompetition.mock.calls[0] ?? [];
+  expect((change as { competition: CompetitionConfig }).competition.relay?.problems)
+    .toEqual([{ problemId: SAJAT, points: 3 }, { problemId: COPY, points: 3 }]);
+});
+
+test('keeps the picker open, saying why, when a copy is refused', async () => {
+  repo.ownProblem.mockResolvedValue({ created: false, errors: ['feladat x: ez az azonosító már foglalt'] } as never);
+  renderPage({ competitionId: ID, edit: true });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  fireEvent.click(screen.getByRole('button', { name: '+ Meglévő feladat' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+  const theirs = await within(dialog).findByRole('listitem', { name: 'szervezoi' });
+  fireEvent.click(within(theirs).getByRole('checkbox', { name: 'Kiválasztás: szervezoi' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('feladat x: ez az azonosító már foglalt');
+});
+
+test('starts a new competition as Egyéb, the Dürer\'s kind being the organisers\'', async () => {
+  renderPage({ newCompetition: true });
+  expect(await screen.findByRole('button', { name: 'Egyéb' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
+});
+
+test('shows an organisers\' problem read-only, with no delete', async () => {
+  repo.getProblem.mockResolvedValue({
+    problem: problem(SZERVEZOI, 'Szervezői kérdés?'), storedIn: 'database', uses: [], startedTeams: 0, owner: 'organisers',
+  });
+  renderPage({ problemId: SZERVEZOI });
+  expect(await screen.findByRole('note')).toHaveTextContent(/^A szervezők feladata: itt nem szerkeszthető/);
+  expect(screen.getByRole('textbox', { name: 'Válasz' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: /törlése/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
+});

@@ -14,7 +14,8 @@ import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
-import { ROUND_NAMES, SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
+import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
+import { useAdminArea, useAdminPaths } from './admin-area';
 import {
   type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, suggestedSlug,
 } from './competition-form';
@@ -49,8 +50,6 @@ export function CompetitionEditPage(props: { competitionId: string }) {
   );
 }
 
-const COMPETITIONS_PATH = '/admin?tab=competitions';
-
 /// A new competition's draft. Its `id` is empty: the id is the form's to
 /// settle until the save, and an empty one names no competition, so a problem
 /// editor opened from the relay returns to none (`adminPath` in Main.tsx).
@@ -76,12 +75,13 @@ export function NewCompetitionPage() {
 }
 
 function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean, creating: boolean }) {
+  const paths = useAdminPaths();
   return (
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={COMPETITIONS_PATH}>Versenyek</Link>
+        <Link href={paths.competitions}>Versenyek</Link>
         {props.creating ? ' › Új verseny' : <>
-          {' › '}<Link href={competitionPath(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
+          {' › '}<Link href={paths.competition(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
         </>}
       </Box>
       {props.dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
@@ -97,9 +97,12 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
   const saveCompetition = useSaveCompetition();
   const createCompetition = useCreateCompetition();
   const { enqueueSnackbar } = useSnackbar();
+  const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   // The window in force: for one held in code, the one set apart from its
-  // config where there is one.
-  const [initial] = useState(() => creating ? newSettingsForm()
+  // config where there is one. A teacher's starts as Egyéb: the Dürer's
+  // edition, round and category are the organisers'.
+  const [initial] = useState(() => creating ? { ...newSettingsForm(), ...teacher && { kind: 'other' as const } }
     : settingsForm({ ...data.competition, startWindow: data.startWindow ?? undefined }));
   const [form, setForm] = useState(initial);
   const [initialRelay] = useState(() => relayForm(data.competition.relay));
@@ -185,7 +188,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
     leaving.current = true;
     // The competition's page says it was saved: a snackbar here would go with
     // the page it is shown on.
-    window.location.assign(`${competitionPath(review.competition.id)}?${SAVED_PARAM}=1`);
+    window.location.assign(`${paths.competition(review.competition.id)}?${SAVED_PARAM}=1`);
   };
 
   return <>
@@ -232,6 +235,7 @@ function SettingsStep(props: {
   broken: (url: string) => boolean, onPictureLoad: (url: string, loaded: boolean) => void,
 }) {
   const { form, update, fieldErrors, idField } = props;
+  const paths = useAdminPaths();
   // A new competition has nothing to differ from: its empty draft goes on to
   // the review too, which says what it lacks.
   const canGoOn = props.dirty || idField !== undefined;
@@ -392,7 +396,7 @@ function SettingsStep(props: {
       </Card>
 
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-        <Button variant="outlined" href={idField === undefined ? competitionPath(props.data.id) : COMPETITIONS_PATH}>
+        <Button variant="outlined" href={idField === undefined ? paths.competition(props.data.id) : paths.competitions}>
           Mégse
         </Button>
         <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>

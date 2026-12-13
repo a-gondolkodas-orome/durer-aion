@@ -1,6 +1,6 @@
 import type { AdminClientRepository, ClientRepository } from "./api-repository-interface";
 import type { Problem } from "schemas";
-import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
+import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeacherAccountDto, TeacherLinkDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
 
 // Tests only: the package entry does not export this, so it stays out of the
 // build the apps bundle.
@@ -126,6 +126,19 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
     throw Error("NOT call this");
   }
   exportCompetitions(): Promise<object> {
+    throw Error("NOT call this");
+  }
+  // As a server without the teacher accounts answers.
+  getTeachers(): Promise<TeacherAccountDto[] | null> {
+    return Promise.resolve(null);
+  }
+  issueTeacher(_teacher: { name: string, email: string }): Promise<TeacherLinkDto> {
+    throw Error("NOT call this");
+  }
+  rotateTeacher(_teacherId: string): Promise<TeacherLinkDto> {
+    throw Error("NOT call this");
+  }
+  revokeTeacher(_teacherId: string): Promise<TeacherAccountDto> {
     throw Error("NOT call this");
   }
 }
