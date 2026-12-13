@@ -164,4 +164,13 @@ describe('the tracker tag', () => {
 
     expect(document.head.querySelector('script')).toBeNull();
   });
+
+  // A teacher's link carries their login token after `#` until the page takes it off.
+  test('is not added on a teacher\'s page', () => {
+    window.history.replaceState(null, '', '/tanar#a-token');
+
+    new Tracker().load();
+
+    expect(document.head.querySelector('script')).toBeNull();
+  });
 });
