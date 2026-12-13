@@ -54,6 +54,8 @@ describe('isUnsafeSvg', () => {
     ['an animation that sets a link', '<svg><a><set attributeName="href" to="javascript:alert(1)"/><rect/></a></svg>'],
     ['an animated link', '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><rect/></a></svg>'],
     ['a style from elsewhere', '<svg><rect style="fill:url(https://example.com/x)"/></svg>'],
+    ['a CSS escape around url(', '<svg><rect style="fill:\\75 rl(https://example.com/x)"/></svg>'],
+    ['an image set', `<svg><style>rect{fill:image-set("https://example.com/x.png" 1x)}</style></svg>`],
     ['an imported stylesheet', '<svg><style>@import "https://example.com/a.css";</style></svg>'],
   ])('refuses %s', (_, svg) => {
     expect(isUnsafeSvg(bytes(svg))).toBe(true);

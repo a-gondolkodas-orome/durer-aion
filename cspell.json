@@ -88,6 +88,7 @@
     "newcops",
     "newgrp",
     "newstate",
+    "nosniff",
     "NOSYSTEM",
     "notistack",
     "NXDOMAIN",

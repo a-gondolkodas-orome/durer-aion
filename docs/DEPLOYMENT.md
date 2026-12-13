@@ -578,14 +578,13 @@ What a key can do:
 No key can read, list or delete. A budget on S3 and CloudFront emails two organisers, and
 attaching the `durer-image-uploads-off` policy to both groups stops every upload.
 
-The distribution's behaviour has a response headers policy that adds
-
-    Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
-
-to every answer. A team sees a figure in an `<img>`, where an SVG runs nothing anyway; the
-header covers an SVG opened on its own URL, so a script or an outside reference the server's
-check misses still does nothing. `img-src data:` keeps the PNG pdftocairo embeds for a TikZ
-fading. Keep the policy on when changing the distribution.
+The distribution's default behaviour uses the managed `SecurityHeadersPolicy` response
+headers policy, whose `X-Content-Type-Options: nosniff` keeps a browser from taking an
+upload for anything but its declared type. There is no Content-Security-Policy: a custom
+response headers policy needs CloudFront's Business plan. A team sees a figure in an
+`<img>`, where an SVG runs nothing anyway, so only an SVG opened on its own URL is exposed,
+on a domain with no logins; the server's check (`image_upload.ts`) is what keeps scripts and
+outside references out of it.
 
 To give a server uploads:
 
