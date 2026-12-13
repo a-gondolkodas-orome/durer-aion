@@ -29,10 +29,12 @@ export interface CompetitionWriteReport {
 /** How a competition is written: `dryRun` writes nothing and answers what
  *  would happen; `createdBy` is who writes, null for the organisers
  *  (`entityAttributes`). The rows a write creates are stored with it, and it
- *  changes, deletes and names only rows stored with it (`mayChange`). */
+ *  changes, deletes and names only rows stored with it (`mayChange`). It is
+ *  required, so that a caller that leaves it out, or reads it as undefined,
+ *  does not write as the organisers. */
 export interface WriteOptions {
   dryRun: boolean;
-  createdBy?: string | null;
+  createdBy: string | null;
 }
 
 /** Whether `createdBy` may change or delete a competition stored with
@@ -134,7 +136,7 @@ export async function writeCompetition(
   competitionId: string,
   value: unknown,
   sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
-  { dryRun, createdBy = null }: WriteOptions,
+  { dryRun, createdBy }: WriteOptions,
 ): Promise<CompetitionWriteReport | undefined> {
   // The database's copy of an id the code holds too is the one served, so the
   // one changed.
@@ -262,7 +264,7 @@ export async function createCompetition(
   teams: TeamsRepository,
   value: unknown,
   sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
-  { dryRun, createdBy = null }: WriteOptions,
+  { dryRun, createdBy }: WriteOptions,
 ): Promise<CompetitionWriteReport> {
   const report = (errors: string[], warnings: string[], written = false) => ({ written, errors, warnings, startedTeams: 0 });
   const id = isRecord(value) && isRecord(value.competition) ? value.competition.id : undefined;
@@ -342,7 +344,7 @@ export async function deleteCompetition(
   teams: TeamsRepository,
   competitionId: string,
   sources: Pick<ContentSources, 'competitions'>,
-  { dryRun, createdBy = null }: WriteOptions,
+  { dryRun, createdBy }: WriteOptions,
 ): Promise<DeleteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const row = await CompetitionModel.findByPk(competitionId, { transaction });

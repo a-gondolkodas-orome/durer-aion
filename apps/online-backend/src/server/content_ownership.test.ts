@@ -64,7 +64,7 @@ describe("the author", () => {
     expect((await ProblemModel.findByPk(fresh.id))?.createdBy).toBe("szerzo");
 
     const organisers = { competition: { ...competition(PAROS), id: OTHER_ID } };
-    expect((await createCompetition(database.teams, organisers, sources, { dryRun: false })).written).toBe(true);
+    expect((await createCompetition(database.teams, organisers, sources, { dryRun: false, createdBy: null })).written).toBe(true);
     expect((await CompetitionModel.findByPk(OTHER_ID))?.createdBy).toBeNull();
   });
 
@@ -109,9 +109,9 @@ describe("a competition someone else wrote", () => {
     await authorsCompetition();
     const refusal = [expect.stringMatching(/más hozta létre, csak ő módosíthatja$/)];
     const changed = await writeCompetition(database.teams, NEW_ID, { competition: competition(fresh.id) }, sources,
-      { dryRun: false });
+      { dryRun: false, createdBy: null });
     expect(changed).toMatchObject({ written: false, errors: refusal });
-    expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false }))
+    expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false, createdBy: null }))
       .toEqual({ deleted: false, errors: refusal });
     expect(await CompetitionModel.findByPk(NEW_ID)).not.toBeNull();
   });
@@ -153,7 +153,7 @@ describe("the problems a relay names", () => {
     const { relay, ...rest } = structuredClone(sample.competitions[SAMPLE_COMPETITION]);
     const problems = [...relay?.problems ?? [], { problemId: fresh.id, points: 3 }];
     const changed = { competition: { ...rest, id: SAMPLE_COMPETITION, relay: { durationMinutes: 60, ...relay, problems } } };
-    const report = await writeCompetition(database.teams, SAMPLE_COMPETITION, changed, sources, { dryRun: false });
+    const report = await writeCompetition(database.teams, SAMPLE_COMPETITION, changed, sources, { dryRun: false, createdBy: null });
     expect(report?.errors).toEqual([expect.stringMatching(
       new RegExp(`^feladat ${fresh.id}: ezt a feladatot más hozta létre, a szervezők versenye nem használhatja$`))]);
     expect(report?.written).toBe(false);
@@ -178,9 +178,9 @@ describe("a problem someone else wrote", () => {
   it("is refused to the organisers by name, and stays as it is", async () => {
     await authorsCompetition();
     const refusal = [`feladat ${fresh.id}: ezt a feladatot más hozta létre, csak ő módosíthatja`];
-    expect(await writeProblem(database.teams, fresh.id, edited, sources, { dryRun: false }))
+    expect(await writeProblem(database.teams, fresh.id, edited, sources, { dryRun: false, createdBy: null }))
       .toMatchObject({ written: false, errors: refusal });
-    expect(await deleteProblem(database.teams, fresh.id, sources, { dryRun: false }))
+    expect(await deleteProblem(database.teams, fresh.id, sources, { dryRun: false, createdBy: null }))
       .toEqual({ deleted: false, errors: refusal });
     expect((await ProblemModel.findByPk(fresh.id))?.body.answer).toBe(7);
   });

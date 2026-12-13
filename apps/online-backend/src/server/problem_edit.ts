@@ -87,7 +87,7 @@ export function problemStartedWarnings(before: Problem, after: Problem, started:
  *  Only its writer changes one (`mayChange`). */
 export async function writeProblem(
   teams: TeamsRepository, problemId: string, value: unknown, sources: Sources,
-  { dryRun, createdBy = null }: WriteOptions,
+  { dryRun, createdBy }: WriteOptions,
 ): Promise<ProblemWriteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const stored = await readStored(problemId, sources, transaction);
@@ -124,7 +124,7 @@ export async function writeProblem(
  *  One held in code alone is not deleted. Only its writer deletes one
  *  (`mayChange`). */
 export async function deleteProblem(
-  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun, createdBy = null }: WriteOptions,
+  teams: TeamsRepository, problemId: string, sources: Sources, { dryRun, createdBy }: WriteOptions,
 ): Promise<DeleteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     const stored = await readStored(problemId, sources, transaction);
