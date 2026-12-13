@@ -258,6 +258,12 @@ export default defineConfig(
           name: 'problem-bank/all',
           message: 'Read competitions and problems through the CompetitionSource and ProblemSource you are handed; only server.ts and import_teams.ts pick the in-code registry.',
         }],
+        // The teacher accounts are a module to delete whole (src/teacher/README.md):
+        // only server.ts wires them in, so nothing else may depend on them.
+        patterns: [{
+          group: ['**/teacher/*'],
+          message: 'Only server.ts imports the teacher accounts (src/teacher/README.md).',
+        }],
       }],
     },
   },

@@ -1124,6 +1124,7 @@ components:
             - IMPORT_NOT_TSV
             - ADD_MINUTES_INVALID
             - INVALID_DRY_RUN
+            - TEACHER_INVALID_BODY
             - NOT_LOGGED_IN
             - START_NOT_ALLOWED
             - NO_SUCH_MATCH
@@ -1137,8 +1138,11 @@ components:
             - GAME_NOT_FOUND
             - COMPETITION_NOT_FOUND
             - PROBLEM_NOT_FOUND
+            - UNKNOWN_TEACHER_LINK
+            - TEACHER_NOT_FOUND
             - STALE_MATCH_ID
             - MATCH_FINISHED
+            - TEACHER_REVOKED
             - JSON_REQUIRED
             - TOO_MANY_ATTEMPTS
         message:

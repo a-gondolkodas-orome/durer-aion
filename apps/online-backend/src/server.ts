@@ -15,6 +15,7 @@ import { getDb } from './server/db';
 import { openContentSources } from './server/database_sources';
 import { getAdminCredentials, getBotCredentials } from './server/common';
 import { requireAdmin } from './server/admin_session';
+import { configureTeacherAccounts, teacherAccountsEnabled } from './teacher/routes';
 
 // CI validates the same registry (packages/problem-bank/src/registry.test.ts);
 // this catches one that reached a server without it, such as a private repo's
@@ -42,6 +43,7 @@ if (argv[2] === "sanity-check") {
 getBotCredentials(); // give love if no creds are supplied
 getAdminCredentials(); // give love if no creds are supplied
 const botFailure = botFailureMode(env.BOT_FAILURE);
+const teacherAccounts = teacherAccountsEnabled(env.TEACHER_ACCOUNTS);
 
 const { db, teams } = getDb();
 
@@ -82,7 +84,9 @@ server.app.proxy = true;
 Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([sources]) => {
   // The organisers' login travels with the admin routes rather than being
   // mounted on the prefix they share — server/admin_session.ts says why.
-  configureTeamsRouter(server.router, teams, games, requireAdmin(getAdminCredentials()), sources);
+  const adminAuth = requireAdmin(getAdminCredentials());
+  configureTeamsRouter(server.router, teams, games, adminAuth, sources);
+  if (teacherAccounts) await configureTeacherAccounts(server.router, teams.sequelize, adminAuth);
   await server.run(PORT);
 }).catch((e: unknown) => {
   console.error('the server failed to start', e);
