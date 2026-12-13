@@ -442,7 +442,10 @@ vite does not pick up `.env` edits, and the docker stack reads `.env.docker` at
 
 The backend also reads `BOT_FAILURE`, which no sample sets: unset, the server
 plays a random legal move for a bot whose strategy fails, and `stall` makes it
-wait instead, for a test drive (docs/ARCHITECTURE.md says why).
+wait instead, for a test drive (docs/ARCHITECTURE.md says why). It also reads
+`TEACHER_ACCOUNTS`, unset everywhere but a teacher server built from the public
+repo, where `on` turns on teachers' own competitions
+([`apps/online-backend/src/teacher/README.md`](apps/online-backend/src/teacher/README.md)).
 
 Because setup never overwrites, a file you already have goes stale when its
 sample gains a setting — so setup, and each `dev:*` script that runs it first,

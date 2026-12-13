@@ -35,6 +35,9 @@ services:
       # Unset is `recover`, what a competition wants; a test drive sets `stall`
       # (docs/DEPLOYMENT.md § Configure).
       - BOT_FAILURE=${BOT_FAILURE:-}
+      # Unset is off; only a teacher server built from the public repo sets `on`
+      # (apps/online-backend/src/teacher/README.md).
+      - TEACHER_ACCOUNTS=${TEACHER_ACCOUNTS:-}
     volumes:
       # Team import TSVs are dropped here on the host and run with `docker exec`,
       # so this is mounted in production too.

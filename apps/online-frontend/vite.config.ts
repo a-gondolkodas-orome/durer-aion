@@ -108,6 +108,7 @@ export default defineConfig(() => {
       proxy: {
         '/team': backend,
         '/game': backend,
+        '/teacher/': backend,
         '/socket.io': { target: backend, ws: true },
       },
     },

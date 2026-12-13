@@ -35,6 +35,11 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   IMPORT_NOT_TSV: t("error.importNotTsv"),
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),
+  // The teacher accounts' (#573), which no page of this package calls.
+  TEACHER_INVALID_BODY: t("error.unexpected"),
+  UNKNOWN_TEACHER_LINK: t("error.unexpected"),
+  TEACHER_NOT_FOUND: t("error.unexpected"),
+  TEACHER_REVOKED: t("error.unexpected"),
   NOT_LOGGED_IN: t("error.notLoggedIn"),
   START_NOT_ALLOWED: t("error.startNotAllowed"),
   NO_SUCH_MATCH: t("error.noSuchMatch"),
