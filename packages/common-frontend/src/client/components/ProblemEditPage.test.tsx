@@ -363,6 +363,20 @@ describe('uploading an image', () => {
     expect(field('Kép címe, angol (nem kötelező)')).toHaveValue('');
   });
 
+  it('holds the review back until the upload answers', async () => {
+    let answer: (url: string) => void = () => undefined;
+    vi.spyOn(repo, 'uploadImage').mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    fireEvent.change(field('Válasz'), { target: { value: '31' } });
+    const next = screen.getByRole('button', { name: 'Tovább: ellenőrzés' });
+    expect(next).toBeEnabled();
+    choose('hu', png());
+    await waitFor(() => { expect(next).toBeDisabled(); });
+    answer(UPLOADED);
+    await waitFor(() => { expect(next).toBeEnabled(); });
+  });
+
   it('refuses a file over the limit before sending it', async () => {
     await renderPage();
     await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });

@@ -201,6 +201,8 @@ function ProblemStep(props: {
   const { form, data } = props;
   const inCode = data.storedIn === 'code';
   const uploader = useImageUpload();
+  // An upload under way would put its URL in the form after the review took it.
+  const [uploading, setUploading] = useState(false);
   const updateContent = (language: Language, change: Partial<ContentForm>) => {
     props.setForm(current => ({
       ...current, content: { ...current.content, [language]: { ...current.content[language], ...change } },
@@ -209,7 +211,7 @@ function ProblemStep(props: {
 
   return (
     <Stack component="form" sx={{ gap: '20px' }} noValidate
-      onSubmit={(event) => { event.preventDefault(); if (props.dirty) props.onNext(); }}>
+      onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
       {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
         A kódban tárolt feladat csak telepítéssel változik: itt nem szerkeszthető.
@@ -224,12 +226,12 @@ function ProblemStep(props: {
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}
         serial={props.opener?.position ?? 1} points={props.opener?.points ?? 0} broken={props.broken}
-        onPictureLoad={props.onPictureLoad} uploader={uploader}/>
+        onPictureLoad={props.onPictureLoad} uploader={uploader} onUploadingChange={setUploading}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={props.back}>Mégse</Button>
         {!inCode && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           {!props.dirty && <Typography sx={{ fontSize: '13px', color: MUTED }}>Még nincs mit menteni.</Typography>}
-          <Button variant="contained" type="submit" disabled={props.busy || !props.dirty}>Tovább: ellenőrzés</Button>
+          <Button variant="contained" type="submit" disabled={props.busy || uploading || !props.dirty}>Tovább: ellenőrzés</Button>
         </Stack>}
       </Stack>
       {!inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>

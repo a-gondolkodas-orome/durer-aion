@@ -1,6 +1,6 @@
 import { Box, Button, Checkbox, FormControlLabel, TextField, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
-import { type ClipboardEvent, type DragEvent, useRef, useState } from 'react';
+import { type ClipboardEvent, type DragEvent, useEffect, useRef, useState } from 'react';
 import type { Language, Problem } from 'schemas';
 import { LANGUAGES, localizeProblem } from 'schemas';
 import { BORDER, MUTED } from './adminStyles';
@@ -20,6 +20,8 @@ export function ProblemContentCards(props: {
   content: Record<Language, ContentForm>, onChange: (language: Language, change: Partial<ContentForm>) => void,
   disabled?: boolean, serial: number, points: number, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, uploader?: ImageUploader,
+  /** Told whether any language's upload is under way, so the form can wait for its URL. */
+  onUploadingChange?: (uploading: boolean) => void,
 }) {
   const { content } = props;
   const uploads = useImageUploads(props);
@@ -72,9 +74,12 @@ type Uploads = ReturnType<typeof useImageUploads>;
  *  other language that has a text. Nothing is saved. */
 function useImageUploads(props: {
   content: Record<Language, ContentForm>, onChange: (language: Language, change: Partial<ContentForm>) => void,
-  disabled?: boolean, uploader?: ImageUploader,
+  disabled?: boolean, uploader?: ImageUploader, onUploadingChange?: (uploading: boolean) => void,
 }) {
   const [busy, setBusy] = useState<Partial<Record<Language, boolean>>>({});
+  const uploading = Object.values(busy).some(Boolean);
+  const { onUploadingChange } = props;
+  useEffect(() => { onUploadingChange?.(uploading); }, [uploading, onUploadingChange]);
   const [errors, setErrors] = useState<Partial<Record<Language, unknown>>>({});
   const [everyLanguage, setEveryLanguage] = useState<Partial<Record<Language, boolean>>>({});
   const enabled = props.uploader !== undefined && props.disabled !== true;
