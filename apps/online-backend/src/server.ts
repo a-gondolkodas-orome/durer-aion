@@ -15,6 +15,7 @@ import { getDb } from './server/db';
 import { openContentSources } from './server/database_sources';
 import { getAdminCredentials, getBotCredentials } from './server/common';
 import { requireAdmin } from './server/admin_session';
+import { imageUploads, readImageUploadConfig } from './server/image_upload';
 
 // CI validates the same registry (packages/problem-bank/src/registry.test.ts);
 // this catches one that reached a server without it, such as a private repo's
@@ -42,6 +43,8 @@ if (argv[2] === "sanity-check") {
 getBotCredentials(); // give love if no creds are supplied
 getAdminCredentials(); // give love if no creds are supplied
 const botFailure = botFailureMode(env.BOT_FAILURE);
+// Read at boot, so a half-configured upload stops the server before it serves.
+const images = imageUploads(readImageUploadConfig(env));
 
 const { db, teams } = getDb();
 
@@ -82,7 +85,7 @@ server.app.proxy = true;
 Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([sources]) => {
   // The organisers' login travels with the admin routes rather than being
   // mounted on the prefix they share — server/admin_session.ts says why.
-  configureTeamsRouter(server.router, teams, games, requireAdmin(getAdminCredentials()), sources);
+  configureTeamsRouter(server.router, teams, games, requireAdmin(getAdminCredentials()), sources, images);
   await server.run(PORT);
 }).catch((e: unknown) => {
   console.error('the server failed to start', e);

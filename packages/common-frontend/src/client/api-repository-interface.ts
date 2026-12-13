@@ -1,5 +1,5 @@
 import type { Problem } from "schemas";
-import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
+import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
 import type { RelayEndReport } from 'game';
 
 // The session is the repository's to keep, not the caller's: online it is an
@@ -69,6 +69,11 @@ export interface AdminClientRepository {
   /** Deletes a database problem no relay uses. */
   deleteProblem(problemId: string): Promise<DeleteResultDto>
   importTeams(file: File): Promise<TeamImportResultDto>
+  /** Whether the server takes image uploads, and how large. */
+  getImageUploadSettings(): Promise<ImageUploadSettingsDto>
+  /** Uploads an image for a problem and answers the URL it is served at.
+   *  Nothing is saved to a problem. */
+  uploadImage(file: File): Promise<string>
   /** Writes a bundle's competitions and problems to the database, all or
    *  none, or, with `dryRun`, only says what that would do. The bundle is sent
    *  as it was read from its file, but for the start windows set on review. */

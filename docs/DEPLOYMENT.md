@@ -237,6 +237,10 @@ Edit `.env.docker` before the first `up`:
 - `POSTGRESQL_PASSWORD` — sample value `postgres_passwd`. It is also in the backend's
   `DATABASE_URL`, so change it here and nowhere else.
 
+The six `IMAGE_UPLOAD_*` settings, commented out in the sample, turn on the problem
+editor's image upload; [*Image uploads*](#image-uploads) below says where their values
+come from. Left out, the editor takes image URLs only.
+
 `BOT_FAILURE` is in no sample and stays unset for a competition: a bot whose strategy fails
 then gets a random legal move played for it, noted in the match log. Add `BOT_FAILURE=stall`
 on a test drive, so the failure stalls the match where a tester sees it.
@@ -552,6 +556,48 @@ that changed a column needs the change applied by hand**, or the volume dropped
 - only after results are exported
 - tear down the machine, stopping only usually does not stop the bill
 - remove the DNS record too
+- if it uploaded images: delete its IAM user, and its address from the upload policy
+  ([*Image uploads*](#image-uploads))
+
+## Image uploads
+
+The problem editor uploads an image to the `durerimages` S3 bucket and puts its URL in the
+form (`image_upload.ts`). The bucket answers no public request: CloudFront,
+`d8mrh3m0zig2l.cloudfront.net`, serves it, on a flat-rate plan with no overage charges.
+The server refuses a file over 900 kB, anything but PNG, JPEG, WebP or a safe SVG, and more
+than a daily amount; the bucket's side is below. The organisers' internal docs hold the
+account, the step-by-step console clicks and what to do on a cost alert.
+
+What a key can do:
+
+| who | IAM group | may | prefix |
+| --- | --- | --- | --- |
+| a competition server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/`, kept |
+| a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
+
+No key can read, list or delete. A budget on S3 and CloudFront emails two organisers, and
+attaching the `durer-image-uploads-off` policy to both groups stops every upload.
+
+To give a server uploads:
+
+1. Add its public address to the `aws:SourceIp` list of the prod group's policy
+   (`curl -s https://checkip.amazonaws.com` on the machine). Add its IPv6 address too if
+   uploads are refused with the right key: then it reaches S3 over IPv6.
+2. Create an IAM user for it in the prod group, with no console access, and one access key
+   (*Application running outside AWS*).
+3. In `.env.docker`, uncomment the six settings, keep `IMAGE_UPLOAD_PREFIX=admin/`, and fill
+   in the key. `npm run stack:prod` again.
+
+A developer does the same with a user in the dev group, in `apps/online-backend/.env`, with
+`IMAGE_UPLOAD_PREFIX=dev/`. The editor warns about an image under `/dev/` in a problem, as
+it disappears after 30 days.
+
+The settings are all or none: the server refuses to start with only some of them. They are
+deliberately not `AWS_ACCESS_KEY_ID` and its kin, which a developer may have set to a key of
+their own with far wider rights.
+
+The object's name is the hash of its content, so the same file twice is one object and an
+uploaded URL never changes what it shows. A changed figure is a new upload and a new URL.
 
 ## Troubleshooting
 

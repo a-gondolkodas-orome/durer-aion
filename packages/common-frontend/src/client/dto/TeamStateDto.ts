@@ -174,6 +174,13 @@ export interface BundleImportResultDto {
   problems: BundleEntryDto<Problem>[];
 }
 
+/// What `GET /team/admin/images` answers: whether the server takes image
+/// uploads, and the largest it takes, in bytes.
+export interface ImageUploadSettingsDto {
+  enabled: boolean;
+  maxBytes: number;
+}
+
 /// What `PUT /team/admin/import` answers: the import goes row by row, so some
 /// rows can land while others fail. `logs` holds one Hungarian line per
 /// problem, `sev` and `value` index-aligned.

@@ -78,17 +78,28 @@ function validateLabel(label: LocalizedLabel, where: string, what = 'a címke'):
 // https, which blocks a plain `http:` image.
 const HTTPS_URL = /^https:\/\/([^\s/?#@]+)(?:[/?#]\S*)?$/i;
 
-/// Where the banks keep their images. The CloudFront host serves the
-/// `durerimages` bucket, which does not answer public requests itself.
-export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', 'd8mrh3m0zig2l.cloudfront.net'];
+/// What serves the `durerimages` bucket, which does not answer public
+/// requests itself.
+const IMAGE_CDN_HOST = 'd8mrh3m0zig2l.cloudfront.net';
 
-/// An image on a host other than `IMAGE_HOSTS`, as a message per language:
-/// allowed, but nobody of the competition looks after it.
+/// Where the banks keep their images.
+export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', IMAGE_CDN_HOST];
+
+/// Where a developer's machine uploads images to; the bucket deletes them
+/// after 30 days (docs/DEPLOYMENT.md § *Image uploads*).
+const DEV_UPLOADS = /^https:\/\/[^/]+\/dev\//i;
+
+/// An image on a host other than `IMAGE_HOSTS`, or one a developer uploaded,
+/// as a message per language: allowed, but nobody of the competition looks
+/// after it.
 export function problemImageWarnings(problem: Problem): string[] {
   return Object.entries(problem.content).flatMap(([language, content]) => {
-    const host = content?.imageUrl === undefined ? undefined : HTTPS_URL.exec(content.imageUrl)?.[1]?.toLowerCase();
-    return host === undefined || IMAGE_HOSTS.includes(host) ? []
-      : [`feladat ${problem.id}: a kép nem a szokásos tárhelyen van (${language}): ${host}`];
+    const url = content?.imageUrl;
+    const host = url === undefined ? undefined : HTTPS_URL.exec(url)?.[1]?.toLowerCase();
+    if (host === undefined) return [];
+    if (!IMAGE_HOSTS.includes(host)) return [`feladat ${problem.id}: a kép nem a szokásos tárhelyen van (${language}): ${host}`];
+    return host === IMAGE_CDN_HOST && DEV_UPLOADS.test(url ?? '')
+      ? [`feladat ${problem.id}: a kép fejlesztői feltöltés, 30 nap múlva törlődik (${language}): ${url}`] : [];
   });
 }
 

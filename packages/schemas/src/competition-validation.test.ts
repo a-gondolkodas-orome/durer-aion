@@ -114,6 +114,14 @@ describe('problemImageWarnings', () => {
     expect(problemImageWarnings(hungarianOnly)).toEqual([]);
   });
 
+  it('warns of an image a developer uploaded, which the bucket deletes', () => {
+    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/dev/ab.png'))).toEqual([
+      `feladat ${hungarianOnly.id}: a kép fejlesztői feltöltés, 30 nap múlva törlődik (hu): https://d8mrh3m0zig2l.cloudfront.net/dev/ab.png`,
+    ]);
+    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/admin/ab.png'))).toEqual([]);
+    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/20o/dev/ab.png'))).toEqual([]);
+  });
+
   it('warns of an image on any other host', () => {
     expect(problemImageWarnings(withImage('https://i.imgur.com/a.png'))).toEqual([
       `feladat ${hungarianOnly.id}: a kép nem a szokásos tárhelyen van (hu): i.imgur.com`,

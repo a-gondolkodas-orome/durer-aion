@@ -1,4 +1,5 @@
 import {
+  CreationOptional,
   DataTypes,
   InferAttributes,
   InferCreationAttributes,
@@ -281,3 +282,42 @@ export const problemAttributes: ModelAttributes<
   ProblemModel,
   InferAttributes<ProblemModel, OmitTimestamps>
 > = entityAttributes<ProblemModel>();
+
+/** An image an organiser uploaded (image_upload.ts): one row per upload, the
+ *  same file twice included, which is what the daily limit counts. */
+export class ImageUploadModel extends Model<
+  InferAttributes<ImageUploadModel, OmitTimestamps>,
+  InferCreationAttributes<ImageUploadModel, OmitTimestamps>
+> {
+  declare id: CreationOptional<number>;
+  /** The object's key in the bucket, its prefix included. */
+  declare key: string;
+  declare bytes: number;
+  declare uploadedAt: Date;
+
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
+}
+
+export const imageUploadAttributes: ModelAttributes<
+  ImageUploadModel,
+  InferAttributes<ImageUploadModel, OmitTimestamps>
+> = {
+  id: {
+    type: DataTypes.INTEGER,
+    autoIncrement: true,
+    primaryKey: true,
+  },
+  key: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  bytes: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
+  uploadedAt: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
+};

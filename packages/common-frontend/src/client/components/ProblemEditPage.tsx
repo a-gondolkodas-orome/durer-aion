@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
@@ -200,6 +200,7 @@ function ProblemStep(props: {
 }) {
   const { form, data } = props;
   const inCode = data.storedIn === 'code';
+  const uploader = useImageUpload();
   const updateContent = (language: Language, change: Partial<ContentForm>) => {
     props.setForm(current => ({
       ...current, content: { ...current.content, [language]: { ...current.content[language], ...change } },
@@ -223,7 +224,7 @@ function ProblemStep(props: {
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}
         serial={props.opener?.position ?? 1} points={props.opener?.points ?? 0} broken={props.broken}
-        onPictureLoad={props.onPictureLoad}/>
+        onPictureLoad={props.onPictureLoad} uploader={uploader}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={props.back}>Mégse</Button>
         {!inCode && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>

@@ -7,6 +7,7 @@ import { useSnackbar } from "notistack";
 import { useAdminRepo, useClientRepo } from "../client-repo-context";
 import { errorMessage } from "../utils/i18n-error";
 import i18next from "i18next";
+import useSWR from "swr";
 
 /// `undefined` until the first `team/me` answer, `null` for no team logged in.
 export const useTeamState = (): TeamModelDto | null | undefined => {
@@ -244,6 +245,21 @@ export const useProblem = () => {
 export const useSaveProblem = () => {
   const repo = useAdminRepo();
   return async (problem: Problem, options: { dryRun: boolean }) => await repo.saveProblem(problem, options);
+};
+
+/** Uploads a file and answers its URL; `maxBytes` is the largest the server takes. */
+export interface ImageUploader {
+  upload: (file: File) => Promise<string>;
+  maxBytes: number;
+}
+
+/** The editors' image upload, or undefined while the server has not said it
+ *  takes uploads, and where it does not. */
+export const useImageUpload = (): ImageUploader | undefined => {
+  const repo = useAdminRepo();
+  const { data } = useSWR('team/admin/images', () => repo.getImageUploadSettings(), { revalidateOnFocus: false });
+  return data?.enabled === true
+    ? { upload: async (file: File) => await repo.uploadImage(file), maxBytes: data.maxBytes } : undefined;
 };
 
 export const useDeleteCompetition = () => {

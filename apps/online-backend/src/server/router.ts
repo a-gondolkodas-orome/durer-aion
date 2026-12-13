@@ -1,10 +1,10 @@
 import koaBody from 'koa-body';
-import { unlink } from 'node:fs/promises';
+import { readFile, unlink } from 'node:fs/promises';
 import * as Router from '@koa/router';
 import type { DefaultState } from 'koa';
 import type { LobbyAPI, Server, StorageAPI } from 'boardgame.io';
 import { TeamsRepository } from './db';
-import { GameType, MAX_ADDED_MINUTES } from 'schemas';
+import { type ApiErrorCode, GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
 import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
@@ -26,6 +26,9 @@ import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
+import {
+  IMAGE_DAILY_BYTES, IMAGE_DAILY_UPLOADS, IMAGE_MAX_BYTES, type ImageUploads, imageKey, imageKind, isUnsafeSvg,
+} from './image_upload';
 
 /** What the routes use of the socket transport `server.ts` puts on the
  *  context, which koa's context types as `any`. */
@@ -56,6 +59,9 @@ function readDryRun(ctx: Server.AppCtx): boolean {
  * @param sources - Where the competitions and the relays' problems are read
  *   from, per request, so a competition the source starts returning later is
  *   served without a restart.
+ * @param images - Where the problem editor's images go, from
+ *   `readImageUploadConfig`; undefined on a server without uploads, whose
+ *   image routes answer that.
  */
 export function configureTeamsRouter(
   router: Router<DefaultState, Server.AppCtx>,
@@ -63,6 +69,7 @@ export function configureTeamsRouter(
   games: AnyBgioGame[],
   adminAuth: ReturnType<typeof requireAdmin>,
   sources: ContentSources,
+  images?: ImageUploads,
 ) {
   const { competitionSource: competitions, problemSource: problems } = sources;
   // Per router rather than per module, so its counts belong to the server it
@@ -430,6 +437,65 @@ export function configureTeamsRouter(
     const { problemId } = ctx.params;
     ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
+  });
+
+  /**
+   * Whether this server takes image uploads, and how large one may be: the
+   * problem editor offers its upload button only where it does.
+   */
+  router.get("/team/admin/images", adminAuth, (ctx) => {
+    ctx.body = { enabled: images !== undefined, maxBytes: IMAGE_MAX_BYTES };
+  });
+
+  /**
+   * Upload one image for a problem, as the multipart field `file`, and answer
+   * its public URL. It is refused unless its bytes are a PNG, JPEG, WebP or a
+   * safe SVG (`image_upload.ts`) of at most `IMAGE_MAX_BYTES`, and while the
+   * server is within its daily limit. Nothing is saved to a problem: the
+   * editor puts the URL in its form.
+   */
+  router.post("/team/admin/images", adminAuth, koaBody({
+    multipart: true,
+    formidable: { maxFileSize: IMAGE_MAX_BYTES },
+    onError: (error, ctx) => {
+      // formidable's codes for a file, or files together, over its limit.
+      const { code } = error as Error & { code?: unknown };
+      if (code === 1016 || code === 1009) {
+        // `refuse`'s answer: koa-body's context is not boardgame.io's type.
+        ctx.throw(413, `An image is at most ${IMAGE_MAX_BYTES} bytes.`, { code: "IMAGE_TOO_LARGE" satisfies ApiErrorCode });
+      }
+      throw error;
+    },
+  }), async (ctx) => {
+    try {
+      if (images === undefined) {
+        refuse(ctx, 404, "IMAGE_UPLOAD_OFF", 'This server takes no image uploads.');
+      }
+      const { file } = ctx.request.files ?? {};
+      if (file === undefined) refuse(ctx, 400, "IMAGE_NO_FILE", 'No file uploaded.');
+      if (Array.isArray(file)) refuse(ctx, 400, "IMAGE_MULTIPLE_FILES", 'One image at a time.');
+      const bytes = new Uint8Array(await readFile(file.filepath));
+      if (bytes.length > IMAGE_MAX_BYTES) {
+        refuse(ctx, 413, "IMAGE_TOO_LARGE", `An image is at most ${IMAGE_MAX_BYTES} bytes.`);
+      }
+      const kind = imageKind(bytes)
+        ?? refuse(ctx, 415, "IMAGE_UNSUPPORTED_TYPE", 'Only PNG, JPEG, WebP and SVG images are taken.');
+      if (kind.extension === 'svg' && isUnsafeSvg(bytes)) {
+        refuse(ctx, 400, "IMAGE_UNSAFE_SVG", 'The SVG holds a script, embedded HTML or a reference outside itself.');
+      }
+      const now = new Date();
+      const recent = await teams.imageUploadsSince(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+      if (recent.count >= IMAGE_DAILY_UPLOADS || recent.bytes + bytes.length > IMAGE_DAILY_BYTES) {
+        refuse(ctx, 429, "IMAGE_DAILY_LIMIT", 'The upload limit of the last 24 hours is reached.');
+      }
+      const key = imageKey(images.prefix, bytes, kind);
+      await images.store.put(key, bytes, kind.contentType);
+      await teams.recordImageUpload(key, bytes.length, now);
+      ctx.body = { url: `${images.publicUrl}${key}` };
+    } finally {
+      const uploaded = Object.values(ctx.request.files ?? {}).flat();
+      await Promise.all(uploaded.map(f => unlink(f.filepath).catch(() => undefined)));
+    }
   });
 
   /**

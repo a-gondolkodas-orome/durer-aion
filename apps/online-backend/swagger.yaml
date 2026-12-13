@@ -869,6 +869,92 @@ paths:
           description: Not an organiser
         "404":
           description: No problem with this id
+  /team/admin/images:
+    get:
+      summary: Whether this server takes image uploads
+      description: |
+        The problem editor offers its upload button only where this says enabled.
+      security:
+        - basicAdminAuth: []
+      tags:
+        - admin
+      responses:
+        "200":
+          description: The upload settings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [enabled, maxBytes]
+                properties:
+                  enabled:
+                    type: boolean
+                  maxBytes:
+                    type: integer
+                    description: The largest image accepted, in bytes
+    post:
+      summary: Upload an image for a problem
+      description: |
+        Stores one image in the image bucket under a name made of its content's hash, and answers the URL it is served at. A PNG, JPEG, WebP or SVG, told by its bytes; an SVG with a script, an event handler, embedded HTML, an entity or a reference outside itself is refused. Within a limit on uploads per 24 hours. Nothing is saved to a problem.
+      security:
+        - basicAdminAuth: []
+      tags:
+        - admin
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+                - file
+      responses:
+        "200":
+          description: The image is stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [url]
+                properties:
+                  url:
+                    type: string
+                    example: "https://d8mrh3m0zig2l.cloudfront.net/admin/0123456789abcdef0123456789abcdef.png"
+        "400":
+          description: No file, more than one, or an unsafe SVG (IMAGE_NO_FILE, IMAGE_MULTIPLE_FILES, IMAGE_UNSAFE_SVG)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: This server takes no uploads (IMAGE_UPLOAD_OFF)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "413":
+          description: Larger than the limit (IMAGE_TOO_LARGE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "415":
+          description: Not an image this takes (IMAGE_UNSUPPORTED_TYPE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: The limit of the last 24 hours is reached (IMAGE_DAILY_LIMIT)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
   /team/admin/import:
     put:
       summary: Import teams from a TSV file
@@ -1124,6 +1210,9 @@ components:
             - IMPORT_NOT_TSV
             - ADD_MINUTES_INVALID
             - INVALID_DRY_RUN
+            - IMAGE_NO_FILE
+            - IMAGE_MULTIPLE_FILES
+            - IMAGE_UNSAFE_SVG
             - NOT_LOGGED_IN
             - START_NOT_ALLOWED
             - NO_SUCH_MATCH
@@ -1137,10 +1226,14 @@ components:
             - GAME_NOT_FOUND
             - COMPETITION_NOT_FOUND
             - PROBLEM_NOT_FOUND
+            - IMAGE_UPLOAD_OFF
             - STALE_MATCH_ID
             - MATCH_FINISHED
+            - IMAGE_TOO_LARGE
             - JSON_REQUIRED
+            - IMAGE_UNSUPPORTED_TYPE
             - TOO_MANY_ATTEMPTS
+            - IMAGE_DAILY_LIMIT
         message:
           type: string
           description: English, for a person reading the response; clients show their own translation of the code

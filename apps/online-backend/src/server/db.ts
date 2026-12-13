@@ -6,12 +6,14 @@ import {
   CompetitionModel,
   CompetitionWindowModel,
   competitionWindowAttributes,
+  imageUploadAttributes,
+  ImageUploadModel,
   problemAttributes,
   ProblemModel,
   teamAttributes,
   TeamModel,
 } from './model';
-import { Sequelize, WhereOptions } from 'sequelize';
+import { Op, Sequelize, WhereOptions } from 'sequelize';
 
 export class TeamsRepository {
   sequelize: Sequelize;
@@ -32,6 +34,10 @@ export class TeamsRepository {
     ProblemModel.init(problemAttributes, {
       sequelize: db.sequelize,
       tableName: "Problems",
+    });
+    ImageUploadModel.init(imageUploadAttributes, {
+      sequelize: db.sequelize,
+      tableName: "ImageUploads",
     });
   }
   async connect() {
@@ -57,6 +63,21 @@ export class TeamsRepository {
       return;
     }
     await CompetitionWindowModel.upsert({ competitionId, opensAt: window.opensAt, closesAt: window.closesAt ?? null });
+  }
+
+  /** The uploads since `since`, and their bytes together: what the daily
+   *  limit on image uploads is measured against (image_upload.ts). */
+  async imageUploadsSince(since: Date): Promise<{ count: number, bytes: number }> {
+    const where = { uploadedAt: { [Op.gt]: since } };
+    const [count, bytes] = await Promise.all([
+      ImageUploadModel.count({ where }),
+      ImageUploadModel.sum('bytes', { where }),
+    ]);
+    return { count, bytes: bytes ?? 0 };
+  }
+
+  async recordImageUpload(key: string, bytes: number, uploadedAt: Date): Promise<void> {
+    await ImageUploadModel.create({ key, bytes, uploadedAt });
   }
 
   async getTeam(searchCondition: WhereOptions<Pick<TeamModel, "joinCode" | "teamId">>) : Promise<TeamModel | null> {

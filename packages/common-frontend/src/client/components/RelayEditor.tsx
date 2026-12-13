@@ -11,6 +11,7 @@ import { useState } from 'react';
 import type { Language } from 'schemas';
 import { localizeProblem } from 'schemas';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
+import { useImageUpload } from '../hooks/user-hooks';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { problemEditPath, slug } from './CompetitionTable';
 import { ProblemContentCards } from './ProblemContentCards';
@@ -157,6 +158,7 @@ function CreatedProblemFields(props: {
   entry: RelayEntryForm, errors: EntryErrors, serial: number, points: number, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, update: (change: (entry: RelayEntryForm) => RelayEntryForm) => void,
 }) {
+  const uploader = useImageUpload();
   const created = props.entry.created;
   if (created === undefined) return null;
   const change = (update: (current: NonNullable<RelayEntryForm['created']>) => Partial<NonNullable<RelayEntryForm['created']>>) => {
@@ -188,7 +190,7 @@ function CreatedProblemFields(props: {
           }}/>
       </Stack>
       <ProblemContentCards content={created.problem.content} onChange={updateContent} serial={props.serial}
-        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
+        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad} uploader={uploader}/>
     </Stack>
   );
 }

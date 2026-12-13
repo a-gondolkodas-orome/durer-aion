@@ -49,6 +49,7 @@
     "dumpall",
     "durerbackground",
     "durerimages",
+    "dvisvgm",
     "EACCES",
     "ECONNREFUSED",
     "footguns",
@@ -65,6 +66,7 @@
     "hflip",
     "HSTS",
     "inradii",
+    "jfif",
     "joincode",
     "langcode",
     "Langswitcher",
@@ -152,6 +154,7 @@
     "workerpool",
     "worktree",
     "wrongid",
+    "xlink",
     "xors",
     "yearidx"
   ],
