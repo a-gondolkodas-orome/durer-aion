@@ -6,16 +6,17 @@ import { randomUUID } from "node:crypto";
 import type { Sequelize } from "sequelize";
 import type { requireAdmin } from "../server/admin_session";
 import { apiErrorBody, refuse } from "../server/api_error";
-import { rateLimit } from "../server/rate_limit";
+import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
 import { openTeacherTable, TeacherModel } from "./model";
 import {
   clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
 } from "./session";
 
-/** Wrong teacher links allowed one client per quarter hour. A token is 128
- *  random bits, so the limit is not what keeps it unguessed; it keeps a script
- *  from loading the database, as the admin limit does (`rate_limit.ts`). */
+/** Wrong teacher tokens allowed one client per quarter hour, at login and in
+ *  the session cookie together. A token is 128 random bits, so the limit is
+ *  not what keeps it unguessed; it keeps a script from loading the database,
+ *  as the admin limit does (`rate_limit.ts`). */
 export const TEACHER_LOGIN_ATTEMPT_LIMIT = 10;
 export const TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS = 15 * 60;
 
@@ -58,8 +59,15 @@ export async function configureTeacherAccounts(
   adminAuth: ReturnType<typeof requireAdmin>,
 ): Promise<void> {
   await openTeacherTable(sequelize);
-  // Per router, as the join limit is (`configureTeamsRouter`).
-  const loginLimit = rateLimit({ limit: TEACHER_LOGIN_ATTEMPT_LIMIT, windowSeconds: TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS });
+  // Per router, as the join limit is (`configureTeamsRouter`). One budget for
+  // the login and the cookie, so a guess costs the same sent either way.
+  const tokenAttempts = attemptLimiter({ limit: TEACHER_LOGIN_ATTEMPT_LIMIT, windowSeconds: TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS });
+  const loginLimit: Router.Middleware<DefaultState, Server.AppCtx> = async (ctx, next) => {
+    if (!(await tokenAttempts.charge(ctx))) return;
+    await next();
+    if (ctx.status < 400) await tokenAttempts.refund(ctx);
+  };
+  const teacherSession = requireTeacher(tokenAttempts);
 
   async function teacherOf(ctx: Server.AppCtx): Promise<TeacherModel> {
     const { teacherId } = ctx.params as { teacherId: string };
@@ -129,7 +137,7 @@ export async function configureTeacherAccounts(
     ctx.status = 204;
   });
 
-  router.get<TeacherState>("/teacher/me", apiErrorBody, requireTeacher(), (ctx) => {
+  router.get<TeacherState>("/teacher/me", apiErrorBody, teacherSession, (ctx) => {
     const { id, name } = ctx.state.teacher;
     ctx.body = { id, name };
   });

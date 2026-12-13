@@ -2,6 +2,7 @@ import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import { createHash, randomBytes } from "node:crypto";
 import { writeRefusal } from "../server/api_error";
+import type { attemptLimiter } from "../server/rate_limit";
 import { TeacherModel } from "./model";
 
 /** A teacher's session (#573).
@@ -58,16 +59,27 @@ export interface TeacherState {
 
 /** Loads the cookie's teacher into `ctx.state.teacher`, renewing the cookie,
  *  or answers 401 and expires a cookie that names no teacher any more. Written
- *  rather than thrown, for the reason `requireTeam` gives. */
-export function requireTeacher(): Router.Middleware<TeacherState, Server.AppCtx> {
+ *  rather than thrown, for the reason `requireTeam` gives.
+ *
+ *  A cookie is a guess at a token as much as a login is, so a cookie that
+ *  names no teacher is charged to `attempts`, the login's own budget; a
+ *  request with no cookie is not a guess and costs nothing. */
+export function requireTeacher(attempts: ReturnType<typeof attemptLimiter>): Router.Middleware<TeacherState, Server.AppCtx> {
   return async (ctx, next) => {
     const token = ctx.cookies.get(TEACHER_COOKIE);
-    const teacher = token ? await teacherOfToken(token) : null;
-    if (token === undefined || teacher === null) {
+    if (!token) {
       if (token !== undefined) clearTeacherCookie(ctx);
       writeRefusal(ctx, 401, "NOT_LOGGED_IN", "Not logged in.");
       return;
     }
+    if (!(await attempts.charge(ctx))) return;
+    const teacher = await teacherOfToken(token);
+    if (teacher === null) {
+      clearTeacherCookie(ctx);
+      writeRefusal(ctx, 401, "NOT_LOGGED_IN", "Not logged in.");
+      return;
+    }
+    await attempts.refund(ctx);
     ctx.state.teacher = teacher;
     setTeacherCookie(ctx, token);
     await next();

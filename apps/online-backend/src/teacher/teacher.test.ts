@@ -156,6 +156,19 @@ describe("logging in", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).not.toBeNull();
   });
+
+  it("charges a cookie that names no teacher to the same budget, and a good one nothing", async () => {
+    const { token } = await issue();
+    const { cookie } = await login(token);
+    for (let attempt = 0; attempt <= TEACHER_LOGIN_ATTEMPT_LIMIT; attempt++) {
+      expect((await me(cookie)).status).toBe(200);
+    }
+    for (let attempt = 0; attempt < TEACHER_LOGIN_ATTEMPT_LIMIT; attempt++) {
+      expect((await me(`${TEACHER_COOKIE}=rossz-${attempt}`)).status).toBe(401);
+    }
+    expect((await me(`${TEACHER_COOKIE}=rossz`)).status).toBe(429);
+    expect((await login(token)).response.status).toBe(429);
+  });
 });
 
 describe("rotating and revoking", () => {
