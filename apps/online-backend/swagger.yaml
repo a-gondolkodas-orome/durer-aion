@@ -1213,6 +1213,7 @@ components:
             - IMAGE_NO_FILE
             - IMAGE_MULTIPLE_FILES
             - IMAGE_UNSAFE_SVG
+            - TEACHER_INVALID_BODY
             - NOT_LOGGED_IN
             - START_NOT_ALLOWED
             - NO_SUCH_MATCH
@@ -1227,8 +1228,11 @@ components:
             - COMPETITION_NOT_FOUND
             - PROBLEM_NOT_FOUND
             - IMAGE_UPLOAD_OFF
+            - UNKNOWN_TEACHER_LINK
+            - TEACHER_NOT_FOUND
             - STALE_MATCH_ID
             - MATCH_FINISHED
+            - TEACHER_REVOKED
             - IMAGE_TOO_LARGE
             - JSON_REQUIRED
             - IMAGE_UNSUPPORTED_TYPE

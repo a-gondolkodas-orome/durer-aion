@@ -7,7 +7,8 @@ import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
 import { competitionsAsStored, storedInOf } from './database_sources';
 import type { StoredIn } from './competition_view';
-import { ProblemModel } from './model';
+import { CompetitionModel, ProblemModel } from './model';
+import type { ProblemOwner } from './problem_search';
 
 // Changing one problem on its admin page. The change reaches every relay
 // using it, for the matches started after it (`relaySetup`).
@@ -21,6 +22,8 @@ export interface AdminProblemView {
   /** How many teams of the competitions using the problem have started a
    *  match, which an edit warns about. */
   startedTeams: number;
+  /** Whose the problem is, told to a writer other than the organisers only. */
+  owner?: ProblemOwner;
 }
 
 export interface ProblemWriteReport extends Pick<AdminProblemView, 'uses' | 'startedTeams'> {
@@ -52,9 +55,28 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
   };
 }
 
-export async function adminProblemView(problemId: string, sources: Sources): Promise<AdminProblemView | undefined> {
+/** The problem as its editor opens it. `viewer` is who opens it, null for the
+ *  organisers; any other opens its own and the organisers' alone, the rest
+ *  being answered as no one's, and is told whose it is, and the uses and the
+ *  started teams of its own competitions only (`searchProblems`). */
+export async function adminProblemView(
+  problemId: string, sources: Sources, viewer: string | null,
+): Promise<AdminProblemView | undefined> {
   const stored = await readStored(problemId, sources);
-  return stored && { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, startedTeams: stored.startedTeams };
+  if (stored === undefined) return undefined;
+  if (viewer === null) {
+    return { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, startedTeams: stored.startedTeams };
+  }
+  if (stored.owner !== null && stored.owner !== viewer) return undefined;
+  const own = new Set((await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: viewer } })).map(({ id }) => id));
+  const using = stored.using.filter(({ id }) => own.has(id));
+  return {
+    problem: stored.problem,
+    storedIn: stored.storedIn,
+    uses: stored.uses.filter(({ competitionId }) => own.has(competitionId)),
+    startedTeams: using.length === 0 ? 0 : await startedTeams(using.map(({ id }) => id)),
+    owner: stored.owner === viewer ? 'own' : 'organisers',
+  };
 }
 
 /** One line for each of the competitions `using` the problem that it would

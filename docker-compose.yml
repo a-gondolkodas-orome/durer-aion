@@ -43,6 +43,9 @@ services:
       - IMAGE_UPLOAD_PUBLIC_URL=${IMAGE_UPLOAD_PUBLIC_URL:-}
       - IMAGE_UPLOAD_ACCESS_KEY_ID=${IMAGE_UPLOAD_ACCESS_KEY_ID:-}
       - IMAGE_UPLOAD_SECRET_ACCESS_KEY=${IMAGE_UPLOAD_SECRET_ACCESS_KEY:-}
+      # Unset is off; only a teacher server built from the public repo sets `on`
+      # (apps/online-backend/src/teacher/README.md).
+      - TEACHER_ACCOUNTS=${TEACHER_ACCOUNTS:-}
     volumes:
       # Team import TSVs are dropped here on the host and run with `docker exec`,
       # so this is mounted in production too.

@@ -529,6 +529,18 @@ docker compose --env-file=.env.docker exec web nginx -s reload
 
 </details>
 
+**Uploaded images are served from a host outside `durerinfo.hu`** — the CloudFront host in
+`IMAGE_HOSTS` (`competition-validation.ts`), never an `images.durerinfo.hu`-style subdomain.
+The bucket behind it holds files the server did not write itself, and a server holding its
+upload key can be compromised, so a file there may be an HTML page or a script-bearing SVG.
+Its response headers cannot carry a `Content-Security-Policy`, since the distribution's free
+plan takes no custom response headers policy. On a sibling subdomain such a file would be
+the *same site* as `verseny.durerinfo.hu`: the browser attaches the `SameSite: 'lax'` session
+cookies to the forms it submits there, which is the CSRF protection
+(`team_session.ts`), and its script can set a `Domain=durerinfo.hu` cookie that logs a
+visitor into a team or teacher of its choosing. A friendlier name has to be a domain of its
+own.
+
 ## 9. Updating a deployment
 
 During a competition, only as a last resort because the clock keeps running

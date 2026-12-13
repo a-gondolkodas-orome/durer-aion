@@ -1,0 +1,156 @@
+import type * as Router from "@koa/router";
+import type { Server } from "boardgame.io";
+import { strategyGames } from "game/strategy";
+import type { DefaultState } from "koa";
+import koaBody from "koa-body";
+import { isRecord } from "schemas";
+import { apiErrorBody, refuse } from "../server/api_error";
+import {
+  createCompetition, deleteCompetition, startedTeams, writeCompetition, type CompetitionWriteReport,
+} from "../server/competition_edit";
+import { adminCompetitionView, competitionSummary, problemUses } from "../server/competition_view";
+import type { ContentSources } from "../server/database_sources";
+import { problemsStoredIn } from "../server/database_sources";
+import type { TeamsRepository } from "../server/db";
+import { CompetitionModel, ProblemModel } from "../server/model";
+import { copyIdFor, ownProblemFor } from "../server/problem_copy";
+import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
+import { searchProblems, type ProblemOwner } from "../server/problem_search";
+import { readDryRun } from "../server/router";
+import { requireJson } from "../server/team_session";
+import { teacherAuthor } from "./model";
+import type { TeacherState } from "./session";
+
+/** How many competitions and problems, copies included, one teacher may
+ *  hold: far past what a teacher makes, so it stops a runaway script, not a
+ *  teacher. */
+export const TEACHER_COMPETITION_LIMIT = 200;
+export const TEACHER_PROBLEM_LIMIT = 5000;
+
+const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
+const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
+
+/** A teacher's competitions and problems, under `/teacher` (#573). The core
+ *  functions keep each writer to its own rows (`mayChange`) and answer another
+ *  writer's as no one's; these routes add the teacher as the writer, the
+ *  limits, and the copy a teacher uses an organiser's problem as. */
+export function configureTeacherEditing(
+  router: Router<DefaultState, Server.AppCtx>,
+  teams: TeamsRepository,
+  sources: ContentSources,
+  teacherSession: Router.Middleware<TeacherState, Server.AppCtx>,
+) {
+  // The session admits a route only with its teacher on the state, which the
+  // routes do not declare: koa-body's middleware types allow no state of theirs.
+  const author = (ctx: { state: unknown }) => teacherAuthor((ctx.state as TeacherState).teacher.id);
+  const ownCompetitionRows = async (createdBy: string) =>
+    await CompetitionModel.findAll({ where: { createdBy }, order: [["id", "ASC"]] });
+  const ownProblemCount = async (createdBy: string) => await ProblemModel.count({ where: { createdBy } });
+  const refused = (errors: string[]): CompetitionWriteReport => ({ written: false, errors, warnings: [], startedTeams: 0 });
+
+  /** The teacher's competitions, as the Versenyek tab lists the organisers'. */
+  router.get("/teacher/competitions", apiErrorBody, teacherSession, async (ctx) => {
+    const windows = await teams.competitionWindows();
+    ctx.body = (await ownCompetitionRows(author(ctx)))
+      .map(({ id, body }) => competitionSummary({ ...body, id }, windows, "database"));
+  });
+
+  /** A new competition of the teacher's, as `POST /team/admin/competitions`
+   *  takes one: its relay names the teacher's own problems and the new ones
+   *  it brings. */
+  router.post("/teacher/competitions", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const createdBy = author(ctx);
+    const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
+    const errors = [
+      ...(await ownCompetitionRows(createdBy)).length >= TEACHER_COMPETITION_LIMIT ? [competitionLimitError] : [],
+      ...await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT ? [problemLimitError] : [],
+    ];
+    ctx.body = errors.length > 0 ? refused(errors)
+      : await createCompetition(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy });
+  });
+
+  /** One of the teacher's competitions whole, answers included. */
+  router.get("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, async (ctx) => {
+    const { competitionId } = ctx.params;
+    const createdBy = author(ctx);
+    const own = await ownCompetitionRows(createdBy);
+    const competition = own.some(({ id }) => id === competitionId)
+      ? await sources.competitionSource.getCompetition(competitionId) : undefined;
+    if (competition === undefined) refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+    const problemIds = competition.relay?.problems.map(({ problemId }) => problemId) ?? [];
+    const summary = competitionSummary(competition, await teams.competitionWindows(), "database");
+    ctx.body = adminCompetitionView(summary, competition, await sources.problemSource.getProblems(problemIds),
+      await problemsStoredIn(problemIds, sources),
+      problemUses(own.map(({ id, body }) => ({ ...body, id }))), await startedTeams(competitionId));
+  });
+
+  router.put("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const { competitionId } = ctx.params;
+    const createdBy = author(ctx);
+    const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
+    if (brought > 0 && await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT) {
+      ctx.body = refused([problemLimitError]);
+      return;
+    }
+    ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy })
+      ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+  });
+
+  router.delete("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, async (ctx) => {
+    const { competitionId } = ctx.params;
+    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+      ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+  });
+
+  /** The relay editor's picker for a teacher: their problems and the
+   *  organisers', `owner` narrowing it to either (`searchProblems`). */
+  router.get("/teacher/problems", apiErrorBody, teacherSession, async (ctx) => {
+    const text = (value: unknown) => typeof value === "string" && value !== "" ? value : undefined;
+    const competition = text(ctx.query.competition);
+    const owner: ProblemOwner | undefined = ctx.query.owner === "own" || ctx.query.owner === "organisers" ? ctx.query.owner : undefined;
+    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, owner }, sources, author(ctx))
+      ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
+  });
+
+  /** The problem the teacher uses in place of `{ copyOf }`: their own as it
+   *  is, an organiser's as their copy of it, made now if need be
+   *  (`ownProblemFor`). */
+  router.post("/teacher/problems/own", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const createdBy = author(ctx);
+    const copyOf = isRecord(ctx.request.body) ? ctx.request.body.copyOf : undefined;
+    if (typeof copyOf !== "string") refuse(ctx, 400, "TEACHER_INVALID_BODY", "Expected { copyOf: string }.");
+    // At the limit, only a problem already the teacher's is answered: their
+    // own, or a copy made before.
+    if (await ownProblemCount(createdBy) >= TEACHER_PROBLEM_LIMIT
+      && await ProblemModel.count({ where: { id: [copyOf, copyIdFor(createdBy, copyOf)], createdBy } }) === 0) {
+      ctx.body = { created: false, errors: [problemLimitError] };
+      return;
+    }
+    ctx.body = await ownProblemFor(teams, copyOf, sources, createdBy)
+      ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${copyOf}.`);
+  });
+
+  router.get("/teacher/problems/:problemId", apiErrorBody, teacherSession, async (ctx) => {
+    const { problemId } = ctx.params;
+    ctx.body = await adminProblemView(problemId, sources, author(ctx))
+      ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
+  });
+
+  router.put("/teacher/problems/:problemId", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const { problemId } = ctx.params;
+    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+      ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
+  });
+
+  router.delete("/teacher/problems/:problemId", apiErrorBody, teacherSession, async (ctx) => {
+    const { problemId } = ctx.params;
+    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+      ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
+  });
+
+  /** Every strategy game the server hosts: on a server built from the public
+   *  repo, every one is public (README.md beside this file). */
+  router.get("/teacher/strategy-games", apiErrorBody, teacherSession, (ctx) => {
+    ctx.body = Object.keys(strategyGames);
+  });
+}
