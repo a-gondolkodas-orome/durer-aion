@@ -67,7 +67,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy sakktábla fehér mezőire ketteseket írtunk, míg a feketékre hármasokat. Mennyi a sakktáblán látható számok összege?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/TbhTX84A40ohtNOi-sakktabla_c.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/TbhTX84A40ohtNOi-sakktabla_c.svg',
       },
     },
   },
@@ -92,7 +92,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az EKIA bútorboltban egymásra pakolt kockákból álló tornyokat állítanak ki dekorációként. Minden toronyhoz pontosan $4$ zöld és $2$ sárga kockát használnak fel. Hányféle különböző tornyot készíthetnek?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/6qU5wW8IyAUjSq2n-ikombi.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/6qU5wW8IyAUjSq2n-ikombi.svg',
       },
     },
   },
@@ -101,7 +101,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán a nagy sötét erdő térképe látható. Jancsi elindult a 10-es számmal jelzett tisztásról, és minden ösvényen pontosan egyszer sétált végig. Hányas számú tisztáson kötött ki végül?\\\\ (A tisztásokat pontokkal, az ösvényeket szakaszokkal jelöltük.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/WHAlVZbE3iPciXZi-soteterdo.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/WHAlVZbE3iPciXZi-soteterdo.svg',
       },
     },
   },
@@ -110,7 +110,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható $49$ kis négyzet mindegyikében egy-egy lámpa található. A lámpákat a vastag vonalakkal blokkokra osztottuk. Egy-egy blokkban vagy az összes lámpa ég, vagy egyik sem. A sorok és oszlopok egy részénél megadtuk, hogy hány lámpa ég bennük. Hány lámpa ég a táblán?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/FXLg8uJJKntFwkuP-lampak.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/FXLg8uJJKntFwkuP-lampak.svg',
       },
     },
   },
@@ -143,7 +143,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy sakktábla fehér mezőire négyeseket írtunk, míg a feketékre hatosokat. Mennyi a sakktáblán látható számok összege?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/UJb1bKQt225X3YJS-sakktabla_d.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/UJb1bKQt225X3YJS-sakktabla_d.svg',
       },
     },
   },
@@ -160,7 +160,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy négyzethálós lapból kivágtunk egy téglalapot, majd azt az ábrán látható $4$ alakzatra vágtuk szét. Hány cm volt a téglalap kerülete, ha a négyzetháló kis négyzeteinek oldalai $1$~cm hosszúak?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/eUDoH9TxSpQPH1jn-kirako.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/eUDoH9TxSpQPH1jn-kirako.svg',
       },
     },
   },
@@ -185,7 +185,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható egybevágó csempéken szereplő ívek mindegyike olyan negyedkörív, amelynek a középpontja a megjelölt pontok egyike. Hány $\\text{cm}^2$ egy csempe területe, ha egy álló csempe magassága (a pirossal jelölt szakasz hossza) 12 cm?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/lMKehkRlTpKovbH2-csempe.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/lMKehkRlTpKovbH2-csempe.svg',
       },
     },
   },
@@ -194,7 +194,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány \\textbf{konvex} négyszöget határoznak meg az ábrán látható egyenesek?\\\\ \\emph{(Ne felejtsétek el, hogy konvex négyszöget keresünk.)}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/a5vTmwERwk4c4j7P-konv4szog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/a5vTmwERwk4c4j7P-konv4szog.svg',
       },
     },
   },
@@ -219,7 +219,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy szabályos tízszögnek az ábrán látható módon „levágjuk” az egyik csúcsát. Hány fok a keletkező kilencszög legkisebb belső szöge?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/HIJiSzORbHF6OXPx-10szog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/HIJiSzORbHF6OXPx-10szog.svg',
       },
     },
   },
@@ -236,7 +236,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Szabályos háromszögek egymáshoz illesztésével „dominókat” készítünk. 4 elemű dominóból háromféle van, ezek az ábrán láthatók. Hányféle 5 elemű dominó készíthető? \\\\ \\emph{(A forgatással vagy tükrözéssel egymásba vihető dominókat nem tekintjük különbözőnek.)}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13o/9ODadZw4xdGCryF2-5elemes3szog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13o/9ODadZw4xdGCryF2-5elemes3szog.svg',
       },
     },
   },

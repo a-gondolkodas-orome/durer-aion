@@ -258,7 +258,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható trapéz területe 60 egység. Az egyik szár felezőpontja \\(F\\). Tekintsük az \\(F\\) pont és a másik szár által bezárt háromszöget (az ábrán szürkével van jelölve). Mekkora a területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/6d/6_D_B_1.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/6d/6_D_B_1.svg",
         help1: "Az F felezőponton keresztül húzzatok párhuzamost az alapokkal!",
         help2: "A két részben mekkora a satírozott háromszögek területének aránya?",
       },
@@ -279,7 +279,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy nagy négyzet belsejébe egy kisebb négyzetet tettünk úgy, hogy a megfelelő oldalaik párhuzamosak legyenek. A kis négyzet egy-egy oldalát összekötöttük a nagy négyzet egy-egy csúcsával, az ábrán látható módon. Az így keletkezett kis háromszögek területe rendre 53, 22 illetve 35 egység. Hány egység a negyedik háromszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/6d/6_D_B_3.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/6d/6_D_B_3.svg",
         help1: "Rajzoljátok be a kis négyzet oldalegyeneseit!",
         help2: "Vizsgáljátok a szemközti háromszögek magasságai összegét!",
       },
@@ -370,7 +370,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy \\(3\\times 3\\)-as táblázat mezőiben 1 és 9 közötti egész számok vannak, mindegyik pontosan egyszer. Valaki megadta nekünk a három oszlopban és a három sorban az ott lévő elemek szorzatát. A sorok szorzatai rendre \\(20=a\\cdot b\\cdot c\\), \\(108=d\\cdot e\\cdot f\\), \\(168=g\\cdot h\\cdot i\\); az oszlopok szorzatai pedig \\(42=a\\cdot d\\cdot g\\), \\(80=b\\cdot e\\cdot h\\), \\(108=c\\cdot f\\cdot i\\).\n\nMivel egyenlő \\(e\\)?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/6d/6_D_B_12.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/6d/6_D_B_12.svg",
         help1: "Melyik betű jelöli az 5-öt?",
         help2: "Nézzétek meg a szorzatokat 5-ös és 7-es oszthatóság szerint, azután 4-es és 9-es maradékokat is vegyetek figyelembe.",
       },
@@ -391,7 +391,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi \\(M\\) betűben a 9 mezőt az 1, 2, \\(\\ldots\\), 9 számokkal töltötték ki úgy, hogy mindegyik pontosan egyszer szerepeljen. A négy száron a számhármasok összege ugyanaz az \\(n\\) szám. Mennyi a kérdőjelek helyére írt számok összege, ha \\(n\\) a lehető legnagyobb?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/6d/6_D_B_14.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/6d/6_D_B_14.svg",
         help1: "A kérdőjeles mezőkbe lehetőleg kicsi vagy nagy számok kerüljenek?",
         help2: "A négy szárba írt számok összege <em>4n</em> (a ?-es számokat többször számolva).",
       },

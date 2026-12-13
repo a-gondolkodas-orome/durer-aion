@@ -83,7 +83,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható szögeket fokokban mérjük. Mekkora \\(x\\) értéke?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_1.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_B_1.svg",
         help1: "Egy háromszög szögösszege 180 fok.",
         help2: "Egy szög csúcsszöge azonos nagyságú a szöggel. Illetve felírhatjátok az ötszög belső szögeinek összegéit is.",
       },
@@ -114,7 +114,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_4.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_B_4.svg",
         help1: "Számoljatok szögeket! Egy szög és a kiegészítő szögének összege 180&deg;.",
         help2: "Egy háromszög szögösszege 180&deg;.",
       },
@@ -145,7 +145,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy majdnem üres orsóról húzzuk le a cérnát az ábrán látható módon. A belső henger sugara 5 cm, a kerekeké 10 cm. Mekkora távot tett meg az orsó, ha pontosan 12 cm cérnát húztunk le róla?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/mS9EnfF7nWkyH23J-orso.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/mS9EnfF7nWkyH23J-orso.svg",
         help1: "Jelöljétek meg azt a megfelelő pontot mindkét hengeren, ahol a kis hengerről éppen felszabadul a cérna, ezenkívül jelöljétek meg a nagy henger egyik felső pontját.",
         help2: "Hányszorosa a kis tengelyen lévő két megjelölt pont távolsága a nagy hengeren megjelölt pontok távolságának?",
       },
@@ -177,7 +177,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának a négyzete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_B_10.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_B_10.svg",
         help1: "Húzzatok be az ábrán az oldalakra merőleges szakaszokat P-ből!",
         help2: "Használjátok a Pitagorasz-tételt!",
       },
@@ -218,7 +218,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Négy egyenes az ábrán látható módon metszi egymást. A szögeket fokokban mérjük. Mennyi \\(x+y+z+w\\) értéke?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_1.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_C_1.svg",
         help1: "Számoljatok szögeket! Egy szög és a kiegészítő szögének összege 180&deg;.",
         help2: "Egy háromszög szögösszege 180&deg;.",
       },
@@ -229,7 +229,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_3.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_C_3.svg",
         help1: "Egy megfelelő <em>PQ</em> út során mindhárom irányba pont kettőt-kettőt kell lépnünk.",
         help2: "Sorban írjátok oda a vonalak mindegyik csomópontjához, hogy hányféleképpen lehet odajutni <em>P</em>-ből!",
       },
@@ -250,7 +250,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható háromszög oldalai 8, 9 és 13 egység hosszúak. A körök érintik egymást, és a középpontjaik a háromszög csúcsai. Mekkora a legnagyobb kör sugara?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_5.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_C_5.svg",
         help1: "A legnagyobb sugarú körrel szemközti oldal hossza a két rövidebb sugár összege.",
         help2: "A félkerület hossza a három sugár összege.",
       },
@@ -271,7 +271,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy \\(P\\) pont az \\(ABCD\\) téglalap belsejében. \\(PA=3\\), \\(PD=4\\) és \\(PC=5\\). Mekkora \\(PB\\) hosszának négyzete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_7.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_C_7.svg",
         help1: "Húzzatok be az ábrán az oldalakra merőleges szakaszokat!",
         help2: "Használjátok a Pitagorasz-tételt!",
       },
@@ -302,7 +302,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?\n\n\\textit{Az négyzetek az ábrán nem méretarányosak.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_C_10.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_C_10.svg",
         help1: "Paraméterezzétek valamelyik négyzet oldalát!",
         help2: "Egy paraméterrel az egész ábra paraméterezhető, és egy négyzet két oldalát kiszámolhatjátok vele kétféleképpen is.",
       },
@@ -343,7 +343,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy tömör kocka minden lapját négyfelé osztjuk az ábrán látható módon. Hány lehetséges útvonalon juthatunk el a vonalakon \\(P\\)-ből \\(Q\\)-ba, ha minden lépésben közelítenünk kell \\(Q\\) felé?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_D_2.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_D_2.svg",
         help1: "Egy megfelelő <em>PQ</em> út során mindhárom irányba pont kettőt-kettőt kell lépnünk.",
         help2: "Sorban írjátok oda a vonalak mindegyik csomópontjához, hogy hányféleképpen lehet odajutni <em>P</em>-ből!",
       },
@@ -385,7 +385,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A \\(PQRS\\) téglalap 9 kis négyzetre van osztva, az ábrán látható módon. Minden négyzet különböző oldalhosszúságú, a legkisebb négyzet oldala 2 egység hosszú. Hány egység hosszú a második legkisebb négyzet oldala?\n\n\\textit{Az négyzetek az ábrán nem méretarányosak.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/3d/3_D_D_6.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/3d/3_D_D_6.svg",
         help1: "Paraméterezzétek valamelyik négyzet oldalát!",
         help2: "Egy paraméterrel az egész ábra paraméterezhető, és egy négyzet két oldalát kiszámolhatjátok vele kétféleképpen is.",
       },

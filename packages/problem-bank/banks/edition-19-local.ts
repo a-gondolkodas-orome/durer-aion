@@ -61,7 +61,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Aragorn kék és zöld kavicsokat pakolt egy $9 \\times 9$-es táblára az ábrán látható módon. Mennyivel több kék kavicsot rakott le, mint zöldet?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/JiO3gsWMz3QjGfwK-kovekA.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/JiO3gsWMz3QjGfwK-kovekA.svg',
       },
     },
   },
@@ -78,7 +78,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Peti és Anna lakhelyén az utcák négyzetrács alakban helyezkednek el, a kereszteződések között minden útszakasz ugyanolyan hosszú. A gyerekek az ábrán látható útvonalakon mennek iskolába. Peti útját kék, Annáét piros vonallal jelöltük. Hány métert tesz meg Peti az otthonuktól a boltig, ha Anna $756$ métert gyalogol az iskoláig?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/99sRVkF1eNpzkccq-Utak.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/99sRVkF1eNpzkccq-Utak.svg',
       },
     },
   },
@@ -135,7 +135,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Tumnus úr sütit süt a vendégeinek. Ehhez egy téglalap alakú, $30 \\text{ cm }\\times\\text{ }48$ cm méretű tepsit használ, melynek két szemközti csúcsa $A$ és $B$. Tumnus úr elég ügyetlen a konyhában, így a tésztát téglalap helyett csak négyszög alakúra sikerült nyújtania. Mikor beletette a tepsibe, észrevette, hogy a tészta csúcsai éppen érintik a tepsi széleit. Az érintési pontok az ábrán látható módon a rövidebb oldalakon $A$-tól $18$ cm-re és $B$-től $20$ cm-re, a hosszabb oldalakon $A$-tól $5$ cm-re és $B$-től $8$ cm-re vannak. Hány négyzetcentiméter a tészta területe?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/JIacw90k7Y2U4WVD-tepsi.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/JIacw90k7Y2U4WVD-tepsi.svg',
       },
     },
   },
@@ -152,7 +152,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy vár $16$ tornya egy $4 \\times 4$-es rácsban helyezkedik el. A tornyok $1, 2, \\ldots, 16$ méter magasak. A sorok elejére és az oszlopok fölé az abban a sorban, illetve oszlopban szereplő legalacsonyabb torony, a sorok végére és az oszlopok alá pedig a legmagasabb torony magasságát írtuk az ábrán látható módon. Határozzátok meg a szürkével jelölt tornyok méterben mért magasságainak összegét!\n\n\\textit{A tornyok magasságai között $1$-től $16$-ig minden szám pontosan egyszer szerepel.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/duh9scyETbnm3T4p-vartorony_magassag.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/duh9scyETbnm3T4p-vartorony_magassag.svg',
       },
     },
   },
@@ -177,7 +177,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Van $16$ pont egy papírlapon $4 \\times 4$-es négyzetrács elrendezésben. Hány olyan háromszög van, melynek csúcsai a $16$ pont közül kerülnek ki, továbbá a három bekarikázott pont rajta van a háromszög kerületén?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/SyFJ6UeSCFpy7avu-racsharomszog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/SyFJ6UeSCFpy7avu-racsharomszog.svg',
       },
     },
   },
@@ -186,7 +186,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Aragorn kék és zöld kavicsokat pakolt egy $11 \\times 11$-es táblára az ábrán látható módon. Mennyivel több kék kavicsot rakott le, mint zöldet?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/i5FbHLT7dFKAk9IX-kovekB.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/i5FbHLT7dFKAk9IX-kovekB.svg',
       },
     },
   },
@@ -211,7 +211,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A tündérek festékből, vízből és csillámporból sminket, kenőcsöt és ruhaápolót készítenek. Az alábbi táblázatban olvasható, hogy az egyes termékek $1$ adagjának kikeveréséhez melyik alapanyagból hány bögrényi szükséges.\n\nTudjuk, hogy $73$ bögrényi festékük, $108$ bögrényi vizük és $43$ bögrényi csillámporuk van. Ha azt szeretnék, hogy semelyik alapanyagból se maradjon, akkor legfeljebb hány adag kenőcsöt készíthetnek?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19h/6rMgeP6fOG83wwIt-tunder_kotyvasztas.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19h/6rMgeP6fOG83wwIt-tunder_kotyvasztas.svg',
       },
     },
   },

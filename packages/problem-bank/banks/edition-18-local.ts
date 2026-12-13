@@ -61,7 +61,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy város körzetei négyzetrács alakban helyezkednek el. Egy bűnbanda az ábrán szürkével jelölt körzeteket tartja ellenőrzése alatt. A következő éjszaka elfoglalják az összes olyan körzetet, ami még nincs elfoglalva és oldalszomszédos legalább az egyik már most is az ellenőrzésük alatt tartott körzettel. Mennyivel fog bővülni a bűnbanda körzeteinek száma az éjszaka folyamán?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/7uYgMA1jERiJtZXz-korzet.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/7uYgMA1jERiJtZXz-korzet.svg',
       },
     },
   },
@@ -78,7 +78,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy bombán a számláló 99-től számol vissza egyesével 00-ig. Sajnálatos módon a két jegy néhány vonalkijelzője kiégett, ezek nem világítanak. A bomba kijelzőjén épp az ábrán látható vonalak világítanak. Hányféle számot jelenthet ez?\n\n\\textit{Alul látható, hogy a kijelző hibátlan állapotban milyen módon jelezné ki az egyes számjegyeket.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/uhPWKsysQjYmZASX-digitalis_nehez_szamjegy.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/uhPWKsysQjYmZASX-digitalis_nehez_szamjegy.svg',
       },
     },
   },
@@ -95,7 +95,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy délután három rab sétál a börtönudvaron. Az ábrán látható az udvar rajza, a rabok mind az $A$-val jelölt sarokból indulnak. Az egyik rab az $A$ sarokból a $B$-t és $C$-t érintve a $D$ sarokba érkezik, közben 130 métert tesz meg. A másik rab az $A$ sarokból a $D$-be megy, onnan a $C$-be sétál, végül a $B$ sarokba érkezik. Eközben 110 métert tesz meg. Hány métert sétál a harmadik rab, ha körbesétálja az udvart?\n\n\\textit{A rabok az udvar sarkai között egyenes vonalban sétálnak.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/bWIRtNFFF00h4DH2-udvar.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/bWIRtNFFF00h4DH2-udvar.svg',
       },
     },
   },
@@ -104,7 +104,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Bogyó és Babóca az ábrán látható háromszögkirakósból egy cicát és egy teknőst készített. A játék után Bogyó szeretné leutánozni Babóca cicáját. Legkevesebb hány háromszöglapot kell átpakolnia, hogy a teknősből cicát kapjon, ha az ábrák tetszőlegesen elforgathatóak?\n\n\\textit{Az ábrán látható háromszögek azonos méretű egyenlő szárú derékszögű háromszögek.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/s7adhicmLmXKKp4Z-tangram_A.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/s7adhicmLmXKKp4Z-tangram_A.svg',
       },
     },
   },
@@ -121,7 +121,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Három barát, Athos, Porthos és Aramis nyilakat lőttek egy táblára. Minden játékosnak egyféle színű nyilai vannak, melyek helyzete az ábrán látható. Egy játékosnak egy nyila annyi pontot ér, ahány olyan nyila van az ellenfeleinek összesen, ami a nyílnál messzebb van a tábla középpontjától. A játék végén mindenki összeadta a saját nyilai után kapott pontokat. Hány pontja van annak a játékosnak, aki a legtöbb pontot szerezte?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/V8G0irBRRHpJ9SDa-Darts.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/V8G0irBRRHpJ9SDa-Darts.svg',
       },
     },
   },
@@ -130,7 +130,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Benedek, a bitang bankrabló, egy délután alatt akarja kirabolni a városának mind a hat bankját. Az ábrán látható térkép mutatja, hogy melyik utcákon tud közlekedni. Ahhoz, hogy minél gyorsabb legyen, ha elhalad egy bank előtt, azt egyből kirabolja. Továbbá, hogy ne bukjon le, semelyik már kirabolt banknál nem akar még egyszer elhaladni. Hányféle sorrendben tudja kirabolni a bankokat?\n\n\\textit{Benedek szabadon dönthet arról, hogy melyik bankot rabolja ki először.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/E33m6mWOZM3wK3oM-bankrablasok_hat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/E33m6mWOZM3wK3oM-bankrablasok_hat.svg',
       },
     },
   },
@@ -171,7 +171,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán egy város látható, négyzet alakú régiókra felosztva. A város néhány régióját egy-egy rablóbanda tartja rettegésben. Minden banda egy olyan régióban helyezkedik el, ami nem oldalszomszédos semelyik másik banda régiójával. A városban a számmal jelölt helyen rendőrőrsök vannak, ahol a számok azt jelölik, hogy hány rablóbanda van az adott őrssel egy sorban vagy oszlopban. A városban nincs olyan rablóbanda, ami egy rendőrőrssel van azonos régióban. Ezek alapján legfeljebb hány rablóbanda lehet a városban?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/P205LWTmWeKUEnoX-tablazat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/P205LWTmWeKUEnoX-tablazat.svg',
       },
     },
   },
@@ -188,7 +188,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy város körzetei négyzetrács alakban helyezkednek el. Egy bűnbanda az ábrán szürkével jelölt körzeteket tartja ellenőrzése alatt. A következő éjszaka elfoglalják az összes olyan körzetet, ami még nincs elfoglalva és oldalszomszédos legalább az egyik már most is az ellenőrzésük alatt tartott körzettel. Mennyivel fog bővülni a bűnbanda körzeteinek száma az éjszaka folyamán?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/wa8c6GRQr91H9hPv-korzetB.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/wa8c6GRQr91H9hPv-korzetB.svg',
       },
     },
   },
@@ -197,7 +197,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Bogyó és Babóca az ábrán látható háromszögkirakósból egy-egy cicát készített. A játék után Bogyó szeretné leutánozni Babóca cicáját. Legkevesebb hány háromszöglapot kell átpakolnia, ha a cicák tetszőlegesen elforgathatóak?\n\n\\textit{Az ábrán látható háromszögek azonos méretű egyenlő szárú derékszögű háromszögek.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/3JLYSDeVhayzw3sC-tangram_B.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/3JLYSDeVhayzw3sC-tangram_B.svg',
       },
     },
   },
@@ -206,7 +206,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Benedek, a bitang bankrabló, egy délután alatt akarja kirabolni a városának mind az öt bankját. Az ábrán látható térkép mutatja, hogy melyik utcákon tud közlekedni. Ahhoz, hogy minél gyorsabb legyen, ha elhalad egy bank előtt, azt egyből kirabolja. Továbbá, hogy ne bukjon le, semelyik már kirabolt banknál nem akar még egyszer elhaladni. Hányféle sorrendben tudja kirabolni a bankokat?\n\n\\textit{Benedek szabadon dönthet arról, hogy melyik bankot rabolja ki elsőnek.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/G414DcrFkxvPDYfv-bankrablasok_ot.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/G414DcrFkxvPDYfv-bankrablasok_ot.svg',
       },
     },
   },
@@ -223,7 +223,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen tudjuk az ábrán látható szabályos hétszöget az átlói mentén háromszögekre vágni úgy, hogy a keletkező háromszögek csúcsai a hétszög csúcsai közül kerüljenek ki, valamint a háromszögek közt ne legyen három egyforma?\n\n\\textit{Két felosztás akkor különböző, ha van két olyan csúcs, amik között az egyik esetben megy vágás, a másikban pedig nem. Két háromszög akkor egyforma, ha a három oldalhosszuk megegyezik.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/h5zMlxEmWT5Eqvdl-hetszog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/h5zMlxEmWT5Eqvdl-hetszog.svg',
       },
     },
   },
@@ -232,7 +232,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Anita játékkészletében olyan téglalapok vannak, melyeknek a hosszabbik oldal hossza másfélszerese a rövidebb oldal hosszának. Az egyik nap Anita három téglalap felhasználásával az ábrán látható nagyobb téglalapot rakta ki. Hány négyzetcentiméter a kirakott téglalap területe, ha azt tudjuk, hogy a kirakott téglalap hosszabb oldala 50 centiméterrel hosszabb a téglalap rövidebb oldalánál?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18h/c2zPG3QM9Hvg0g9v-teglalap.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18h/c2zPG3QM9Hvg0g9v-teglalap.svg',
       },
     },
   },

@@ -68,7 +68,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Anna és Panna kitalálták, hogy beszínezik az alábbi táblázat néhány mezőjét. Anna beszínezett minden páratlanadik sort, Panna pedig minden párosadik oszlopot. Hány olyan mező van, amit egyik lány se színezett be?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/1iaOPWPfjsLEPTZL-tablazat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/1iaOPWPfjsLEPTZL-tablazat.svg',
       },
       en: {
         problemText: "Anna and Panna decided to colour some squares of the table below. Anna coloured every odd-numbered row, and Panna every even-numbered column. How many squares are there that neither girl coloured?",
@@ -179,7 +179,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Írjátok be a körökbe a számokat 1-től 10-ig úgy, hogy igazak legyenek az egyenlőségek. Mennyi a szürke körökbe írt számok összege?\\\\\n\\textit{Minden számot pontosan egyszer használhattok fel, és minden körbe egy számot kell írni.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/E4QQe60TH8UK46eg-szamrejtveny.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/E4QQe60TH8UK46eg-szamrejtveny.svg',
       },
       en: {
         problemText: "Write the numbers from 1 to 10 in the circles so that the equations are true. What is the sum of the numbers written in the grey circles?\\\\\n\\textit{Every number may be used exactly once, and every circle must contain one number.}",
@@ -202,11 +202,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A kacsaiskolában három kategóriában lehet szinteket szerezni: hápogás, tojásrakás és repülés. Ezek segítségével kitüntetéseket lehet szerezni. Egy kitüntetést akkor kap meg valaki, ha a háromféle kategória közül legalább kettőben eléri (vagy meghaladja) a megfelelő szintet. Ezeket a szinteket az alábbi táblázat tartalmazza. Donald kacsa eddig a három kategóriában szerzett szintjeinek összege 16, amivel már háromféle kitüntetést összegyűjtött az alábbi négyből. Mennyi Donald kacsának az egyes kategóriákban szerzett szintjeinek szorzata?\\\\\n\\textit{Az egyes kategóriák szintjei csak növekedni tudnak, és kezdetben Donald kacsa mindenből 0. szinten áll.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/rGhIhfZvOzAH1tnX-kituntetesek.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/rGhIhfZvOzAH1tnX-kituntetesek.svg',
       },
       en: {
         problemText: "At the duck school, levels can be earned in three categories: quacking, egg laying and flying. With them, one can earn awards. Someone gets an award if they reach (or exceed) the required level in at least two of the three categories. The levels are given in the table below. The levels Donald Duck has earned so far in the three categories add up to 16, and with them he has already collected three of the four awards below. What is the product of Donald Duck’s levels in the three categories?\\\\\n\\textit{The levels in each category can only increase, and Donald Duck started at level 0 in each.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/oG19foAvVZjHfsrd-kituntetesek_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/oG19foAvVZjHfsrd-kituntetesek_en.svg',
       },
     },
   },
@@ -226,7 +226,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán Óxisz országának 8 szigete látható, melyek közt a nyilak irányában hajójáratok közlekednek, az év minden napján. Lord Kalandor az X-szel jelölt szigeten él, és az a terve, hogy a következő 100 nap mindegyikén felszáll majd egy olyan hajójáratra, ami az aktuális tartózkodási szigetéről indul, és az éjszakát azon a szigeten tölti, ahova a hajó vitte. A terv hallatán Lord Kalandor felesége azonnal összeírta, hogy a következő 100 nap közül melyek azok, amiken a férje biztosan nem a saját szigetükön fogja tölteni az éjszakát. Hány napot írt fel magának?\\\\\n\\textit{(Lord Kalandor az első napon az X-szel jelölt szigetről indul, azt viszont nem tudjuk, hogy a 100. napon hova fog megérkezni.)}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/sXgzuPVSUeJZnIS8-szigetek.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/sXgzuPVSUeJZnIS8-szigetek.svg',
       },
       en: {
         problemText: "The figure shows the 8 islands of the country of Oxis, between which ships sail in the direction of the arrows every day of the year. Lord Adventurer lives on the island marked X, and he plans to board, on each of the next 100 days, a ship leaving the island he is on, and to spend the night on the island the ship takes him to. On hearing the plan, Lord Adventurer’s wife at once listed the days among the next 100 on which her husband will certainly not spend the night on their own island. How many days did she write down?\\\\\n\\textit{(On the first day Lord Adventurer sets off from the island marked X, but we do not know where he will arrive on the 100th day.)}",
@@ -238,7 +238,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Anna, Hanna és Panna kitalálták, hogy beszínezik az alábbi táblázat néhány mezőjét. Anna beszínezte a táblázat minden páratlanadik sorát, Hanna minden párosadik oszlopát, Panna pedig a két átlón levő mezőket. Hány olyan mező van, amit egyik lány se színezett be?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15h/1iaOPWPfjsLEPTZL-tablazat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15h/1iaOPWPfjsLEPTZL-tablazat.svg',
       },
       en: {
         problemText: "Anna, Hanna and Panna decided to colour some squares of the table below. Anna coloured every odd-numbered row of the table, Hanna every even-numbered column, and Panna the squares on the two diagonals. How many squares are there that none of the girls coloured?",

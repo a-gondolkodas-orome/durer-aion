@@ -141,7 +141,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet kiszínezni a mellékelt ábra hét fehér tartományát pirossal, zölddel és kékkel úgy, hogy szomszédos tartományok különböző színűek legyenek? A forgatással egymásba vihető színezéseket nem tekintjük különbözőnek.\\\\\n\\textit{A külső gyűrűt hat egybevágó részre osztottuk.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_A_9.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_A_9.svg",
         help1: "Ha a középső színű gyűrűt már kiszíneztük, akkor a külső gyűrűn lévő hat mezőt csak a maradék kétféle színnel színezgethetjük.",
         help2: "Ha a középső gyűrűt már kiszíneztük, a külső mezőknek váltakozva a másik két színnek kell lennie.",
       },
@@ -152,7 +152,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ha a négyzet területe 36 egység, akkor hány egység a szürkére festett terület?\\\\\n\\textit{Az oldalakon felezőpontokat vettünk fel.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_A_10.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_A_10.svg",
         help1: "Számoljátok ki, hogy a fehér terület hanyadrésze a négyzet területének!",
         help2: "Az fehér háromszögek területe a négyzet területének negyedei.",
       },
@@ -173,7 +173,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Legfeljebb hány futót lehet letenni a képen látható sakktábla-részletre úgy, hogy egyik futó se üthesse le egy lépésben a másikat?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_A_12.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_A_12.svg",
         help1: "Hány futót tudunk lerakni legfeljebb az adott módon a fekete mezőkre?",
         help2: "És a fehérekre?",
       },
@@ -194,7 +194,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Legfeljebb hány részre lehet vágni a bal oldali árán látható gyűrűt három egyenes vágással?\\\\\n\\textit{A jobb oldali ábra egy példát mutat egyenes vágásra.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_A_14.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_A_14.svg",
         help1: "Legfeljebb hány részre lehet vágni két vágással?",
         help2: "Keressétek meg azt a vágást, amikor két vágással 5 szeletre vágjuk.",
       },
@@ -245,7 +245,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ha a négyzet területe 48 egység, akkor hány egység a szürkére festett terület?\\\\\n\\textit{Az oldalakon felezőpontokat vettünk fel.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_B_5.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_B_5.svg",
         help1: "Számoljátok ki, hogy a fehér terület hanyadrésze a négyzet területének!",
         help2: "Az fehér háromszögek területe a négyzet területének negyede.",
       },
@@ -266,7 +266,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet kiszínezni a mellékelt ábra hét fehér tartományát pirossal, zölddel és kékkel úgy, hogy szomszédos tartományok különböző színűek legyenek?\\\\\n\\textit{A forgatással egymásba vihető színezéseket nem tekintjük különbözőnek. A külső gyűrű hat egybevágó részre van osztva.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_B_7.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_B_7.svg",
         help1: "Ha a középső színű gyűrűt már kiszíneztük, akkor a külső gyűrűn lévő hat mezőt csak a maradék kétféle színnel színezgethetjük.",
         help2: "Ha a középső gyűrűt már kiszíneztük, a külső mezőknek váltakozva a másik két színnek kell lennie.",
       },
@@ -277,7 +277,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány olyan kör létezik, amely érinti az ábrán látható három kör mindegyikét?\\\\\n\\textit{Két kör akkor érinti egymást, ha pontosan egy közös pontjuk van.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_B_8.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_B_8.svg",
         help1: "Hányféle olyan kör van, ami kívülről érinti a bal oldalit, és belülről a jobb oldali kettő kört?",
         help2: "Az, hogy megmondjuk, melyik kört honnan érintse a körünk, meghatározza a körünket.",
       },
@@ -288,7 +288,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Legfeljebb hány futót lehet letenni a képen látható sakktábla-részletre úgy, hogy egyik futó se üthesse le egy lépésben a másikat?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/7h/7_H_B_9.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/7h/7_H_B_9.svg",
         help1: "Hány futót tudunk lerakni legfeljebb az adott módon a fekete mezőkre?",
         help2: "És a fehérekre?",
       },

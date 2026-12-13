@@ -130,7 +130,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány fokos az ábrán bejelölt szög, ha az ábra úgy készült, hogy az \\(ABCD\\) négyzet \\(A\\) és \\(B\\) csúcsaiból \\(AB\\) sugárral köröket szerkesztettünk, majd ezeknek az átlókkal vett metszéspontjait összekötöttük a \\(C\\) és \\(D\\) csúcsokkal?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15o/oqpjOrTeYiYmBfOQ-geoszog.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15o/oqpjOrTeYiYmBfOQ-geoszog.png',
       },
       en: {
         problemText: "How many degrees is the angle marked in the figure? The figure was made by drawing circles of radius \\(AB\\) around vertices \\(A\\) and \\(B\\) of square \\(ABCD\\), then joining the points where they meet the diagonals to vertices \\(C\\) and \\(D\\).",
@@ -164,7 +164,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dagobert bácsi egy széfben tárolja a rengeteg pénzét, de nem bízik senkiben, ezért a széf kódját csak ő tudja. Azért, hogy semmiképp ne felejtse el, készít egy trükkös rejtvényt, ahol az üres fehér mezőkbe kell \\(1\\)-től \\(9\\)-ig beírni a számokat úgy, hogy mindegyiket pontosan egyszer használhatjuk fel. Ebből a táblázatból a széf kódját úgy kaphatjuk meg, hogy soronként kiolvassuk a három háromjegyű számot és ezeket összeadjuk. Mi Dagobert bácsi kódja?\\\\\n\\textit{A táblázatot úgy kell kitölteni, hogy az egyenletek soronként és oszloponként is teljesüljenek. A / osztást, a × szorzást jelöl. A műveleti sorrendre figyeljetek!}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15o/B2XgiNmNsd7JU5o8-rejtveny.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15o/B2XgiNmNsd7JU5o8-rejtveny.svg',
       },
       en: {
         problemText: "Scrooge McDuck keeps his huge fortune in a safe, but he trusts no one, so only he knows the code of the safe. To be sure he never forgets it, he makes a tricky puzzle: the numbers from \\(1\\) to \\(9\\) are to be written in the empty white squares, each used exactly once. The code of the safe is obtained from this table by reading the three three-digit numbers row by row and adding them up. What is Scrooge McDuck’s code?\\\\\n\\textit{The table is to be filled in so that the equations hold both in the rows and in the columns. / means division and × multiplication. Mind the order of operations!}",
@@ -198,7 +198,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az \\(ABCD\\) négyzet oldala \\(3\\) egység. Az ábra úgy készült, hogy megrajzoltuk az \\(A\\), \\(B\\), \\(C\\) és \\(D\\) középpontú \\(3\\) sugarú köröket, valamint az \\(ABCD\\) négyzet két átlóját. Ezen átlók és körök megfelelő metszéspontjai \\(E\\), \\(F\\), \\(G\\), \\(H\\), \\(I\\), \\(J\\), \\(K\\) és \\(L\\). Mekkora az \\(EFGH\\) és \\(IJKL\\) négyzetek területeinek szorzata?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15o/WgHch4EesvHUubqY-teruletszorzat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15o/WgHch4EesvHUubqY-teruletszorzat.svg',
       },
       en: {
         problemText: "Square \\(ABCD\\) has side \\(3\\) units. The figure was made by drawing the circles of radius \\(3\\) centred at \\(A\\), \\(B\\), \\(C\\) and \\(D\\), and the two diagonals of square \\(ABCD\\). The corresponding points where these diagonals meet the circles are \\(E\\), \\(F\\), \\(G\\), \\(H\\), \\(I\\), \\(J\\), \\(K\\) and \\(L\\). What is the product of the areas of squares \\(EFGH\\) and \\(IJKL\\)?",

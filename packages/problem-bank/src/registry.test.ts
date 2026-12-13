@@ -1,11 +1,17 @@
 import { strategyGames } from 'game/strategy';
-import type { CompetitionConfig } from 'schemas';
+import { problemImageWarnings, type CompetitionConfig } from 'schemas';
 import { registry } from '../all';
 import { assertValidRegistry, createRegistry, validateRegistry, validatingCompetitionSource } from './registry';
 
 describe('the registry of every bank', () => {
   it('is valid', () => {
     expect(validateRegistry(registry, strategyGames)).toEqual([]);
+  });
+
+  // The bucket answers no public request, so an image URL on its own host
+  // is a broken figure; only CloudFront serves it.
+  it('keeps every image on a host the competition looks after', () => {
+    expect([...registry.problems.values()].flatMap(problemImageWarnings)).toEqual([]);
   });
 });
 

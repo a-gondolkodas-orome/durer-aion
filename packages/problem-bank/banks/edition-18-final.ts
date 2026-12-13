@@ -169,7 +169,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Columbo hétfőn rajzolt egy egységnégyzetet a füzetébe. Ezután keddtől kezdve minden nap délben hozzárajzolja az összes olyan egységnégyzetet, amelynek valamelyik oldala egybeesik az addigi ábra egyik oldalával. Hány egységnégyzetből áll Columbo ábrája péntek este?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/S4wqMmFf1Jue24AX-negyzetekA.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/S4wqMmFf1Jue24AX-negyzetekA.svg',
       },
     },
   },
@@ -234,7 +234,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy $8\\times 8$-as sakktáblának a jobb felső sarkában egy fehér huszár, míg a bal alsó sarkában egy fekete huszár található. Leila a fehér huszárral, Korina a feketével lépett pontosan háromszor, így végül ugyanarra a mezőre érkeztek. Hányféle lehet az a mező, ahova végül a huszárok érkeztek?\n\n\\textit{Az ábrán a szürke mezők mutatják, hogy hova tud egy huszár egy lépésben eljutni.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/LulVcOUJIxJ8FcQl-huszarok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/LulVcOUJIxJ8FcQl-huszarok.svg',
       },
     },
   },
@@ -243,7 +243,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható egy ország térképe, melyen 30 város és a köztük futó repülőjáratok szerepelnek. A nyilak jelölik, hogy milyen irányba jár repülő az adott két város között. A Gombóc Artúr Csokigyár szeretne minden városba küldeni a termékükből. Ehhez néhány városban bérelnek raktárat és onnan repülőkkel hordják szét a termékeket. Legalább hány városban kell raktárat bérelniük, hogy azokból minden városba tudjanak szállítani csokikat?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/NnqQuEZnZ8T91TaM-Dfs.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/NnqQuEZnZ8T91TaM-Dfs.svg',
       },
     },
   },
@@ -260,7 +260,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy faluban 35 darab négyzet alakú telek található $7 \\times 5$-ös elrendezésben. A telkek közötti kereszteződések már le vannak aszfaltozva, de a köztes útszakaszok még földutak. Legalább hány útszakaszt kell leaszfaltozni, hogy bármelyik telekről el tudjunk sétálni bármelyik másik telekre csupán aszfaltozott úton járva?\n\n\\textit{Egy útkereszteződésről egy telekre akkor tudunk rálépni, ha a telek egyik sarka érinti az útkereszteződést.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/W5Zi3V3jMCHvBW2e-telekhatar.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/W5Zi3V3jMCHvBW2e-telekhatar.svg',
       },
     },
   },
@@ -269,7 +269,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hajtsátok össze a lenti keretben lévő lapot a szaggatott vonalak mentén úgy, hogy az egyes részekre írt számok azt jelöljék, hogy az adott darab felülről számolva hányadik réteg. Ezután a kérdőjelekre írjátok rá, hogy azok felülről nézve hányadik rétegben szerepelnek a hajtogatásban. Adjátok meg, hogy milyen négyjegyű szám lesz kiolvasható a négy kérdőjel helyén.",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/XwXpT8ttdqkwMsux-hajtogatas.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/XwXpT8ttdqkwMsux-hajtogatas.svg',
       },
     },
   },
@@ -286,7 +286,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Viki a zselés, Kitti a marcipános szaloncukrot szereti, ezekkel díszítik fel a fát. Azt a feltételt találják ki, hogy bárhol is vágnának el egy ágat, a leeső részen a kétféle ízű szaloncukor számának különbsége legfeljebb 1 lehet. Hányféle módon díszíthetik fel a fát, ha a szaloncukrokat a feketével jelölt pontokra helyezik és mindegyik pontra pontosan egyet tesznek?\n\n\\textit{A vágás egy ágra merőlegesen történik, és nem érint egy elágazást sem.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/85wdF3TpMsvbU1iJ-karacsonyfa_A.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/85wdF3TpMsvbU1iJ-karacsonyfa_A.svg',
       },
     },
   },
@@ -303,7 +303,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Columbo hétfőn rajzolt egy egységnégyzetet a füzetébe. Ezután keddtől kezdve minden nap délben hozzárajzolja az összes olyan egységnégyzetet, amelynek valamelyik oldala egybeesik az addigi ábra egyik oldalával. Hány egységnégyzetből áll Columbo ábrája vasárnap este?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/muYpR9KVBI2rVfE7-negyzetekB.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/muYpR9KVBI2rVfE7-negyzetekB.svg',
       },
     },
   },
@@ -320,7 +320,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Viki a zselés, Kitti a marcipános szaloncukrot szereti, ezekkel díszítik fel a fát. Azt a feltételt találják ki, hogy bárhol is vágnának el egy ágat, a leeső részen a kétféle ízű szaloncukor számának különbsége legfeljebb 1 lehet. Hányféle módon díszíthetik fel a fát, ha a szaloncukrokat a feketével jelölt pontokra helyezik és mindegyik pontra pontosan egyet tesznek?\n\n\\textit{A vágás egy ágra merőlegesen történik, és nem érint egy elágazást sem.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/sQIwp36i41bzfUOU-karacsonyfa_B.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/sQIwp36i41bzfUOU-karacsonyfa_B.svg',
       },
     },
   },
@@ -337,7 +337,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy bombán a számláló másodpercenként számol vissza egyesével 99-től 00-ig. Sajnálatos módon a két jegy néhány vonalkijelzője kiégett, ezek nem világítanak. A bomba kijelzőjén épp az ábrán látható vonalak világítanak. Hányféleképpen világíthatnak ez alapján a vonalkijelzők a bombán 1 másodperc múlva?\n\n\\textit{Alul látható, hogy a kijelző hibátlan állapotban milyen módon jelezné ki az egyes számjegyeket.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/YhwmsJKIgZmAJwLf-kiegettszamjegyek.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/YhwmsJKIgZmAJwLf-kiegettszamjegyek.svg',
       },
     },
   },
@@ -394,7 +394,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Mennyi a legkisebb olyan körlap sugarának a négyzete, amely teljesen lefedi az ábrázolt pálmafát, és a sugarának négyzete egész szám?\n\n\\textit{Az ábrán a kis négyzetek oldalainak hossza 1.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/d65i1i7UKvsRKosh-palmafa_kor.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/d65i1i7UKvsRKosh-palmafa_kor.svg',
       },
     },
   },
@@ -419,11 +419,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Molli és Tamás meglátogattak 4-4 várost úgy, hogy köztük csak utak mentén közlekedtek. Az ábrán pontok jelölik városokat, ahol járhattak, és szakaszok a köztük haladó utakat. Tudjuk, hogy minden városban legfeljebb az egyikük járt, valamint minden városban legfeljebb egyszer jártak. Hányféleképpen tehették ezt meg?\n\n\\textit{Két esetet akkor tekintünk különbözőnek, ha Molli és Tamás közül legalább az egyikük más városokat látogatott meg, vagy ugyanazokat más sorrendben.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/wuhKQOpvdIX2KO3N-hashtag.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/wuhKQOpvdIX2KO3N-hashtag.svg',
       },
       en: {
         problemText: "Molli and Tamás are organizing a trip to the country of Hashtagonia which consists of 12 cities and 12 roads, shown as dots and segments in the figure. They both want to visit four cities, such that each city will be visited by at most one of them, and both Molli and Tamás will only visit each city at most once. How many ways are there to organize such a trip?\n\n\\textit{Two trips are considered to be different if at least one of Molli and Tamás visited different cities or the same cities but in a different order.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/wuhKQOpvdIX2KO3N-hashtag.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/wuhKQOpvdIX2KO3N-hashtag.svg',
       },
     },
   },
@@ -448,7 +448,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Csabinak, a kis csigának a háza a bal oldali ábrán látható módon $8 \\times 8$ négyzetből áll. Csabi most tanulja a számokat, egyelőre még csak $4$-ig tud számolni. Csabi bátyja úgy akarja segíteni a tanulását, hogy néhány négyzetbe beír egy számot az $1,2,3,4$ közül. Szeretné, hogy a csigavonal mentén kívülről befelé haladva a nemüres négyzetekben az $1, 2, 3, 4, 1, 2, 3, 4, 1, 2, \\ldots, 4$ számok szerepeljenek ebben a sorrendben. Továbbá, hogy Csabi fel ne boruljon, arra is szeretne figyelni, hogy minden sorban és oszlopban mind a négy számjegy pontosan egyszer szerepeljen. Eddig a jobb oldali ábrán látható jegyeket írta be, segíts neki befejezni a kitöltést! Mennyi lesz végül azon szürke mezőkben lévő számok szorzata, melyek nem maradnak üresen? \\hspace{3cm}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/mUv6hiZHXeWC9nfT-csiga_CD.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/mUv6hiZHXeWC9nfT-csiga_CD.svg',
       },
     },
   },
@@ -468,7 +468,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen juthatunk el egy huszárral a $8\\times 8$-as sakktábla bal alsó sarkából a jobb felső sarkába, ha nem léphetünk balra?\n\n\\textit{Az ábrán a szürke mezők mutatják, hogy hová tud egy huszár egy lépésben eljutni úgy, hogy nem lép balra. A huszárral nem léphetünk le a sakktábláról.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/4LNYWEO9K7moSZlt-huszar_atlo.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/4LNYWEO9K7moSZlt-huszar_atlo.svg',
       },
     },
   },
@@ -605,11 +605,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Csabinak, a kis csigának a háza a bal oldali ábrán látható módon $8 \\times 8$ négyzetből áll. Csabi most tanulja a számokat, egyelőre még csak $4$-ig tud számolni. Csabi bátyja úgy akarja segíteni a tanulását, hogy néhány négyzetbe beír egy számot az $1,2,3,4$ közül. Szeretné, hogy a csigavonal mentén kívülről befelé haladva a nemüres négyzetekben az $1, 2, 3, 4, 1, 2, 3, 4, 1, 2, \\ldots, 4$ számok szerepeljenek ebben a sorrendben. Továbbá, hogy Csabi fel ne boruljon, arra is szeretne figyelni, hogy minden sorban és oszlopban mind a négy szám pontosan egyszer szerepeljen. Eddig a jobb oldali ábrán látható jegyeket írta be, segíts neki befejezni a kitöltést! Mennyi lesz végül azon szürke mezőkben lévő számok szorzata, melyek nem maradnak üresen? \\hspace{3cm}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/Bxur0lKMw58L8UVN-csiga_EEp.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/Bxur0lKMw58L8UVN-csiga_EEp.svg',
       },
       en: {
         problemText: "Csabi, the snail, has a house which consists of $8\\times 8$ squares, just like the figure on the left. Csabi is learning the positive integers at the moment; he only knows them up to $4$. His brother is helping with his studies by placing the integers $1,2,3,4$ into some of the squares in Csabi's house. He would like to this so that when reading the numbers in the non-empty squares in the spiral starting at the entrance of the house, the numbers appear in the order $1, 2, 3, 4, 1, 2, 3, 4, 1, 2, \\ldots, 4$. Furthermore, to keep Csabi's house balanced, he wants to place each one of $1,2,3,4$ exactly once in each column and each row. So far, he has already placed the integers shown on the figure on the right, help him finish the job! Once he has finished, what will be the product of the numbers in the non-empty gray squares?\n\n\\hspace{3cm}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/18d/Bxur0lKMw58L8UVN-csiga_EEp.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/18d/Bxur0lKMw58L8UVN-csiga_EEp.svg',
       },
     },
   },

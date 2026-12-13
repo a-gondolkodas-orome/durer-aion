@@ -157,7 +157,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dóra az alábbi tíz dominóból álló készlettel játszik:\n\nDóra ezekből kirakta az alább látható ábrát. Néhány dominó függőlegesen, a többi pedig vízszintesen van forgatva.\n\nHány dominót helyezett függőlegesen a tíz közül? \\textit{(A dominók hátoldala üres.)}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/FqVadrxoI0bXD0O3-dominok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/FqVadrxoI0bXD0O3-dominok.svg',
       },
       en: {
         problemText: "Dóra is playing with the following set of ten dominoes:\n\nOut of these, Dóra set out the figure below. Some dominoes are placed vertically, the others horizontally.\n\nHow many of the ten dominoes did she place vertically? \\textit{(The backs of the dominoes are blank.)}",
@@ -180,7 +180,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi ábrán egy négyzetrácsba belemetsző egyenest láthatunk. Néhány keletkező négyszög területét az ábrába beírtuk. Mekkora a kérdőjellel jelölt rész területe?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/OQ5cVPwbDTrW83P0-teruletek_abra.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/OQ5cVPwbDTrW83P0-teruletek_abra.svg',
       },
       en: {
         problemText: "The figure below shows a line cutting through a square grid. The areas of some of the resulting quadrilaterals are written in the figure. What is the area of the region marked with a question mark?",
@@ -236,7 +236,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi térképen Billy vadnyugati birtoka van vastag vonallal jelölve. A birtok határa negyedkörívekből áll. A térképen minden kis négyzet területe 4 hektár. Hány hektáros Billy birtoka?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/t5b5SXh4biRD6eL5-billy_birtoka.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/t5b5SXh4biRD6eL5-billy_birtoka.svg',
       },
       en: {
         problemText: "The map below shows Billy’s land in the Wild West, marked by a bold line. The border of the land consists of quarter circles. On the map, the area of each small square is 4 hectares. How many hectares is Billy’s land?",
@@ -248,7 +248,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Billy szabadon engedte a ménesét. A lovak ennek örömére egy négyzetrácsos rét rácsnégyzetein ugrálnak, amely rét minden irányban végtelen. Mindegyik ló az alábbi típusú ugrásokra képes: vízszintesen vagy függőlegesen valamelyik irányban hármat lép, majd balra fordul, és továbblép kettőt. Természetesen ugrás közben a ló nem ér le a földre.\n\nA lovak éppen olyan mezőkön állnak, hogy semelyik kettő nem tud ugyanazon a mezőn találkozni ilyen ugrásokkal. Hány lova van Billynek, ha a számuk a lehető legnagyobb?\n\n\\textit{Az alábbi ábrán piros X-ek szemléltetik, hogy egy ugrás után egy ló mely mezőkön tud földet érni. Figyeljetek rá, hogy csak az ábrán látható négyféle ugrás lehetséges, nem pedig nyolcféle, mint a sakkban.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/P36QaWPrsm0CP0wG-lougras_abra.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/P36QaWPrsm0CP0wG-lougras_abra.png',
       },
       en: {
         problemText: "Billy set his herd of horses free. To celebrate, the horses are jumping around on the squares of a grid meadow that is infinite in every direction. Each horse can make jumps of the following kind: it moves three squares horizontally or vertically in some direction, then turns left and moves two more. Of course, a horse does not touch the ground during a jump.\n\nThe horses are standing on squares such that no two of them can meet on the same square by such jumps. How many horses does Billy have, if their number is as large as possible?\n\n\\textit{In the figure below, red Xs show the squares where a horse can land after one jump. Note that only the four kinds of jump in the figure are possible, not eight as in chess.}",
@@ -260,7 +260,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális óra az alábbi módon, vonalkákkal jelzi ki a számjegyeket:\n\nAz óra mindig négy számjeggyel mutatja az aktuális időt (00:00-tól 23:59-ig). Például 09:45-kor ez látható a kijelzőjén:\n\nHány olyan percváltás van egy nap során - az éjfélre váltást is beleértve -, amikor ezen az órán legalább 10 vonalka állapotot vált (azaz bekapcsoltról kikapcsoltra változik, vagy fordítva)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
       },
       en: {
         problemText: "A digital clock displays the digits with dashes as follows:\n\nThe clock always displays the current time with four digits, from 00:00 to 23:59. For instance, at 09:45 the display shows the following:\n\nHow many times in a day – including the change at midnight – does the minute change make at least 10 dashes of the clock change state (that is, turn from off to on or the other way round)?",
@@ -360,7 +360,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy háromszög, melynek \\(a\\) oldala \\(20 \\mathrm{cm}\\) hosszú, területe pedig \\(125 \\mathrm{cm}^2\\). Berajzoljuk az \\(a\\) oldalhoz tartozó súlyvonalat, e mentén kettévágjuk a háromszöget, majd egymás felé toljuk a keletkezett két darabot úgy, hogy közben az \\(a\\) oldalból keletkezett két szakasz végig az eredeti oldalegyenesen marad. Addig toljuk egymás felé a darabokat, amíg először el nem érjük azt, hogy a két szakasz közös része \\(4 \\mathrm{cm}\\) hosszú legyen. Hány \\(\\mathrm{cm}^2\\) az így keletkezett alakzatnak a területe?\\\\\n\\textit{A keletkezett alakzat a két darab uniója, ami egy hétszög.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/joMTlfxfcNY6p9da-osszetolas_abra_D.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/joMTlfxfcNY6p9da-osszetolas_abra_D.png',
       },
       en: {
         problemText: "A triangle is given. Its side \\(a\\) is \\(20 \\mathrm{cm}\\) long, and its area is \\(125 \\mathrm{cm}^2\\). We cut the triangle into two parts along the median to side \\(a\\). Then we move the two parts towards each other, such that the two segments of side \\(a\\) stay on the line of side \\(a\\) all the time. We move the two parts towards each other until the common part of the two segments first becomes \\(4 \\mathrm{cm}\\) long. What is the area of the resulting shape in \\(\\mathrm{cm}^2\\)?\\\\\n\\textit{The resulting shape is the union of the two parts, which is a heptagon.}",
@@ -383,7 +383,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális óra az alábbi módon, vonalkákkal jelzi ki a számjegyeket:\n\nAz óra mindig négy számjeggyel mutatja az aktuális időt (00:00-tól 23:59-ig). Például 09:45-kor ez látható a kijelzőjén:\n\nHány olyan percváltás van egy nap során - az éjfélre váltást is beleértve -, amikor ezen az órán legalább 8 vonalka állapotot vált (azaz bekapcsoltról kikapcsoltra változik, vagy fordítva)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/yk51lEUlfet2PMh5-digitalis_ora.svg',
       },
       en: {
         problemText: "A digital clock displays the digits with dashes as follows:\n\nThe clock always displays the current time with four digits, from 00:00 to 23:59. For instance, at 09:45 the display shows the following:\n\nHow many times in a day – including the change at midnight – does the minute change make at least 8 dashes of the clock change state (that is, turn from off to on or the other way round)?",
@@ -395,11 +395,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Benedek az alábbi \\(300\\) állítást írja le egy lapra.\n\nHány igaz állítást írt le Benedek?\n\n\\textit{Az \\(|\\) jel az oszthatóságot jelenti, például \\(6\\mid 4!\\) jelentése: a \\(6\\) osztója a \\(4!\\) számnak.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/xerlwrquvF2S0ICd-oszthatosagi_allitasok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/xerlwrquvF2S0ICd-oszthatosagi_allitasok.svg',
       },
       en: {
         problemText: "Benedek writes the \\(300\\) statements below on a piece of paper.\n\nHow many true statements did Benedek write down?\n\n\\textit{The symbol \\(|\\) denotes divisibility; for example, \\(6\\mid 4!\\) means that \\(6\\) is a divisor of \\(4!\\).}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/xerlwrquvF2S0ICd-oszthatosagi_allitasok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/xerlwrquvF2S0ICd-oszthatosagi_allitasok.svg',
       },
     },
   },
@@ -441,7 +441,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy háromszög, melynek \\(a\\) oldala \\(20 \\mathrm{cm}\\) hosszú, területe pedig \\(125 \\mathrm{cm}^2\\). Tudjuk, hogy az \\(a\\) oldalon fekvő szögek közül az egyik kétszerese a másiknak. Berajzoljuk az \\(a\\) oldalhoz tartozó súlyvonalat, e mentén kettévágjuk a háromszöget, majd egymás felé toljuk a keletkezett két darabot úgy, hogy közben az \\(a\\) oldalból keletkezett két szakasz végig az eredeti oldalegyenesen marad. Addig toljuk egymás felé a darabokat, amíg először el nem érjük azt, hogy a két szakasz közös része \\(4 \\mathrm{cm}\\) hosszú legyen. Hány \\(\\mathrm{cm}^2\\) az így keletkezett alakzatnak a területe?\\\\\n\\textit{A keletkezett alakzat a két darab uniója, ami egy hétszög.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/kaiTKQKnASRUYHkh-osszetolas_abra_EEp.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/kaiTKQKnASRUYHkh-osszetolas_abra_EEp.png',
       },
       en: {
         problemText: "A triangle is given. Its side \\(a\\) is \\(20 \\mathrm{cm}\\) long, and its area is \\(125 \\mathrm{cm}^2\\). We know that one of the angles on side \\(a\\) is twice the other. We cut the triangle into two parts along the median to side \\(a\\). Then we move the two parts towards each other, such that the two segments of side \\(a\\) stay on the line of side \\(a\\) all the time. We move the two parts towards each other until the common part of the two segments first becomes \\(4 \\mathrm{cm}\\) long. What is the area of the resulting shape in \\(\\mathrm{cm}^2\\)?\\\\\n\\textit{The resulting shape is the union of the two parts, which is a heptagon.}",
@@ -486,7 +486,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Adott egy \\(2\\times 7\\) egységnégyzetből álló négyzetrács. A rácsban található mezőket minden oldalról falak szegélyezik (a belső falak két-két mező közös határoló falai). Szeretnénk egybenyitni a négyzetrács mezőit. Ehhez a belső falak közül lerombolunk néhányat úgy, hogy ezután a négyzetrács bármely mezőjéről bármely másikra el lehessen jutni úgy, hogy közben nem lépünk át falon. Hányféleképpen nyithatjuk egybe a rácsot, ha ehhez minimális számú falat döntünk le?\n\n\\textit{Az ábrán egy lehetséges egybenyitás látható. A jobb oldali ábrán a megmaradó belső falakat pirossal, a leromboltakat halvány rózsaszínnel jelöltük. Két egybenyitást akkor tekintünk azonosnak, ha mindkettőben pontosan ugyanazokat a falakat romboljuk le.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14d/m1RWp77tfXQ3fPpf-egybenyitas_abra.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14d/m1RWp77tfXQ3fPpf-egybenyitas_abra.svg',
       },
       en: {
         problemText: "Consider a grid of \\(2\\times 7\\) unit squares. The squares of the grid are bordered by walls on every side (an inner wall is the common wall of two squares). We want to open the squares of the grid up into one: we demolish some of the inner walls so that afterwards one can get from any square of the grid to any other without crossing a wall. In how many ways can we open up the grid if we demolish as few walls as possible?\n\n\\textit{The figure shows one possible way. In the figure on the right, the remaining inner walls are red and the demolished ones light pink. Two ways are considered the same if exactly the same walls are demolished in both.}",

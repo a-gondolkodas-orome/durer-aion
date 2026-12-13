@@ -101,12 +101,15 @@ Never try to upload. Name each file `<16 random letters and digits>-<name>.svg`
 those folders from the gitignored `scripts/figures/output/`. The folder is the
 S3 prefix: the edition and the round's letter, `19d/` for a final (*döntő*),
 `19h/` for a local round (*helyi*), `19o/` for an online one. Ask the user to
-upload each folder under that prefix to `durerimages`, then set
+upload each folder under that prefix to the `durerimages` bucket, then set
 
-    imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/<prefix>/<file>'
+    imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/<prefix>/<file>'
 
-on the problem's content in every language that has it. Once they say it is
-uploaded, check every URL answers 200 and matches the local file's checksum.
+on the problem's content in every language that has it: CloudFront serves the
+bucket, which does not answer public requests itself. Once they say it is
+uploaded, check every URL answers 200 and matches the local file's checksum. A
+redrawn figure gets a new random name rather than overwriting the old file,
+since CloudFront keeps serving its cached copy of a key.
 
 ## 6. The bank, and checking it
 

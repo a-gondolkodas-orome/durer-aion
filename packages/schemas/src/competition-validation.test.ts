@@ -110,7 +110,7 @@ describe('problemImageWarnings', () => {
 
   it('passes an image on a host the banks use, in any case', () => {
     expect(problemImageWarnings(withImage('https://durerinfo.hu/a.png'))).toEqual([]);
-    expect(problemImageWarnings(withImage('https://DurerImages.s3.eu-north-1.amazonaws.com/a.png'))).toEqual([]);
+    expect(problemImageWarnings(withImage('https://D8mrh3m0zig2l.CloudFront.net/a.png'))).toEqual([]);
     expect(problemImageWarnings(hungarianOnly)).toEqual([]);
   });
 
