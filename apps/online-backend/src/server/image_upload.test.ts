@@ -57,6 +57,11 @@ describe('isUnsafeSvg', () => {
     ['a CSS escape around url(', '<svg><rect style="fill:\\75 rl(https://example.com/x)"/></svg>'],
     ['an image set', `<svg><style>rect{fill:image-set("https://example.com/x.png" 1x)}</style></svg>`],
     ['an imported stylesheet', '<svg><style>@import "https://example.com/a.css";</style></svg>'],
+    ['a prefixed script', '<svg xmlns:s="http://www.w3.org/2000/svg"><s:script>alert(1)</s:script></svg>'],
+    ['HTML by its namespace', '<svg><g xmlns="http://www.w3.org/1999/xhtml"><iframe srcdoc="&lt;script&gt;"/></g></svg>'],
+    ['HTML by a prefix', `<svg xmlns:h='http://www.w3.org/1999/xhtml'><rect/></svg>`],
+    ['a character reference that spells url(', '<svg><rect style="fill:u&#x72;l(https://example.com/x)"/></svg>'],
+    ['a character reference that spells @import', '<svg><style>@imp&#111;rt "https://example.com/a.css";</style></svg>'],
   ])('refuses %s', (_, svg) => {
     expect(isUnsafeSvg(bytes(svg))).toBe(true);
   });

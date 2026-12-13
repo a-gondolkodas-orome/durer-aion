@@ -61,7 +61,15 @@ function svgText(bytes: Uint8Array): string | undefined {
 // handler or an animation, which can set a link; embedded HTML; entities,
 // which can expand without bound; and a backslash or `image-set(`, with which
 // CSS reaches outside without writing `url(`.
+// The patterns read the text as written, so what XML would turn into something
+// else before the browser reads it is refused too: a namespace but SVG's and
+// xlink's, which makes `<iframe>` HTML without a `<foreignObject>`; a prefixed
+// element, as `<h:script>` is a script; and a character reference, as
+// `u&#x72;l(` is `url(`.
 const UNSAFE_SVG = [
+  /\sxmlns(?::[\w.-]+)?\s*=\s*(["'])(?!(?:http:\/\/www\.w3\.org\/2000\/svg|http:\/\/www\.w3\.org\/1999\/xlink)\1)/,
+  /<\/?[a-z_][\w.-]*:/i,
+  /&#/,
   /<script/i,
   /\son[a-z]+\s*=/i,
   /<(?:set|animate[a-z]*)\b/i,
