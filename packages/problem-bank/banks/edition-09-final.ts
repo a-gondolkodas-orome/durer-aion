@@ -243,7 +243,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet feljutni az alábbi ábra bal alsó mezőjéből a jobb felsőbe, ha közben csak jobbra vagy felfelé lehet lépni?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_A_9.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_A_9.svg",
         help1: "Melyik mezőkön haladunk át biztosan?",
         help2: "Minden ilyen csomópont között 2 útvonal között választhatunk. Ezek a választások különböző csomópontok között szabadon variálhatók.",
       },
@@ -365,7 +365,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet feljutni az alábbi ábra bal alsó mezőjéből a jobb felsőbe, ha közben csak jobbra vagy felfelé lehet lépni?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_B_6.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_B_6.svg",
         help1: "Melyik mezőkön haladunk át biztosan?",
         help2: "Minden ilyen csomópont között 2 útvonal között választhatunk. Ezek a választások különböző csomópontok között szabadon variálhatók",
       },
@@ -477,7 +477,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hányféleképpen lehet feljutni az alábbi ábra bal alsó mezőjéből a jobb felsőbe, ha közben csak jobbra vagy felfelé lehet lépni?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_C_2.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_C_2.svg",
         help1: "Melyik mezőkön haladunk át biztosan?",
         help2: "Minden ilyen csomópont között 2 útvonal között választhatunk. Ezek a választások különböző csomópontok között szabadon variálhatók",
       },
@@ -509,7 +509,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy A/4-es papír rövidebb oldala 210 mm, oldalainak aránya pedig \\(\\sqrt2\\). Az ábrán látható módon behajtjuk a papír két sarkát. Hány mm a kapott négyszög kerülete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_C_5.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_C_5.svg",
         help1: "Számoljuk ki, hogy az eredeti kerületből mennyit vesztettünk és mennyit nyertünk az átlós részekkel!",
         help2: "Egy hosszúoldal 2-szeresét vesztettük el, és a gyök2-szeresét nyertük vissza. Ennyivel kell az eredeti kerületet korrigálni.",
       },
@@ -630,7 +630,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "5 Egy A/4-es papír rövidebb oldala 210 mm, oldalainak aránya pedig \\(\\sqrt2\\). Az ábrán látható módon behajtjuk a papír két sarkát. Hány mm a kapott négyszög kerülete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_Cp_1.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_Cp_1.svg",
         help1: "Számoljuk ki, hogy az eredeti kerületből mennyit vesztettünk és mennyit nyertünk az átlós részekkel!",
         help2: "Egy hosszúoldal 2-szeresét vesztettük el, és a gyök2-szeresét nyertük vissza. Ennyivel kell az eredeti kerületet korrigálni.",
       },
@@ -752,7 +752,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy A/4-es papír rövidebb oldala 210 mm, oldalainak aránya pedig \\(\\sqrt2\\). Az ábrán látható módon behajtjuk a papír két sarkát. Hány mm a kapott négyszög kerülete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_D_5.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_D_5.svg",
         help1: "Számoljuk ki, hogy az eredeti kerületből mennyit vesztettünk és mennyit nyertünk az átlós részekkel!",
         help2: "Egy hosszúoldal 2-szeresét vesztettük el, és a gyök2-szeresét nyertük vissza. Ennyivel kell az eredeti kerületet korrigálni.",
       },
@@ -824,7 +824,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "5 Egy A/4-es papír rövidebb oldala 210 mm, oldalainak aránya pedig \\(\\sqrt2\\). Az ábrán látható módon behajtjuk a papír két sarkát. Hány mm a kapott négyszög kerülete?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9d/9_D_Dp_1.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9d/9_D_Dp_1.svg",
         help1: "Számoljátok ki, hogy az eredeti kerületből mennyit vesztettünk és mennyit nyertünk az átlós részekkel!",
         help2: "Egy hosszúoldal 2-szeresét vesztettük el, és a gyök2-szeresét nyertük vissza. Ennyivel kell az eredeti kerületet korrigálni.",
       },

@@ -91,7 +91,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Pompom ismerőse, Radírpók megtámadta a városka toronyóráját. Először a 2-es számot radírozta le az óra számlapjáról, majd az óra járásával megegyező irányban haladva, minden harmadik, még épen maradt jelzést. Amikor Pompom rávette, hogy hagyja abba, akkor már csak két szám maradt meg. Mennyi a két megmaradt szám összege?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_A_4.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_A_4.svg",
         help1: "Csináljátok Radírpók után a folyamatot!",
         help2: "Próbáljátok meg még egyszer!",
       },
@@ -172,7 +172,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható nagy négyzet oldala 5 egység hosszú, az oldalait öt-öt egyenlő részre osztottuk. Hány négyzetegység a szürkére festett négyszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_A_12.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_A_12.svg",
         help1: "Bontsátok háromszögekre az ábrát (esetleg átfedéssel)!",
         help2: "Minden háromszög egy téglalap felét tölti ki.",
       },
@@ -183,7 +183,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány négyzetet határolnak az ábra vonalai?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_A_13.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_A_13.svg",
         help1: "Csoportosítsátok a négyzeteket méret szerint!",
         help2: "Számoljátok össze eszerint a négyzeteket!",
       },
@@ -194,7 +194,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Írd be a 2, 4, 6, 8, 12, 14 és 21 számokat az üres mezőkbe úgy, hogy mind a négy szakaszon ugyanannyi legyen a három ráírt szám szorzata. Mennyi a jobb alsó körbe írt szám 100-szorosának és a jobb felső körbe írt számnak az összege?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_A_14.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_A_14.svg",
         help1: "Prímtényezők szerint nézzétek meg, mit hova írhatunk!",
         help2: "A 7-tel osztható 2 szám helye egyértelmű, mert a 21 osztható 3-mal is.",
       },
@@ -285,7 +285,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható \\(ABC\\) szabályos háromszög területe 120 egység. \\(D\\), \\(E\\) és \\(F\\) harmadolópontok. Hány egység a szürke háromszög területe?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_B_9.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_B_9.svg",
         help1: "Hány egység a fehér rész területe?",
         help2: "Az AEF háromszög alapja 2/3-szorosára változik, magassága 1/3-szorosára változik.",
       },
@@ -306,7 +306,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Írd be a 2, 4, 6, 8, 12, 14 és 21 számokat az üres mezőkbe úgy, hogy mind a négy szakaszon ugyanannyi legyen a három ráírt szám szorzata. Mennyi a jobb alsó körbe írt szám 100-szorosának és a jobb felső körbe írt számnak az összege?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/9h/9_H_B_11.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/9h/9_H_B_11.svg",
         help1: "Prímtényezők szerint nézzétek meg, mit hova írhatunk!",
         help2: "A 7-tel osztható 2 szám helye egyértelmű, mert a 21 osztható 3-mal is.",
       },

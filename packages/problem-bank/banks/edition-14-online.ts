@@ -70,7 +70,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Timi kiegészítette az alábbi táblázatot az $1,2,3,4$ számokkal úgy, hogy minden oszlopba és minden sorba minden számból pontosan egy került. Milyen szám kerülhetett $x$ helyére?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/z2pbjHCehebgMh9c-buvosnegyzet.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/z2pbjHCehebgMh9c-buvosnegyzet.svg',
       },
     },
   },
@@ -79,7 +79,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány fokos az ábrán ?-lel jelölt szög?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/5zK1Eb6FnhQFV9gM-4szogszog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/5zK1Eb6FnhQFV9gM-4szogszog.svg',
       },
     },
   },
@@ -88,7 +88,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Mennyi az alábbi három szabályos dobókocka ábrán nem látható oldalain szereplő számok összege? \\\\ \\textit{Megjegyzés: A dobókockán a számok 1-től 6-ig szerepelnek.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/WHuJVEQgvnjXs7bg-dobokocka.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/WHuJVEQgvnjXs7bg-dobokocka.svg',
       },
     },
   },
@@ -121,7 +121,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy robot az alábbi tábla bal alsó mezőjéből indult el egyenesen felfelé. Minden mezőn vagy továbbment egyenesen vagy elkanyarodott valamelyik irányba 90 fokkal. A robot akkor állt meg, amikor visszaért a kiindulási mezőre. Hányszor kanyarodott az útja során, ha tudjuk, hogy minden mezőre pontosan egyszer lépett rá, és minden vastag vonallal körbevett területre pontosan egyszer lépett be?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/E6WV778aqyZbK5Ww-robot.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/E6WV778aqyZbK5Ww-robot.svg',
       },
     },
   },
@@ -146,7 +146,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Timi kiegészítette az alábbi táblázatot az $0,1,2,3,4$ számokkal úgy, hogy minden oszlopba és minden sorba minden számból pontosan egy került. Milyen szám kerülhetett $x$ helyére?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/XSq1IEPxYF8ZEEbE-buvosnegyzet5x5.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/XSq1IEPxYF8ZEEbE-buvosnegyzet5x5.svg',
       },
     },
   },
@@ -163,7 +163,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az $ABCD$ téglalap $AB$ oldala $8$ egység, $AC$ átlójának hossza pedig $17$ egység. A $BC$ oldal egy belső pontja $E$. Hány területegység az $AEC$ háromszög területe, ha tudjuk, hogy az $AE$ szakasz $10$ egység hosszú?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/14o/40H6N29lxhUHDOf3-geo.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/14o/40H6N29lxhUHDOf3-geo.svg',
       },
     },
   },

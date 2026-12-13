@@ -207,7 +207,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi térkép mutatja négy jóbarát reggeli futását: Benedek a piros, Benjamin a lila, Bogi a kék, Brigi a pontozott utat futotta végig. Hány métert tett meg ma reggel Brigi, ha Benedek 1300 m-t, Benjamin 400 m-t, Bogi pedig 1200 m-t futott?\n\n\\textit{Benedek az A és E, Benjamin a D, Bogi az A és B, Brigi pedig az A, D és E épületek együttesét futotta körbe. Az utcák vastagsága nem számít.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/riyyWrTO7L8FDPYP-futas.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/riyyWrTO7L8FDPYP-futas.svg',
       },
     },
   },
@@ -256,7 +256,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hablaty az ábrán látható kilenc üres mezőbe egy-egy egész számot írt. Ezután észrevette, hogy minden sorban és oszlopban igaz az, hogy a szélső számokkal együtt öt különböző egymást követő szám szerepel valamilyen sorrendben. Mennyi a szürke mezőkbe írt számok szorzata?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/mPmWZfadNrHQnta6-otossorok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/mPmWZfadNrHQnta6-otossorok.svg',
       },
     },
   },
@@ -265,7 +265,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy négyzetrácsos lapon összekötöttünk néhány rácspontot és oldalfelező pontot, így az ábrán látható gyémánt alakot kaptuk. Hány $\\textrm{cm}^2$ a kékkel színezett részek területeinek összege, ha az egész gyémánt területe $198~\\textrm{cm}^2$?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/lRRM7P8AZlegGh5u-geo_gyemant.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/lRRM7P8AZlegGh5u-geo_gyemant.png',
       },
     },
   },
@@ -274,7 +274,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ki szeretnénk tölteni az alábbi ábrát $1$-től $9$-ig a számjegyekkel úgy, hogy minden szám pontosan egyszer szerepeljen, valamint hogy az $5$-ös számjegy ne középre kerüljön. Hányféleképpen tehetjük ezt meg úgy, hogy a bejelölt relációs jelek ($\\lt $~és~$\\gt $) helyes irányba álljanak?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/02CzhCyWnSiwTw7G-relaciok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/02CzhCyWnSiwTw7G-relaciok.svg',
       },
     },
   },
@@ -307,7 +307,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Merlin $9$ sárkánytojást talált, amiknek a színe piros, zöld vagy fekete, míg az alakja gömb, kocka vagy gyűrű. Minden színből és alakból is $3$-$3$ tojás van, és minden tojás csak egyféle színű és alakú lehet. Azt is észrevette, hogy nincs két tojás, amiknek a színe és az alakja is ugyanolyan. Merlinnek a kiköltéshez úgy kell elhelyeznie a tojásokat egy $3\\times 3$ rekeszes dobozba, hogy megfeleljen az ábrának. Hányféleképpen helyezheti el így a tojásokat?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/XZHw6FanJAGTZ1TF-Merlin_tojasai.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/XZHw6FanJAGTZ1TF-Merlin_tojasai.svg',
       },
     },
   },
@@ -316,7 +316,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Gandalf felrajzolt a porba két $125$ cm oldalhosszúságú négyzetet, melyeknek az egyik csúcsa közös. A négyzetek csúcsait elnevezte az ábra szerint. Tudjuk, hogy az $A_1$ és $A_2$ csúcsok távolsága $234$ cm, valamint a $B_1$ és $B_2$ csúcsok távolsága $322$ cm. Hány centiméter a $C_1$ és $C_2$ csúcsok távolsága?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/QODXsqTVQOnkVBa1-negyzetek.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/QODXsqTVQOnkVBa1-negyzetek.svg',
       },
     },
   },
@@ -333,7 +333,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható homokórában hány $\\text{cm}^2$ a narancsszínű rész területe, ha egy kis négyzet területe $4 ~ \\text{cm}^2$?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/jxIZgdfsugQJbGlg-Lili_homokora.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/jxIZgdfsugQJbGlg-Lili_homokora.svg',
       },
     },
   },
@@ -361,7 +361,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Süsü a két bátyjával találkozott az ábrán körrel jelölt tisztások valamelyikén. Ezután mindhárman elkezdtek egyszerre egy-egy lepkét kergetni. Süsü egyik bátyja $60$ perc múlva érkezett a Nagy Hegyekhez, míg a másik bátyja $70$ perc múlva a Százéves Tölgyfához. Süsü nem emlékszik arra, hogy mikor érkezett meg, de abban biztos, hogy $35$ perc elteltével már a Várban teázott a Kiskirályfival. Mi annak a tisztásnak a kódja, ahonnan indultak, ha bármely két, az ábrán szomszédos tisztás $10$ perc sétára van egymástól?\n\n\\textit{Süsü és a bátyjai nem feltétlenül a legrövidebb úton haladtak a céljaik felé. Minden lépésben egy tisztásról egy szomszédos tisztásra mentek át egyenként $10$ perc alatt, és sosem várakoztak.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/0HvAKrQVVfMdT4b4-Susu.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/0HvAKrQVVfMdT4b4-Susu.svg',
       },
     },
   },
@@ -370,7 +370,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az elvarázsolt labirintus nevű játék során egy $5 \\times 6$ négyzetből álló játéktáblán kerül kialakításra egy labirintus, melyben bármely két szomszédos mező között vagy fal van, vagy szabadon lehet közlekedni. A labirintusnak pontosan egy kijárata van, valahol a tábla szélén. Legfeljebb hány fala lehet a labirintusnak a játék végén, ha az útvesztő bármely mezőjéről el lehet jutni bármelyik másikra?\n\n\\textit{A labirintust mindenhonnan fal határolja kívülről, kivéve a kijáratánál. Például az ábrán látható labirintusnak 33 fala van.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/MJnw7EHhK8mx7nMW-labirintus.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/MJnw7EHhK8mx7nMW-labirintus.svg',
       },
     },
   },
@@ -446,7 +446,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Töltsétek ki a táblázat mezőit az $1, 2, 3, 4, 5, 6$ számjegyekkel úgy, hogy minden sorban és oszlopban minden számjegy pontosan egyszer szerepeljen, és a táblázaton kívülre írt számok azt mutassák, hogy mi a legnagyobb szám, ami előáll az adott sorban/oszlopban két szomszédos mezőben álló szám összegeként. Mi a táblázat sarkaiba kerülő négy szám szorzata?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/xposBHr2lRr1WTz1-a_chigai_visszavag_AB.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/xposBHr2lRr1WTz1-a_chigai_visszavag_AB.svg',
       },
     },
   },
@@ -474,7 +474,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható kalapban hány $\\text{cm}^2$ a narancsszínű rész területe, ha egy kis négyzet területe $4 ~ \\text{cm}^2$?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/I7UN6ywSEQJmt1QP-Lili_kalap.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/I7UN6ywSEQJmt1QP-Lili_kalap.svg',
       },
     },
   },
@@ -505,7 +505,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható hét négyzetbe szeretnénk valamilyen sorrendben beírni az $1, 2, \\ldots, 7$ számokat úgy, hogy a feltüntetett egyenlőtlenségek mind igazak legyenek. Minden négyzetbe egy számot írhatunk be és minden számot pontosan egyszer használhatunk. Hányféleképpen tehetjük ezt meg?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/Jrj1XsUZ9uK4CkXP-szeszelyes_permutacio.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/Jrj1XsUZ9uK4CkXP-szeszelyes_permutacio.svg',
       },
     },
   },
@@ -574,11 +574,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Töltsétek ki a táblázat mezőit az $1, 2, 3, 4, 5, 6$ számjegyekkel úgy, hogy minden sorban és oszlopban minden számjegy pontosan egyszer szerepeljen, és a táblázaton kívülre írt számok azt mutassák, hogy mi a legnagyobb szám, ami előáll az adott sorban/oszlopban két szomszédos mezőben álló szám összegeként. Mi a táblázat sarkaiba kerülő négy szám szorzata?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/29qpKVrz8Sis2Grm-a_chigai_visszavag_CD.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/29qpKVrz8Sis2Grm-a_chigai_visszavag_CD.svg',
       },
       en: {
         problemText: "Fill the squares of the $6\\times 6$ grid with the digits $1, 2, 3, 4, 5, 6$ such that in every row and every column, each digit appears exactly once. The numbers outside the table denote the largest possible sum of two adjacent numbers in that row or column. What is the product of the four numbers in the corners of the $6\\times 6$ grid?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/29qpKVrz8Sis2Grm-a_chigai_visszavag_CD.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/29qpKVrz8Sis2Grm-a_chigai_visszavag_CD.svg',
       },
     },
   },
@@ -639,11 +639,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán látható kilenc négyzetbe szeretnénk valamilyen sorrendben beírni az $1, 2, \\ldots, 9$ számokat úgy, hogy a feltüntetett egyenlőtlenségek mind igazak legyenek. Minden négyzetbe egy számot írhatunk be és minden számot pontosan egyszer használhatunk. Hányféleképpen tehetjük ezt meg?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/avmqPMKPmamfRwPb-szeszelyes_permutacio_9.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/avmqPMKPmamfRwPb-szeszelyes_permutacio_9.svg',
       },
       en: {
         problemText: "We would like to enter the numbers $1, 2, \\ldots, 9$ into the nine squares below, in some order. The inequalities must be correct. In each square, we must write exactly one number, and each number must be used exactly once. In how many ways can we do this?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/19d/avmqPMKPmamfRwPb-szeszelyes_permutacio_9.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/19d/avmqPMKPmamfRwPb-szeszelyes_permutacio_9.svg',
       },
     },
   },

@@ -252,7 +252,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Gombóc Artúr egyik kedvenc csokija a lyukas csokoládé. A csokoládét úgy készítik, hogy egy \\(12\\) cm \\(\\times\\) \\(40\\) cm-es téglalap alakú tábla csokoládéból kivágnak egy másik kisebb téglalapot, aminek az oldalai centiméterben mérve egészek. Azt tudjuk, hogy a nagy téglalap kerülete kétszerese, a területe pedig háromszorosa a kisebb téglalapénak. Hány centiméter hosszú a kisebb téglalap \\(x\\)-szel jelölt oldala?\\\\\n\\textit{A kivágott téglalap oldalai párhuzamosak a nagy téglalap oldalaival. Az ábra nem méretarányos.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/kw8oDiP55VRrKS4X-teglalapok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/kw8oDiP55VRrKS4X-teglalapok.svg',
       },
       en: {
         problemText: "Mister Hamster’s favourite chocolate is the one with a hole in it. It is made by cutting a smaller rectangle, whose sides are whole numbers of centimetres, out of a \\(12\\) cm \\(\\times\\) \\(40\\) cm rectangular bar of chocolate. We know that the perimeter of the large rectangle is twice, and its area three times, that of the smaller one. How many centimetres long is the side of the smaller rectangle marked \\(x\\)?\\\\\n\\textit{The sides of the removed rectangle are parallel to those of the large one. The figure is not to scale.}",
@@ -264,7 +264,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Ádám füvet nyír az udvarában. Az udvart az ábrán látható \\(7 \\times 7\\)-es táblázat ábrázolja. A fehér mezőkön kell lenyírni a füvet, a feketével jelölt mezőkön a rózsái nőnek, így azokat a helyeket elkerüli. A nyilak jelzik, hogy Ádám hol kezdi és hol fejezi be a fűnyírást. Annak érdekében, hogy minél gyorsabban végezzen, úgy akar végigmenni a kerten, hogy minden mezőben pontosan egyszer járjon. Hányadik lépésben nyírja le a füvet az \\(x\\)-szel jelölt mezőről?\\\\\n\\textit{Egy lépésben mindig egy mezőről nyírja le a füvet, majd aztán átmegy egy oldalszomszédos mezőre, és a következő lépésben ott folytatja a munkát.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/W0X4peMYDjmBwy0Y-piac.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/W0X4peMYDjmBwy0Y-piac.svg',
       },
       en: {
         problemText: "Ádám mows the lawn in his garden. The garden is the \\(7 \\times 7\\) table in the figure. The grass needs mowing on the white squares; his roses grow on the black ones, so he avoids those. The arrows show where Ádám starts and finishes mowing. To finish as soon as possible, he wants to go through the garden visiting every square exactly once. In which step does he mow the square marked with \\(x\\)?\\\\\n\\textit{In each step he mows the grass on one square, then moves on to an edge-adjacent square and carries on there in the next step.}",
@@ -298,7 +298,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Luca az ábrán látható kockatornyot készítette 6 egyforma kiskockából. Hányféle sorrendben építhette meg a kockatornyot?\\\\\n\\textit{Az ábra oldalnézetből mutatja a tornyot. Luca a kockákat egyesével helyezte le.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/DgKlHjKnm4p7W7pi-kockatorony.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/DgKlHjKnm4p7W7pi-kockatorony.svg',
       },
       en: {
         problemText: "Luca built the tower of cubes in the figure from 6 identical small cubes. In how many different orders could she have built it?\\\\\n\\textit{The figure shows the tower from the side. Luca put the cubes down one at a time.}",
@@ -343,11 +343,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy ház alaprajza egy \\(2 \\times 9\\)-es téglalap, ahol a négyzetek egy-egy szobát jelentenek. A téglalap egyik oldalán van a folyosó. A házat 2 és 3 szobás lakásokra szeretnék felosztani. A lakások szobáinak összefüggőnek kell lennie, és minden lakásból ki kell tudnunk jutni a folyosóra. Hányféle különböző felosztás lehetséges?\\\\\n\\textit{Az alábbi ábra egy lehetséges felosztását mutatja a szobáknak. Két felosztás különböző, ha van két szomszédos szoba, amik az egyik felosztásban egy lakáshoz tartoznak, a másikban pedig nem.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/ruUJp0VDTNIPjXTh-lakasok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/ruUJp0VDTNIPjXTh-lakasok.svg',
       },
       en: {
         problemText: "The floor plan of a house is a \\(2 \\times 9\\) rectangle, where each square is a room. The corridor runs along one side of the rectangle. The house is to be divided into flats of 2 and 3 rooms. The rooms of a flat must be connected, and every flat must have a way out to the corridor. How many different divisions are possible?\\\\\n\\textit{The figure below shows one possible division of the rooms. Two divisions are different if there are two neighbouring rooms that belong to the same flat in one division but not in the other.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/AlWiIuysuSYf7YPr-lakasok_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/AlWiIuysuSYf7YPr-lakasok_en.svg',
       },
     },
   },
@@ -356,7 +356,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány centiméter a vastaggal jelölt útvonal hossza, ha az út végére 12 centiméterre távolodott el a pókháló közepéről a pók?\\\\\n\\textit{Az ábrán minden háromszög szabályos.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/h5j3mlkQghjVHoK4-pokhalo.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/h5j3mlkQghjVHoK4-pokhalo.svg',
       },
       en: {
         problemText: "How many centimetres long is the path drawn in bold, if by the end of it the spider has got 12 centimetres away from the centre of the web?\\\\\n\\textit{Every triangle in the figure is equilateral.}",
@@ -423,7 +423,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán egy szabályos tizenkétszög látható, melynek be van húzva két átlója. Hány fokos a kérdőjellel jelölt szög?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/YVDlE7fK1C65FOxw-tizenketszog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/YVDlE7fK1C65FOxw-tizenketszog.svg',
       },
       en: {
         problemText: "The figure shows a regular 12-gon with two of its diagonals drawn. How many degrees is the angle marked with a question mark?",
@@ -479,7 +479,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A vízimadarak olimpiáján 7 kacsa szinkronúszó gyakorlatot mutat be. Közülük hatan egy 1 m oldalú szabályos hatszög hat csúcsában helyezkednek el, a hetedik pedig a hatszög középpontjában (lásd ábra). A versenybíró hattyúk a vízszint felett 3 m magasságból nézik a gyakorlatot. Hogy mindegyikük jól tudja értékelni a mutatvány összhangját, úgy szeretnének elhelyezkedni, hogy minden hattyúhoz legyen legalább három kacsa, akik azonos távolságra vannak tőle. Legfeljebb hány hattyú bíró lehet?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/JbJaHwEAFNZM9epJ-szinkronuszas.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/JbJaHwEAFNZM9epJ-szinkronuszas.svg',
       },
       en: {
         problemText: "At the water bird Olympics, 7 ducks perform a synchronised swimming routine. Six of them are at the six vertices of a regular hexagon of side 1 m, and the seventh is at the centre of the hexagon (see the figure). The swan judges watch the routine from 3 m above the water. So that each of them can judge the harmony of the routine well, they want to position themselves so that for every swan there are at least three ducks at equal distance from it. At most how many swan judges can there be?",
@@ -491,11 +491,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dürer kacsatanodájába az ábrán látható módon két ajtósor vezet; mindkét sor három ajtóból áll. Dodó kacsa úgy szeretne bemenni az utcáról a tanodába, hogy mind a hat ajtót pontosan egyszer használja. (Az útja során újra kimehet az utcára, illetve a tanodából is kijöhet, csak az számít, hogy az útja végén a tanodába érkezzen.) Hányféleképpen teheti ezt meg?\\\\\n\\textit{Két útvonalat különbözőnek tekintünk, ha az ajtókat nem ugyanabban a sorrendben járja végig Dodó.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/8v6aOgHZ30bqQD5O-kacsatanoda_2.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/8v6aOgHZ30bqQD5O-kacsatanoda_2.svg',
       },
       en: {
         problemText: "Two rows of doors lead into Dürer’s duck school, as shown in the figure; both rows consist of three doors. Dodo duck wants to go from the street into the school using each of the six doors exactly once. (On the way she may go back out to the street, or come out of the school, as long as she ends up in the school.) In how many ways can she do this?\\\\\n\\textit{Two routes are different if Dodo goes through the doors in a different order.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/N0wezM6nJT202RO8-kacsatanoda_2_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/N0wezM6nJT202RO8-kacsatanoda_2_en.svg',
       },
     },
   },
@@ -504,11 +504,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Benedek koncentrikus köröket rajzol az alábbi módon. Az első kör, amit felrajzol, 1 sugarú. Ezután rajzol egy 2. kört úgy, hogy az 1. és 2. körök közötti körgyűrű területe kétszerese legyen az 1. kör területének. Majd rajzol egy 3. kört úgy, hogy a 2. és 3. körök közötti körgyűrű területe háromszorosa legyen az 1. kör területének. És így tovább (lásd ábra). Melyik az a legkisebb \\(n\\), melyre az \\(n\\)-edik kör sugara 1-nél nagyobb egész szám lesz?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/uWqo0MlrZR69oVln-korgyuruk.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/uWqo0MlrZR69oVln-korgyuruk.svg',
       },
       en: {
         problemText: "Benedek draws concentric circles as follows. The first circle he draws has radius 1. Then he draws a 2nd circle so that the area of the ring between the 1st and 2nd circles is twice the area of the 1st circle. Then he draws a 3rd circle so that the area of the ring between the 2nd and 3rd circles is three times the area of the 1st circle. And so on (see the figure). What is the smallest \\(n\\) for which the radius of the \\(n\\)th circle is an integer greater than 1?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/Xhz20wfJkZIk7kwU-korgyuruk_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/Xhz20wfJkZIk7kwU-korgyuruk_en.svg',
       },
     },
   },
@@ -550,7 +550,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Írjatok néhány pozitív egész számot az alábbi táblázatba úgy, hogy:\n\n\\begin{itemize}\n\\item minden szám pontosan annyi legyen, mint ahány vele oldalszomszédos mezőben szerepel szám,\n\\item semelyik két oldalszomszédos mezőben nem szerepel azonos szám (oldalszomszédos üres mezők lehetnek).\n\\end{itemize}\n\nMennyi az ezeknek a feltételeknek megfelelő táblázatban a számok összege?\\\\\n\\textit{Minden mezőben legfeljebb 1 szám szerepelhet.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/UBQGKLIdUiVR1hTG-infection_vegleges.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/UBQGKLIdUiVR1hTG-infection_vegleges.svg',
       },
       en: {
         problemText: "Write some positive integers in the table below so that\n\n\\begin{itemize}\n\\item every number is equal to the number of edge-adjacent squares that contain a number,\n\\item no two edge-adjacent squares contain the same number (edge-adjacent squares may both be empty).\n\\end{itemize}\n\nWhat is the sum of the numbers in a table meeting these conditions?\\\\\n\\textit{Every square may contain at most 1 number.}",
@@ -562,7 +562,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Csongi megtanította Benedeket, hogyan kell kacsát hajtogatni 8 lépésben egy \\(24~\\mathrm{cm}\\times 24~\\mathrm{cm}\\)-es papírból. Az ábrákon látható szaggatott egyenes mentén kell a papír egyik felét a másikra hajtani, a nyíl irányában. Miután Benedek meghajtogatta a kacsát, visszacsinált minden lépést, és az így kapott négyzet alakú papírján hajtásvonalakat talált. A lap egyik oldalán kék ceruzával berajzolta azokat a hajtásokat, amik Benedek felé nyíltak, és pirossal azokat, amik az asztal felé nyíltak. Hány cm a különbség a kék vonalak összhossza és a piros vonalak összhossza között?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/uA7DIk9V4eDXO8Wj-kacsahajtogatas_uj.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/uA7DIk9V4eDXO8Wj-kacsahajtogatas_uj.png',
       },
       en: {
         problemText: "Csongi taught Benedek how to fold a duck in 8 steps from a \\(24~\\mathrm{cm}\\times 24~\\mathrm{cm}\\) sheet of paper. One part of the paper is to be folded onto the other along the dashed line in the figures, in the direction of the arrow. After Benedek had folded the duck, he undid every step and found crease lines on the square sheet. On one side of the sheet he drew in blue pencil the folds that opened towards him, and in red those that opened towards the table. How many cm is the difference between the total length of the blue lines and that of the red lines?",
@@ -607,11 +607,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dürer kacsatanodájába az ábrán látható módon három ajtósor vezet; minden sor három ajtóból áll. Dodó kacsa úgy szeretne bemenni az utcáról a tanodába, hogy mind a kilenc ajtót pontosan egyszer használja. (Az útja során újra kimehet az utcára, illetve a tanodából is kijöhet, csak az számít, hogy az útja végén a tanodába érkezzen.) Hányféleképpen teheti ezt meg?\\\\\n\\textit{Két útvonalat különbözőnek tekintünk, ha az ajtókat nem ugyanabban a sorrendben járja végig Dodó.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/dQ9pJepQBWtU3mJK-kacsatanoda_3.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/dQ9pJepQBWtU3mJK-kacsatanoda_3.svg',
       },
       en: {
         problemText: "Three rows of doors lead into Dürer’s duck school, as shown in the figure; each row consists of three doors. Dodo duck wants to go from the street into the school using each of the nine doors exactly once. (On the way she may go back out to the street, or come out of the school, as long as she ends up in the school.) In how many ways can she do this?\\\\\n\\textit{Two routes are different if Dodo goes through the doors in a different order.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/k64UkAoxDHkmQFyR-kacsatanoda_3_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/k64UkAoxDHkmQFyR-kacsatanoda_3_en.svg',
       },
     },
   },
@@ -664,7 +664,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Legkevesebb hány szabályos háromszöggel fedhetőek le az alábbi ábra vonalai? (A háromszögeknek csak a kerületét használjuk a fedéshez, és nem muszáj a teljes kerületüknek az ábrára illeszkednie.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/kxuqSorYx10P4wf8-haromszogracs_fedes.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/kxuqSorYx10P4wf8-haromszogracs_fedes.svg',
       },
       en: {
         problemText: "At least how many equilateral triangles are needed to cover the lines of the figure below? (Only the perimeters of the triangles are used for the covering, and their whole perimeter need not lie on the figure.)",
@@ -687,11 +687,11 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dürer kacsatanodájába az ábrán látható módon hat ajtósor vezet; minden sor három ajtóból áll. Dodó kacsa úgy szeretne bemenni az utcáról a tanodába, hogy mind a 18 ajtót pontosan egyszer használja. (Az útja során újra kimehet az utcára, illetve a tanodából is kijöhet, csak az számít, hogy az útja végén a tanodába érkezzen.) Hányféleképpen teheti ezt meg? \\textbf{Válaszként a lehetséges útvonalak számának utolsó 4 jegyét adjátok meg.}\\\\\n\\textit{Két útvonalat különbözőnek tekintünk, ha az ajtókat nem ugyanabban a sorrendben járja végig Dodó.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/Old8kzkdlvM6pfcu-kacsatanoda_6.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/Old8kzkdlvM6pfcu-kacsatanoda_6.svg',
       },
       en: {
         problemText: "Six rows of doors lead into Dürer’s duck school, as shown in the figure; each row consists of three doors. Dodo duck wants to go from the street into the school using each of the 18 doors exactly once. (On the way she may go back out to the street, or come out of the school, as long as she ends up in the school.) In how many ways can she do this? \\textbf{Give the last 4 digits of the number of possible routes as your answer.}\\\\\n\\textit{Two routes are different if Dodo goes through the doors in a different order.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/Evwd4IB24nZdyrGH-kacsatanoda_6_en.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/Evwd4IB24nZdyrGH-kacsatanoda_6_en.svg',
       },
     },
   },
@@ -711,7 +711,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy \\(k\\) körön kijelöltünk négy pontot (\\(A\\), \\(B\\), \\(C\\), \\(D\\)) és berajzoltuk az őket páronként összekötő szakaszokat. A szögeket az ábrán látható módon jelöltük. Tudjuk, hogy \\(\\alpha_1:\\alpha_2=2:5\\), valamint \\(\\beta_1:\\beta_2=7:11\\) és \\(\\gamma_1:\\gamma_2=10:3\\). Ha \\(\\delta_1:\\delta_2=p:q\\), ahol \\(p\\) és \\(q\\) relatív prím pozitív egészek, akkor mennyi \\(p\\) értéke?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/15d/yyIhptozKhgEdhNk-hurnegyszog.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/15d/yyIhptozKhgEdhNk-hurnegyszog.svg',
       },
       en: {
         problemText: "We marked four points (\\(A\\), \\(B\\), \\(C\\), \\(D\\)) on a circle \\(k\\) and drew the segments joining each pair of them. The angles are labelled as in the figure. We know that \\(\\alpha_1:\\alpha_2=2:5\\), \\(\\beta_1:\\beta_2=7:11\\) and \\(\\gamma_1:\\gamma_2=10:3\\). If \\(\\delta_1:\\delta_2=p:q\\), where \\(p\\) and \\(q\\) are coprime positive integers, what is \\(p\\)?",

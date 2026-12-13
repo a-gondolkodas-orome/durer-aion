@@ -66,7 +66,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán láthatjátok Artemisz egyik kedvenc virágának, a tündérliliomnak a rajzát. Hány szirma van a virágnak?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/plYYcLrWK74iVmCY-virag_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/plYYcLrWK74iVmCY-virag_kep.svg',
       },
     },
   },
@@ -91,7 +91,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Odüsszeusz haza szeretne hajózni Trójából Ithakába. Az útja csak az ábra szerinti rácsvonalak mentén vezethet, és a szigeteket ki kell kerülnie. Egy rácsnégyzet oldala 1 kilométer hosszú. Hány kilométer hosszú a legrövidebb út, amin hazajuthat?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/jv1mtBxAVr2fegIP-terkep_kep.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/jv1mtBxAVr2fegIP-terkep_kep.png',
       },
     },
   },
@@ -100,7 +100,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi táblázat néhány magyarországi matematikaverseny névadójának nevét, valamint születési és halálozási évét tartalmazza. A táblázat alapján legfeljebb hányan tartózkodhattak volna közülük egyszerre egy városban (élve)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/pNtNYHRGLaRJaGMt-matematikusok_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/pNtNYHRGLaRJaGMt-matematikusok_kep.svg',
       },
     },
   },
@@ -109,7 +109,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az olümposzi tanácsteremben 124 oszlop helyezkedik el négyzet alakban az ábrán látható módon. Hány négyzetméter az oszlopok középpontjai által meghatározott négyzet területe, ha a szomszédos oszlopok középpontjai 3 méterre vannak egymástól?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/hr9YCKzu4R6CCOmS-oszlopok_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/hr9YCKzu4R6CCOmS-oszlopok_kep.svg',
       },
     },
   },
@@ -118,7 +118,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Legkevesebb hány hajtogatás szükséges ahhoz, hogy az ábrán látható hajtogatott vonalak kirajzolódjanak?\\\\\n\\textit{Ahol nincs szaggatott vonal, ott nem hajthatjuk meg a lapot.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/lHSEWWtYwUhXG5No-hajtogatas_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/lHSEWWtYwUhXG5No-hajtogatas_kep.svg',
       },
     },
   },
@@ -167,7 +167,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Dionüszosz lefedte az alábbi táblát \\(1 \\times 2\\)-es és \\(1 \\times 3\\)-as dominókkal úgy, hogy minden dominó pontosan egy \\(+\\) jelet fedjen. Hány dominót helyezett el függőleges irányban?\\\\\n\\textit{Dionüszosz minden mezőt lefed dominóval, és a dominók nem fedhetik át egymást.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/MClYSrPOr2VgfbS0-dominok_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/MClYSrPOr2VgfbS0-dominok_kep.svg',
       },
     },
   },
@@ -176,7 +176,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy digitális kijelző három számjegyet tud kiírni. Most éppen 11 vonalka világít, és egy olyan háromjegyű számot látunk, mely nem tartalmaz 0-t. Hányféle számot írhat ki éppen a kijelző?\\\\\n\\textit{Az ábrán látható, hogy melyik számjegyet hogyan jeleníti meg a kijelző.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/MB1EPwlUsGrVU3c0-digitalisszamjegyek_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/MB1EPwlUsGrVU3c0-digitalisszamjegyek_kep.svg',
       },
     },
   },
@@ -217,7 +217,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A farkas (F) egy \\(6 \\times 6\\)-os alaprajzú téren szeretne hazajutni (H). A hazaút során útközben szeretné felvenni két nevelt csemetéjét, Romulust (Ro) és Remust (Re), akik az ábrán jelölt mezőkön játszanak. A farkas mindig csak az előzővel oldalszomszédos mezőre lép tovább, és ugyanazt a mezőt többször is látogathatja az út során. Ezenkívül szeretne a fenti feltételek mellett a legrövidebb úton hazajutni. Hányféle útvonal közül választhat?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/16h/uKiizzKpEiUSSUaf-6x6kettoterint_kep.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/16h/uKiizzKpEiUSSUaf-6x6kettoterint_kep.svg',
       },
     },
   },

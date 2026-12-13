@@ -78,8 +78,9 @@ function validateLabel(label: LocalizedLabel, where: string, what = 'a címke'):
 // https, which blocks a plain `http:` image.
 const HTTPS_URL = /^https:\/\/([^\s/?#@]+)(?:[/?#]\S*)?$/i;
 
-/// Where the banks keep their images.
-export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', 'durerimages.s3.eu-north-1.amazonaws.com'];
+/// Where the banks keep their images. The CloudFront host serves the
+/// `durerimages` bucket, which does not answer public requests itself.
+export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', 'd8mrh3m0zig2l.cloudfront.net'];
 
 /// An image on a host other than `IMAGE_HOSTS`, as a message per language:
 /// allowed, but nobody of the competition looks after it.

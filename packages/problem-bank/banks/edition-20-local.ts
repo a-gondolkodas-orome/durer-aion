@@ -63,7 +63,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Szonja, az eszkimólány az ábrán látható hópelyhet készíti hurkapálcikákból. Az ábrán bármely két szomszédos pont között éppen egy pálcika távolság van. Összesen hány hurkapálcikára lesz szüksége a hópehely elkészítéséhez?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/7d5eYeLyMUhSOd3Z-hopehely.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/7d5eYeLyMUhSOd3Z-hopehely.svg',
       },
     },
   },
@@ -88,7 +88,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Olaf szeretné a dominóit úgy lehelyezni, hogy a szomszédos dominókon az egymással érintkező dominórészeken ugyanannyi pötty legyen. Miután Olaf a maradék 5 dominót is lerakja a pontozott részekre, hány pötty lesz a szürke helyre került dominón?\n\n\\textit{Olaf el is forgathatja a dominókat mielőtt lerakná őket.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/Mj9t5Ofr3ggohcwJ-dominok.png',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/Mj9t5Ofr3ggohcwJ-dominok.png',
       },
     },
   },
@@ -97,7 +97,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy pók ül a hálója legfelső pontján, amikor a hálójába beleakad egy légy az ábrán látható helyen. Legkevesebb hány vízcseppen kell áthaladnia a póknak, hogy eljusson a zsákmányához?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/EfwCiQ9v9TYvNkqN-pok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/EfwCiQ9v9TYvNkqN-pok.svg',
       },
     },
   },
@@ -106,7 +106,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az ábrán egy sziget térképe látható, amelyen a parton pontokkal jelöltük a kikötővárosok helyét, a köztük lévő egyenes partszakaszokra pedig ráírtuk, hogy hány kilométer hosszúak. A törvény szerint az egyes kikötővárosok lakói a part azon részén halászhatnak, amely a városok közül a sajátjukhoz esik legközelebb a partvonal mentén. Máté abba a városba szeretne beköltözni, amely lakói a leghosszabb partvonalon tudnak halászni. Hány kilométer hosszú partszakasz tartozik ehhez a városhoz?\n\n\\textit{Az ábrán példaként pirossal jelöltük az egyik városhoz tartozó partszakaszt.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/o0zjlygcOaWcevp1-jegtomb.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/o0zjlygcOaWcevp1-jegtomb.svg',
       },
     },
   },
@@ -123,7 +123,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Piri, a pingvin az ábrán látható jégtáblán áll. Egyszer csak egy repedés jelenik meg az 1. szaggatott vonal mentén, majd a tábla a repedés mentén kettéválik. Nem sokkal később hasonló történik a 2., majd a 3. és végül a 4. vonal mentén is. Minden alkalommal, amikor Piri egy olyan jégtáblán áll, amin megjelenik egy repedés, még a szétválás előtt rááll a két rész közül a nagyobbra. Hány négyzetméter területű jégtáblán áll Piri a negyedik szétválás után, ha az ábrán egy kis négyzet oldala 1 méter?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/g7XD07qz8ZLW0rlJ-jegtabla.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/g7XD07qz8ZLW0rlJ-jegtabla.svg',
       },
     },
   },
@@ -148,7 +148,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy vízforraló a digitális kijelzőjén kiírja a benne lévő víz hőfokát (0 és 99 fok között). A képernyő azonban elromlott, úgyhogy az ábrán jelölt négy kis pálcika folyamatosan világít.\n\nMiközben a víz hőmérséklete egy fokonként nőtt, a képernyőn a következő számokat láttuk egymás után: 99, 98, 97, 98, 99, 80. Hány fokos volt akkor a víz, amikor a képernyőn a 80-at láttuk?\n\n\\textit{Egy jól működő képernyő a számjegyeket az alábbi módon írja ki, egyjegyű számok esetén pedig a tízes helyi értékre nem ír ki semmit.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/7nwpV5DHN0YR05zu-forralo.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/7nwpV5DHN0YR05zu-forralo.svg',
       },
     },
   },
@@ -165,7 +165,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Szabályos dobókockákból az ábrán látható kis koronát szeretnénk összeragasztani. Legkevesebb hány pötty lesz látható a korona külsején?\n\n\\textit{A korona külseje alatt azokat a kockalapokat értjük, amelyeket nem ragasztottunk össze egy másikkal. Egy szabályos dobókockán a szemközti lapokon szereplő pöttyök számának összege $7$.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/2pIRbTDPhvUiAzHv-dobokocka.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/2pIRbTDPhvUiAzHv-dobokocka.svg',
       },
     },
   },
@@ -174,7 +174,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hópihe, a pingvin, a tábla bal alsó sarkából indulva eltotyogott a jobb felső sarkába úgy, hogy mindig élszomszédos mezőre lépett rá. Tudjuk, hogy az útja során nem lépett kétszer ugyanarra a számra. Mennyi a szorzata azoknak a számoknak, amikre a negyedik, ötödik és hatodik lépésben lépett rá?\n\n\\textit{Azt számoljuk első lépésnek, amikor Hópihe a bal alsó sarokból valamelyik szomszédos számra átlépett.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/enX4PBBky9FsS2P8-rejtveny.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/enX4PBBky9FsS2P8-rejtveny.svg',
       },
     },
   },
@@ -183,7 +183,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Judit felosztotta a kertjét $9$ kis parcellára az ábrán látható módon. A parcellákba tulipánt és jácintot szeretne ültetni úgy, hogy egy parcellába pontosan egyféle virágot ültet, továbbá minden sorban és minden oszlopban legyen tulipánt és jácintot tartalmazó parcella is. Hányféleképpen teheti ezt meg Judit?\n\n\\textit{Két eset akkor különböző, ha van olyan parcella, ahova Judit nem ugyanazt a fajta virágot ülteti.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/xrzhL1k30rid8W4Q-torpebazisok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/xrzhL1k30rid8W4Q-torpebazisok.svg',
       },
     },
   },
@@ -192,7 +192,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Karcsiék leparkettázták a szobájukat kis, L alakú parkettákkal az ábrán látható módon. Hány parkettát használtak fel?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/mehx572xbMbQGh8I-parketta.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/mehx572xbMbQGh8I-parketta.svg',
       },
     },
   },
@@ -201,7 +201,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Erik házának udvarán két egyenes repedés fut végig az ábrán látható módon. Erik a következőt játssza: elindul a $P$ pontból és átugrik az $e$ egyenes szerinti tengelyes tükörképére. Ezután átugrik innen az aktuális helyének $f$ egyenes szerinti tengelyes tükörképére, majd ezt folytatva felváltva ugrik a két egyenes szerinti tükörképére. Hány ugrás után ér vissza először a $P$ pontba?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/HDSaDYA0wmYFTFpr-ugralas.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/HDSaDYA0wmYFTFpr-ugralas.svg',
       },
     },
   },
@@ -218,7 +218,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy téglalap alakú országot négy tartományra osztottak fel az ábrán látható módon úgy, hogy mind a négy tartomány területe és kerülete is azonos lett. Az $A$ és $B$ tartományok téglalap alakúak. Hány kilométer a $C$ és $D$ tartományok közti határvonal, ha az ország külső határa $420$ km hosszú?\n\n\\textit{Az ábra nem méretarányos.}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/20h/CaIi01coWCsjRYfJ-orszagok_szigeten.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/20h/CaIi01coWCsjRYfJ-orszagok_szigeten.svg',
       },
     },
   },

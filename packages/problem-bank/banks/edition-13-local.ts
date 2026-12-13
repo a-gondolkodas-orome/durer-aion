@@ -65,7 +65,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány négylevelű lóhere látható az ábrán?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/t4AhaEeNkf4LgPsM-loherek.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/t4AhaEeNkf4LgPsM-loherek.svg',
       },
     },
   },
@@ -82,7 +82,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Peti reggel elment horgászni, a kifogott halakat az alábbi táblázat mutatja. A tilalmak miatt az összes sügért, valamint a legfeljebb 60 cm-es harcsákat vissza kellett dobnia, a többi halat viszont hazavitte. Hány legalább 30 centiméteres halat vitt haza Peti a reggeli horgászásról?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/AEIqv3fENjRRwo0T-horgaszas_tablazat.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/AEIqv3fENjRRwo0T-horgaszas_tablazat.svg',
       },
     },
   },
@@ -91,7 +91,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Tamás szeretné elhelyezni 3 sárga, 2 fehér és 1 piros lampionját az ábrán látható láda rekeszeibe úgy, hogy minden rekeszbe 1 lampion kerüljön, és ha két rekesznek van közös oldala, akkor különböző színű lampionok kerüljenek bele. Hányféleképpen teheti ezt meg Tamás?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/cQUpX6DtqSTExxem-toklampas-A.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/cQUpX6DtqSTExxem-toklampas-A.svg',
       },
     },
   },
@@ -108,7 +108,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Peti szeretne eljutni az F betűvel jelölt focipályára. Az útja során csak felfele, jobbra és balra léphet, nem feltétlenül megy végig az összes mezőn, de egyik mezőre se lép egynél többször. Útja során elkerüli azokat a mezőket, ahol macskák ülnek. Hányféleképpen juthat el Peti a focipályára?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/R10sN9F8hPgtuM31-Petifoci.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/R10sN9F8hPgtuM31-Petifoci.svg',
       },
     },
   },
@@ -125,7 +125,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi 7 elemből négyet felhasználva készítettük a bal oldalon látható ábrát. Mennyi a felhasznált négy elem sorszámainak szorzata? (Az elemeket lehet forgatni, de tükrözni nem szabad.)",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/7zSBqiHw17ZYh6Rp-pentominok.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/7zSBqiHw17ZYh6Rp-pentominok.svg',
       },
     },
   },
@@ -142,7 +142,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány cm\\(^2\\) az ábrán látható szürke teve területe, ha egy kis négyzet területe 1 cm\\(^2\\)?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/JwMrfHwA7z2pFdw3-teve.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/JwMrfHwA7z2pFdw3-teve.svg',
       },
     },
   },
@@ -159,7 +159,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Timi \\(6 \\times 6\\)-os kertjébe salátát és répát szeretne ültetni úgy, hogy a répák és a saláták is összefüggő területet alkossanak. Ezenkívül azt se szeretné, hogy egy \\(2 \\times 2\\)-es négyzet mind a négy mezőjén ugyanaz a zöldség legyen. Az ábrán láthatóak az eddig beültetett területek. Hány mezőn lesz összesen saláta, miután Timi a szabályokat követve teleülteti a kertjét?\n\n\\textit{A répák akkor alkotnak összefüggő területet, ha bármely két répát tartalmazó mező között vezet olyan út, ami csak répákon halad keresztül, és mindig csak oldalszomszédos mezőre lép. (Ugyanez a szabály igaz a salátára is.)}",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/J5I6SciDzqFTkffS-salatarepa.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/J5I6SciDzqFTkffS-salatarepa.svg',
       },
     },
   },
@@ -176,7 +176,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy vidámparki bódéban egy 15 különböző pohárból álló piramist kell labdával lerombolni. András néhány dobása után 6 pohár maradt állva. Hányféleképpen nézhetnek ki az állva maradt poharak, ha egy pohár csak akkor maradhat állva, ha az alatta levő mindkét pohár állva maradt?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/xsrmbVsZOvT3DFeg-poharpiramis.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/xsrmbVsZOvT3DFeg-poharpiramis.svg',
       },
     },
   },
@@ -193,7 +193,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Mennyivel több négylevelű lóhere található az ábrán, mint macska?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/ymnrqRHrn2iRPXAI-loherekB.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/ymnrqRHrn2iRPXAI-loherekB.svg',
       },
     },
   },
@@ -202,7 +202,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Tamás szeretné elhelyezni 4 sárga, 2 fehér és 2 piros lampionját az ábrán látható láda rekeszeibe úgy, hogy minden rekeszbe 1 lampion kerüljön, és ha két rekesznek van közös oldala, akkor különböző színű lampionok kerüljenek bele. Hányféleképpen teheti ezt meg Tamás?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/BsTqZ0k0t26cjSTg-toklampas-B.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/BsTqZ0k0t26cjSTg-toklampas-B.svg',
       },
     },
   },
@@ -235,7 +235,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Peti szeretne eljutni az F betűvel jelölt focipályára. Az útja során csak felfele, jobbra és balra léphet, nem feltétlenül megy végig az összes mezőn, de egyik mezőre se lép egynél többször. Útja során elkerüli azokat a mezőket, ahol macskák ülnek. Hányféleképpen juthat el Peti a focipályára?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/uP5N6nK05xqaBUXV-Petifoci-B.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/uP5N6nK05xqaBUXV-Petifoci-B.svg',
       },
     },
   },
@@ -244,7 +244,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy város parkjában az alábbi 7 fa található. A parkszépítő egyesület valahányszor talál egy olyan (a park széleivel nem feltétlenül párhuzamos) négyzetet, amelynek 3 csúcsán már van fa, ültet egyet a negyedik csúcsba is. Hány fa lesz összesen, amikor már nem lehet több fát ültetni az előbbi szabályok alapján?",
-        imageUrl: 'https://durerimages.s3.eu-north-1.amazonaws.com/13h/Q28zBPVXbjJAAZ24-park.svg',
+        imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/13h/Q28zBPVXbjJAAZ24-park.svg',
       },
     },
   },

@@ -81,7 +81,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány olyan négyzet van összesen, amit a rajz fekete vonalai határolnak?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_A_3.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_A_3.svg",
         help1: "Csoportosítsátok az ábrán fellelhető négyzeteket az oldalaik hossza szerint!",
         help2: "9 darab 1 oldalhosszú, 4 darab 2 oldalhosszú és 1 darab 3 oldalhosszú négyzet van az ábrán.",
       },
@@ -162,7 +162,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az első ábrán egy a görög \\(\\pi\\) betűt formázó sokszög látható. Ezt felbontottunk néhány sorszámozott részre. A részekből összeállítottunk egy négyzetet, ennek egy részét látjátok a második ábrán.\n\nMennyi a szürke négyzetbe belemetsző darabok sorszámainak összege?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_A_11.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_A_11.svg",
         help1: "Lehetséges, hogy a 3-as darab kerüljön az 5-ös mellé?",
         help2: "lehetséges, hogy 1-es vagy kettes darab kerüljön az 5-ös mellé?",
       },
@@ -173,7 +173,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi táblázatba az 1, 2, 3, \\(\\ldots\\), 9 számokat írtuk úgy, hogy mindegyiket pontosan egyszer használtuk fel. Tudjuk, hogy a sorok összege 8, 15, 22 ebben a sorrendben és az oszlopok összege 8, 17, 20 ebben a sorrendben. Melyik szám áll a középső mezőben?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_A_12.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_A_12.svg",
         help1: "Kerülhet 5-nél nagyobb szám az első sor/oszlopba?",
         help2: "Kerülhet a bal alsó sarokba 5-nél kisebb szám?",
       },
@@ -204,7 +204,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi \\(4\\times4\\)-es nagy négyzet minden kis négyzetét kifestjük egy-egy színnel úgy, hogy minden \\(2\\times2\\)-es résznégyzetben legyen két azonos színű rácsnégyzet. Legfeljebb hány különböző színt használhatunk egy ilyen kifestésben?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_A_15.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_A_15.svg",
         help1: "Lehetséges, hogy 12 színnel kiszínezzük a négyzetrácsot?",
         help2: "Keressetek minél több színt tartalmazó megfelelő színezést!",
       },
@@ -255,7 +255,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Rajzoltunk egy \\(4\\times4\\)-es négyzetrácsot, majd fogtuk a 16 kis négyzet középpontjait, és ezekre négyesével egy-egy újabb négyzetet rajzoltunk. Összesen hány olyan négyzet van, amit a rajz fekete vonalai határolnak?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_B_6.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_B_6.svg",
         help1: "Hány olyan négyzet szerepel az ábrán, amely tartalmazza a középpontok közötti vonalak valamelyikét?",
         help2: "Azon az ábrán lévő négyzeteket, amelyek nem a középpontok közötti vonala valamelyike által vannak határolva, osszátok oldalhossz szerint csoportokba!",
       },
@@ -276,7 +276,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az első ábrán egy a görög \\(\\pi\\) betűt formázó sokszög látható. Ezt felbontottunk néhány sorszámozott részre. A részekből összeállítottunk egy négyzetet, ennek egy részét látjátok a második ábrán.\n\nMennyi a szürke négyzetbe belemetsző darabok sorszámainak összege?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_B_8.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_B_8.svg",
         help1: "Lehetséges, hogy az 1-es darab kerüljön az 5-ös mellé?",
         help2: "Lehetséges, hogy a 2-es vagy 4-es darab kerüljön az 5-ös mellé?",
       },
@@ -327,7 +327,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "A jobb oldali \\(4\\times4\\)-es nagy négyzet minden kis négyzetét kifestjük egy-egy színnel úgy, hogy minden \\(2\\times2\\)-es résznégyzetben legyen két azonos színű rácsnégyzet. Legfeljebb hány különböző színt használhatunk egy ilyen kifestésben?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/8h/8_H_B_13.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/8h/8_H_B_13.svg",
         help1: "Lehetséges, hogy 12 színnel kiszínezzük a négyzetrácsot?",
         help2: "Keressetek minél több színt tartalmazó megfelelő színezést!",
       },

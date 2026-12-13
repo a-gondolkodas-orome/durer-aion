@@ -81,7 +81,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy kalózcsapat az Ananász-szigetről a Banán-szigetre szeretne eljutni. Útközben úgy döntenek, hogy néhány szigetet is meglátogatnak. Hányféleképpen tudják megtenni az útjukat, hogyha csak az ábrán jelölt szakaszokon haladhatnak; a nyíllal jelölt szakaszon olyan erős az áramlat, hogy ott csak a jelzett irányba tudnak menni, továbbá minden szigeten legfeljebb egyszer járhatnak?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/lc9CjRGNHxCi8rDA-utszamolas.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/17o/lc9CjRGNHxCi8rDA-utszamolas.svg",
       },
     },
   },
@@ -114,7 +114,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Egy négyzet alakú szoba minden sarkában áll egy-egy szobor, amelyek eredetileg valamelyik fallal párhuzamos irányba néznek (fel, le, jobbra vagy balra, példa az ábrán). Az állásukat két gombbal tudjuk szabályozni, az egyikkel a felső két szobrot tudjuk egyszerre, a másikkal a jobb oldalon lévő két szobrot tudjuk egyszerre az óramutató járásával megegyező irányba forgatni $90^{\\circ}$-kal. Hány olyan lehetséges kiinduló állása van a négy szobornak, amelyből el tudjuk érni, hogy minden szobor egy olyan szobrot nézzen, amely őt nézi?\n\n\\textit{Két kiinduló állás különböző, ha van olyan szobor, ami nem ugyanabba az irányba néz.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/VE2J2HeAT1kprgPz-szobrok.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/17o/VE2J2HeAT1kprgPz-szobrok.svg",
       },
     },
   },
@@ -123,7 +123,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Az alábbi térképen a szélcsendes A, B és C szigeteken kívül minden négyzetben fúj a szél a négy irány valamelyikébe (az ábrán: fel, le, jobbra vagy balra). Ha egy csónak a térkép egy mezőjén van, akkor onnan a szél irányában továbbsodródik a szomszédos mezőre. Tudjuk, hogy az X négyzetről induló csónakok elsodródnak a B szigetre, az Y-ról indulók pedig a C szigetre anélkül, hogy elhagynák a térképet. Ha egy hajó valamikor egy szigeten van, onnan a szélcsend miatt nem tud továbbmenni. Legfeljebb hány olyan mező lehet, ahonnan indulva a szél sodrása az A szigetre visz a térkép elhagyása nélkül (magát az A szigetet is beleértve)?",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/r69fSviTSpBj0yuK-szelfujas.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/17o/r69fSviTSpBj0yuK-szelfujas.svg",
       },
     },
   },
@@ -140,7 +140,7 @@ export const problems: ProblemBank = {
     content: {
       hu: {
         problemText: "Hány olyan háromszög van, amelynek csúcsai az alábbi négyzet csúcsai és oldalfelező pontjai közül kerülnek ki, és van olyan szöge, ami legalább $90^{\\circ}$-os?\n\n\\textit{Két háromszög akkor számít különbözőnek, ha legalább egy csúcsukban eltérnek.}",
-        imageUrl: "https://durerimages.s3.eu-north-1.amazonaws.com/17o/vhBg0wrKdNX0yQYF-tompaszoguek.svg",
+        imageUrl: "https://d8mrh3m0zig2l.cloudfront.net/17o/vhBg0wrKdNX0yQYF-tompaszoguek.svg",
       },
     },
   },
