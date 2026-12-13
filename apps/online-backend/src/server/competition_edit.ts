@@ -175,6 +175,15 @@ export async function writeCompetition(
   const errors = await contentErrors(after, newProblems, sources, createdBy);
 
   return await teams.sequelize.transaction(async (transaction) => {
+    // The row read above may have been deleted or written anew since: the
+    // owner is checked again on the row this transaction writes, locked.
+    const current = await CompetitionModel.findByPk(competitionId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (current === null) return undefined;
+    if (!mayChange(current.createdBy, createdBy)) {
+      return createdBy === null
+        ? report([notYoursError('verseny', competitionId)], [], await startedTeams(competitionId, transaction))
+        : undefined;
+    }
     const started = await startedTeams(competitionId, transaction);
     const allErrors = [...errors, ...await takenInDatabase('feladat', newProblems.map(({ id }) => id), transaction)];
     const warnings = [...startedWarnings(before, after, started), ...newProblems.flatMap(problemImageWarnings)];

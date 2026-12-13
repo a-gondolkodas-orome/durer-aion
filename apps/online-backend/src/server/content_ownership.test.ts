@@ -116,6 +116,20 @@ describe("a competition someone else wrote", () => {
     expect(await CompetitionModel.findByPk(NEW_ID)).not.toBeNull();
   });
 
+  it("is not written over when it changes hands after the owner is first read", async () => {
+    await authorsCompetition();
+    // The read before the transaction sees the row as another author's, as
+    // it would if the row were replaced between that read and the write.
+    const stale = await CompetitionModel.findByPk(NEW_ID);
+    if (stale === null) throw new Error(`${NEW_ID} was not written`);
+    stale.createdBy = "masik";
+    vi.spyOn(CompetitionModel, "findByPk").mockResolvedValueOnce(stale);
+    const changed = { competition: { ...competition(fresh.id), languages: ["hu", "en"] } };
+    expect(await writeCompetition(database.teams, NEW_ID, changed, sources, { dryRun: false, createdBy: "masik" }))
+      .toBeUndefined();
+    expect((await CompetitionModel.findByPk(NEW_ID))?.body.languages).toEqual(["hu"]);
+  });
+
   it("is deleted by its author", async () => {
     await authorsCompetition();
     expect(await deleteCompetition(database.teams, NEW_ID, sources, { dryRun: false, createdBy: "szerzo" }))
