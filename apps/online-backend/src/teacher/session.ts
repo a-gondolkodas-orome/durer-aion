@@ -8,7 +8,7 @@ import { TeacherModel } from "./model";
  *
  * The link an organiser hands out is `/tanar#<token>`: in the fragment, which
  * the browser sends to no server, so no access log or `Referer` holds it. The
- * page posts it to `/team/teacher/login` once, and the answer sets it as an
+ * page posts it to `/teacher/login` once, and the answer sets it as an
  * httpOnly cookie, with the flags `team_session.ts` explains for the team's.
  *
  * The cookie holds the token itself and the table its hash, looked up on every
@@ -20,7 +20,7 @@ import { TeacherModel } from "./model";
  * over days, on their own computer more often than a shared one.
  */
 export const TEACHER_COOKIE = "durer_teacher";
-export const TEACHER_COOKIE_PATH = "/team/teacher";
+export const TEACHER_COOKIE_PATH = "/teacher";
 export const TEACHER_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** A new link token: 128 random bits, base64url. */

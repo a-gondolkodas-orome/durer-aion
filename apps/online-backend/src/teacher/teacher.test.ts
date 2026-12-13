@@ -59,14 +59,14 @@ async function issue(name = "Kovács Anna", email = "anna@example.com"): Promise
 
 /** Logs in with `token`, answering the response and the cookie it set, if any. */
 async function login(token: unknown) {
-  const response = await fetch(url("/team/teacher/login"), { method: "POST", headers: json, body: JSON.stringify({ token }) });
+  const response = await fetch(url("/teacher/login"), { method: "POST", headers: json, body: JSON.stringify({ token }) });
   const setCookie = response.headers.get("set-cookie");
   const cookie = setCookie?.split(";")[0];
   return { response, cookie, setCookie };
 }
 
 const me = async (cookie: string | undefined) =>
-  await fetch(url("/team/teacher/me"), { headers: cookie === undefined ? {} : { cookie } });
+  await fetch(url("/teacher/me"), { headers: cookie === undefined ? {} : { cookie } });
 
 describe("the switch", () => {
   it("is off unless TEACHER_ACCOUNTS is on, and refuses any other value", () => {
@@ -142,7 +142,7 @@ describe("logging in", () => {
     expect((await me(undefined)).status).toBe(401);
     const { token } = await issue();
     const { cookie = "" } = await login(token);
-    const out = await fetch(url("/team/teacher/logout"), { method: "POST", headers: { ...json, cookie } });
+    const out = await fetch(url("/teacher/logout"), { method: "POST", headers: { ...json, cookie } });
     expect(out.status).toBe(204);
     expect(out.headers.get("set-cookie")).toMatch(new RegExp(`^${TEACHER_COOKIE}=;`));
   });

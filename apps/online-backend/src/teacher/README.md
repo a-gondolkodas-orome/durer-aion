@@ -16,8 +16,9 @@ unset.
   `teacherAuthor`, the `createdBy` a teacher's rows carry
 - `session.ts` — the link's token, its hash and the session cookie
 - `routes.ts` — the switch, the organisers' `/team/admin/teachers` routes
-  (issue, rotate, revoke) and the teacher's own `/team/teacher` ones (login,
-  logout, `me`), under `/team` so nginx sends them to the backend as it is.
+  (issue, rotate, revoke) and the teacher's own `/teacher` ones (login,
+  logout, `me`), which `nginx.conf` and the dev server's proxy send to the
+  backend.
   `swagger.yaml` documents the core router's routes only, so these are
   described here and in `routes.ts`; their error codes are in its list,
   since every code is
@@ -29,8 +30,10 @@ The module is built to be removed whole. Nothing outside it imports it but
 
 1. Delete this folder.
 2. Delete its import and its two lines in `server.ts`.
-3. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
+3. Delete the `/teacher/` proxy entries in `nginx.conf` and
+   `apps/online-frontend/vite.config.ts`.
+4. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
    `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and the `teacher` pattern from
    `eslint.config.mjs`.
-4. Drop the `Teachers` table, once the rows teachers wrote, whose `createdBy`
+5. Drop the `Teachers` table, once the rows teachers wrote, whose `createdBy`
    starts with `teacher:`, are gone too.

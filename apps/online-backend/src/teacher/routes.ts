@@ -45,8 +45,8 @@ function teacherView({ id, name, email, revokedAt, createdAt }: TeacherModel): T
 
 /** Creates the teachers' table and adds the teacher accounts' routes: the
  *  organisers' under `/team/admin/teachers`, behind their login, and the
- *  teachers' own under `/team/teacher`, which nginx already sends to the
- *  backend with the rest of `/team`. */
+ *  teachers' own under `/teacher`, which nginx and the dev server send to the
+ *  backend. */
 export async function configureTeacherAccounts(
   router: Router<DefaultState, Server.AppCtx>,
   sequelize: Sequelize,
@@ -106,7 +106,7 @@ export async function configureTeacherAccounts(
 
   /** Logs a teacher in: the link's token, as `{ token }`, answered with the
    *  session cookie. Limited as `/team/join` is, and for its reasons. */
-  router.post("/team/teacher/login", loginLimit, apiErrorBody, requireJson, koaBody(), async (ctx) => {
+  router.post("/teacher/login", loginLimit, apiErrorBody, requireJson, koaBody(), async (ctx) => {
     const { token } = (ctx.request.body ?? {}) as Record<string, unknown>;
     if (typeof token !== "string") refuse(ctx, 400, "TEACHER_INVALID_BODY", "Expected { token: string }.");
     const teacher = await teacherOfToken(token)
@@ -115,12 +115,12 @@ export async function configureTeacherAccounts(
     ctx.body = { id: teacher.id, name: teacher.name };
   });
 
-  router.post("/team/teacher/logout", apiErrorBody, requireJson, (ctx) => {
+  router.post("/teacher/logout", apiErrorBody, requireJson, (ctx) => {
     clearTeacherCookie(ctx);
     ctx.status = 204;
   });
 
-  router.get<TeacherState>("/team/teacher/me", apiErrorBody, requireTeacher(), (ctx) => {
+  router.get<TeacherState>("/teacher/me", apiErrorBody, requireTeacher(), (ctx) => {
     const { id, name } = ctx.state.teacher;
     ctx.body = { id, name };
   });
