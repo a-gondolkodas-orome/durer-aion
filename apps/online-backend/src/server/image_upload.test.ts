@@ -34,6 +34,10 @@ describe('isUnsafeSvg', () => {
     expect(isUnsafeSvg(FIGURE_SVG)).toBe(false);
   });
 
+  it('passes a quoted or spaced reference to its own fragment', () => {
+    expect(isUnsafeSvg(bytes(`<svg><rect fill="url('#fade')"/><rect fill='url("#fade")'/><use href=" #g0"/></svg>`))).toBe(false);
+  });
+
   it.each([
     ['a script', '<svg><script>alert(1)</script></svg>'],
     ['an event handler', '<svg onload="alert(1)"></svg>'],

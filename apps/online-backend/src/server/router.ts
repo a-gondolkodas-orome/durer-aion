@@ -454,7 +454,13 @@ export function configureTeamsRouter(
    * server is within its daily limit. Nothing is saved to a problem: the
    * editor puts the URL in its form.
    */
-  router.post("/team/admin/images", adminAuth, koaBody({
+  router.post("/team/admin/images", adminAuth, async (ctx, next) => {
+    // Before koa-body, so a server without uploads writes no file to disk.
+    if (images === undefined) {
+      refuse(ctx, 404, "IMAGE_UPLOAD_OFF", 'This server takes no image uploads.');
+    }
+    await next();
+  }, koaBody({
     multipart: true,
     formidable: { maxFileSize: IMAGE_MAX_BYTES },
     onError: (error, ctx) => {
@@ -468,6 +474,7 @@ export function configureTeamsRouter(
     },
   }), async (ctx) => {
     try {
+      // Refused before koa-body already; this narrows `images` for the code below.
       if (images === undefined) {
         refuse(ctx, 404, "IMAGE_UPLOAD_OFF", 'This server takes no image uploads.');
       }

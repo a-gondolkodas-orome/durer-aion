@@ -62,8 +62,10 @@ const UNSAFE_SVG = [
   /\son[a-z]+\s*=/i,
   /<foreignObject/i,
   /<!ENTITY/i,
-  /href\s*=\s*["']\s*(?!#)/i,
-  /url\(\s*["']?\s*(?!#)/i,
+  // The lookaheads also exclude a quote and a space, so that backtracking the
+  // optional quote or the spaces cannot step around a `#`.
+  /href\s*=\s*(?:"\s*|'\s*)(?![#\s])/i,
+  /url\(\s*(?:"\s*|'\s*)?(?![#\s"'])/i,
   /@import/i,
 ];
 
