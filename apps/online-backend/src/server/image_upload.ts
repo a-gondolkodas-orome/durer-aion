@@ -53,18 +53,22 @@ function svgText(bytes: Uint8Array): string | undefined {
 }
 
 // What an SVG may not hold. In an `<img>`, which is how a team sees it, none
-// of it runs; opened on its own URL, it would. A figure needs none of it, so
-// such a file is refused rather than cleaned: a reference to anything but a
-// `#fragment` of the file itself, a script or an event handler, embedded HTML,
-// and entities, which can expand without bound.
+// of it runs; opened on its own URL, it would, unless CloudFront's header
+// stops it (docs/DEPLOYMENT.md § *Image uploads*): this list catches the
+// obvious, the header the rest. A figure needs none of it, so such a file is
+// refused rather than cleaned: a reference to anything but a `#fragment` of
+// the file itself or an embedded PNG or JPEG, which pdftocairo writes for a
+// TikZ fading; a script, an event handler or an animation, which can set a
+// link; embedded HTML; and entities, which can expand without bound.
 const UNSAFE_SVG = [
   /<script/i,
   /\son[a-z]+\s*=/i,
+  /<(?:set|animate[a-z]*)\b/i,
   /<foreignObject/i,
   /<!ENTITY/i,
   // The lookaheads also exclude a quote and a space, so that backtracking the
   // optional quote or the spaces cannot step around a `#`.
-  /href\s*=\s*(?:"\s*|'\s*)(?![#\s])/i,
+  /href\s*=\s*(?:"\s*|'\s*)(?![#\s]|data:image\/(?:png|jpeg);base64,)/i,
   /url\(\s*(?:"\s*|'\s*)?(?![#\s"'])/i,
   /@import/i,
 ];

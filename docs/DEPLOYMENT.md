@@ -578,6 +578,15 @@ What a key can do:
 No key can read, list or delete. A budget on S3 and CloudFront emails two organisers, and
 attaching the `durer-image-uploads-off` policy to both groups stops every upload.
 
+The distribution's behaviour has a response headers policy that adds
+
+    Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+
+to every answer. A team sees a figure in an `<img>`, where an SVG runs nothing anyway; the
+header covers an SVG opened on its own URL, so a script or an outside reference the server's
+check misses still does nothing. `img-src data:` keeps the PNG pdftocairo embeds for a TikZ
+fading. Keep the policy on when changing the distribution.
+
 To give a server uploads:
 
 1. Add its public address to the `aws:SourceIp` list of the prod group's policy
