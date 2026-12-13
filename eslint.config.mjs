@@ -261,7 +261,7 @@ export default defineConfig(
         // The teacher accounts are a module to delete whole (src/teacher/README.md):
         // only server.ts wires them in, so nothing else may depend on them.
         patterns: [{
-          group: ['**/teacher/*'],
+          group: ['**/teacher', '**/teacher/*'],
           message: 'Only server.ts imports the teacher accounts (src/teacher/README.md).',
         }],
       }],
