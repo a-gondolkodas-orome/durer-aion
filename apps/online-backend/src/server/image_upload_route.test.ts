@@ -43,6 +43,7 @@ beforeAll(async () => {
   database = await startTestDatabase();
   withUploads = await serve({
     prefix: "dev/",
+    teacherPrefix: "dev/teacher/",
     publicUrl: PUBLIC_URL,
     store: { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } },
   });

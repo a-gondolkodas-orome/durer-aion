@@ -43,7 +43,7 @@ services:
       - IMAGE_UPLOAD_PUBLIC_URL=${IMAGE_UPLOAD_PUBLIC_URL:-}
       - IMAGE_UPLOAD_ACCESS_KEY_ID=${IMAGE_UPLOAD_ACCESS_KEY_ID:-}
       - IMAGE_UPLOAD_SECRET_ACCESS_KEY=${IMAGE_UPLOAD_SECRET_ACCESS_KEY:-}
-      # Teachers' images, on a teacher server only (same section).
+      # Where teachers' images go; unset is teacher/ (same section).
       - IMAGE_UPLOAD_TEACHER_PREFIX=${IMAGE_UPLOAD_TEACHER_PREFIX:-}
       # Unset is off; only a teacher server built from the public repo sets `on`
       # (apps/online-backend/src/teacher/README.md).

@@ -442,8 +442,8 @@ vite does not pick up `.env` edits, and the docker stack reads `.env.docker` at
 
 Both backend samples also list, commented out, the six `IMAGE_UPLOAD_*`
 settings of the problem editor's image upload; unset, the editor takes image
-URLs only. A seventh, `IMAGE_UPLOAD_TEACHER_PREFIX`, lets teachers upload too, on
-a teacher server. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#image-uploads) says what
+URLs only. With `TEACHER_ACCOUNTS=on` they let teachers upload too, into a folder
+a seventh, optional `IMAGE_UPLOAD_TEACHER_PREFIX` can move. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#image-uploads) says what
 they are and where a key comes from.
 
 The backend also reads `BOT_FAILURE`, which no sample sets: unset, the server

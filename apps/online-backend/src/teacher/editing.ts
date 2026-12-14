@@ -152,13 +152,13 @@ export function configureTeacherEditing(
   });
 
   // The problem editor's images, as `/team/admin/images` takes the organisers'
-  // (image_upload_route.ts), where the server names a folder for teachers
-  // (`IMAGE_UPLOAD_TEACHER_PREFIX`): each teacher's in a folder of their id, so
-  // what one uploaded can be told, counted and deleted apart, and within a
-  // daily limit of their own. Not JSON, so no `requireJson`: the session
+  // (image_upload_route.ts): each teacher's in a folder of their id under the
+  // server's teachers' folder (`ImageUploadConfig.teacherPrefix`), so what one
+  // uploaded can be told, counted and deleted apart, and within a daily limit
+  // of their own. Not JSON, so no `requireJson`: the session
   // cookie's `SameSite=Lax` keeps a cross-site form from sending it.
   addImageRoutes(router, "/teacher/images", teacherSession, teams, images, state =>
-    images?.teacherPrefix === undefined ? undefined : {
+    images === undefined ? undefined : {
       prefix: `${images.teacherPrefix}${(state as TeacherState).teacher.id}/`,
       daily: { uploads: IMAGE_TEACHER_DAILY_UPLOADS, bytes: IMAGE_TEACHER_DAILY_BYTES },
     });

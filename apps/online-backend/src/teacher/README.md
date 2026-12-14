@@ -29,7 +29,7 @@ unset.
   and name what is the core's (`mayChange`, `ownProblemFor`); these routes
   only say who the writer is. `/teacher/images` is the organisers' image
   upload with the teacher's own folder and daily limit, on a server with
-  `IMAGE_UPLOAD_TEACHER_PREFIX` (docs/DEPLOYMENT.md § *Image uploads*)
+  uploads (docs/DEPLOYMENT.md § *Image uploads*)
 
 ## Deleting it
 

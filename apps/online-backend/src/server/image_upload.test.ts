@@ -94,7 +94,7 @@ describe('readImageUploadConfig', () => {
   it('reads them all', () => {
     expect(readImageUploadConfig(full)).toEqual({
       bucket: 'durerimages', region: 'eu-north-1', prefix: 'dev/', publicUrl: 'https://d8mrh3m0zig2l.cloudfront.net/',
-      accessKeyId: 'example-key-id', secretAccessKey: 'secret',
+      accessKeyId: 'example-key-id', secretAccessKey: 'secret', teacherPrefix: 'dev/teacher/',
     });
   });
 
@@ -121,8 +121,13 @@ describe('IMAGE_UPLOAD_TEACHER_PREFIX', () => {
     IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
   };
 
-  it('is left out unset, and read as one or two folders', () => {
-    expect(readImageUploadConfig(full)?.teacherPrefix).toBeUndefined();
+  it('is teacher/ beside admin/, and within any other prefix, unset', () => {
+    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: 'admin/' })?.teacherPrefix).toBe('teacher/');
+    expect(readImageUploadConfig(full)?.teacherPrefix).toBe('dev/teacher/');
+    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: 'test/' })?.teacherPrefix).toBe('test/teacher/');
+  });
+
+  it('is read as one or two folders when set', () => {
     expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })?.teacherPrefix).toBe('teacher/');
     expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'dev/teacher/' })?.teacherPrefix).toBe('dev/teacher/');
   });

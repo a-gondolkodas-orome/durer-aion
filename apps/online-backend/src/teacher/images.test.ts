@@ -13,8 +13,7 @@ import { startTestDatabase } from "../server/test_database";
 import { configureTeacherAccounts } from "./routes";
 
 // GET and POST /teacher/images over HTTP against PGlite: a teacher's image
-// goes to a folder of their id, within a daily limit of their own, and only on
-// a server that names a folder for teachers.
+// goes to a folder of their id, within a daily limit of their own.
 
 const PASSWORD = "pw";
 const PUBLIC_URL = "https://images.example/";
@@ -23,13 +22,13 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 const servers: http.Server[] = [];
-let withTeacherFolder: number;
-let withoutTeacherFolder: number;
+let withUploads: number;
+let withoutUploads: number;
 let stored: { key: string, bytes: Uint8Array, contentType: string }[] = [];
 
 const store: ImageUploads["store"] = { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } };
 
-async function serve(images: ImageUploads): Promise<number> {
+async function serve(images?: ImageUploads): Promise<number> {
   const app = new Koa<Koa.DefaultState, Server.AppCtx>();
   // Koa would log the refusals under test.
   app.silent = true;
@@ -46,8 +45,8 @@ async function serve(images: ImageUploads): Promise<number> {
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  withTeacherFolder = await serve({ prefix: "dev/", teacherPrefix: "dev/teacher/", publicUrl: PUBLIC_URL, store });
-  withoutTeacherFolder = await serve({ prefix: "admin/", publicUrl: PUBLIC_URL, store });
+  withUploads = await serve({ prefix: "dev/", teacherPrefix: "dev/teacher/", publicUrl: PUBLIC_URL, store });
+  withoutUploads = await serve(undefined);
 }, 30_000);
 
 afterAll(async () => {
@@ -63,7 +62,7 @@ beforeEach(async () => {
 const url = (port: number, path: string) => `http://127.0.0.1:${port}${path}`;
 
 /** A teacher issued a link and logged in with it, on the server at `port`. */
-async function teacher(name: string, port = withTeacherFolder) {
+async function teacher(name: string, port = withUploads) {
   const issued = await fetch(url(port, "/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name }) });
   const { teacher: { id }, token } = await issued.json() as { teacher: { id: string }, token: string };
   const login = await fetch(url(port, "/teacher/login"),
@@ -100,13 +99,13 @@ it("checks the image as the organisers' route does", async () => {
 it("takes nothing without a teacher's login", async () => {
   const body = new FormData();
   body.append("file", new Blob([Buffer.from(PNG)]), "a.png");
-  const response = await fetch(url(withTeacherFolder, "/teacher/images"), { method: "POST", body });
+  const response = await fetch(url(withUploads, "/teacher/images"), { method: "POST", body });
   expect(response.status).toBe(401);
   expect(stored).toEqual([]);
 });
 
-it("takes nothing from teachers on a server that names no folder for them", async () => {
-  const anna = await teacher("Anna", withoutTeacherFolder);
+it("takes nothing on a server without uploads", async () => {
+  const anna = await teacher("Anna", withoutUploads);
   expect(await anna.status()).toEqual({ enabled: false, maxBytes: IMAGE_MAX_BYTES });
   expect(await anna.upload()).toMatchObject({ status: 404, body: { code: "IMAGE_UPLOAD_OFF" } });
   expect(stored).toEqual([]);

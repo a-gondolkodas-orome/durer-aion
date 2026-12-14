@@ -117,9 +117,9 @@ export interface ImageUploadConfig {
   accessKeyId: string;
   secretAccessKey: string;
   /** Where teachers' uploads go, each teacher's in a folder of their id under
-   *  it: `teacher/` on a teacher server, `dev/teacher/` on a developer's
-   *  machine. Unset, teachers upload nothing, as on a competition server. */
-  teacherPrefix?: string;
+   *  it, on a server with `TEACHER_ACCOUNTS=on`: `defaultTeacherPrefix` unless
+   *  `IMAGE_UPLOAD_TEACHER_PREFIX` says otherwise. */
+  teacherPrefix: string;
 }
 
 /** The settings that come all or none, and the variable each is read from. Not AWS's own
@@ -140,6 +140,13 @@ const TEACHER_PREFIX_NAME = 'IMAGE_UPLOAD_TEACHER_PREFIX';
  *  (`imageUploadsSince`) or reaches outside the bucket's folders. */
 const FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
 
+/** `teacher/` beside the organisers' `admin/`, and within any other prefix,
+ *  such as `dev/teacher/`: a key whose rights cover a scratch folder alone
+ *  can then write teachers' uploads too, and the folder's expiry covers them. */
+export function defaultTeacherPrefix(prefix: string): string {
+  return prefix === 'admin/' ? 'teacher/' : `${prefix}teacher/`;
+}
+
 /** The upload settings from the environment, or undefined with none of them
  *  set: the server then runs without uploads. Some but not all set is a
  *  mistake to stop at, not a server that quietly has no uploads. */
@@ -159,13 +166,10 @@ export function readImageUploadConfig(env: Record<string, string | undefined>): 
   if (!/^https:\/\/[^/]+\/$/.test(config.publicUrl)) {
     throw new Error(`${ENV_NAMES.publicUrl} is an https:// origin ending in /, such as https://d8mrh3m0zig2l.cloudfront.net/: ${config.publicUrl}`);
   }
-  if (teacherPrefix !== undefined) {
-    if (!FOLDER.test(teacherPrefix)) {
-      throw new Error(`${TEACHER_PREFIX_NAME} is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
-    }
-    config.teacherPrefix = teacherPrefix;
+  if (teacherPrefix !== undefined && !FOLDER.test(teacherPrefix)) {
+    throw new Error(`${TEACHER_PREFIX_NAME} is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
   }
-  return config;
+  return { ...config, teacherPrefix: teacherPrefix ?? defaultTeacherPrefix(config.prefix) };
 }
 
 export function s3ImageStore(config: ImageUploadConfig): ImageStore {
@@ -191,7 +195,7 @@ export function s3ImageStore(config: ImageUploadConfig): ImageStore {
  *  and the store that puts them there. */
 export interface ImageUploads {
   prefix: string;
-  teacherPrefix?: string;
+  teacherPrefix: string;
   publicUrl: string;
   store: ImageStore;
 }
