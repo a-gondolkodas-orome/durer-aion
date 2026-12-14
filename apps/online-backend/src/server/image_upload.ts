@@ -12,11 +12,17 @@ import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
  *  for `IMAGE_TOO_LARGE` names this number. */
 export const IMAGE_MAX_BYTES = 900 * 1024;
 
-/** What one server may upload in any 24 hours. Far above an organiser's
- *  busiest day, and far below anything that shows on the bill: it bounds what
- *  a leaked admin password can do. */
+/** What one server may upload in any 24 hours, teachers' uploads included.
+ *  Far above an organiser's busiest day, and far below anything that shows on
+ *  the bill: it bounds what a leaked admin password can do. */
 export const IMAGE_DAILY_UPLOADS = 200;
 export const IMAGE_DAILY_BYTES = 50 * 1024 * 1024;
+
+/** What one teacher may upload in any 24 hours, within the server's limit: a
+ *  relay's figures several times over, and a quarter of the server's, so one
+ *  teacher's link in the wrong hands leaves the rest their uploads. */
+export const IMAGE_TEACHER_DAILY_UPLOADS = 50;
+export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
 export interface ImageKind {
   extension: 'png' | 'jpg' | 'webp' | 'svg';
@@ -110,9 +116,13 @@ export interface ImageUploadConfig {
   publicUrl: string;
   accessKeyId: string;
   secretAccessKey: string;
+  /** Where teachers' uploads go, each teacher's in a folder of their id under
+   *  it: `teacher/` on a teacher server, `dev/teacher/` on a developer's
+   *  machine. Unset, teachers upload nothing, as on a competition server. */
+  teacherPrefix?: string;
 }
 
-/** The settings and the variable each is read from. Not AWS's own
+/** The settings that come all or none, and the variable each is read from. Not AWS's own
  *  `AWS_ACCESS_KEY_ID`: a developer may have their own key set under that
  *  name, and it must not stand in for the narrow one uploads are meant to use. */
 const ENV_NAMES = {
@@ -122,7 +132,13 @@ const ENV_NAMES = {
   publicUrl: 'IMAGE_UPLOAD_PUBLIC_URL',
   accessKeyId: 'IMAGE_UPLOAD_ACCESS_KEY_ID',
   secretAccessKey: 'IMAGE_UPLOAD_SECRET_ACCESS_KEY',
-} as const satisfies Record<keyof ImageUploadConfig, string>;
+} as const satisfies Record<Exclude<keyof ImageUploadConfig, 'teacherPrefix'>, string>;
+
+const TEACHER_PREFIX_NAME = 'IMAGE_UPLOAD_TEACHER_PREFIX';
+
+/** One folder or two, each ending in `/`: nothing in it is a LIKE wildcard
+ *  (`imageUploadsSince`) or reaches outside the bucket's folders. */
+const FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
 
 /** The upload settings from the environment, or undefined with none of them
  *  set: the server then runs without uploads. Some but not all set is a
@@ -130,7 +146,11 @@ const ENV_NAMES = {
 export function readImageUploadConfig(env: Record<string, string | undefined>): ImageUploadConfig | undefined {
   const values = Object.fromEntries(Object.entries(ENV_NAMES).map(([field, name]) => [field, env[name]?.trim() || undefined]));
   const missing = Object.entries(ENV_NAMES).filter(([field]) => values[field] === undefined).map(([, name]) => name);
-  if (missing.length === Object.keys(ENV_NAMES).length) return undefined;
+  const teacherPrefix = env[TEACHER_PREFIX_NAME]?.trim() || undefined;
+  if (missing.length === Object.keys(ENV_NAMES).length) {
+    if (teacherPrefix !== undefined) throw new Error(`${TEACHER_PREFIX_NAME} is set without the other IMAGE_UPLOAD_ variables.`);
+    return undefined;
+  }
   if (missing.length > 0) throw new Error(`Image uploads are half configured: set ${missing.join(', ')} too, or none of the IMAGE_UPLOAD_ variables.`);
   const config = values as unknown as ImageUploadConfig;
   if (!/^[a-z0-9][a-z0-9-]*\/$/.test(config.prefix)) {
@@ -138,6 +158,12 @@ export function readImageUploadConfig(env: Record<string, string | undefined>): 
   }
   if (!/^https:\/\/[^/]+\/$/.test(config.publicUrl)) {
     throw new Error(`${ENV_NAMES.publicUrl} is an https:// origin ending in /, such as https://d8mrh3m0zig2l.cloudfront.net/: ${config.publicUrl}`);
+  }
+  if (teacherPrefix !== undefined) {
+    if (!FOLDER.test(teacherPrefix)) {
+      throw new Error(`${TEACHER_PREFIX_NAME} is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
+    }
+    config.teacherPrefix = teacherPrefix;
   }
   return config;
 }
@@ -165,11 +191,13 @@ export function s3ImageStore(config: ImageUploadConfig): ImageStore {
  *  and the store that puts them there. */
 export interface ImageUploads {
   prefix: string;
+  teacherPrefix?: string;
   publicUrl: string;
   store: ImageStore;
 }
 
 export function imageUploads(config: ImageUploadConfig | undefined): ImageUploads | undefined {
-  return config === undefined ? undefined
-    : { prefix: config.prefix, publicUrl: config.publicUrl, store: s3ImageStore(config) };
+  return config === undefined ? undefined : {
+    prefix: config.prefix, teacherPrefix: config.teacherPrefix, publicUrl: config.publicUrl, store: s3ImageStore(config),
+  };
 }

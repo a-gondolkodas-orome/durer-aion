@@ -89,7 +89,7 @@ Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([so
   // mounted on the prefix they share — server/admin_session.ts says why.
   const adminAuth = requireAdmin(getAdminCredentials());
   configureTeamsRouter(server.router, teams, games, adminAuth, sources, images);
-  if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth);
+  if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth, images);
   await server.run(PORT);
 }).catch((e: unknown) => {
   console.error('the server failed to start', e);

@@ -22,12 +22,14 @@ unset.
   `swagger.yaml` documents the core router's routes only, so these are
   described here and in `routes.ts`; their error codes are in its list,
   since every code is
-- `editing.ts` — the teacher's competitions and problems under `/teacher`:
+- `editing.ts` — the teacher's competitions, problems and images under `/teacher`:
   listed, opened, created, changed and deleted as the admin page's are, the
   relay editor's picker, `POST /teacher/problems/own` for the copy a teacher
   uses an organiser's problem as, and the per-teacher limits. Who may change
   and name what is the core's (`mayChange`, `ownProblemFor`); these routes
-  only say who the writer is
+  only say who the writer is. `/teacher/images` is the organisers' image
+  upload with the teacher's own folder and daily limit, on a server with
+  `IMAGE_UPLOAD_TEACHER_PREFIX` (docs/DEPLOYMENT.md § *Image uploads*)
 
 ## Deleting it
 
@@ -37,8 +39,9 @@ The module is built to be removed whole. Nothing outside it imports it but
 1. Delete this folder.
 2. Delete its import and its two lines in `server.ts`.
 3. Delete the `/teacher/` proxy entries in `nginx.conf` and
-   `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` from the
-   backend's environment in `docker-compose.yml`.
+   `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` and
+   `IMAGE_UPLOAD_TEACHER_PREFIX` from the backend's environment in
+   `docker-compose.yml`, from `readImageUploadConfig` and the env samples.
 4. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
    `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and the `teacher` pattern from
    `eslint.config.mjs`.

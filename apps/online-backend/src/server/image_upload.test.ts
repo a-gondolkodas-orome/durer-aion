@@ -111,6 +111,34 @@ describe('readImageUploadConfig', () => {
   });
 });
 
+describe('IMAGE_UPLOAD_TEACHER_PREFIX', () => {
+  const full = {
+    IMAGE_UPLOAD_BUCKET: 'durerimages',
+    IMAGE_UPLOAD_REGION: 'eu-north-1',
+    IMAGE_UPLOAD_PREFIX: 'dev/',
+    IMAGE_UPLOAD_PUBLIC_URL: 'https://d8mrh3m0zig2l.cloudfront.net/',
+    IMAGE_UPLOAD_ACCESS_KEY_ID: 'example-key-id',
+    IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
+  };
+
+  it('is left out unset, and read as one or two folders', () => {
+    expect(readImageUploadConfig(full)?.teacherPrefix).toBeUndefined();
+    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })?.teacherPrefix).toBe('teacher/');
+    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'dev/teacher/' })?.teacherPrefix).toBe('dev/teacher/');
+  });
+
+  it('stops at a prefix a LIKE would read as a wildcard, or that would put objects elsewhere', () => {
+    for (const prefix of ['teacher', '/teacher/', 'a/b/c/', 'teach_er/', 'teach%/', 'Teacher/', '../teacher/']) {
+      expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: prefix }), prefix)
+        .toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
+    }
+  });
+
+  it('stops when set without the rest, rather than quietly taking no uploads', () => {
+    expect(() => readImageUploadConfig({ IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })).toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
+  });
+});
+
 it('keeps an image under the 1 MB request body nginx takes by default', () => {
   expect(IMAGE_MAX_BYTES).toBeLessThan(1024 * 1024 - 16 * 1024);
 });

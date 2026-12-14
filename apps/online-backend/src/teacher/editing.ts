@@ -12,6 +12,8 @@ import { adminCompetitionView, competitionSummary, problemUses } from "../server
 import type { ContentSources } from "../server/database_sources";
 import { problemsStoredIn } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
+import { IMAGE_TEACHER_DAILY_BYTES, IMAGE_TEACHER_DAILY_UPLOADS, type ImageUploads } from "../server/image_upload";
+import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
 import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
@@ -39,6 +41,7 @@ export function configureTeacherEditing(
   teams: TeamsRepository,
   sources: ContentSources,
   teacherSession: Router.Middleware<TeacherState, Server.AppCtx>,
+  images?: ImageUploads,
 ) {
   // The session admits a route only with its teacher on the state, which the
   // routes do not declare: koa-body's middleware types allow no state of theirs.
@@ -147,6 +150,18 @@ export function configureTeacherEditing(
     ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
+
+  // The problem editor's images, as `/team/admin/images` takes the organisers'
+  // (image_upload_route.ts), where the server names a folder for teachers
+  // (`IMAGE_UPLOAD_TEACHER_PREFIX`): each teacher's in a folder of their id, so
+  // what one uploaded can be told, counted and deleted apart, and within a
+  // daily limit of their own. Not JSON, so no `requireJson`: the session
+  // cookie's `SameSite=Lax` keeps a cross-site form from sending it.
+  addImageRoutes(router, "/teacher/images", teacherSession, teams, images, state =>
+    images?.teacherPrefix === undefined ? undefined : {
+      prefix: `${images.teacherPrefix}${(state as TeacherState).teacher.id}/`,
+      daily: { uploads: IMAGE_TEACHER_DAILY_UPLOADS, bytes: IMAGE_TEACHER_DAILY_BYTES },
+    });
 
   /** Every strategy game the server hosts: on a server built from the public
    *  repo, every one is public (README.md beside this file). */

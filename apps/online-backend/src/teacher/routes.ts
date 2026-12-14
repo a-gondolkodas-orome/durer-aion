@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import type { requireAdmin } from "../server/admin_session";
 import type { ContentSources } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
+import type { ImageUploads } from "../server/image_upload";
 import { apiErrorBody, refuse } from "../server/api_error";
 import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
@@ -54,13 +55,14 @@ function teacherView({ id, name, email, revokedAt, createdAt }: TeacherModel): T
 /** Creates the teachers' table and adds the teacher accounts' routes: the
  *  organisers' under `/team/admin/teachers`, behind their login, and the
  *  teachers' own under `/teacher`, which nginx and the dev server send to the
- *  backend: their login here, and their competitions and problems
+ *  backend: their login here, and their competitions, problems and images
  *  (`editing.ts`). */
 export async function configureTeacherAccounts(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
   sources: ContentSources,
   adminAuth: ReturnType<typeof requireAdmin>,
+  images?: ImageUploads,
 ): Promise<void> {
   await openTeacherTable(teams.sequelize);
   // Per router, as the join limit is (`configureTeamsRouter`). One budget for
@@ -146,5 +148,5 @@ export async function configureTeacherAccounts(
     ctx.body = { id, name };
   });
 
-  configureTeacherEditing(router, teams, sources, teacherSession);
+  configureTeacherEditing(router, teams, sources, teacherSession, images);
 }
