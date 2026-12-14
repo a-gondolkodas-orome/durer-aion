@@ -53,8 +53,6 @@
     "competitionOver": "It is too late to start the competition.",
     "fileTooLarge": "The file is too large.",
     "gameNotFound": "This game is not on the server.",
-    "imageUploadOff": "Image uploads are not set up on this server.",
-    "imageNoFile": "No image arrived.",
     "imageTooLarge": "The image is too large: at most 900 kB.",
     "imageUnsupportedType": "Only PNG, JPEG, WebP or SVG images can be uploaded.",
     "imageUnsafeSvg": "The SVG holds a script, embedded HTML or an external reference, so it cannot be uploaded.",

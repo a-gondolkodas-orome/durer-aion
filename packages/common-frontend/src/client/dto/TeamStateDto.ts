@@ -175,10 +175,9 @@ export interface BundleImportResultDto {
 }
 
 /// What `GET /team/admin/images` answers: whether the server takes image
-/// uploads, and the largest it takes, in bytes.
+/// uploads.
 export interface ImageUploadSettingsDto {
   enabled: boolean;
-  maxBytes: number;
 }
 
 /// What `PUT /team/admin/import` answers: the import goes row by row, so some

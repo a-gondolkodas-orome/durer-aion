@@ -8,7 +8,6 @@ import { Card } from './EditPageParts';
 import { ExerciseTask } from './ExerciseTask';
 import { type ContentForm, FIELD_NAMES, LANGUAGE_NAMES, hasContent } from './problem-form';
 import type { ImageUploader } from '../hooks/user-hooks';
-import { I18nError } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 
 // A problem's text and image in each language, its LaTeX beside what a team
@@ -50,10 +49,6 @@ function LanguageCard(props: ContentCardsProps & { language: Language, draft: Pr
   // its content would be refused as empty (`validateProblem`). Nothing is saved.
   const upload = async (file: File) => {
     if (uploader === undefined || busy) return;
-    if (file.size > uploader.maxBytes) {
-      setError(new I18nError('error.imageTooLarge'));
-      return;
-    }
     const targets = LANGUAGES.filter((each) => {
       if (each === language) return true;
       const url = content[each].imageUrl.trim();

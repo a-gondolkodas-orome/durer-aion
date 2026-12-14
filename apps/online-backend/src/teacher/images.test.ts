@@ -7,7 +7,7 @@ import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
 import { openContentSources } from "../server/database_sources";
 import {
-  IMAGE_DAILY_BYTES, IMAGE_MAX_BYTES, IMAGE_PUBLIC_URL, IMAGE_TEACHER_DAILY_BYTES, type ImageUploads,
+  IMAGE_DAILY_BYTES, IMAGE_PUBLIC_URL, IMAGE_TEACHER_DAILY_BYTES, type ImageUploads,
 } from "../server/image_upload";
 import { startTestDatabase } from "../server/test_database";
 import { configureTeacherAccounts } from "./routes";
@@ -74,14 +74,16 @@ async function teacher(name: string, port = withUploads) {
       const body = new FormData();
       body.append("file", new Blob([Buffer.from(bytes)]), "a.png");
       const response = await fetch(url(port, "/teacher/images"), { method: "POST", headers: { cookie }, body });
-      return { status: response.status, body: await response.json() as Record<string, unknown> };
+      // A server without uploads has no such route, and answers koa's plain 404.
+      const json = response.headers.get("content-type")?.includes("json") === true;
+      return { status: response.status, body: json ? await response.json() as Record<string, unknown> : {} };
     },
   };
 }
 
 it("puts a teacher's image in a folder of their id, and answers its URL", async () => {
   const anna = await teacher("Anna");
-  expect(await anna.status()).toEqual({ enabled: true, maxBytes: IMAGE_MAX_BYTES });
+  expect(await anna.status()).toEqual({ enabled: true });
   const { status, body } = await anna.upload();
   expect(status).toBe(200);
   expect(stored[0].key).toMatch(new RegExp(`^dev/teacher/${anna.id}/[0-9a-f]{32}\\.png$`));
@@ -105,8 +107,8 @@ it("takes nothing without a teacher's login", async () => {
 
 it("takes nothing on a server without uploads", async () => {
   const anna = await teacher("Anna", withoutUploads);
-  expect(await anna.status()).toEqual({ enabled: false, maxBytes: IMAGE_MAX_BYTES });
-  expect(await anna.upload()).toMatchObject({ status: 404, body: { code: "IMAGE_UPLOAD_OFF" } });
+  expect(await anna.status()).toEqual({ enabled: false });
+  expect((await anna.upload()).status).toBe(404);
   expect(stored).toEqual([]);
 });
 

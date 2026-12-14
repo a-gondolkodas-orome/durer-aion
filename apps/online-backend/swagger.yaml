@@ -885,13 +885,10 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [enabled, maxBytes]
+                required: [enabled]
                 properties:
                   enabled:
                     type: boolean
-                  maxBytes:
-                    type: integer
-                    description: The largest image accepted, in bytes
     post:
       summary: Upload an image for a problem
       description: |
@@ -931,11 +928,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
         "404":
-          description: This server takes no uploads (IMAGE_UPLOAD_OFF)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ApiError"
+          description: This server takes no uploads
         "413":
           description: Larger than the limit (IMAGE_TOO_LARGE)
           content:
@@ -1226,7 +1219,6 @@ components:
             - GAME_NOT_FOUND
             - COMPETITION_NOT_FOUND
             - PROBLEM_NOT_FOUND
-            - IMAGE_UPLOAD_OFF
             - UNKNOWN_TEACHER_LINK
             - TEACHER_NOT_FOUND
             - STALE_MATCH_ID

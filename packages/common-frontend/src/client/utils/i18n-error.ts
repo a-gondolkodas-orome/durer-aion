@@ -35,7 +35,7 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   IMPORT_NOT_TSV: t("error.importNotTsv"),
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),
-  IMAGE_NO_FILE: t("error.imageNoFile"),
+  IMAGE_NO_FILE: t("error.unexpected"),
   IMAGE_UNSAFE_SVG: t("error.imageUnsafeSvg"),
   // The teacher accounts' (#573), which no page of this package calls.
   TEACHER_INVALID_BODY: t("error.unexpected"),
@@ -55,7 +55,6 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   GAME_NOT_FOUND: t("error.gameNotFound"),
   COMPETITION_NOT_FOUND: t("error.competitionNotFound"),
   PROBLEM_NOT_FOUND: t("error.problemNotFound"),
-  IMAGE_UPLOAD_OFF: t("error.imageUploadOff"),
   STALE_MATCH_ID: t("error.staleMatchId"),
   MATCH_FINISHED: t("error.matchFinished"),
   IMAGE_TOO_LARGE: t("error.imageTooLarge"),

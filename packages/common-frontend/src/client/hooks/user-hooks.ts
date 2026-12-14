@@ -247,10 +247,9 @@ export const useSaveProblem = () => {
   return async (problem: Problem, options: { dryRun: boolean }) => await repo.saveProblem(problem, options);
 };
 
-/** Uploads a file and answers its URL; `maxBytes` is the largest the server takes. */
+/** Uploads a file and answers its URL. */
 export interface ImageUploader {
   upload: (file: File) => Promise<string>;
-  maxBytes: number;
 }
 
 /** The editors' image upload, undefined while the server has not said it
@@ -262,7 +261,6 @@ export const useImageUpload = (): { uploader: ImageUploader | undefined, uploadi
   const { data } = useSWR('team/admin/images', () => repo.getImageUploadSettings(), { revalidateOnFocus: false });
   const [pending, setPending] = useState(0);
   const uploader = data?.enabled !== true ? undefined : {
-    maxBytes: data.maxBytes,
     upload: async (file: File) => {
       setPending(count => count + 1);
       try {

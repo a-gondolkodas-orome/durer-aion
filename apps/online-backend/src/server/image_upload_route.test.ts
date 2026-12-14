@@ -74,10 +74,10 @@ async function upload(body: FormData, port = withUploads) {
 }
 
 describe("GET /team/admin/images", () => {
-  it("says whether this server takes uploads, and how large", async () => {
+  it("says whether this server takes uploads", async () => {
     for (const [port, enabled] of [[withUploads, true], [withoutUploads, false]] as const) {
       const response = await fetch(url(port), { headers: admin });
-      expect(await response.json()).toEqual({ enabled, maxBytes: IMAGE_MAX_BYTES });
+      expect(await response.json()).toEqual({ enabled });
     }
   });
 });
@@ -104,9 +104,10 @@ describe("POST /team/admin/images", () => {
     expect(stored).toEqual([]);
   });
 
-  it("refuses on a server without uploads", async () => {
-    expect(await upload(form({ bytes: PNG, name: "a.png" }), withoutUploads))
-      .toMatchObject({ status: 404, body: { code: "IMAGE_UPLOAD_OFF" } });
+  it("has no upload on a server without uploads", async () => {
+    const response = await fetch(url(withoutUploads), { method: "POST", headers: admin, body: form({ bytes: PNG, name: "a.png" }) });
+    expect(response.status).toBe(404);
+    expect(stored).toEqual([]);
   });
 
   it("refuses no file, and takes only the first of two", async () => {

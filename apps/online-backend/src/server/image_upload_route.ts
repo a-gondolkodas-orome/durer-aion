@@ -26,10 +26,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const TOO_LARGE = `An image is at most ${IMAGE_MAX_BYTES} bytes.`;
 
 /**
- * Adds `GET path`, whether the editor offers its upload button and the
- * largest file it may send, and `POST path`: one image as the multipart field
- * `file`, answered with its public URL. Both go behind `auth`, whose state
- * `folderOf` reads. An upload is refused unless its bytes are a PNG, JPEG,
+ * Adds `GET path`, whether the editor offers its upload button, and, on a
+ * server with uploads, `POST path`: one image as the multipart field `file`,
+ * answered with its public URL. Both go behind `auth`, whose state `folderOf`
+ * reads. Without uploads the POST is not there, so no koa-body writes a file
+ * to disk. An upload is refused unless its bytes are a PNG, JPEG,
  * WebP or a safe SVG (`image_upload.ts`) of at most `IMAGE_MAX_BYTES`, and
  * while both the server and the folder are within their daily limits.
  * Nothing is saved to a problem: the editor puts the URL in its form.
@@ -45,16 +46,10 @@ export function addImageRoutes(
   folderOf: (images: ImageUploads, state: unknown) => ImageFolder,
 ) {
   router.get(path, auth, apiErrorBody, (ctx) => {
-    ctx.body = { enabled: images !== undefined, maxBytes: IMAGE_MAX_BYTES };
+    ctx.body = { enabled: images !== undefined };
   });
 
-  if (images === undefined) {
-    // No koa-body, so a server without uploads writes no file to disk.
-    router.post(path, auth, apiErrorBody, (ctx) => {
-      refuse(ctx, 404, "IMAGE_UPLOAD_OFF", 'This server takes no image uploads.');
-    });
-    return;
-  }
+  if (images === undefined) return;
 
   router.post(path, auth, apiErrorBody, koaBody({
     multipart: true,

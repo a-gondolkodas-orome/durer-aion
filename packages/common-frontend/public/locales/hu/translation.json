@@ -53,8 +53,6 @@
     "competitionOver": "A versenybe már nem lehet belekezdeni.",
     "fileTooLarge": "A fájl túl nagy.",
     "gameNotFound": "Ez a játék nincs a szerveren.",
-    "imageUploadOff": "Ezen a szerveren nincs beállítva a képfeltöltés.",
-    "imageNoFile": "Nem érkezett kép.",
     "imageTooLarge": "A kép túl nagy: legfeljebb 900 kB lehet.",
     "imageUnsupportedType": "Csak PNG, JPEG, WebP vagy SVG képet lehet feltölteni.",
     "imageUnsafeSvg": "Az SVG szkriptet, beágyazott HTML-t vagy külső hivatkozást tartalmaz, ezért nem tölthető fel.",

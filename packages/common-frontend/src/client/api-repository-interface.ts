@@ -69,7 +69,7 @@ export interface AdminClientRepository {
   /** Deletes a database problem no relay uses. */
   deleteProblem(problemId: string): Promise<DeleteResultDto>
   importTeams(file: File): Promise<TeamImportResultDto>
-  /** Whether the server takes image uploads, and how large. */
+  /** Whether the server takes image uploads. */
   getImageUploadSettings(): Promise<ImageUploadSettingsDto>
   /** Uploads an image for a problem and answers the URL it is served at.
    *  Nothing is saved to a problem. */

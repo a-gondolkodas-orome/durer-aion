@@ -297,7 +297,7 @@ describe('composing the relay', () => {
   test('holds the review back until a new problem\'s image upload answers, its card closed or not', async () => {
     const UPLOADED = 'https://images.example/dev/0123.png';
     let answer: (url: string) => void = () => undefined;
-    vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: true, maxBytes: 1000 });
+    vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: true });
     vi.spyOn(repo, 'uploadImage').mockReturnValue(new Promise(resolve => { answer = resolve; }));
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
