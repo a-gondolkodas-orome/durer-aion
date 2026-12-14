@@ -284,30 +284,25 @@ export const problemAttributes: ModelAttributes<
 > = entityAttributes<ProblemModel>();
 
 /** An image an organiser uploaded (image_upload.ts): one row per upload, the
- *  same file twice included, which is what the daily limit counts. */
+ *  same file twice included, which is what the daily limit counts; its
+ *  `createdAt` is when, and Sequelize adds the `id`. */
 export class ImageUploadModel extends Model<
-  InferAttributes<ImageUploadModel, OmitTimestamps>,
-  InferCreationAttributes<ImageUploadModel, OmitTimestamps>
+  InferAttributes<ImageUploadModel, { omit: "updatedAt" }>,
+  InferCreationAttributes<ImageUploadModel, { omit: "updatedAt" }>
 > {
-  declare id: CreationOptional<number>;
   /** The object's key in the bucket, its prefix included. */
   declare key: string;
   declare bytes: number;
-  declare uploadedAt: Date;
 
-  declare readonly createdAt: Date;
+  /** Set on creation, unless given: a test backdates an upload. */
+  declare createdAt: CreationOptional<Date>;
   declare readonly updatedAt: Date;
 }
 
 export const imageUploadAttributes: ModelAttributes<
   ImageUploadModel,
-  InferAttributes<ImageUploadModel, OmitTimestamps>
+  InferAttributes<ImageUploadModel, { omit: "updatedAt" }>
 > = {
-  id: {
-    type: DataTypes.INTEGER,
-    autoIncrement: true,
-    primaryKey: true,
-  },
   key: {
     type: DataTypes.STRING,
     allowNull: false,
@@ -316,8 +311,5 @@ export const imageUploadAttributes: ModelAttributes<
     type: DataTypes.INTEGER,
     allowNull: false,
   },
-  uploadedAt: {
-    type: DataTypes.DATE,
-    allowNull: false,
-  },
+  createdAt: DataTypes.DATE,
 };

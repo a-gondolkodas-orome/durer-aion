@@ -7,7 +7,7 @@ import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
 import { openContentSources } from "../server/database_sources";
 import {
-  IMAGE_DAILY_UPLOADS, IMAGE_MAX_BYTES, IMAGE_TEACHER_DAILY_UPLOADS, type ImageUploads,
+  IMAGE_DAILY_BYTES, IMAGE_MAX_BYTES, IMAGE_PUBLIC_URL, IMAGE_TEACHER_DAILY_BYTES, type ImageUploads,
 } from "../server/image_upload";
 import { startTestDatabase } from "../server/test_database";
 import { configureTeacherAccounts } from "./routes";
@@ -16,7 +16,6 @@ import { configureTeacherAccounts } from "./routes";
 // goes to a folder of their id, within a daily limit of their own.
 
 const PASSWORD = "pw";
-const PUBLIC_URL = "https://images.example/";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "content-type": "application/json" };
 
@@ -45,7 +44,7 @@ async function serve(images?: ImageUploads): Promise<number> {
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  withUploads = await serve({ prefix: "dev/", teacherPrefix: "dev/teacher/", publicUrl: PUBLIC_URL, store });
+  withUploads = await serve({ prefix: "dev/", teacherPrefix: "dev/teacher/", store });
   withoutUploads = await serve(undefined);
 }, 30_000);
 
@@ -86,7 +85,7 @@ it("puts a teacher's image in a folder of their id, and answers its URL", async 
   const { status, body } = await anna.upload();
   expect(status).toBe(200);
   expect(stored[0].key).toMatch(new RegExp(`^dev/teacher/${anna.id}/[0-9a-f]{32}\\.png$`));
-  expect(body).toEqual({ url: `${PUBLIC_URL}${stored[0].key}` });
+  expect(body).toEqual({ url: `${IMAGE_PUBLIC_URL}${stored[0].key}` });
 });
 
 it("checks the image as the organisers' route does", async () => {
@@ -114,17 +113,13 @@ it("takes nothing on a server without uploads", async () => {
 it("refuses a teacher past their own daily limit, and not another teacher", async () => {
   const anna = await teacher("Anna");
   const bea = await teacher("Bea");
-  for (let i = 0; i < IMAGE_TEACHER_DAILY_UPLOADS; i++) {
-    await database.teams.recordImageUpload(`dev/teacher/${anna.id}/${i}.png`, 10, new Date());
-  }
+  await database.teams.recordImageUpload(`dev/teacher/${anna.id}/a.png`, IMAGE_TEACHER_DAILY_BYTES);
   expect(await anna.upload()).toMatchObject({ status: 429, body: { code: "IMAGE_DAILY_LIMIT" } });
   expect((await bea.upload()).status).toBe(200);
 });
 
 it("refuses a teacher past the server's daily limit, which the organisers' uploads count toward", async () => {
   const anna = await teacher("Anna");
-  for (let i = 0; i < IMAGE_DAILY_UPLOADS; i++) {
-    await database.teams.recordImageUpload(`dev/${i}.png`, 10, new Date());
-  }
+  await database.teams.recordImageUpload("dev/a.png", IMAGE_DAILY_BYTES);
   expect(await anna.upload()).toMatchObject({ status: 429, body: { code: "IMAGE_DAILY_LIMIT" } });
 });

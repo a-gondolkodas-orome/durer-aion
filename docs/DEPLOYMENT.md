@@ -237,10 +237,8 @@ Edit `.env.docker` before the first `up`:
 - `POSTGRESQL_PASSWORD` — sample value `postgres_passwd`. It is also in the backend's
   `DATABASE_URL`, so change it here and nowhere else.
 
-The `IMAGE_UPLOAD_*` key and folder, commented out in the sample, turn on the problem
-editor's image upload; [*Image uploads*](#image-uploads) below says where their values
-come from. Left out, the editor takes image URLs only. `IMAGE_UPLOAD_TEACHER_PREFIX`
-stays unset: it is read only on a teacher server, and even there its default fits.
+The commented-out `IMAGE_UPLOAD_*` lines turn on the problem editor's image upload
+([*Image uploads*](#image-uploads)); left out, the editor takes image URLs only.
 
 `BOT_FAILURE` is in no sample and stays unset for a competition: a bot whose strategy fails
 then gets a random legal move played for it, noted in the match log. Add `BOT_FAILURE=stall`
@@ -575,63 +573,38 @@ that changed a column needs the change applied by hand**, or the volume dropped
 ## Image uploads
 
 The problem editor uploads an image to the `durerimages` S3 bucket and puts its URL in the
-form (`image_upload.ts`). The bucket answers no public request: CloudFront,
-`d8mrh3m0zig2l.cloudfront.net`, serves it, on a flat-rate plan with no overage charges.
-The server refuses a file over 900 kB, anything but PNG, JPEG, WebP or a safe SVG, and more
-than a daily amount; the bucket's side is below. The organisers' internal docs hold the
-account, the step-by-step console clicks and what to do on a cost alert.
-
-What a key can do:
+form. The bucket answers no public request: CloudFront, `d8mrh3m0zig2l.cloudfront.net`,
+serves it, on a flat-rate plan with no overage charges. The server's half of the limits —
+size, type, safe SVGs, a daily total — is in `image_upload.ts`. The organisers' internal
+docs hold the account, the console steps and what to do on a cost alert.
 
 | who | IAM group | may | prefix |
 | --- | --- | --- | --- |
 | a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/` and `teacher/`, kept |
 | a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
 
-No key can read, list or delete. A competition server never writes to `teacher/`, but one
-group serves both kinds: a key that can write `admin/` gains nothing on the same domain by
-writing `teacher/` too, and a user per server is what a key is revoked by. A budget on S3 and CloudFront emails two organisers, and
-attaching the `durer-image-uploads-off` policy to both groups stops every upload.
+No key can read, list or delete; a user per server is what a key is revoked by. A budget
+on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`
+policy to both groups stops every upload.
 
-The distribution's default behaviour uses the managed `SecurityHeadersPolicy` response
-headers policy, whose `X-Content-Type-Options: nosniff` keeps a browser from taking an
-upload for anything but its declared type. There is no Content-Security-Policy: a custom
-response headers policy needs CloudFront's Business plan. A team sees a figure in an
-`<img>`, where an SVG runs nothing anyway, so only an SVG opened on its own URL is exposed,
-on a domain with no logins; the server's check (`image_upload.ts`) is what keeps scripts and
-outside references out of it.
+The distribution sends the managed `SecurityHeadersPolicy` (`X-Content-Type-Options:
+nosniff`) but no Content-Security-Policy, which needs CloudFront's Business plan. A team
+sees a figure in an `<img>`, where an SVG runs nothing; only an SVG opened on its own URL
+is exposed, and the server's SVG check is what keeps scripts out of it.
 
 To give a server uploads:
 
-1. Add its public address to the `aws:SourceIp` list of the prod group's policy
-   (`curl -s https://checkip.amazonaws.com` on the machine). Add its IPv6 address too if
-   uploads are refused with the right key: then it reaches S3 over IPv6.
+1. Add its public address (`curl -s https://checkip.amazonaws.com`) to the `aws:SourceIp`
+   list of the prod group's policy, and its IPv6 address too if the right key is refused.
 2. Create an IAM user for it in the prod group, with no console access, and one access key
    (*Application running outside AWS*).
 3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
    and uncomment `IMAGE_UPLOAD_PREFIX=admin/`. `npm run stack:prod` again.
 
-A teacher server (`TEACHER_ACCOUNTS=on`) does the same, and its teachers upload too: each
-teacher's images go to `teacher/<their id>/`, within a daily limit of each teacher's own as
-well as the server's (`image_upload.ts`), and a revoked teacher's can be found and deleted
-together. `IMAGE_UPLOAD_TEACHER_PREFIX` moves the folder; unset, it is `teacher/` beside
-`admin/`, and inside any other prefix.
-
-A developer does the same with a user in the dev group, in `apps/online-backend/.env`, and
-sets the key alone: `IMAGE_UPLOAD_PREFIX` unset is `dev/`. A teacher's upload then goes to `dev/teacher/`, which the dev
-group's rights and the 30 days cover. The editor warns
-about an image under `/dev/` in a problem, as it disappears after 30 days.
-
-The key turns uploads on, and the server refuses to start with half of it, or with either
-folder and no key. A competition server that forgets `IMAGE_UPLOAD_PREFIX=admin/` aims at
-`dev/`, which its key may not write, so its first upload is refused rather than its images
-lost after 30 days. The bucket, its region and the CloudFront domain are the same everywhere,
-so they are in `image_upload.ts`, not settings. The key is deliberately not
-`AWS_ACCESS_KEY_ID` and its kin, which a developer may have set to a key of their own with
-far wider rights.
-
-The object's name is the hash of its content, so the same file twice is one object and an
-uploaded URL never changes what it shows. A changed figure is a new upload and a new URL.
+On a teacher server (`TEACHER_ACCOUNTS=on`) each teacher's images go to
+`teacher/<their id>/`, within a daily limit of their own. A developer sets only the key, of
+a user in the dev group, in `apps/online-backend/.env`: uploads then go to `dev/`, and the
+editor warns about an image there.
 
 ## Troubleshooting
 

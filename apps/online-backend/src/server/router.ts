@@ -59,7 +59,7 @@ export function readDryRun(ctx: Server.AppCtx): boolean {
  *   from, per request, so a competition the source starts returning later is
  *   served without a restart.
  * @param images - Where the problem editor's images go, from
- *   `readImageUploadConfig`; undefined on a server without uploads, whose
+ *   `readImageUploads`; undefined on a server without uploads, whose
  *   image routes answer that.
  */
 export function configureTeamsRouter(
@@ -439,7 +439,7 @@ export function configureTeamsRouter(
   });
 
   // The problem editor's images, into the server's folder (image_upload_route.ts).
-  addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, () => images && { prefix: images.prefix });
+  addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix }));
 
   /**
    * Import teams from an uploaded TSV, the way `npm run teams:import` does.

@@ -9,7 +9,7 @@ import useSWR from 'swr';
 import type { CompetitionConfig, Language, Problem, StartWindow } from 'schemas';
 import { ENTITY_SLUG_PATTERN, LANGUAGES, ROUNDS, editionSchoolYear, randomIdPart, validateStartWindow } from 'schemas';
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useCreateCompetition, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
+import { useCompetition, useCreateCompetition, useImageUpload, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
@@ -236,7 +236,7 @@ function SettingsStep(props: {
   // the review too, which says what it lacks.
   const canGoOn = props.dirty || idField !== undefined;
   // An upload under way would put its URL in the relay after the review took it.
-  const [uploading, setUploading] = useState(false);
+  const { uploader, uploading } = useImageUpload();
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (props.focusRequest === 0) return;
@@ -340,7 +340,7 @@ function SettingsStep(props: {
           </Box>
           <RelayEditor entries={props.relay} setEntries={props.setRelay} errors={props.relayErrors} data={props.data}
             locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}
-            onUploadingChange={setUploading}/>
+            uploader={uploader}/>
         </>}
       </Card>
 

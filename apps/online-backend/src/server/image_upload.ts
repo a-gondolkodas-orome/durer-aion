@@ -13,16 +13,14 @@ import { IMAGE_CDN_HOST } from 'schemas';
  *  for `IMAGE_TOO_LARGE` names this number. */
 export const IMAGE_MAX_BYTES = 900 * 1024;
 
-/** What one server may upload in any 24 hours, teachers' uploads included.
- *  Far above an organiser's busiest day, and far below anything that shows on
- *  the bill: it bounds what a leaked admin password can do. */
-export const IMAGE_DAILY_UPLOADS = 1000;
+/** The bytes one server may upload in any 24 hours, teachers' uploads
+ *  included. Far above an organiser's busiest day, and far below anything that
+ *  shows on the bill: it bounds what a leaked admin password can do. */
 export const IMAGE_DAILY_BYTES = 200 * 1024 * 1024;
 
-/** What one teacher may upload in any 24 hours, within the server's limit: a
- *  relay's figures several times over, and a twentieth of the server's, so
- *  one teacher's link in the wrong hands leaves the rest their uploads. */
-export const IMAGE_TEACHER_DAILY_UPLOADS = 50;
+/** The bytes one teacher may upload in any 24 hours, within the server's
+ *  limit: a relay's figures several times over, and a twentieth of the
+ *  server's, so one teacher's link in the wrong hands leaves the rest theirs. */
 export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
 export interface ImageKind {
@@ -107,89 +105,78 @@ export interface ImageStore {
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
 }
 
-/** The bucket uploads go to, and where it is (docs/DEPLOYMENT.md § *Image
- *  uploads*). The same for every server and developer, so not settings. */
-const BUCKET = 'durerimages';
-const REGION = 'eu-north-1';
 /** What serves the bucket: an object's URL is this and its key. */
-const PUBLIC_URL = `https://${IMAGE_CDN_HOST}/`;
+export const IMAGE_PUBLIC_URL = `https://${IMAGE_CDN_HOST}/`;
 
-export interface ImageUploadConfig {
-  /** Where in the bucket uploads go: `admin/` on a competition server, `dev/`
-   *  on a developer's machine, whose uploads the bucket deletes after 30 days. */
+/** What the upload routes need: where in the bucket uploads go, and the store
+ *  that puts them there. */
+export interface ImageUploads {
+  /** `admin/` on a competition server, `dev/` on a developer's machine, whose
+   *  uploads the bucket deletes after 30 days. */
   prefix: string;
-  accessKeyId: string;
-  secretAccessKey: string;
   /** Where teachers' uploads go, each teacher's in a folder of their id under
-   *  it, on a server with `TEACHER_ACCOUNTS=on`: `defaultTeacherPrefix` unless
-   *  `IMAGE_UPLOAD_TEACHER_PREFIX` says otherwise. */
+   *  it, on a server with `TEACHER_ACCOUNTS=on`. */
   teacherPrefix: string;
+  store: ImageStore;
 }
 
-/** The key that turns uploads on, both halves or neither. Not AWS's own
- *  `AWS_ACCESS_KEY_ID`: a developer may have their own key set under that
- *  name, and it must not stand in for the narrow one uploads are meant to use. */
-const KEY_NAMES = {
-  accessKeyId: 'IMAGE_UPLOAD_ACCESS_KEY_ID',
-  secretAccessKey: 'IMAGE_UPLOAD_SECRET_ACCESS_KEY',
-} as const;
+/** One folder, or two for the teachers', each ending in `/`: nothing in it is
+ *  a LIKE wildcard (`imageBytesSince`) or reaches outside the bucket's folders. */
+const FOLDER = /^[a-z0-9][a-z0-9-]*\/$/;
+const TEACHER_FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
 
-const PREFIX_NAME = 'IMAGE_UPLOAD_PREFIX';
-const TEACHER_PREFIX_NAME = 'IMAGE_UPLOAD_TEACHER_PREFIX';
-
-/** Unset, the developers' scratch folder. A competition server sets `admin/`;
- *  one that forgets is refused every upload, since its key may not write
- *  `dev/`, rather than losing its images after 30 days. */
-const DEFAULT_PREFIX = 'dev/';
-
-/** One folder or two, each ending in `/`: nothing in it is a LIKE wildcard
- *  (`imageUploadsSince`) or reaches outside the bucket's folders. */
-const FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
-
-/** `teacher/` beside the organisers' `admin/`, and within any other prefix,
- *  such as `dev/teacher/`: a key whose rights cover a scratch folder alone
- *  can then write teachers' uploads too, and the folder's expiry covers them. */
-export function defaultTeacherPrefix(prefix: string): string {
-  return prefix === 'admin/' ? 'teacher/' : `${prefix}teacher/`;
-}
-
-/** The upload settings from the environment, or undefined with no key set:
- *  the server then runs without uploads. Half a key, or a folder without a
- *  key, is a mistake to stop at, not a server that quietly has no uploads. */
-export function readImageUploadConfig(env: Record<string, string | undefined>): ImageUploadConfig | undefined {
+/**
+ * The upload settings from the environment, or undefined with no key set: the
+ * server then runs without uploads. Half a key, or a folder without a key, is
+ * a mistake to stop at, not a server that quietly has no uploads.
+ *
+ * The key is not AWS's own `AWS_ACCESS_KEY_ID`: a developer may have their own
+ * key set under that name, and it must not stand in for the narrow one uploads
+ * are meant to use. `IMAGE_UPLOAD_PREFIX` unset is `dev/`: a competition server
+ * that forgets `admin/` is refused every upload, since its key may not write
+ * `dev/`, rather than losing its images after 30 days. The teachers' folder is
+ * `teacher/` beside `admin/` and inside any other prefix, so that a key whose
+ * rights cover a scratch folder alone covers its teachers' uploads too.
+ */
+export function readImageUploads(env: Record<string, string | undefined>): ImageUploads | undefined {
   const read = (name: string) => env[name]?.trim() || undefined;
-  const accessKeyId = read(KEY_NAMES.accessKeyId);
-  const secretAccessKey = read(KEY_NAMES.secretAccessKey);
-  const prefix = read(PREFIX_NAME);
-  const teacherPrefix = read(TEACHER_PREFIX_NAME);
+  const accessKeyId = read('IMAGE_UPLOAD_ACCESS_KEY_ID');
+  const secretAccessKey = read('IMAGE_UPLOAD_SECRET_ACCESS_KEY');
+  const prefix = read('IMAGE_UPLOAD_PREFIX');
+  const teacherPrefix = read('IMAGE_UPLOAD_TEACHER_PREFIX');
   if (accessKeyId === undefined && secretAccessKey === undefined) {
-    const stray = [prefix && PREFIX_NAME, teacherPrefix && TEACHER_PREFIX_NAME].filter(Boolean);
-    if (stray.length > 0) throw new Error(`${stray.join(' and ')} set without ${KEY_NAMES.accessKeyId} and ${KEY_NAMES.secretAccessKey}.`);
+    const stray = [prefix && 'IMAGE_UPLOAD_PREFIX', teacherPrefix && 'IMAGE_UPLOAD_TEACHER_PREFIX'].filter(Boolean);
+    if (stray.length > 0) {
+      throw new Error(`${stray.join(' and ')} set without IMAGE_UPLOAD_ACCESS_KEY_ID and IMAGE_UPLOAD_SECRET_ACCESS_KEY.`);
+    }
     return undefined;
   }
   if (accessKeyId === undefined || secretAccessKey === undefined) {
-    const missing = accessKeyId === undefined ? KEY_NAMES.accessKeyId : KEY_NAMES.secretAccessKey;
+    const missing = accessKeyId === undefined ? 'IMAGE_UPLOAD_ACCESS_KEY_ID' : 'IMAGE_UPLOAD_SECRET_ACCESS_KEY';
     throw new Error(`Image uploads are half configured: set ${missing} too, or neither half of the key.`);
   }
-  if (prefix !== undefined && !/^[a-z0-9][a-z0-9-]*\/$/.test(prefix)) {
-    throw new Error(`${PREFIX_NAME} is one folder ending in /, such as admin/ or dev/: ${prefix}`);
+  if (prefix !== undefined && !FOLDER.test(prefix)) {
+    throw new Error(`IMAGE_UPLOAD_PREFIX is one folder ending in /, such as admin/ or dev/: ${prefix}`);
   }
-  if (teacherPrefix !== undefined && !FOLDER.test(teacherPrefix)) {
-    throw new Error(`${TEACHER_PREFIX_NAME} is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
+  if (teacherPrefix !== undefined && !TEACHER_FOLDER.test(teacherPrefix)) {
+    throw new Error(`IMAGE_UPLOAD_TEACHER_PREFIX is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
   }
-  const folder = prefix ?? DEFAULT_PREFIX;
-  return { prefix: folder, accessKeyId, secretAccessKey, teacherPrefix: teacherPrefix ?? defaultTeacherPrefix(folder) };
+  const folder = prefix ?? 'dev/';
+  return {
+    prefix: folder,
+    teacherPrefix: teacherPrefix ?? (folder === 'admin/' ? 'teacher/' : `${folder}teacher/`),
+    store: s3Store(accessKeyId, secretAccessKey),
+  };
 }
 
-export function s3ImageStore(config: ImageUploadConfig): ImageStore {
-  const client = new S3Client({
-    region: REGION,
-    credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-  });
+/** The `durerimages` bucket, the same for every server and developer, so not
+ *  settings (docs/DEPLOYMENT.md § *Image uploads*). */
+function s3Store(accessKeyId: string, secretAccessKey: string): ImageStore {
+  const client = new S3Client({ region: 'eu-north-1', credentials: { accessKeyId, secretAccessKey } });
   return {
     async put(key, bytes, contentType) {
       await client.send(new PutObjectCommand({
-        Bucket: BUCKET,
+        Bucket: 'durerimages',
         Key: key,
         Body: bytes,
         ContentType: contentType,
@@ -197,20 +184,5 @@ export function s3ImageStore(config: ImageUploadConfig): ImageStore {
         CacheControl: 'public, max-age=31536000, immutable',
       }));
     },
-  };
-}
-
-/** What the upload route needs: where its objects go and are served from,
- *  and the store that puts them there. */
-export interface ImageUploads {
-  prefix: string;
-  teacherPrefix: string;
-  publicUrl: string;
-  store: ImageStore;
-}
-
-export function imageUploads(config: ImageUploadConfig | undefined): ImageUploads | undefined {
-  return config === undefined ? undefined : {
-    prefix: config.prefix, teacherPrefix: config.teacherPrefix, publicUrl: PUBLIC_URL, store: s3ImageStore(config),
   };
 }

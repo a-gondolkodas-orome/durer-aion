@@ -65,24 +65,19 @@ export class TeamsRepository {
     await CompetitionWindowModel.upsert({ competitionId, opensAt: window.opensAt, closesAt: window.closesAt ?? null });
   }
 
-  /** The uploads since `since`, and their bytes together, of the whole
-   *  server or of the keys under `keyPrefix`: what the daily limits on image
-   *  uploads are measured against (image_upload_route.ts). The prefix goes
-   *  into a LIKE unescaped, which its validation keeps free of `%` and `_`. */
-  async imageUploadsSince(since: Date, keyPrefix?: string): Promise<{ count: number, bytes: number }> {
-    const where = {
-      uploadedAt: { [Op.gt]: since },
+  /** The bytes uploaded since `since`, of the whole server or of the keys
+   *  under `keyPrefix`: what the daily limits on image uploads are measured
+   *  against (image_upload_route.ts). The prefix goes into a LIKE unescaped,
+   *  which its validation keeps free of `%` and `_`. */
+  async imageBytesSince(since: Date, keyPrefix?: string): Promise<number> {
+    return await ImageUploadModel.sum('bytes', { where: {
+      createdAt: { [Op.gt]: since },
       ...keyPrefix === undefined ? {} : { key: { [Op.startsWith]: keyPrefix } },
-    };
-    const [count, bytes] = await Promise.all([
-      ImageUploadModel.count({ where }),
-      ImageUploadModel.sum('bytes', { where }),
-    ]);
-    return { count, bytes: bytes ?? 0 };
+    } }) ?? 0;
   }
 
-  async recordImageUpload(key: string, bytes: number, uploadedAt: Date): Promise<void> {
-    await ImageUploadModel.create({ key, bytes, uploadedAt });
+  async recordImageUpload(key: string, bytes: number): Promise<void> {
+    await ImageUploadModel.create({ key, bytes });
   }
 
   async getTeam(searchCondition: WhereOptions<Pick<TeamModel, "joinCode" | "teamId">>) : Promise<TeamModel | null> {

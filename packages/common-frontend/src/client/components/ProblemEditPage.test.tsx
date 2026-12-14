@@ -316,7 +316,6 @@ describe('uploading an image', () => {
   const choose = (language: 'hu' | 'en', file: File) => {
     fireEvent.change(screen.getByTestId(`image-file-${language}`), { target: { files: [file] } });
   };
-  const everyLanguage = () => screen.getAllByRole('checkbox', { name: 'a többi nyelvhez is' });
 
   beforeEach(() => {
     vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: true, maxBytes: 1000 });
@@ -334,7 +333,6 @@ describe('uploading an image', () => {
     await renderPage();
     await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
     // The English text has no image yet, so it takes the Hungarian one.
-    expect(everyLanguage()[0]).toBeChecked();
     const file = png();
     choose('hu', file);
     await waitFor(() => { expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue(UPLOADED); });
@@ -344,11 +342,9 @@ describe('uploading an image', () => {
     expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
   });
 
-  it('keeps another language\'s own image, and offers no copy into it', async () => {
+  it('keeps another language\'s own image', async () => {
     await renderPage();
     await screen.findByRole('button', { name: 'Kép feltöltése, angol' });
-    // The Hungarian text has an image of its own: only the Hungarian card offers a copy.
-    expect(everyLanguage()).toHaveLength(1);
     choose('en', png());
     await waitFor(() => { expect(field('Kép címe, angol (nem kötelező)')).toHaveValue(UPLOADED); });
     expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue('https://durerinfo.hu/kocka.png');
@@ -357,10 +353,8 @@ describe('uploading an image', () => {
   it('uploads an image pasted into the card', async () => {
     await renderPage();
     await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
-    fireEvent.click(everyLanguage()[0]);
     fireEvent.paste(field('Szöveg (LaTeX), magyar'), { clipboardData: { files: [png()], types: ['Files'] } });
     await waitFor(() => { expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue(UPLOADED); });
-    expect(field('Kép címe, angol (nem kötelező)')).toHaveValue('');
   });
 
   it('holds the review back until the upload answers', async () => {

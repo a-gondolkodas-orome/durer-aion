@@ -12,7 +12,7 @@ import { adminCompetitionView, competitionSummary, problemUses } from "../server
 import type { ContentSources } from "../server/database_sources";
 import { problemsStoredIn } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
-import { IMAGE_TEACHER_DAILY_BYTES, IMAGE_TEACHER_DAILY_UPLOADS, type ImageUploads } from "../server/image_upload";
+import { IMAGE_TEACHER_DAILY_BYTES, type ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
@@ -153,15 +153,14 @@ export function configureTeacherEditing(
 
   // The problem editor's images, as `/team/admin/images` takes the organisers'
   // (image_upload_route.ts): each teacher's in a folder of their id under the
-  // server's teachers' folder (`ImageUploadConfig.teacherPrefix`), so what one
+  // server's teachers' folder (`ImageUploads.teacherPrefix`), so what one
   // uploaded can be told, counted and deleted apart, and within a daily limit
   // of their own. Not JSON, so no `requireJson`: the session
   // cookie's `SameSite=Lax` keeps a cross-site form from sending it.
-  addImageRoutes(router, "/teacher/images", teacherSession, teams, images, state =>
-    images === undefined ? undefined : {
-      prefix: `${images.teacherPrefix}${(state as TeacherState).teacher.id}/`,
-      daily: { uploads: IMAGE_TEACHER_DAILY_UPLOADS, bytes: IMAGE_TEACHER_DAILY_BYTES },
-    });
+  addImageRoutes(router, "/teacher/images", teacherSession, teams, images, ({ teacherPrefix }, state) => ({
+    prefix: `${teacherPrefix}${(state as TeacherState).teacher.id}/`,
+    dailyBytes: IMAGE_TEACHER_DAILY_BYTES,
+  }));
 
   /** Every strategy game the server hosts: on a server built from the public
    *  repo, every one is public (README.md beside this file). */

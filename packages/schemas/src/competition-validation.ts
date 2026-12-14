@@ -87,18 +87,18 @@ export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', IMAGE_CDN_HOST];
 
 /// Where a developer's machine uploads images to; the bucket deletes them
 /// after 30 days (docs/DEPLOYMENT.md § *Image uploads*).
-const DEV_UPLOADS = /^https:\/\/[^/]+\/dev\//i;
+const DEV_UPLOADS = `https://${IMAGE_CDN_HOST}/dev/`;
 
 /// An image on a host other than `IMAGE_HOSTS`, or one a developer uploaded,
 /// as a message per language: allowed, but nobody of the competition looks
 /// after it.
 export function problemImageWarnings(problem: Problem): string[] {
   return Object.entries(problem.content).flatMap(([language, content]) => {
-    const url = content?.imageUrl;
-    const host = url === undefined ? undefined : HTTPS_URL.exec(url)?.[1]?.toLowerCase();
+    const url = content?.imageUrl ?? '';
+    const host = HTTPS_URL.exec(url)?.[1]?.toLowerCase();
     if (host === undefined) return [];
     if (!IMAGE_HOSTS.includes(host)) return [`feladat ${problem.id}: a kép nem a szokásos tárhelyen van (${language}): ${host}`];
-    return host === IMAGE_CDN_HOST && DEV_UPLOADS.test(url ?? '')
+    return url.startsWith(DEV_UPLOADS)
       ? [`feladat ${problem.id}: a kép fejlesztői feltöltés, 30 nap múlva törlődik (${language}): ${url}`] : [];
   });
 }

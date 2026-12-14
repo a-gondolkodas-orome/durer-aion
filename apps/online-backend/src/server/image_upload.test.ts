@@ -1,4 +1,4 @@
-import { IMAGE_MAX_BYTES, imageKey, imageKind, isUnsafeSvg, readImageUploadConfig } from './image_upload';
+import { IMAGE_MAX_BYTES, imageKey, imageKind, isUnsafeSvg, readImageUploads } from './image_upload';
 
 const bytes = (...parts: (string | number[])[]) => new Uint8Array(parts.flatMap(part =>
   typeof part === 'string' ? [...new TextEncoder().encode(part)] : part));
@@ -76,38 +76,36 @@ describe('imageKey', () => {
   });
 });
 
-describe('readImageUploadConfig', () => {
+describe('readImageUploads', () => {
   const key = {
     IMAGE_UPLOAD_ACCESS_KEY_ID: 'example-key-id',
     IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
   };
 
   it('is off with no key set, blanks included', () => {
-    expect(readImageUploadConfig({})).toBeUndefined();
-    expect(readImageUploadConfig({ IMAGE_UPLOAD_ACCESS_KEY_ID: ' ' })).toBeUndefined();
+    expect(readImageUploads({})).toBeUndefined();
+    expect(readImageUploads({ IMAGE_UPLOAD_ACCESS_KEY_ID: ' ' })).toBeUndefined();
   });
 
   it('needs only the key, and uploads to dev/ unless told otherwise', () => {
-    expect(readImageUploadConfig(key)).toEqual({
-      prefix: 'dev/', accessKeyId: 'example-key-id', secretAccessKey: 'secret', teacherPrefix: 'dev/teacher/',
-    });
-    expect(readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: 'admin/' })?.prefix).toBe('admin/');
+    expect(readImageUploads(key)).toMatchObject({ prefix: 'dev/', teacherPrefix: 'dev/teacher/' });
+    expect(readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'admin/' })?.prefix).toBe('admin/');
   });
 
   it('stops at half a key, naming the missing half', () => {
-    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_SECRET_ACCESS_KEY: undefined }))
+    expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_SECRET_ACCESS_KEY: undefined }))
       .toThrow(/IMAGE_UPLOAD_SECRET_ACCESS_KEY/);
-    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_ACCESS_KEY_ID: undefined }))
+    expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_ACCESS_KEY_ID: undefined }))
       .toThrow(/IMAGE_UPLOAD_ACCESS_KEY_ID/);
   });
 
   it('stops at a folder set without the key, rather than quietly taking no uploads', () => {
-    expect(() => readImageUploadConfig({ IMAGE_UPLOAD_PREFIX: 'admin/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+    expect(() => readImageUploads({ IMAGE_UPLOAD_PREFIX: 'admin/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
   });
 
   it('stops at a prefix that would put objects elsewhere', () => {
-    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
-    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+    expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+    expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
   });
 });
 
@@ -119,25 +117,25 @@ describe('IMAGE_UPLOAD_TEACHER_PREFIX', () => {
   };
 
   it('is teacher/ beside admin/, and within any other prefix, unset', () => {
-    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: 'admin/' })?.teacherPrefix).toBe('teacher/');
-    expect(readImageUploadConfig(full)?.teacherPrefix).toBe('dev/teacher/');
-    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: 'test/' })?.teacherPrefix).toBe('test/teacher/');
+    expect(readImageUploads({ ...full, IMAGE_UPLOAD_PREFIX: 'admin/' })?.teacherPrefix).toBe('teacher/');
+    expect(readImageUploads(full)?.teacherPrefix).toBe('dev/teacher/');
+    expect(readImageUploads({ ...full, IMAGE_UPLOAD_PREFIX: 'test/' })?.teacherPrefix).toBe('test/teacher/');
   });
 
   it('is read as one or two folders when set', () => {
-    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })?.teacherPrefix).toBe('teacher/');
-    expect(readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'dev/teacher/' })?.teacherPrefix).toBe('dev/teacher/');
+    expect(readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })?.teacherPrefix).toBe('teacher/');
+    expect(readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'dev/teacher/' })?.teacherPrefix).toBe('dev/teacher/');
   });
 
   it('stops at a prefix a LIKE would read as a wildcard, or that would put objects elsewhere', () => {
     for (const prefix of ['teacher', '/teacher/', 'a/b/c/', 'teach_er/', 'teach%/', 'Teacher/', '../teacher/']) {
-      expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: prefix }), prefix)
+      expect(() => readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: prefix }), prefix)
         .toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
     }
   });
 
   it('stops when set without the rest, rather than quietly taking no uploads', () => {
-    expect(() => readImageUploadConfig({ IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })).toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
+    expect(() => readImageUploads({ IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })).toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
   });
 });
 

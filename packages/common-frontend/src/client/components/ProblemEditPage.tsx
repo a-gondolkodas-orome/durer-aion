@@ -200,9 +200,8 @@ function ProblemStep(props: {
 }) {
   const { form, data } = props;
   const inCode = data.storedIn === 'code';
-  const uploader = useImageUpload();
   // An upload under way would put its URL in the form after the review took it.
-  const [uploading, setUploading] = useState(false);
+  const { uploader, uploading } = useImageUpload();
   const updateContent = (language: Language, change: Partial<ContentForm>) => {
     props.setForm(current => ({
       ...current, content: { ...current.content, [language]: { ...current.content[language], ...change } },
@@ -226,7 +225,7 @@ function ProblemStep(props: {
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}
         serial={props.opener?.position ?? 1} points={props.opener?.points ?? 0} broken={props.broken}
-        onPictureLoad={props.onPictureLoad} uploader={uploader} onUploadingChange={setUploading}/>
+        onPictureLoad={props.onPictureLoad} uploader={uploader}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={props.back}>Mégse</Button>
         {!inCode && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>

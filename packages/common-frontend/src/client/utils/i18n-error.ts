@@ -36,7 +36,6 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),
   IMAGE_NO_FILE: t("error.imageNoFile"),
-  IMAGE_MULTIPLE_FILES: t("error.unexpected"),
   IMAGE_UNSAFE_SVG: t("error.imageUnsafeSvg"),
   // The teacher accounts' (#573), which no page of this package calls.
   TEACHER_INVALID_BODY: t("error.unexpected"),

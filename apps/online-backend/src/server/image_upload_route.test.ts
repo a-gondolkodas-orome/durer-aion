@@ -6,7 +6,8 @@ import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
 import { openContentSources } from "./database_sources";
-import { IMAGE_DAILY_UPLOADS, IMAGE_MAX_BYTES, type ImageUploads } from "./image_upload";
+import { IMAGE_DAILY_BYTES, IMAGE_MAX_BYTES, IMAGE_PUBLIC_URL, type ImageUploads } from "./image_upload";
+import { ImageUploadModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
 
@@ -14,7 +15,6 @@ import { startTestDatabase } from "./test_database";
 // store that keeps what it is given instead of S3.
 
 const PASSWORD = "pw";
-const PUBLIC_URL = "https://images.example/";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
@@ -44,7 +44,6 @@ beforeAll(async () => {
   withUploads = await serve({
     prefix: "dev/",
     teacherPrefix: "dev/teacher/",
-    publicUrl: PUBLIC_URL,
     store: { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } },
   });
   withoutUploads = await serve(undefined);
@@ -90,7 +89,7 @@ describe("POST /team/admin/images", () => {
     expect(stored).toHaveLength(1);
     expect(stored[0].key).toMatch(/^dev\/[0-9a-f]{32}\.png$/);
     expect(stored[0].contentType).toBe("image/png");
-    expect(body).toEqual({ url: `${PUBLIC_URL}${stored[0].key}` });
+    expect(body).toEqual({ url: `${IMAGE_PUBLIC_URL}${stored[0].key}` });
   });
 
   it("reads the kind from the bytes, not the name or declared type", async () => {
@@ -110,11 +109,12 @@ describe("POST /team/admin/images", () => {
       .toMatchObject({ status: 404, body: { code: "IMAGE_UPLOAD_OFF" } });
   });
 
-  it("refuses no file, and two", async () => {
+  it("refuses no file, and takes only the first of two", async () => {
     expect(await upload(new FormData())).toMatchObject({ status: 400, body: { code: "IMAGE_NO_FILE" } });
-    expect(await upload(form({ bytes: PNG, name: "a.png" }, { bytes: PNG, name: "b.png" })))
-      .toMatchObject({ status: 400, body: { code: "IMAGE_MULTIPLE_FILES" } });
     expect(stored).toEqual([]);
+    const pdf = new TextEncoder().encode("%PDF-1.7 ...");
+    expect((await upload(form({ bytes: PNG, name: "a.png" }, { bytes: pdf, name: "b.pdf" }))).status).toBe(200);
+    expect(stored).toHaveLength(1);
   });
 
   it("refuses an image over the limit", async () => {
@@ -138,23 +138,18 @@ describe("POST /team/admin/images", () => {
 
   it("refuses past the daily limit, counting uploads older than a day out", async () => {
     const now = Date.now();
-    for (let i = 0; i < IMAGE_DAILY_UPLOADS; i++) {
-      await database.teams.recordImageUpload(`dev/${i}.png`, 10, new Date(now - 60_000));
-    }
+    await ImageUploadModel.create({ key: "dev/a.png", bytes: IMAGE_DAILY_BYTES, createdAt: new Date(now - 60_000) });
     expect(await upload(form({ bytes: PNG, name: "a.png" }))).toMatchObject({ status: 429, body: { code: "IMAGE_DAILY_LIMIT" } });
 
     await database.reset();
-    for (let i = 0; i < IMAGE_DAILY_UPLOADS; i++) {
-      await database.teams.recordImageUpload(`dev/${i}.png`, 10, new Date(now - 25 * 60 * 60 * 1000));
-    }
+    await ImageUploadModel.create({ key: "dev/a.png", bytes: IMAGE_DAILY_BYTES, createdAt: new Date(now - 25 * 60 * 60 * 1000) });
     expect((await upload(form({ bytes: PNG, name: "a.png" }))).status).toBe(200);
   });
 
   it("counts each upload toward the limit, the same file twice included", async () => {
     await upload(form({ bytes: PNG, name: "a.png" }));
     await upload(form({ bytes: PNG, name: "a.png" }));
-    expect(await database.teams.imageUploadsSince(new Date(Date.now() - 60_000)))
-      .toEqual({ count: 2, bytes: 2 * PNG.length });
+    expect(await database.teams.imageBytesSince(new Date(Date.now() - 60_000))).toBe(2 * PNG.length);
     expect(stored[0].key).toBe(stored[1].key);
   });
 });

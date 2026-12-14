@@ -15,7 +15,7 @@ import { getDb } from './server/db';
 import { openContentSources } from './server/database_sources';
 import { getAdminCredentials, getBotCredentials } from './server/common';
 import { requireAdmin } from './server/admin_session';
-import { imageUploads, readImageUploadConfig } from './server/image_upload';
+import { readImageUploads } from './server/image_upload';
 import { configureTeacherAccounts, teacherAccountsEnabled } from './teacher/routes';
 
 // CI validates the same registry (packages/problem-bank/src/registry.test.ts);
@@ -45,7 +45,7 @@ getBotCredentials(); // give love if no creds are supplied
 getAdminCredentials(); // give love if no creds are supplied
 const botFailure = botFailureMode(env.BOT_FAILURE);
 // Read at boot, so a half-configured upload stops the server before it serves.
-const images = imageUploads(readImageUploadConfig(env));
+const images = readImageUploads(env);
 const teacherAccounts = teacherAccountsEnabled(env.TEACHER_ACCOUNTS);
 
 const { db, teams } = getDb();

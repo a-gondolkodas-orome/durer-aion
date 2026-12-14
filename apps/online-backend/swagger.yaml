@@ -895,7 +895,7 @@ paths:
     post:
       summary: Upload an image for a problem
       description: |
-        Stores one image in the image bucket under a name made of its content's hash, and answers the URL it is served at. A PNG, JPEG, WebP or SVG, told by its bytes; an SVG with a script, an event handler, embedded HTML, an entity or a reference outside itself is refused. Within a limit on uploads per 24 hours. Nothing is saved to a problem.
+        Stores one image in the image bucket under a name made of its content's hash, and answers the URL it is served at. A PNG, JPEG, WebP or SVG, told by its bytes; an SVG with a script, an event handler, embedded HTML, an entity or a reference outside itself is refused. Within a limit on the bytes uploaded in 24 hours. Only the first file is read. Nothing is saved to a problem.
       security:
         - basicAdminAuth: []
       tags:
@@ -925,7 +925,7 @@ paths:
                     type: string
                     example: "https://d8mrh3m0zig2l.cloudfront.net/admin/0123456789abcdef0123456789abcdef.png"
         "400":
-          description: No file, more than one, or an unsafe SVG (IMAGE_NO_FILE, IMAGE_MULTIPLE_FILES, IMAGE_UNSAFE_SVG)
+          description: No file, or an unsafe SVG (IMAGE_NO_FILE, IMAGE_UNSAFE_SVG)
           content:
             application/json:
               schema:
@@ -1211,7 +1211,6 @@ components:
             - ADD_MINUTES_INVALID
             - INVALID_DRY_RUN
             - IMAGE_NO_FILE
-            - IMAGE_MULTIPLE_FILES
             - IMAGE_UNSAFE_SVG
             - TEACHER_INVALID_BODY
             - NOT_LOGGED_IN

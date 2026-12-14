@@ -2,7 +2,7 @@ import { UserModel } from "./user-model";
 import { currentTeamState, setTeamState, useTeamStateValue } from "./team-state-store";
 import type { CompetitionChangeDto, TeamModelDto } from "../dto/TeamStateDto";
 import type { Problem } from "schemas";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSnackbar } from "notistack";
 import { useAdminRepo, useClientRepo } from "../client-repo-context";
 import { errorMessage } from "../utils/i18n-error";
@@ -253,13 +253,26 @@ export interface ImageUploader {
   maxBytes: number;
 }
 
-/** The editors' image upload, or undefined while the server has not said it
- *  takes uploads, and where it does not. */
-export const useImageUpload = (): ImageUploader | undefined => {
+/** The editors' image upload, undefined while the server has not said it
+ *  takes uploads and where it does not; and whether an upload is under way,
+ *  so the form can wait for its URL. Counted here, at the form, rather than in
+ *  a problem's cards: a card closed while it uploads still puts the URL in. */
+export const useImageUpload = (): { uploader: ImageUploader | undefined, uploading: boolean } => {
   const repo = useAdminRepo();
   const { data } = useSWR('team/admin/images', () => repo.getImageUploadSettings(), { revalidateOnFocus: false });
-  return data?.enabled === true
-    ? { upload: async (file: File) => await repo.uploadImage(file), maxBytes: data.maxBytes } : undefined;
+  const [pending, setPending] = useState(0);
+  const uploader = data?.enabled !== true ? undefined : {
+    maxBytes: data.maxBytes,
+    upload: async (file: File) => {
+      setPending(count => count + 1);
+      try {
+        return await repo.uploadImage(file);
+      } finally {
+        setPending(count => count - 1);
+      }
+    },
+  };
+  return { uploader, uploading: pending > 0 };
 };
 
 export const useDeleteCompetition = () => {
