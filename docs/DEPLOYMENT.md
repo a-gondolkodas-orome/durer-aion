@@ -590,7 +590,8 @@ policy to both groups stops every upload.
 The distribution sends the managed `SecurityHeadersPolicy` (`X-Content-Type-Options:
 nosniff`) but no Content-Security-Policy, which needs CloudFront's Business plan. A team
 sees a figure in an `<img>`, where an SVG runs nothing; only an SVG opened on its own URL
-is exposed, and the server's SVG check is what keeps scripts out of it.
+is exposed, and the server's SVG check — DOMPurify over the file as the browser parses it,
+in `image_upload.ts` — is what keeps scripts out of it.
 
 To give a server uploads:
 

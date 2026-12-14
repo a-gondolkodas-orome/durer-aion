@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import createDOMPurify from 'dompurify';
+import { JSDOM } from 'jsdom';
 import { IMAGE_CDN_HOST } from 'schemas';
 
 // The problem editor's image upload (#825): an organiser's file, checked here,
@@ -40,7 +42,7 @@ export function imageKind(bytes: Uint8Array): ImageKind | undefined {
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return { extension: 'jpg', contentType: 'image/jpeg' };
   if (startsWith(bytes, ascii('RIFF')) && startsWith(bytes, ascii('WEBP'), 8)) return { extension: 'webp', contentType: 'image/webp' };
   const text = svgText(bytes);
-  if (text !== undefined && SVG_ROOT.test(text)) return { extension: 'svg', contentType: 'image/svg+xml' };
+  if (text !== undefined && SVG_ROOT.test(text)) return { extension: 'svg', contentType: 'image/svg+xml; charset=utf-8' };
   return undefined;
 }
 
@@ -52,38 +54,81 @@ function svgText(bytes: Uint8Array): string | undefined {
   }
 }
 
-// What an SVG may not hold. In an `<img>`, which is how a team sees it, none
-// of it runs; opened on its own URL, it would, and CloudFront sends no
+// What an SVG may hold. In an `<img>`, which is how a team sees it, nothing in
+// it runs; opened on its own URL, it would, and CloudFront sends no
 // Content-Security-Policy to stop it (docs/DEPLOYMENT.md § *Image uploads*).
-// A figure needs none of it, so such a file is refused rather than cleaned.
-// The patterns read the text as written, so the first three refuse what XML
-// would turn into something else before the browser reads it.
-const UNSAFE_SVG = [
-  // A namespace but SVG's and xlink's: `<iframe>` is HTML without a `<foreignObject>`.
-  /\sxmlns(?::[\w.-]+)?\s*=\s*(["'])(?!(?:http:\/\/www\.w3\.org\/2000\/svg|http:\/\/www\.w3\.org\/1999\/xlink)\1)/,
-  /<\/?[a-z_][\w.-]*:/i, // a prefixed element: `<h:script>` is a script
-  /&#/, // a character reference: `u&#x72;l(` is `url(`
-  /<script/i,
-  /\son[a-z]+\s*=/i, // an event handler
-  /<(?:set|animate[a-z]*)\b/i, // an animation, which can set a link
-  /<foreignObject/i, // embedded HTML
-  /<!ENTITY/i, // which can expand without bound
-  // A reference to anything but a `#fragment` of the file itself, or the PNG or
-  // JPEG pdftocairo embeds for a TikZ fading. The lookaheads also exclude a
-  // quote and a space, so that backtracking the optional quote or the spaces
-  // cannot step around a `#`.
-  /href\s*=\s*(?:"\s*|'\s*)(?![#\s]|data:image\/(?:png|jpeg);base64,)/i,
-  /url\(\s*(?:"\s*|'\s*)?(?![#\s"'])/i,
+// A figure needs no script and nothing from outside, so a file with either is
+// refused rather than cleaned: the file is parsed as XML, as the browser does,
+// and DOMPurify's SVG allowlist judges the tree it gives. Whatever DOMPurify
+// would remove is a refusal, and so is what it would keep but a figure must
+// not reach: a link or a CSS `url(` to anything but a `#fragment` of the file.
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+/** What `href` and `xlink:href` may name: a fragment of the file itself, or
+ *  the PNG or JPEG pdftocairo embeds for a TikZ fading. */
+const OWN_REFERENCE = /^\s*(?:#|data:image\/(?:png|jpeg);base64,)/i;
+
+// CSS that reaches outside the file, in a `<style>` or any attribute: the
+// presentation attributes (`fill`, `mask`, `filter`…) take a `url(` as `style`
+// does. The values are read after XML has decoded character references, but a
+// CSS escape is decoded only later, by CSS, so any backslash is refused.
+const OUTSIDE_CSS = [
+  /url\((?!\s*["']?\s*#)/i,
   /@import/i,
-  // With these, CSS reaches outside without writing `url(`.
-  /\\/,
   /image-set\(/i,
+  /\\/,
 ];
 
-/** Whether an SVG holds anything `UNSAFE_SVG` refuses. */
+const reachesOutside = (css: string) => OUTSIDE_CSS.some(pattern => pattern.test(css));
+
+// The encoding an XML declaration names, which the browser decodes the file
+// in. The checks read the file as UTF-8, so a file in another encoding could
+// show them one text and the browser another: ISO-2022-JP's escapes, dropped
+// by its decoder, would split `<script>` here and not there.
+const DECLARED_ENCODING = /^\uFEFF?\s*<\?xml\s[^>]*?\bencoding\s*=\s*["']([^"']*)["']/i;
+
+/** The browser's DOM and DOMPurify, built at the first SVG rather than at boot,
+ *  since jsdom is slow to start. */
+let checkSvgTree: ((text: string) => boolean) | undefined;
+
+function svgTreeChecker(): (text: string) => boolean {
+  const { window } = new JSDOM('');
+  const purify = createDOMPurify(window);
+  purify.setConfig({ USE_PROFILES: { svg: true, svgFilters: true },
+    // `use` is DOMPurify's to refuse because it can load another file; the
+    // hook below keeps it to the file's own fragments, and pdftocairo draws
+    // every glyph with one. Comments are harmless in XML.
+    ADD_TAGS: ['use', '#comment'], IN_PLACE: true });
+  let outside = false;
+  purify.addHook('uponSanitizeElement', (node, data) => {
+    if (data.tagName === 'style' && reachesOutside(node.textContent ?? '')) outside = true;
+  });
+  purify.addHook('uponSanitizeAttribute', (_node, data) => {
+    const isReference = /(?:^|:)href$/i.test(data.attrName);
+    if (isReference ? !OWN_REFERENCE.test(data.attrValue) : reachesOutside(data.attrValue)) outside = true;
+  });
+  return (text) => {
+    // A file that is not well-formed has a `parsererror` root instead, in
+    // another namespace; the browser shows no such file.
+    const root = new window.DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    if (root?.namespaceURI !== SVG_NAMESPACE || root.localName !== 'svg') return true;
+    outside = false;
+    purify.sanitize(root);
+    return outside || purify.removed.length > 0;
+  };
+}
+
+/** Whether an SVG holds anything a figure may not: what DOMPurify removes, a
+ *  reference outside the file, or an encoding but UTF-8. Anything before the
+ *  root is held to `SVG_ROOT`, which leaves no room for a DTD of its own. */
 export function isUnsafeSvg(bytes: Uint8Array): boolean {
-  const text = svgText(bytes) ?? '';
-  return UNSAFE_SVG.some(pattern => pattern.test(text));
+  const text = svgText(bytes);
+  if (text === undefined || !SVG_ROOT.test(text)) return true;
+  const encoding = DECLARED_ENCODING.exec(text)?.[1];
+  if (encoding !== undefined && encoding.toLowerCase() !== 'utf-8') return true;
+  checkSvgTree ??= svgTreeChecker();
+  return checkSvgTree(text);
 }
 
 /** The object's key: named by its content, so the same file twice is one

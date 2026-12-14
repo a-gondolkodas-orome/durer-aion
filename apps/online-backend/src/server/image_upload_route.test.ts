@@ -117,7 +117,7 @@ describe("POST /team/admin/images", () => {
   });
 
   it("refuses an SVG with a script", async () => {
-    const svg = new TextEncoder().encode("<svg><script>alert(1)</script></svg>");
+    const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
     expect(await upload(form({ bytes: svg, name: "a.svg" }))).toMatchObject({ status: 400, body: { code: "IMAGE_UNSAFE_SVG" } });
     expect(stored).toEqual([]);
   });
