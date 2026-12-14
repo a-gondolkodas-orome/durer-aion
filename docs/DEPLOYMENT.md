@@ -585,11 +585,12 @@ What a key can do:
 
 | who | IAM group | may | prefix |
 | --- | --- | --- | --- |
-| a competition server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/`, kept |
-| a teacher server, one IAM user each | `durer-image-uploaders-teacher` | `PutObject`, only from the servers' listed addresses | `admin/` and `teacher/`, kept |
+| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/` and `teacher/`, kept |
 | a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
 
-No key can read, list or delete. A budget on S3 and CloudFront emails two organisers, and
+No key can read, list or delete. A competition server never writes to `teacher/`, but one
+group serves both kinds: a key that can write `admin/` gains nothing on the same domain by
+writing `teacher/` too, and a user per server is what a key is revoked by. A budget on S3 and CloudFront emails two organisers, and
 attaching the `durer-image-uploads-off` policy to both groups stops every upload.
 
 The distribution's default behaviour uses the managed `SecurityHeadersPolicy` response
@@ -610,21 +611,20 @@ To give a server uploads:
 3. In `.env.docker`, uncomment the six settings, keep `IMAGE_UPLOAD_PREFIX=admin/`, and fill
    in the key. `npm run stack:prod` again.
 
-A teacher server (`TEACHER_ACCOUNTS=on`) does the same with a user in the teacher group,
-and sets `IMAGE_UPLOAD_TEACHER_PREFIX=teacher/` too: a teacher's images then go to
+A teacher server (`TEACHER_ACCOUNTS=on`) does the same, and sets
+`IMAGE_UPLOAD_TEACHER_PREFIX=teacher/` too: a teacher's images then go to
 `teacher/<their id>/`, within a daily limit of each teacher's own as well as the server's
 (`image_upload.ts`), and a revoked teacher's can be found and deleted together. Unset, as on
 a competition server, teachers upload nothing.
 
 A developer does the same with a user in the dev group, in `apps/online-backend/.env`, with
 `IMAGE_UPLOAD_PREFIX=dev/`, and `IMAGE_UPLOAD_TEACHER_PREFIX=dev/teacher/` to try a
-teacher's upload, which the dev group's rights and the 30 days then cover. The editor warns about an image under `/dev/` in a problem, as
-it disappears after 30 days.
+teacher's upload, which the dev group's rights and the 30 days then cover. The editor warns
+about an image under `/dev/` in a problem, as it disappears after 30 days.
 
 The six settings are all or none: the server refuses to start with only some of them, or
-with the teachers' folder and none of them. They are
-deliberately not `AWS_ACCESS_KEY_ID` and its kin, which a developer may have set to a key of
-their own with far wider rights.
+with the teachers' folder and none of them. They are deliberately not `AWS_ACCESS_KEY_ID`
+and its kin, which a developer may have set to a key of their own with far wider rights.
 
 The object's name is the hash of its content, so the same file twice is one object and an
 uploaded URL never changes what it shows. A changed figure is a new upload and a new URL.
