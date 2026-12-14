@@ -13,15 +13,10 @@ import { IMAGE_CDN_HOST } from 'schemas';
  *  for `IMAGE_TOO_LARGE` names this number. */
 export const IMAGE_MAX_BYTES = 900 * 1024;
 
-/** The bytes one server may upload in any 24 hours, teachers' uploads
+/** The bytes one server may upload in any 24 hours, every folder's uploads
  *  included. Far above an organiser's busiest day, and far below anything that
  *  shows on the bill: it bounds what a leaked admin password can do. */
 export const IMAGE_DAILY_BYTES = 200 * 1024 * 1024;
-
-/** The bytes one teacher may upload in any 24 hours, within the server's
- *  limit: a relay's figures several times over, and a twentieth of the
- *  server's, so one teacher's link in the wrong hands leaves the rest theirs. */
-export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
 export interface ImageKind {
   extension: 'png' | 'jpg' | 'webp' | 'svg';
@@ -60,31 +55,27 @@ function svgText(bytes: Uint8Array): string | undefined {
 // What an SVG may not hold. In an `<img>`, which is how a team sees it, none
 // of it runs; opened on its own URL, it would, and CloudFront sends no
 // Content-Security-Policy to stop it (docs/DEPLOYMENT.md § *Image uploads*).
-// A figure needs none of it, so such a file is refused rather than cleaned: a
-// reference to anything but a `#fragment` of the file itself or an embedded
-// PNG or JPEG, which pdftocairo writes for a TikZ fading; a script, an event
-// handler or an animation, which can set a link; embedded HTML; entities,
-// which can expand without bound; and a backslash or `image-set(`, with which
-// CSS reaches outside without writing `url(`.
-// The patterns read the text as written, so what XML would turn into something
-// else before the browser reads it is refused too: a namespace but SVG's and
-// xlink's, which makes `<iframe>` HTML without a `<foreignObject>`; a prefixed
-// element, as `<h:script>` is a script; and a character reference, as
-// `u&#x72;l(` is `url(`.
+// A figure needs none of it, so such a file is refused rather than cleaned.
+// The patterns read the text as written, so the first three refuse what XML
+// would turn into something else before the browser reads it.
 const UNSAFE_SVG = [
+  // A namespace but SVG's and xlink's: `<iframe>` is HTML without a `<foreignObject>`.
   /\sxmlns(?::[\w.-]+)?\s*=\s*(["'])(?!(?:http:\/\/www\.w3\.org\/2000\/svg|http:\/\/www\.w3\.org\/1999\/xlink)\1)/,
-  /<\/?[a-z_][\w.-]*:/i,
-  /&#/,
+  /<\/?[a-z_][\w.-]*:/i, // a prefixed element: `<h:script>` is a script
+  /&#/, // a character reference: `u&#x72;l(` is `url(`
   /<script/i,
-  /\son[a-z]+\s*=/i,
-  /<(?:set|animate[a-z]*)\b/i,
-  /<foreignObject/i,
-  /<!ENTITY/i,
-  // The lookaheads also exclude a quote and a space, so that backtracking the
-  // optional quote or the spaces cannot step around a `#`.
+  /\son[a-z]+\s*=/i, // an event handler
+  /<(?:set|animate[a-z]*)\b/i, // an animation, which can set a link
+  /<foreignObject/i, // embedded HTML
+  /<!ENTITY/i, // which can expand without bound
+  // A reference to anything but a `#fragment` of the file itself, or the PNG or
+  // JPEG pdftocairo embeds for a TikZ fading. The lookaheads also exclude a
+  // quote and a space, so that backtracking the optional quote or the spaces
+  // cannot step around a `#`.
   /href\s*=\s*(?:"\s*|'\s*)(?![#\s]|data:image\/(?:png|jpeg);base64,)/i,
   /url\(\s*(?:"\s*|'\s*)?(?![#\s"'])/i,
   /@import/i,
+  // With these, CSS reaches outside without writing `url(`.
   /\\/,
   /image-set\(/i,
 ];
@@ -114,16 +105,12 @@ export interface ImageUploads {
   /** `admin/` on a competition server, `dev/` on a developer's machine, whose
    *  uploads the bucket deletes after 30 days. */
   prefix: string;
-  /** Where teachers' uploads go, each teacher's in a folder of their id under
-   *  it, on a server with `TEACHER_ACCOUNTS=on`. */
-  teacherPrefix: string;
   store: ImageStore;
 }
 
-/** One folder, or two for the teachers', each ending in `/`: nothing in it is
- *  a LIKE wildcard (`imageBytesSince`) or reaches outside the bucket's folders. */
+/** One folder ending in `/`: nothing in it is a LIKE wildcard
+ *  (`imageBytesSince`) or reaches outside the bucket's folders. */
 const FOLDER = /^[a-z0-9][a-z0-9-]*\/$/;
-const TEACHER_FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
 
 /**
  * The upload settings from the environment, or undefined with no key set: the
@@ -134,20 +121,16 @@ const TEACHER_FOLDER = /^(?:[a-z0-9][a-z0-9-]*\/){1,2}$/;
  * key set under that name, and it must not stand in for the narrow one uploads
  * are meant to use. `IMAGE_UPLOAD_PREFIX` unset is `dev/`: a competition server
  * that forgets `admin/` is refused every upload, since its key may not write
- * `dev/`, rather than losing its images after 30 days. The teachers' folder is
- * `teacher/` beside `admin/` and inside any other prefix, so that a key whose
- * rights cover a scratch folder alone covers its teachers' uploads too.
+ * `dev/`, rather than losing its images after 30 days.
  */
 export function readImageUploads(env: Record<string, string | undefined>): ImageUploads | undefined {
   const read = (name: string) => env[name]?.trim() || undefined;
   const accessKeyId = read('IMAGE_UPLOAD_ACCESS_KEY_ID');
   const secretAccessKey = read('IMAGE_UPLOAD_SECRET_ACCESS_KEY');
   const prefix = read('IMAGE_UPLOAD_PREFIX');
-  const teacherPrefix = read('IMAGE_UPLOAD_TEACHER_PREFIX');
   if (accessKeyId === undefined && secretAccessKey === undefined) {
-    const stray = [prefix && 'IMAGE_UPLOAD_PREFIX', teacherPrefix && 'IMAGE_UPLOAD_TEACHER_PREFIX'].filter(Boolean);
-    if (stray.length > 0) {
-      throw new Error(`${stray.join(' and ')} set without IMAGE_UPLOAD_ACCESS_KEY_ID and IMAGE_UPLOAD_SECRET_ACCESS_KEY.`);
+    if (prefix !== undefined) {
+      throw new Error('IMAGE_UPLOAD_PREFIX set without IMAGE_UPLOAD_ACCESS_KEY_ID and IMAGE_UPLOAD_SECRET_ACCESS_KEY.');
     }
     return undefined;
   }
@@ -158,13 +141,8 @@ export function readImageUploads(env: Record<string, string | undefined>): Image
   if (prefix !== undefined && !FOLDER.test(prefix)) {
     throw new Error(`IMAGE_UPLOAD_PREFIX is one folder ending in /, such as admin/ or dev/: ${prefix}`);
   }
-  if (teacherPrefix !== undefined && !TEACHER_FOLDER.test(teacherPrefix)) {
-    throw new Error(`IMAGE_UPLOAD_TEACHER_PREFIX is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
-  }
-  const folder = prefix ?? 'dev/';
   return {
-    prefix: folder,
-    teacherPrefix: teacherPrefix ?? (folder === 'admin/' ? 'teacher/' : `${folder}teacher/`),
+    prefix: prefix ?? 'dev/',
     store: s3Store(accessKeyId, secretAccessKey),
   };
 }

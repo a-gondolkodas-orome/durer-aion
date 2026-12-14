@@ -440,11 +440,9 @@ vite does not pick up `.env` edits, and the docker stack reads `.env.docker` at
 | `apps/online-backend/.env` | the same settings for `npm run dev:server`, plus `DATABASE_URL` — which is all `teams:import:local` reads |
 | `apps/offline-frontend/.env` | the S3 bucket the dry run's play data goes to |
 
-Both backend samples also list, commented out, the `IMAGE_UPLOAD_*` key of the
-problem editor's image upload, and the folder it uploads to; unset, the editor
-takes image URLs only. With `TEACHER_ACCOUNTS=on` they let teachers upload too,
-into a folder an optional `IMAGE_UPLOAD_TEACHER_PREFIX` can move. [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#image-uploads) says what
-they are and where a key comes from.
+Both backend samples also list, commented out, the problem editor's image
+upload ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#image-uploads)); unset, the
+editor takes image URLs only.
 
 The backend also reads `BOT_FAILURE`, which no sample sets: unset, the server
 plays a random legal move for a bot whose strategy fails, and `stall` makes it

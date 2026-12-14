@@ -27,7 +27,7 @@ const spec = parse(readFileSync(join(__dirname, "..", "..", "swagger.yaml"), "ut
 function servedRoutes() {
   const router = new Router<Koa.DefaultState, Server.AppCtx>();
   // With uploads, since a server without them has no POST /team/admin/images.
-  const images = { prefix: "dev/", teacherPrefix: "dev/teacher/", store: { put: () => Promise.resolve() } };
+  const images = { prefix: "dev/", store: { put: () => Promise.resolve() } };
   configureTeamsRouter(router, {} as TeamsRepository, [], requireAdmin("unused"), registry, images);
   return router.stack.flatMap(layer => layer.methods
     // koa-router adds HEAD to every GET

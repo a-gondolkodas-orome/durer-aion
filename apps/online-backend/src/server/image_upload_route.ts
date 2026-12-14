@@ -28,14 +28,11 @@ const TOO_LARGE = `An image is at most ${IMAGE_MAX_BYTES} bytes.`;
 /**
  * Adds `GET path`, whether the editor offers its upload button, and, on a
  * server with uploads, `POST path`: one image as the multipart field `file`,
- * answered with its public URL. Both go behind `auth`, whose state `folderOf`
- * reads. Without uploads the POST is not there, so no koa-body writes a file
- * to disk. An upload is refused unless its bytes are a PNG, JPEG,
- * WebP or a safe SVG (`image_upload.ts`) of at most `IMAGE_MAX_BYTES`, and
- * while both the server and the folder are within their daily limits.
- * Nothing is saved to a problem: the editor puts the URL in its form.
- * `auth` comes first, so nothing parses a body before the login is checked
- * (admin_session.test.ts holds every admin route to that).
+ * answered with its public URL; nothing is saved to a problem. Without
+ * uploads the POST is not there, so no koa-body writes a file to disk. `auth`
+ * comes first, so nothing parses a body before the login is checked
+ * (admin_session.test.ts holds every admin route to that); `folderOf` reads
+ * its state.
  */
 export function addImageRoutes(
   router: Router<DefaultState, Server.AppCtx>,
@@ -57,7 +54,7 @@ export function addImageRoutes(
     onError: (error, ctx) => {
       // formidable's codes for a file, or files together, over its limit.
       const { code } = error as Error & { code?: unknown };
-      // `refuse`'s answer: koa-body's context is not boardgame.io's type.
+      // The answer `refuse` gives, which cannot take koa-body's context type.
       if (code === 1016 || code === 1009) ctx.throw(413, TOO_LARGE, { code: "IMAGE_TOO_LARGE" satisfies ApiErrorCode });
       throw error;
     },

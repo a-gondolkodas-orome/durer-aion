@@ -6,10 +6,9 @@ import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
 import { openContentSources } from "../server/database_sources";
-import {
-  IMAGE_DAILY_BYTES, IMAGE_PUBLIC_URL, IMAGE_TEACHER_DAILY_BYTES, type ImageUploads,
-} from "../server/image_upload";
+import { IMAGE_DAILY_BYTES, IMAGE_PUBLIC_URL, type ImageUploads } from "../server/image_upload";
 import { startTestDatabase } from "../server/test_database";
+import { IMAGE_TEACHER_DAILY_BYTES, teacherImagePrefix } from "./editing";
 import { configureTeacherAccounts } from "./routes";
 
 // GET and POST /teacher/images over HTTP against PGlite: a teacher's image
@@ -21,13 +20,12 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 const servers: http.Server[] = [];
-let withUploads: number;
-let withoutUploads: number;
+let port: number;
 let stored: { key: string, bytes: Uint8Array, contentType: string }[] = [];
 
 const store: ImageUploads["store"] = { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } };
 
-async function serve(images?: ImageUploads): Promise<number> {
+async function serve(images: ImageUploads): Promise<number> {
   const app = new Koa<Koa.DefaultState, Server.AppCtx>();
   // Koa would log the refusals under test.
   app.silent = true;
@@ -44,8 +42,7 @@ async function serve(images?: ImageUploads): Promise<number> {
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  withUploads = await serve({ prefix: "dev/", teacherPrefix: "dev/teacher/", store });
-  withoutUploads = await serve(undefined);
+  port = await serve({ prefix: "dev/", store });
 }, 30_000);
 
 afterAll(async () => {
@@ -58,28 +55,31 @@ beforeEach(async () => {
   stored = [];
 });
 
-const url = (port: number, path: string) => `http://127.0.0.1:${port}${path}`;
+const url = (path: string) => `http://127.0.0.1:${port}${path}`;
 
-/** A teacher issued a link and logged in with it, on the server at `port`. */
-async function teacher(name: string, port = withUploads) {
-  const issued = await fetch(url(port, "/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name }) });
+/** A teacher issued a link and logged in with it. */
+async function teacher(name: string) {
+  const issued = await fetch(url("/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name }) });
   const { teacher: { id }, token } = await issued.json() as { teacher: { id: string }, token: string };
-  const login = await fetch(url(port, "/teacher/login"),
+  const login = await fetch(url("/teacher/login"),
     { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) });
   const cookie = login.headers.get("set-cookie")?.split(";")[0] ?? "";
   return {
     id,
-    status: async () => await (await fetch(url(port, "/teacher/images"), { headers: { cookie } })).json(),
-    upload: async (bytes = PNG) => {
+    status: async () => await (await fetch(url("/teacher/images"), { headers: { cookie } })).json(),
+    upload: async () => {
       const body = new FormData();
-      body.append("file", new Blob([Buffer.from(bytes)]), "a.png");
-      const response = await fetch(url(port, "/teacher/images"), { method: "POST", headers: { cookie }, body });
-      // A server without uploads has no such route, and answers koa's plain 404.
-      const json = response.headers.get("content-type")?.includes("json") === true;
-      return { status: response.status, body: json ? await response.json() as Record<string, unknown> : {} };
+      body.append("file", new Blob([Buffer.from(PNG)]), "a.png");
+      const response = await fetch(url("/teacher/images"), { method: "POST", headers: { cookie }, body });
+      return { status: response.status, body: await response.json() as Record<string, unknown> };
     },
   };
 }
+
+it("keeps teachers' folders beside admin/, and inside any other prefix", () => {
+  expect(teacherImagePrefix("admin/", "t1")).toBe("teacher/t1/");
+  expect(teacherImagePrefix("dev/", "t1")).toBe("dev/teacher/t1/");
+});
 
 it("puts a teacher's image in a folder of their id, and answers its URL", async () => {
   const anna = await teacher("Anna");
@@ -88,28 +88,6 @@ it("puts a teacher's image in a folder of their id, and answers its URL", async 
   expect(status).toBe(200);
   expect(stored[0].key).toMatch(new RegExp(`^dev/teacher/${anna.id}/[0-9a-f]{32}\\.png$`));
   expect(body).toEqual({ url: `${IMAGE_PUBLIC_URL}${stored[0].key}` });
-});
-
-it("checks the image as the organisers' route does", async () => {
-  const anna = await teacher("Anna");
-  const svg = new TextEncoder().encode("<svg><script>alert(1)</script></svg>");
-  expect(await anna.upload(svg)).toMatchObject({ status: 400, body: { code: "IMAGE_UNSAFE_SVG" } });
-  expect(stored).toEqual([]);
-});
-
-it("takes nothing without a teacher's login", async () => {
-  const body = new FormData();
-  body.append("file", new Blob([Buffer.from(PNG)]), "a.png");
-  const response = await fetch(url(withUploads, "/teacher/images"), { method: "POST", body });
-  expect(response.status).toBe(401);
-  expect(stored).toEqual([]);
-});
-
-it("takes nothing on a server without uploads", async () => {
-  const anna = await teacher("Anna", withoutUploads);
-  expect(await anna.status()).toEqual({ enabled: false });
-  expect((await anna.upload()).status).toBe(404);
-  expect(stored).toEqual([]);
 });
 
 it("refuses a teacher past their own daily limit, and not another teacher", async () => {

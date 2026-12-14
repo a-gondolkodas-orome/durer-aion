@@ -39,9 +39,8 @@ The module is built to be removed whole. Nothing outside it imports it but
 1. Delete this folder.
 2. Delete its import and its two lines in `server.ts`.
 3. Delete the `/teacher/` proxy entries in `nginx.conf` and
-   `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` and
-   `IMAGE_UPLOAD_TEACHER_PREFIX` from the backend's environment in
-   `docker-compose.yml`, from `readImageUploads` and the env samples.
+   `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` from the
+   backend's environment in `docker-compose.yml`.
 4. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
    `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and the `teacher` pattern from
    `eslint.config.mjs`.

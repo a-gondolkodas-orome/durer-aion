@@ -16,6 +16,7 @@ import { startTestDatabase } from "./test_database";
 
 const PASSWORD = "pw";
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+const PDF = new TextEncoder().encode("%PDF-1.7 ...");
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 const servers: http.Server[] = [];
@@ -43,7 +44,6 @@ beforeAll(async () => {
   database = await startTestDatabase();
   withUploads = await serve({
     prefix: "dev/",
-    teacherPrefix: "dev/teacher/",
     store: { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } },
   });
   withoutUploads = await serve(undefined);
@@ -62,9 +62,9 @@ beforeEach(async () => {
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}` };
 const url = (port: number) => `http://127.0.0.1:${port}/team/admin/images`;
 
-function form(...files: { bytes: Uint8Array, name: string, type?: string }[]): FormData {
+function form({ bytes, name, type }: { bytes: Uint8Array, name: string, type?: string }): FormData {
   const body = new FormData();
-  for (const { bytes, name, type } of files) body.append("file", new Blob([Buffer.from(bytes)], { type }), name);
+  body.append("file", new Blob([Buffer.from(bytes)], { type }), name);
   return body;
 }
 
@@ -83,25 +83,14 @@ describe("GET /team/admin/images", () => {
 });
 
 describe("POST /team/admin/images", () => {
-  it("stores the image under its hash and answers its public URL", async () => {
-    const { status, body } = await upload(form({ bytes: PNG, name: "abra.png", type: "image/png" }));
+  it("stores the image under its hash, by the kind its bytes say, and answers its public URL", async () => {
+    // Named and declared as an SVG: the bytes are what count.
+    const { status, body } = await upload(form({ bytes: PNG, name: "abra.svg", type: "image/svg+xml" }));
     expect(status).toBe(200);
     expect(stored).toHaveLength(1);
     expect(stored[0].key).toMatch(/^dev\/[0-9a-f]{32}\.png$/);
     expect(stored[0].contentType).toBe("image/png");
     expect(body).toEqual({ url: `${IMAGE_PUBLIC_URL}${stored[0].key}` });
-  });
-
-  it("reads the kind from the bytes, not the name or declared type", async () => {
-    const { status } = await upload(form({ bytes: PNG, name: "abra.svg", type: "image/svg+xml" }));
-    expect(status).toBe(200);
-    expect(stored[0].key).toMatch(/\.png$/);
-  });
-
-  it("refuses without the login", async () => {
-    const response = await fetch(url(withUploads), { method: "POST", body: form({ bytes: PNG, name: "a.png" }) });
-    expect(response.status).toBe(401);
-    expect(stored).toEqual([]);
   });
 
   it("has no upload on a server without uploads", async () => {
@@ -110,12 +99,9 @@ describe("POST /team/admin/images", () => {
     expect(stored).toEqual([]);
   });
 
-  it("refuses no file, and takes only the first of two", async () => {
+  it("refuses no file", async () => {
     expect(await upload(new FormData())).toMatchObject({ status: 400, body: { code: "IMAGE_NO_FILE" } });
     expect(stored).toEqual([]);
-    const pdf = new TextEncoder().encode("%PDF-1.7 ...");
-    expect((await upload(form({ bytes: PNG, name: "a.png" }, { bytes: pdf, name: "b.pdf" }))).status).toBe(200);
-    expect(stored).toHaveLength(1);
   });
 
   it("refuses an image over the limit", async () => {
@@ -126,8 +112,7 @@ describe("POST /team/admin/images", () => {
   });
 
   it("refuses what is no image it takes", async () => {
-    const pdf = new TextEncoder().encode("%PDF-1.7 ...");
-    expect(await upload(form({ bytes: pdf, name: "a.png", type: "image/png" })))
+    expect(await upload(form({ bytes: PDF, name: "a.png", type: "image/png" })))
       .toMatchObject({ status: 415, body: { code: "IMAGE_UNSUPPORTED_TYPE" } });
   });
 

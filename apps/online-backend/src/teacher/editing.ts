@@ -12,7 +12,7 @@ import { adminCompetitionView, competitionSummary, problemUses } from "../server
 import type { ContentSources } from "../server/database_sources";
 import { problemsStoredIn } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
-import { IMAGE_TEACHER_DAILY_BYTES, type ImageUploads } from "../server/image_upload";
+import type { ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
@@ -31,6 +31,18 @@ export const TEACHER_PROBLEM_LIMIT = 5000;
 
 const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
+
+/** The bytes one teacher may upload in any 24 hours, within the server's
+ *  limit: a relay's figures several times over, and a twentieth of the
+ *  server's, so one teacher's link in the wrong hands leaves the rest theirs. */
+export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
+
+/** A teacher's image folder: their id under `teacher/`, which sits beside
+ *  `admin/` on a competition server and inside any other prefix, so that a key
+ *  whose rights cover a scratch folder alone covers its teachers' uploads too. */
+export function teacherImagePrefix(serverPrefix: string, teacherId: string): string {
+  return `${serverPrefix === 'admin/' ? '' : serverPrefix}teacher/${teacherId}/`;
+}
 
 /** A teacher's competitions and problems, under `/teacher` (#573). The core
  *  functions keep each writer to its own rows (`mayChange`) and answer another
@@ -152,13 +164,12 @@ export function configureTeacherEditing(
   });
 
   // The problem editor's images, as `/team/admin/images` takes the organisers'
-  // (image_upload_route.ts): each teacher's in a folder of their id under the
-  // server's teachers' folder (`ImageUploads.teacherPrefix`), so what one
-  // uploaded can be told, counted and deleted apart, and within a daily limit
-  // of their own. Not JSON, so no `requireJson`: the session
-  // cookie's `SameSite=Lax` keeps a cross-site form from sending it.
-  addImageRoutes(router, "/teacher/images", teacherSession, teams, images, ({ teacherPrefix }, state) => ({
-    prefix: `${teacherPrefix}${(state as TeacherState).teacher.id}/`,
+  // (image_upload_route.ts), each teacher's in a folder of their own, so what
+  // one uploaded can be told, counted and deleted apart. Not JSON, so no
+  // `requireJson`: the session cookie's `SameSite=Lax` keeps a cross-site form
+  // from sending it.
+  addImageRoutes(router, "/teacher/images", teacherSession, teams, images, ({ prefix }, state) => ({
+    prefix: teacherImagePrefix(prefix, (state as TeacherState).teacher.id),
     dailyBytes: IMAGE_TEACHER_DAILY_BYTES,
   }));
 

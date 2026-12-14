@@ -283,7 +283,7 @@ export const problemAttributes: ModelAttributes<
   InferAttributes<ProblemModel, OmitTimestamps>
 > = entityAttributes<ProblemModel>();
 
-/** An image an organiser uploaded (image_upload.ts): one row per upload, the
+/** An uploaded image (image_upload.ts): one row per upload, the
  *  same file twice included, which is what the daily limit counts; its
  *  `createdAt` is when, and Sequelize adds the `id`. */
 export class ImageUploadModel extends Model<

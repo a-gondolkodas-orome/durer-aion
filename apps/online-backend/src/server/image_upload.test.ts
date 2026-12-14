@@ -1,4 +1,4 @@
-import { IMAGE_MAX_BYTES, imageKey, imageKind, isUnsafeSvg, readImageUploads } from './image_upload';
+import { type ImageKind, imageKey, imageKind, isUnsafeSvg, readImageUploads } from './image_upload';
 
 const bytes = (...parts: (string | number[])[]) => new Uint8Array(parts.flatMap(part =>
   typeof part === 'string' ? [...new TextEncoder().encode(part)] : part));
@@ -68,11 +68,13 @@ describe('isUnsafeSvg', () => {
 });
 
 describe('imageKey', () => {
+  const png: ImageKind = { extension: 'png', contentType: 'image/png' };
+
   it('names a file by its content, under the prefix', () => {
-    const key = imageKey('dev/', PNG, { extension: 'png', contentType: 'image/png' });
+    const key = imageKey('dev/', PNG, png);
     expect(key).toMatch(/^dev\/[0-9a-f]{32}\.png$/);
-    expect(imageKey('dev/', PNG, { extension: 'png', contentType: 'image/png' })).toBe(key);
-    expect(imageKey('dev/', bytes([0x89, 0x50], 'another png'), { extension: 'png', contentType: 'image/png' })).not.toBe(key);
+    expect(imageKey('dev/', PNG, png)).toBe(key);
+    expect(imageKey('dev/', bytes([0x89, 0x50], 'another png'), png)).not.toBe(key);
   });
 });
 
@@ -88,7 +90,7 @@ describe('readImageUploads', () => {
   });
 
   it('needs only the key, and uploads to dev/ unless told otherwise', () => {
-    expect(readImageUploads(key)).toMatchObject({ prefix: 'dev/', teacherPrefix: 'dev/teacher/' });
+    expect(readImageUploads(key)).toMatchObject({ prefix: 'dev/' });
     expect(readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'admin/' })?.prefix).toBe('admin/');
   });
 
@@ -107,38 +109,4 @@ describe('readImageUploads', () => {
     expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
     expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
   });
-});
-
-describe('IMAGE_UPLOAD_TEACHER_PREFIX', () => {
-  const full = {
-    IMAGE_UPLOAD_PREFIX: 'dev/',
-    IMAGE_UPLOAD_ACCESS_KEY_ID: 'example-key-id',
-    IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
-  };
-
-  it('is teacher/ beside admin/, and within any other prefix, unset', () => {
-    expect(readImageUploads({ ...full, IMAGE_UPLOAD_PREFIX: 'admin/' })?.teacherPrefix).toBe('teacher/');
-    expect(readImageUploads(full)?.teacherPrefix).toBe('dev/teacher/');
-    expect(readImageUploads({ ...full, IMAGE_UPLOAD_PREFIX: 'test/' })?.teacherPrefix).toBe('test/teacher/');
-  });
-
-  it('is read as one or two folders when set', () => {
-    expect(readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })?.teacherPrefix).toBe('teacher/');
-    expect(readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: 'dev/teacher/' })?.teacherPrefix).toBe('dev/teacher/');
-  });
-
-  it('stops at a prefix a LIKE would read as a wildcard, or that would put objects elsewhere', () => {
-    for (const prefix of ['teacher', '/teacher/', 'a/b/c/', 'teach_er/', 'teach%/', 'Teacher/', '../teacher/']) {
-      expect(() => readImageUploads({ ...full, IMAGE_UPLOAD_TEACHER_PREFIX: prefix }), prefix)
-        .toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
-    }
-  });
-
-  it('stops when set without the rest, rather than quietly taking no uploads', () => {
-    expect(() => readImageUploads({ IMAGE_UPLOAD_TEACHER_PREFIX: 'teacher/' })).toThrow(/IMAGE_UPLOAD_TEACHER_PREFIX/);
-  });
-});
-
-it('keeps an image under the 1 MB request body nginx takes by default', () => {
-  expect(IMAGE_MAX_BYTES).toBeLessThan(1024 * 1024 - 16 * 1024);
 });

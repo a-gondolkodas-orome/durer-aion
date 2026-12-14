@@ -19,6 +19,7 @@ import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
 import { TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
 import { teacherAuthor } from "./model";
+import type { ImageUploads } from "../server/image_upload";
 import { configureTeacherAccounts } from "./routes";
 
 // A teacher's competitions and problems over HTTP against PGlite (#573): each
@@ -63,7 +64,9 @@ beforeEach(async () => {
   // Koa would log the refusals under test.
   app.silent = true;
   router = new Router<Koa.DefaultState, Server.AppCtx>();
-  await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD));
+  // With uploads, so the sweep below meets POST /teacher/images too.
+  const images: ImageUploads = { prefix: "dev/", store: { put: () => Promise.resolve() } };
+  await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD), images);
   app.use(router.routes());
   handle = app.callback();
   await database.reset();
