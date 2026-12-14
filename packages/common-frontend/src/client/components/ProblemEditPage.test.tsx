@@ -344,11 +344,11 @@ describe('uploading an image', () => {
     expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
   });
 
-  it('keeps another language\'s own image unless asked', async () => {
+  it('keeps another language\'s own image, and offers no copy into it', async () => {
     await renderPage();
     await screen.findByRole('button', { name: 'Kép feltöltése, angol' });
-    // The Hungarian text has an image of its own.
-    expect(everyLanguage()[1]).not.toBeChecked();
+    // The Hungarian text has an image of its own: only the Hungarian card offers a copy.
+    expect(everyLanguage()).toHaveLength(1);
     choose('en', png());
     await waitFor(() => { expect(field('Kép címe, angol (nem kötelező)')).toHaveValue(UPLOADED); });
     expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue('https://durerinfo.hu/kocka.png');

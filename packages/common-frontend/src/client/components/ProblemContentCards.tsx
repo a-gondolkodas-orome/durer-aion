@@ -71,7 +71,7 @@ type Uploads = ReturnType<typeof useImageUploads>;
 
 /** The upload state of every language's card, and what uploading does: the
  *  URL goes into the form, for the card's language and, ticked, for every
- *  other language that has a text. Nothing is saved. */
+ *  other language that has a text but no image of its own. Nothing is saved. */
 function useImageUploads(props: {
   content: Record<Language, ContentForm>, onChange: (language: Language, change: Partial<ContentForm>) => void,
   disabled?: boolean, uploader?: ImageUploader, onUploadingChange?: (uploading: boolean) => void,
@@ -84,14 +84,15 @@ function useImageUploads(props: {
   const [everyLanguage, setEveryLanguage] = useState<Partial<Record<Language, boolean>>>({});
   const enabled = props.uploader !== undefined && props.disabled !== true;
 
-  const others = (language: Language) => LANGUAGES.filter(each => each !== language
-    && props.content[each].problemText.trim() !== '');
-  // Ticked unless another language already has an image of its own.
-  const everyLanguageByDefault = (language: Language) => others(language).every(each => {
+  // A language without a text takes no image: its content would be refused
+  // as empty (`validateProblem`). One with an image of its own keeps it, and
+  // is changed in its own card; the same image as this card's is shared.
+  const others = (language: Language) => LANGUAGES.filter(each => {
+    if (each === language || props.content[each].problemText.trim() === '') return false;
     const url = props.content[each].imageUrl.trim();
     return url === '' || url === props.content[language].imageUrl.trim();
   });
-  const isEveryLanguage = (language: Language) => everyLanguage[language] ?? everyLanguageByDefault(language);
+  const isEveryLanguage = (language: Language) => everyLanguage[language] ?? true;
 
   const upload = async (language: Language, file: File) => {
     const { uploader } = props;
