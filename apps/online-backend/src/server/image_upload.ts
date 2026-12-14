@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { IMAGE_CDN_HOST } from 'schemas';
 
 // The problem editor's image upload (#825): an organiser's file, checked here,
 // goes to the S3 bucket CloudFront serves, and the editor gets its URL. What
@@ -106,14 +107,17 @@ export interface ImageStore {
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
 }
 
+/** The bucket uploads go to, and where it is (docs/DEPLOYMENT.md § *Image
+ *  uploads*). The same for every server and developer, so not settings. */
+const BUCKET = 'durerimages';
+const REGION = 'eu-north-1';
+/** What serves the bucket: an object's URL is this and its key. */
+const PUBLIC_URL = `https://${IMAGE_CDN_HOST}/`;
+
 export interface ImageUploadConfig {
-  bucket: string;
-  region: string;
   /** Where in the bucket uploads go: `admin/` on a competition server, `dev/`
    *  on a developer's machine, whose uploads the bucket deletes after 30 days. */
   prefix: string;
-  /** What serves the bucket, ending in `/`: an object's URL is this and its key. */
-  publicUrl: string;
   accessKeyId: string;
   secretAccessKey: string;
   /** Where teachers' uploads go, each teacher's in a folder of their id under
@@ -122,19 +126,21 @@ export interface ImageUploadConfig {
   teacherPrefix: string;
 }
 
-/** The settings that come all or none, and the variable each is read from. Not AWS's own
+/** The key that turns uploads on, both halves or neither. Not AWS's own
  *  `AWS_ACCESS_KEY_ID`: a developer may have their own key set under that
  *  name, and it must not stand in for the narrow one uploads are meant to use. */
-const ENV_NAMES = {
-  bucket: 'IMAGE_UPLOAD_BUCKET',
-  region: 'IMAGE_UPLOAD_REGION',
-  prefix: 'IMAGE_UPLOAD_PREFIX',
-  publicUrl: 'IMAGE_UPLOAD_PUBLIC_URL',
+const KEY_NAMES = {
   accessKeyId: 'IMAGE_UPLOAD_ACCESS_KEY_ID',
   secretAccessKey: 'IMAGE_UPLOAD_SECRET_ACCESS_KEY',
-} as const satisfies Record<Exclude<keyof ImageUploadConfig, 'teacherPrefix'>, string>;
+} as const;
 
+const PREFIX_NAME = 'IMAGE_UPLOAD_PREFIX';
 const TEACHER_PREFIX_NAME = 'IMAGE_UPLOAD_TEACHER_PREFIX';
+
+/** Unset, the developers' scratch folder. A competition server sets `admin/`;
+ *  one that forgets is refused every upload, since its key may not write
+ *  `dev/`, rather than losing its images after 30 days. */
+const DEFAULT_PREFIX = 'dev/';
 
 /** One folder or two, each ending in `/`: nothing in it is a LIKE wildcard
  *  (`imageUploadsSince`) or reaches outside the bucket's folders. */
@@ -147,40 +153,43 @@ export function defaultTeacherPrefix(prefix: string): string {
   return prefix === 'admin/' ? 'teacher/' : `${prefix}teacher/`;
 }
 
-/** The upload settings from the environment, or undefined with none of them
- *  set: the server then runs without uploads. Some but not all set is a
- *  mistake to stop at, not a server that quietly has no uploads. */
+/** The upload settings from the environment, or undefined with no key set:
+ *  the server then runs without uploads. Half a key, or a folder without a
+ *  key, is a mistake to stop at, not a server that quietly has no uploads. */
 export function readImageUploadConfig(env: Record<string, string | undefined>): ImageUploadConfig | undefined {
-  const values = Object.fromEntries(Object.entries(ENV_NAMES).map(([field, name]) => [field, env[name]?.trim() || undefined]));
-  const missing = Object.entries(ENV_NAMES).filter(([field]) => values[field] === undefined).map(([, name]) => name);
-  const teacherPrefix = env[TEACHER_PREFIX_NAME]?.trim() || undefined;
-  if (missing.length === Object.keys(ENV_NAMES).length) {
-    if (teacherPrefix !== undefined) throw new Error(`${TEACHER_PREFIX_NAME} is set without the other IMAGE_UPLOAD_ variables.`);
+  const read = (name: string) => env[name]?.trim() || undefined;
+  const accessKeyId = read(KEY_NAMES.accessKeyId);
+  const secretAccessKey = read(KEY_NAMES.secretAccessKey);
+  const prefix = read(PREFIX_NAME);
+  const teacherPrefix = read(TEACHER_PREFIX_NAME);
+  if (accessKeyId === undefined && secretAccessKey === undefined) {
+    const stray = [prefix && PREFIX_NAME, teacherPrefix && TEACHER_PREFIX_NAME].filter(Boolean);
+    if (stray.length > 0) throw new Error(`${stray.join(' and ')} set without ${KEY_NAMES.accessKeyId} and ${KEY_NAMES.secretAccessKey}.`);
     return undefined;
   }
-  if (missing.length > 0) throw new Error(`Image uploads are half configured: set ${missing.join(', ')} too, or none of the IMAGE_UPLOAD_ variables.`);
-  const config = values as unknown as ImageUploadConfig;
-  if (!/^[a-z0-9][a-z0-9-]*\/$/.test(config.prefix)) {
-    throw new Error(`${ENV_NAMES.prefix} is one folder ending in /, such as admin/ or dev/: ${config.prefix}`);
+  if (accessKeyId === undefined || secretAccessKey === undefined) {
+    const missing = accessKeyId === undefined ? KEY_NAMES.accessKeyId : KEY_NAMES.secretAccessKey;
+    throw new Error(`Image uploads are half configured: set ${missing} too, or neither half of the key.`);
   }
-  if (!/^https:\/\/[^/]+\/$/.test(config.publicUrl)) {
-    throw new Error(`${ENV_NAMES.publicUrl} is an https:// origin ending in /, such as https://d8mrh3m0zig2l.cloudfront.net/: ${config.publicUrl}`);
+  if (prefix !== undefined && !/^[a-z0-9][a-z0-9-]*\/$/.test(prefix)) {
+    throw new Error(`${PREFIX_NAME} is one folder ending in /, such as admin/ or dev/: ${prefix}`);
   }
   if (teacherPrefix !== undefined && !FOLDER.test(teacherPrefix)) {
     throw new Error(`${TEACHER_PREFIX_NAME} is one or two folders ending in /, such as teacher/ or dev/teacher/: ${teacherPrefix}`);
   }
-  return { ...config, teacherPrefix: teacherPrefix ?? defaultTeacherPrefix(config.prefix) };
+  const folder = prefix ?? DEFAULT_PREFIX;
+  return { prefix: folder, accessKeyId, secretAccessKey, teacherPrefix: teacherPrefix ?? defaultTeacherPrefix(folder) };
 }
 
 export function s3ImageStore(config: ImageUploadConfig): ImageStore {
   const client = new S3Client({
-    region: config.region,
+    region: REGION,
     credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
   });
   return {
     async put(key, bytes, contentType) {
       await client.send(new PutObjectCommand({
-        Bucket: config.bucket,
+        Bucket: BUCKET,
         Key: key,
         Body: bytes,
         ContentType: contentType,
@@ -202,6 +211,6 @@ export interface ImageUploads {
 
 export function imageUploads(config: ImageUploadConfig | undefined): ImageUploads | undefined {
   return config === undefined ? undefined : {
-    prefix: config.prefix, teacherPrefix: config.teacherPrefix, publicUrl: config.publicUrl, store: s3ImageStore(config),
+    prefix: config.prefix, teacherPrefix: config.teacherPrefix, publicUrl: PUBLIC_URL, store: s3ImageStore(config),
   };
 }

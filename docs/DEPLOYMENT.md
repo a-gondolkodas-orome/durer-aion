@@ -237,7 +237,7 @@ Edit `.env.docker` before the first `up`:
 - `POSTGRESQL_PASSWORD` — sample value `postgres_passwd`. It is also in the backend's
   `DATABASE_URL`, so change it here and nowhere else.
 
-The six `IMAGE_UPLOAD_*` settings, commented out in the sample, turn on the problem
+The `IMAGE_UPLOAD_*` key and folder, commented out in the sample, turn on the problem
 editor's image upload; [*Image uploads*](#image-uploads) below says where their values
 come from. Left out, the editor takes image URLs only. `IMAGE_UPLOAD_TEACHER_PREFIX`
 stays unset: it is read only on a teacher server, and even there its default fits.
@@ -608,8 +608,8 @@ To give a server uploads:
    uploads are refused with the right key: then it reaches S3 over IPv6.
 2. Create an IAM user for it in the prod group, with no console access, and one access key
    (*Application running outside AWS*).
-3. In `.env.docker`, uncomment the six settings, keep `IMAGE_UPLOAD_PREFIX=admin/`, and fill
-   in the key. `npm run stack:prod` again.
+3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
+   and uncomment `IMAGE_UPLOAD_PREFIX=admin/`. `npm run stack:prod` again.
 
 A teacher server (`TEACHER_ACCOUNTS=on`) does the same, and its teachers upload too: each
 teacher's images go to `teacher/<their id>/`, within a daily limit of each teacher's own as
@@ -617,14 +617,18 @@ well as the server's (`image_upload.ts`), and a revoked teacher's can be found a
 together. `IMAGE_UPLOAD_TEACHER_PREFIX` moves the folder; unset, it is `teacher/` beside
 `admin/`, and inside any other prefix.
 
-A developer does the same with a user in the dev group, in `apps/online-backend/.env`, with
-`IMAGE_UPLOAD_PREFIX=dev/`. A teacher's upload then goes to `dev/teacher/`, which the dev
+A developer does the same with a user in the dev group, in `apps/online-backend/.env`, and
+sets the key alone: `IMAGE_UPLOAD_PREFIX` unset is `dev/`. A teacher's upload then goes to `dev/teacher/`, which the dev
 group's rights and the 30 days cover. The editor warns
 about an image under `/dev/` in a problem, as it disappears after 30 days.
 
-The six settings are all or none: the server refuses to start with only some of them, or
-with the teachers' folder and none of them. They are deliberately not `AWS_ACCESS_KEY_ID`
-and its kin, which a developer may have set to a key of their own with far wider rights.
+The key turns uploads on, and the server refuses to start with half of it, or with either
+folder and no key. A competition server that forgets `IMAGE_UPLOAD_PREFIX=admin/` aims at
+`dev/`, which its key may not write, so its first upload is refused rather than its images
+lost after 30 days. The bucket, its region and the CloudFront domain are the same everywhere,
+so they are in `image_upload.ts`, not settings. The key is deliberately not
+`AWS_ACCESS_KEY_ID` and its kin, which a developer may have set to a key of their own with
+far wider rights.
 
 The object's name is the hash of its content, so the same file twice is one object and an
 uploaded URL never changes what it shows. A changed figure is a new upload and a new URL.

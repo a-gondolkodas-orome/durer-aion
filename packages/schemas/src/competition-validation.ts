@@ -80,7 +80,7 @@ const HTTPS_URL = /^https:\/\/([^\s/?#@]+)(?:[/?#]\S*)?$/i;
 
 /// What serves the `durerimages` bucket, which does not answer public
 /// requests itself.
-const IMAGE_CDN_HOST = 'd8mrh3m0zig2l.cloudfront.net';
+export const IMAGE_CDN_HOST = 'd8mrh3m0zig2l.cloudfront.net';
 
 /// Where the banks keep their images.
 export const IMAGE_HOSTS: readonly string[] = ['durerinfo.hu', IMAGE_CDN_HOST];

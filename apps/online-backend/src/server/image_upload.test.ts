@@ -77,46 +77,43 @@ describe('imageKey', () => {
 });
 
 describe('readImageUploadConfig', () => {
-  const full = {
-    IMAGE_UPLOAD_BUCKET: 'durerimages',
-    IMAGE_UPLOAD_REGION: 'eu-north-1',
-    IMAGE_UPLOAD_PREFIX: 'dev/',
-    IMAGE_UPLOAD_PUBLIC_URL: 'https://d8mrh3m0zig2l.cloudfront.net/',
+  const key = {
     IMAGE_UPLOAD_ACCESS_KEY_ID: 'example-key-id',
     IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
   };
 
-  it('is off with none set, blanks included', () => {
+  it('is off with no key set, blanks included', () => {
     expect(readImageUploadConfig({})).toBeUndefined();
-    expect(readImageUploadConfig({ IMAGE_UPLOAD_BUCKET: ' ' })).toBeUndefined();
+    expect(readImageUploadConfig({ IMAGE_UPLOAD_ACCESS_KEY_ID: ' ' })).toBeUndefined();
   });
 
-  it('reads them all', () => {
-    expect(readImageUploadConfig(full)).toEqual({
-      bucket: 'durerimages', region: 'eu-north-1', prefix: 'dev/', publicUrl: 'https://d8mrh3m0zig2l.cloudfront.net/',
-      accessKeyId: 'example-key-id', secretAccessKey: 'secret', teacherPrefix: 'dev/teacher/',
+  it('needs only the key, and uploads to dev/ unless told otherwise', () => {
+    expect(readImageUploadConfig(key)).toEqual({
+      prefix: 'dev/', accessKeyId: 'example-key-id', secretAccessKey: 'secret', teacherPrefix: 'dev/teacher/',
     });
+    expect(readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: 'admin/' })?.prefix).toBe('admin/');
   });
 
-  it('stops at some set and some not, naming the missing ones', () => {
-    expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_SECRET_ACCESS_KEY: undefined }))
+  it('stops at half a key, naming the missing half', () => {
+    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_SECRET_ACCESS_KEY: undefined }))
       .toThrow(/IMAGE_UPLOAD_SECRET_ACCESS_KEY/);
+    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_ACCESS_KEY_ID: undefined }))
+      .toThrow(/IMAGE_UPLOAD_ACCESS_KEY_ID/);
   });
 
-  it('stops at a prefix or a URL that would put objects elsewhere', () => {
-    expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
-    expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
-    expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_PUBLIC_URL: 'https://x.example' })).toThrow(/PUBLIC_URL/);
-    expect(() => readImageUploadConfig({ ...full, IMAGE_UPLOAD_PUBLIC_URL: 'http://x.example/' })).toThrow(/PUBLIC_URL/);
+  it('stops at a folder set without the key, rather than quietly taking no uploads', () => {
+    expect(() => readImageUploadConfig({ IMAGE_UPLOAD_PREFIX: 'admin/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+  });
+
+  it('stops at a prefix that would put objects elsewhere', () => {
+    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+    expect(() => readImageUploadConfig({ ...key, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
   });
 });
 
 describe('IMAGE_UPLOAD_TEACHER_PREFIX', () => {
   const full = {
-    IMAGE_UPLOAD_BUCKET: 'durerimages',
-    IMAGE_UPLOAD_REGION: 'eu-north-1',
     IMAGE_UPLOAD_PREFIX: 'dev/',
-    IMAGE_UPLOAD_PUBLIC_URL: 'https://d8mrh3m0zig2l.cloudfront.net/',
     IMAGE_UPLOAD_ACCESS_KEY_ID: 'example-key-id',
     IMAGE_UPLOAD_SECRET_ACCESS_KEY: 'secret',
   };
