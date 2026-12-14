@@ -16,12 +16,12 @@ export const IMAGE_MAX_BYTES = 900 * 1024;
 /** What one server may upload in any 24 hours, teachers' uploads included.
  *  Far above an organiser's busiest day, and far below anything that shows on
  *  the bill: it bounds what a leaked admin password can do. */
-export const IMAGE_DAILY_UPLOADS = 200;
-export const IMAGE_DAILY_BYTES = 50 * 1024 * 1024;
+export const IMAGE_DAILY_UPLOADS = 1000;
+export const IMAGE_DAILY_BYTES = 200 * 1024 * 1024;
 
 /** What one teacher may upload in any 24 hours, within the server's limit: a
- *  relay's figures several times over, and a quarter of the server's, so one
- *  teacher's link in the wrong hands leaves the rest their uploads. */
+ *  relay's figures several times over, and a twentieth of the server's, so
+ *  one teacher's link in the wrong hands leaves the rest their uploads. */
 export const IMAGE_TEACHER_DAILY_UPLOADS = 50;
 export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
