@@ -237,6 +237,9 @@ Edit `.env.docker` before the first `up`:
 - `POSTGRESQL_PASSWORD` — sample value `postgres_passwd`. It is also in the backend's
   `DATABASE_URL`, so change it here and nowhere else.
 
+The commented-out `IMAGE_UPLOAD_*` lines turn on the problem editor's image upload
+([*Image uploads*](#image-uploads)); left out, the editor takes image URLs only.
+
 `BOT_FAILURE` is in no sample and stays unset for a competition: a bot whose strategy fails
 then gets a random legal move played for it, noted in the match log. Add `BOT_FAILURE=stall`
 on a test drive, so the failure stalls the match where a tester sees it.
@@ -564,6 +567,45 @@ that changed a column needs the change applied by hand**, or the volume dropped
 - only after results are exported
 - tear down the machine, stopping only usually does not stop the bill
 - remove the DNS record too
+- if it uploaded images: delete its IAM user, and its address from the upload policy
+  ([*Image uploads*](#image-uploads))
+
+## Image uploads
+
+The problem editor uploads an image to the `durerimages` S3 bucket and puts its URL in the
+form. The bucket answers no public request: CloudFront, `d8mrh3m0zig2l.cloudfront.net`,
+serves it, on a flat-rate plan with no overage charges. The server's half of the limits —
+size, type, safe SVGs, a daily total — is in `image_upload.ts`. The organisers' internal
+docs hold the account, the console steps and what to do on a cost alert.
+
+| who | IAM group | may | prefix |
+| --- | --- | --- | --- |
+| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/` and `teacher/`, kept |
+| a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
+
+No key can read, list or delete; a user per server is what a key is revoked by. A budget
+on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`
+policy to both groups stops every upload.
+
+The distribution sends the managed `SecurityHeadersPolicy` (`X-Content-Type-Options:
+nosniff`) but no Content-Security-Policy, which needs CloudFront's Business plan. A team
+sees a figure in an `<img>`, where an SVG runs nothing; only an SVG opened on its own URL
+is exposed, and the server's SVG check — DOMPurify over the file as the browser parses it,
+in `image_upload.ts` — is what keeps scripts out of it.
+
+To give a server uploads:
+
+1. Add its public address (`curl -s https://checkip.amazonaws.com`) to the `aws:SourceIp`
+   list of the prod group's policy, and its IPv6 address too if the right key is refused.
+2. Create an IAM user for it in the prod group, with no console access, and one access key
+   (*Application running outside AWS*).
+3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
+   and uncomment `IMAGE_UPLOAD_PREFIX=admin/`. `npm run stack:prod` again.
+
+On a teacher server (`TEACHER_ACCOUNTS=on`) each teacher's images go to
+`teacher/<their id>/`, within a daily limit of their own. A developer sets only the key, of
+a user in the dev group, in `apps/online-backend/.env`: uploads then go to `dev/`, and the
+editor warns about an image there.
 
 ## Troubleshooting
 

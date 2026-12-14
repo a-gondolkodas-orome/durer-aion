@@ -50,8 +50,10 @@ aranyszínűre
 átvizsgálni
 azonosítója
 azonosítók
+beágyazott
 beállíthatók
 beállította
+beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -211,6 +213,7 @@ eldöntve
 elemelése
 elérhetett
 elérni
+elérted
 elfogják
 elfoglalják
 elfoglalták
@@ -507,6 +510,7 @@ hétszöget
 hétvégi
 hibakereséshez
 hígabb
+hivatkozást
 hívhatnak
 Holdimádók
 horgászáshoz
@@ -531,6 +535,7 @@ húroknak
 huszárjait
 huszárok
 hússzorosánál
+húzhatod
 húzhatunk
 importálása
 indítása

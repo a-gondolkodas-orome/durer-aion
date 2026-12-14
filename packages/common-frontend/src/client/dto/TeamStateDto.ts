@@ -174,6 +174,12 @@ export interface BundleImportResultDto {
   problems: BundleEntryDto<Problem>[];
 }
 
+/// What `GET /team/admin/images` answers: whether the server takes image
+/// uploads.
+export interface ImageUploadSettingsDto {
+  enabled: boolean;
+}
+
 /// What `PUT /team/admin/import` answers: the import goes row by row, so some
 /// rows can land while others fail. `logs` holds one Hungarian line per
 /// problem, `sev` and `value` index-aligned.

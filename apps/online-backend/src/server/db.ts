@@ -6,12 +6,14 @@ import {
   CompetitionModel,
   CompetitionWindowModel,
   competitionWindowAttributes,
+  imageUploadAttributes,
+  ImageUploadModel,
   problemAttributes,
   ProblemModel,
   teamAttributes,
   TeamModel,
 } from './model';
-import { Sequelize, WhereOptions } from 'sequelize';
+import { Op, Sequelize, WhereOptions } from 'sequelize';
 
 export class TeamsRepository {
   sequelize: Sequelize;
@@ -32,6 +34,10 @@ export class TeamsRepository {
     ProblemModel.init(problemAttributes, {
       sequelize: db.sequelize,
       tableName: "Problems",
+    });
+    ImageUploadModel.init(imageUploadAttributes, {
+      sequelize: db.sequelize,
+      tableName: "ImageUploads",
     });
   }
   async connect() {
@@ -57,6 +63,21 @@ export class TeamsRepository {
       return;
     }
     await CompetitionWindowModel.upsert({ competitionId, opensAt: window.opensAt, closesAt: window.closesAt ?? null });
+  }
+
+  /** The bytes uploaded since `since`, of the whole server or of the keys
+   *  under `keyPrefix`: what the daily limits on image uploads are measured
+   *  against (image_upload_route.ts). The prefix goes into a LIKE unescaped,
+   *  which its validation keeps free of `%` and `_`. */
+  async imageBytesSince(since: Date, keyPrefix?: string): Promise<number> {
+    return await ImageUploadModel.sum('bytes', { where: {
+      createdAt: { [Op.gt]: since },
+      ...keyPrefix === undefined ? {} : { key: { [Op.startsWith]: keyPrefix } },
+    } }) ?? 0;
+  }
+
+  async recordImageUpload(key: string, bytes: number): Promise<void> {
+    await ImageUploadModel.create({ key, bytes });
   }
 
   async getTeam(searchCondition: WhereOptions<Pick<TeamModel, "joinCode" | "teamId">>) : Promise<TeamModel | null> {

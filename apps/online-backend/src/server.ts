@@ -15,6 +15,7 @@ import { getDb } from './server/db';
 import { openContentSources } from './server/database_sources';
 import { getAdminCredentials, getBotCredentials } from './server/common';
 import { requireAdmin } from './server/admin_session';
+import { readImageUploads } from './server/image_upload';
 import { configureTeacherAccounts, teacherAccountsEnabled } from './teacher/routes';
 
 // CI validates the same registry (packages/problem-bank/src/registry.test.ts);
@@ -43,6 +44,8 @@ if (argv[2] === "sanity-check") {
 getBotCredentials(); // give love if no creds are supplied
 getAdminCredentials(); // give love if no creds are supplied
 const botFailure = botFailureMode(env.BOT_FAILURE);
+// Read at boot, so a half-configured upload stops the server before it serves.
+const images = readImageUploads(env);
 const teacherAccounts = teacherAccountsEnabled(env.TEACHER_ACCOUNTS);
 
 const { db, teams } = getDb();
@@ -85,8 +88,8 @@ Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([so
   // The organisers' login travels with the admin routes rather than being
   // mounted on the prefix they share — server/admin_session.ts says why.
   const adminAuth = requireAdmin(getAdminCredentials());
-  configureTeamsRouter(server.router, teams, games, adminAuth, sources);
-  if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth);
+  configureTeamsRouter(server.router, teams, games, adminAuth, sources, images);
+  if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth, images);
   await server.run(PORT);
 }).catch((e: unknown) => {
   console.error('the server failed to start', e);
