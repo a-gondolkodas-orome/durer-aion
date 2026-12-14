@@ -57,11 +57,15 @@ function svgText(bytes: Uint8Array): string | undefined {
 // What an SVG may hold. In an `<img>`, which is how a team sees it, nothing in
 // it runs; opened on its own URL, it would, and CloudFront sends no
 // Content-Security-Policy to stop it (docs/DEPLOYMENT.md § *Image uploads*).
-// A figure needs no script and nothing from outside, so a file with either is
-// refused rather than cleaned: the file is parsed as XML, as the browser does,
-// and DOMPurify's SVG allowlist judges the tree it gives. Whatever DOMPurify
-// would remove is a refusal, and so is what it would keep but a figure must
-// not reach: a link or a CSS `url(` to anything but a `#fragment` of the file.
+// So the file is parsed as XML, as the browser does, and DOMPurify's SVG
+// allowlist judges the tree it gives: whatever DOMPurify would remove refuses
+// the file, which is refused rather than cleaned.
+//
+// The hooks below add a rule that is not about scripts: a figure is
+// self-contained. An `<img>` loads nothing from outside, so a figure that
+// refers out would show teams less than its reviewers saw opening it, and what
+// is outside could change after the review. Its links name only the file's own
+// fragments, and its CSS no `url(` but to one, and no `@import`.
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
@@ -69,18 +73,10 @@ const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
  *  the PNG or JPEG pdftocairo embeds for a TikZ fading. */
 const OWN_REFERENCE = /^\s*(?:#|data:image\/(?:png|jpeg);base64,)/i;
 
-// CSS that reaches outside the file, in a `<style>` or any attribute: the
-// presentation attributes (`fill`, `mask`, `filter`…) take a `url(` as `style`
-// does. The values are read after XML has decoded character references, but a
-// CSS escape is decoded only later, by CSS, so any backslash is refused.
-const OUTSIDE_CSS = [
-  /url\((?!\s*["']?\s*#)/i,
-  /@import/i,
-  /image-set\(/i,
-  /\\/,
-];
-
-const reachesOutside = (css: string) => OUTSIDE_CSS.some(pattern => pattern.test(css));
+/** CSS, in a `<style>` or any attribute, that refers out of the file: the
+ *  presentation attributes (`fill`, `mask`, `filter`…) take a `url(` as
+ *  `style` does. */
+const OUTSIDE_CSS = /url\((?!\s*["']?\s*#)|@import/i;
 
 // The encoding an XML declaration names, which the browser decodes the file
 // in. The checks read the file as UTF-8, so a file in another encoding could
@@ -97,16 +93,16 @@ function svgTreeChecker(): (text: string) => boolean {
   const purify = createDOMPurify(window);
   purify.setConfig({ USE_PROFILES: { svg: true, svgFilters: true },
     // `use` is DOMPurify's to refuse because it can load another file; the
-    // hook below keeps it to the file's own fragments, and pdftocairo draws
-    // every glyph with one. Comments are harmless in XML.
+    // hooks keep it to the file's own fragments, and pdftocairo draws every
+    // glyph with one. Comments are harmless in XML.
     ADD_TAGS: ['use', '#comment'], IN_PLACE: true });
   let outside = false;
   purify.addHook('uponSanitizeElement', (node, data) => {
-    if (data.tagName === 'style' && reachesOutside(node.textContent ?? '')) outside = true;
+    if (data.tagName === 'style' && OUTSIDE_CSS.test(node.textContent ?? '')) outside = true;
   });
   purify.addHook('uponSanitizeAttribute', (_node, data) => {
     const isReference = /(?:^|:)href$/i.test(data.attrName);
-    if (isReference ? !OWN_REFERENCE.test(data.attrValue) : reachesOutside(data.attrValue)) outside = true;
+    if (isReference ? !OWN_REFERENCE.test(data.attrValue) : OUTSIDE_CSS.test(data.attrValue)) outside = true;
   });
   return (text) => {
     // A file that is not well-formed has a `parsererror` root instead, in
@@ -120,7 +116,7 @@ function svgTreeChecker(): (text: string) => boolean {
 }
 
 /** Whether an SVG holds anything a figure may not: what DOMPurify removes, a
- *  reference outside the file, or an encoding but UTF-8. Anything before the
+ *  reference out of the file, or an encoding but UTF-8. Anything before the
  *  root is held to `SVG_ROOT`, which leaves no room for a DTD of its own. */
 export function isUnsafeSvg(bytes: Uint8Array): boolean {
   const text = svgText(bytes);

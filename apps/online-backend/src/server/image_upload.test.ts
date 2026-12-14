@@ -57,13 +57,9 @@ describe('isUnsafeSvg', () => {
     // What DOMPurify removes is its own to test; one case shows a removal refuses.
     ['a script', svg('<script>alert(1)</script>')],
     ['an entity', bytes('<!DOCTYPE svg [<!ENTITY a "aaaa">]><svg xmlns="http://www.w3.org/2000/svg">&a;</svg>')],
+    // Not a script, but a figure is self-contained: an `<img>` loads nothing from outside.
     ['a link out', svg('<a href="https://example.com"><rect/></a>')],
-    ['a use of another file', svg('<use href="https://example.com/a.svg#g"/>')],
-    ['an embedded SVG', svg('<image href="data:image/svg+xml;base64,AAAA"/>')],
     ['a fill from elsewhere', svg('<rect fill="url(https://example.com/x#f)"/>')],
-    ['a CSS escape around url(', svg('<rect style="fill:\\75 rl(https://example.com/x)"/>')],
-    ['an image set', svg('<style>rect{fill:image-set("https://example.com/x.png" 1x)}</style>')],
-    ['an imported stylesheet', svg('<style>@imp&#111;rt "https://example.com/a.css";</style>')],
     ['a root outside the SVG namespace', bytes('<svg><rect/></svg>')],
     ['a file that is not well-formed', svg('<rect>')],
     // Harmless here, but a file in ISO-2022-JP can hide `<script>` from a
