@@ -8,7 +8,8 @@ import { useSnackbar } from "notistack";
 import { useRefreshTeamState } from "../hooks/user-hooks";
 import { useTheme } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
-import { RELAY_ANSWER_MAX, RELAY_MAX_TRIES } from "game";
+import { RELAY_MAX_TRIES } from "game";
+import { RELAY_ANSWER_MAX, RELAY_ANSWER_MIN } from "schemas";
 import { useErrorMessage } from '../utils/error-message';
 
 function sanitizeValue(value: string) {
@@ -98,7 +99,7 @@ export const ExerciseForm: React.FunctionComponent<MyProps> = (props: MyProps) =
           result: Yup.number()
             .integer(t('relay.error.integer'))
             .typeError(t('relay.error.type'))
-            .min(0, t('relay.error.range'))
+            .min(RELAY_ANSWER_MIN, t('relay.error.range'))
             .max(RELAY_ANSWER_MAX, t('relay.error.range'))
             .required(t('relay.error.empty'))
         })}

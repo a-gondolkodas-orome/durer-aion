@@ -229,8 +229,8 @@ describe("composing the relay", () => {
     expect((await ProblemModel.findByPk(KOCKAK))?.body).toEqual(shared);
   });
 
-  it("refuses a new problem that breaks the rules, is not in the relay, or has an id already taken", async () => {
-    const invalid = { ...fresh, content: { hu: { problemText: " ", imageUrl: "http://pelda.hu/a.png" } } };
+  it("refuses a new problem that breaks the rules, no team could answer, is not in the relay, or has an id already taken", async () => {
+    const invalid = { ...fresh, answer: 10000, content: { hu: { problemText: " ", imageUrl: "http://pelda.hu/a.png" } } };
     const unused: Problem = { ...fresh, id: "n0tus3d000--nem-hasznalt" };
     const taken: Problem = { ...fresh, id: HAROMSZOG };
     const competition = withRelay([...relay.problems, { problemId: fresh.id, points: 6 }, { problemId: HAROMSZOG, points: 1 }]);
@@ -239,6 +239,7 @@ describe("composing the relay", () => {
     expect(answer.errors).toEqual([
       `feladat ${fresh.id}: a szövege üres (hu)`,
       `feladat ${fresh.id}: a kép címe nem teljes https:// kezdetű cím (hu): „http://pelda.hu/a.png”`,
+      `feladat ${fresh.id}: a válasz (10000) nem 0 és 9999 közötti, így egy csapat nem tudja beírni`,
       `feladat ${unused.id}: új feladat, de a váltó nem használja`,
       `feladat ${HAROMSZOG}: ez az azonosító az adatbázisban már egy feladaté`,
     ]);

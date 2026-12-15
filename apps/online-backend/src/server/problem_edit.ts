@@ -1,5 +1,5 @@
 import type { CompetitionConfig, Language, Problem } from 'schemas';
-import { isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
+import { answerRangeErrors, isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
 import { type DeleteReport, mayChange, notYoursError, startedTeams, type WriteOptions } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
@@ -126,7 +126,7 @@ export async function writeProblem(
     const read = readProblemBody(problemId, value);
     if ('errors' in read) return report(read.errors);
     const after = read.problem;
-    const errors = [...validateProblem(after), ...missingLanguageErrors(after, stored.using)];
+    const errors = [...validateProblem(after), ...answerRangeErrors(after), ...missingLanguageErrors(after, stored.using)];
     const warnings = [...problemImageWarnings(after), ...problemStartedWarnings(stored.problem, after, started)];
     if (errors.length > 0 || dryRun) return report(errors, warnings);
     const { id, ...body } = after;
