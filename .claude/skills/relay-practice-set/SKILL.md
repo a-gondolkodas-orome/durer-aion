@@ -39,6 +39,9 @@ round's LaTeX sources, which is how most past rounds arrive.
 - `answer` must be one integer. A time is written as the text asks (21:48 is
   `2148`). Where the contest accepted a second answer too, the bank keeps the
   key's, and the commit says so.
+- A team can type an answer from 0 to 9999 only. A larger one is asked for
+  as its remainder mod 10000: add `\textbf{Válaszként az eredmény 10000-es
+  maradékát adjátok meg!}` to the text, as the 6th edition's final does.
 - Hints are shown to nobody (`problem-form.ts`): leave them out.
 
 ## 3. The text is LaTeX, never HTML
