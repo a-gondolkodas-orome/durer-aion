@@ -103,6 +103,19 @@ export function problemImageWarnings(problem: Problem): string[] {
   });
 }
 
+/// The answers a team can type into the relay's answer form (`ExerciseForm`).
+export const RELAY_ANSWER_MIN = 0;
+export const RELAY_ANSWER_MAX = 9999;
+
+/// Whether a team could type the problem's answer, as a message if not. Not part
+/// of `validateProblem`, which a stored problem must pass to be read at all: the
+/// database may hold one written before the range was checked, so the range is
+/// checked where a problem is written, and over the banks by a test (#947).
+export function answerRangeErrors(problem: Problem): string[] {
+  return problem.answer >= RELAY_ANSWER_MIN && problem.answer <= RELAY_ANSWER_MAX ? []
+    : [`feladat ${problem.id}: a válasz (${problem.answer}) nem ${RELAY_ANSWER_MIN} és ${RELAY_ANSWER_MAX} közötti, így egy csapat nem tudja beírni`];
+}
+
 /// Every way the problem breaks the rules `Problem` states, as messages; none
 /// means it is valid. An image is given by an absolute `https:` URL.
 export function validateProblem(problem: Problem): string[] {

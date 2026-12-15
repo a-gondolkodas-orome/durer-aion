@@ -22,6 +22,15 @@ test('sends a language with an image but no text, for the validator to name', ()
   });
 });
 
+test.each(['-1', '10000'])('refuses %s, which the relay answer form would not take (#947)', (answer) => {
+  expect(problemFromForm({ ...problemForm(problem), answer }, problem))
+    .toEqual({ answerError: '0 és 9999 közötti egész számot írj ide.' });
+});
+
+test.each(['0', '9999'])('takes %s, at the edge of the range', (answer) => {
+  expect(problemFromForm({ ...problemForm(problem), answer }, problem)).toHaveProperty('problem.answer', Number(answer));
+});
+
 test('refuses an answer that is no whole number', () => {
   expect(problemFromForm({ ...problemForm(problem), answer: '2.5' }, problem)).toEqual({ answerError: 'Egész számot írj ide.' });
 });
