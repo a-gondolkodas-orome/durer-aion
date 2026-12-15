@@ -100,8 +100,10 @@ Never try to upload. Name each file `<16 random letters and digits>-<name>.svg`
 (or `.png`), put them in one folder per round, and send the user a zip of
 those folders from the gitignored `scripts/figures/output/`. The folder is the
 S3 prefix: the edition and the round's letter, `19d/` for a final (*döntő*),
-`19h/` for a local round (*helyi*), `19o/` for an online one. Ask the user to
-upload each folder under that prefix to the `durerimages` bucket, then set
+`19h/` for a local round (*helyi*), `19o/` for an online one; never `admin/`
+or `dev/`, which hold the problem editor's uploads, and the bucket deletes
+`dev/` after 30 days. Ask the user to upload each folder under that prefix to
+the `durerimages` bucket, then set
 
     imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/<prefix>/<file>'
 

@@ -3,11 +3,12 @@ import { currentTeamState, setTeamState, useTeamStateValue } from "./team-state-
 import type { CompetitionChangeDto, TeamModelDto } from "../dto/TeamStateDto";
 import type { Problem } from "schemas";
 import type { ProblemSearchQuery } from "../api-repository-interface";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSnackbar } from "notistack";
 import { useAdminRepo, useClientRepo, useEditorRepo, useOptionalTeacherRepo } from "../client-repo-context";
 import { errorMessage } from "../utils/i18n-error";
 import i18next from "i18next";
+import useSWR from "swr";
 
 /// `undefined` until the first `team/me` answer, `null` for no team logged in.
 export const useTeamState = (): TeamModelDto | null | undefined => {
@@ -245,6 +246,32 @@ export const useProblem = () => {
 export const useSaveProblem = () => {
   const repo = useEditorRepo();
   return async (problem: Problem, options: { dryRun: boolean }) => await repo.saveProblem(problem, options);
+};
+
+/** Uploads a file and answers its URL. */
+export interface ImageUploader {
+  upload: (file: File) => Promise<string>;
+}
+
+/** The editors' image upload, undefined while the server has not said it
+ *  takes uploads and where it does not; and whether an upload is under way,
+ *  so the form can wait for its URL. Counted here, at the form, rather than in
+ *  a problem's cards: a card closed while it uploads still puts the URL in. */
+export const useImageUpload = (): { uploader: ImageUploader | undefined, uploading: boolean } => {
+  const repo = useEditorRepo();
+  const { data } = useSWR('team/admin/images', () => repo.getImageUploadSettings(), { revalidateOnFocus: false });
+  const [pending, setPending] = useState(0);
+  const uploader = data?.enabled !== true ? undefined : {
+    upload: async (file: File) => {
+      setPending(count => count + 1);
+      try {
+        return await repo.uploadImage(file);
+      } finally {
+        setPending(count => count - 1);
+      }
+    },
+  };
+  return { uploader, uploading: pending > 0 };
 };
 
 export const useDeleteCompetition = () => {

@@ -35,6 +35,11 @@ services:
       # Unset is `recover`, what a competition wants; a test drive sets `stall`
       # (docs/DEPLOYMENT.md § Configure).
       - BOT_FAILURE=${BOT_FAILURE:-}
+      # The problem editor's image upload: the key, and the folder, or none
+      # for a server without it (docs/DEPLOYMENT.md § Image uploads).
+      - IMAGE_UPLOAD_ACCESS_KEY_ID=${IMAGE_UPLOAD_ACCESS_KEY_ID:-}
+      - IMAGE_UPLOAD_SECRET_ACCESS_KEY=${IMAGE_UPLOAD_SECRET_ACCESS_KEY:-}
+      - IMAGE_UPLOAD_PREFIX=${IMAGE_UPLOAD_PREFIX:-}
       # Unset is off; only a teacher server built from the public repo sets `on`
       # (apps/online-backend/src/teacher/README.md).
       - TEACHER_ACCOUNTS=${TEACHER_ACCOUNTS:-}

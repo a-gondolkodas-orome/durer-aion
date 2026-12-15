@@ -54,6 +54,8 @@ class FakeTeacherRepository implements TeacherClientRepository {
   saveProblem = vi.fn(() => Promise.reject(new Error('unused')));
   deleteCompetition = vi.fn(() => Promise.reject(new Error('unused')));
   deleteProblem = vi.fn(() => Promise.reject(new Error('unused')));
+  getImageUploadSettings = vi.fn(() => Promise.resolve({ enabled: false }));
+  uploadImage = vi.fn((_file: File) => Promise.reject<string>(new Error('unused')));
 }
 
 let repo: FakeTeacherRepository;
@@ -182,4 +184,29 @@ test('shows an organisers\' problem read-only, with no delete', async () => {
   expect(screen.getByRole('textbox', { name: 'Válasz' })).toBeDisabled();
   expect(screen.queryByRole('button', { name: /törlése/ })).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
+});
+
+test('uploads an image to the teacher\'s own folder, and offers none on an organisers\' problem', async () => {
+  const UPLOADED = 'https://images.example/dev/teacher/t1/0123.png';
+  repo.getImageUploadSettings.mockResolvedValue({ enabled: true });
+  repo.uploadImage.mockResolvedValue(UPLOADED);
+  repo.getProblem.mockResolvedValue({
+    problem: problem(SAJAT, 'Saját kérdés?'), storedIn: 'database', uses: [], startedTeams: 0, owner: 'own',
+  });
+  const view = renderPage({ problemId: SAJAT });
+  await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+  const file = new File([new Uint8Array(10)], 'abra.png', { type: 'image/png' });
+  fireEvent.change(screen.getByTestId('image-file-hu'), { target: { files: [file] } });
+  await waitFor(() => {
+    expect(screen.getByRole('textbox', { name: 'Kép címe, magyar (nem kötelező)' })).toHaveValue(UPLOADED);
+  });
+  expect(repo.uploadImage).toHaveBeenCalledWith(file);
+  view.unmount();
+
+  repo.getProblem.mockResolvedValue({
+    problem: problem(SZERVEZOI, 'Szervezői kérdés?'), storedIn: 'database', uses: [], startedTeams: 0, owner: 'organisers',
+  });
+  renderPage({ problemId: SZERVEZOI });
+  await screen.findByRole('note');
+  expect(screen.queryByRole('button', { name: 'Kép feltöltése, magyar' })).not.toBeInTheDocument();
 });

@@ -1,7 +1,7 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
 import { I18nError, apiRefusal, serverOffsetMs, setServerOffsetMs } from "common-frontend/core";
-import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, ProblemSearchQuery, DeleteResultDto, ProblemWriteResultDto, TeacherAccountDto, TeacherLinkDto } from "common-frontend";
+import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, ProblemSearchQuery, DeleteResultDto, ProblemWriteResultDto, TeacherAccountDto, TeacherLinkDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
 
@@ -217,6 +217,16 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     // t('error.importTimedOut')
     return await request(api => api.put<TeamImportResultDto>('/team/admin/import', body),
       { timeoutMs: IMPORT_TIMEOUT_MS, timedOutKey: 'error.importTimedOut' });
+  }
+
+  async getImageUploadSettings(): Promise<ImageUploadSettingsDto> {
+    return await request(api => api.get<ImageUploadSettingsDto>('/team/admin/images'));
+  }
+
+  async uploadImage(file: File): Promise<string> {
+    const body = new FormData();
+    body.append('file', file);
+    return (await request(api => api.post<{ url: string }>('/team/admin/images', body))).url;
   }
 
   async importCompetitions(bundle: unknown, { dryRun }: { dryRun: boolean }): Promise<BundleImportResultDto> {

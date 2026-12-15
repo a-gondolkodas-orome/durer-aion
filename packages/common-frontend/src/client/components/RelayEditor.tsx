@@ -11,6 +11,7 @@ import { useState } from 'react';
 import type { Language } from 'schemas';
 import { localizeProblem } from 'schemas';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
+import type { ImageUploader } from '../hooks/user-hooks';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { slug } from './CompetitionTable';
 import { useAdminPaths } from './admin-area';
@@ -35,6 +36,8 @@ export function RelayEditor(props: {
   entries: RelayEntryForm[], setEntries: RelayEntriesUpdate, errors: Record<string, EntryErrors>,
   data: AdminCompetitionDto, locked: boolean, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void,
+  /** The form's (`useImageUpload`), for the problems the relay creates. */
+  uploader?: ImageUploader,
 }) {
   const { entries, setEntries, data } = props;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -136,6 +139,7 @@ export function RelayEditor(props: {
               </Stack>
               {opened && <CreatedProblemFields entry={entry} errors={errors} serial={index + 1}
                 points={Number(entry.points) || 0} broken={props.broken} onPictureLoad={props.onPictureLoad}
+                uploader={props.uploader}
                 update={(change) => { replace(entry.key, change); }}/>}
             </Stack>
           );
@@ -158,6 +162,7 @@ export function RelayEditor(props: {
 function CreatedProblemFields(props: {
   entry: RelayEntryForm, errors: EntryErrors, serial: number, points: number, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void, update: (change: (entry: RelayEntryForm) => RelayEntryForm) => void,
+  uploader: ImageUploader | undefined,
 }) {
   const created = props.entry.created;
   if (created === undefined) return null;
@@ -190,7 +195,7 @@ function CreatedProblemFields(props: {
           }}/>
       </Stack>
       <ProblemContentCards content={created.problem.content} onChange={updateContent} serial={props.serial}
-        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
+        points={props.points} broken={props.broken} onPictureLoad={props.onPictureLoad} uploader={props.uploader}/>
     </Stack>
   );
 }

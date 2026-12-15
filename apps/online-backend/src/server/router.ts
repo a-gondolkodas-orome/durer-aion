@@ -26,6 +26,8 @@ import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
+import type { ImageUploads } from './image_upload';
+import { addImageRoutes } from './image_upload_route';
 
 /** What the routes use of the socket transport `server.ts` puts on the
  *  context, which koa's context types as `any`. */
@@ -56,6 +58,9 @@ export function readDryRun(ctx: Server.AppCtx): boolean {
  * @param sources - Where the competitions and the relays' problems are read
  *   from, per request, so a competition the source starts returning later is
  *   served without a restart.
+ * @param images - Where the problem editor's images go, from
+ *   `readImageUploads`; undefined on a server without uploads, whose
+ *   image routes answer that.
  */
 export function configureTeamsRouter(
   router: Router<DefaultState, Server.AppCtx>,
@@ -63,6 +68,7 @@ export function configureTeamsRouter(
   games: AnyBgioGame[],
   adminAuth: ReturnType<typeof requireAdmin>,
   sources: ContentSources,
+  images?: ImageUploads,
 ) {
   const { competitionSource: competitions, problemSource: problems } = sources;
   // Per router rather than per module, so its counts belong to the server it
@@ -431,6 +437,9 @@ export function configureTeamsRouter(
     ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: null })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
+
+  // The problem editor's images, into the server's folder (image_upload_route.ts).
+  addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix }));
 
   /**
    * Import teams from an uploaded TSV, the way `npm run teams:import` does.

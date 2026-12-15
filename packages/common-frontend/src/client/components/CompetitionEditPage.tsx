@@ -9,7 +9,7 @@ import useSWR from 'swr';
 import type { CompetitionConfig, Language, Problem, StartWindow } from 'schemas';
 import { ENTITY_SLUG_PATTERN, LANGUAGES, ROUNDS, editionSchoolYear, randomIdPart, validateStartWindow } from 'schemas';
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useCreateCompetition, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
+import { useCompetition, useCreateCompetition, useImageUpload, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
@@ -239,6 +239,8 @@ function SettingsStep(props: {
   // A new competition has nothing to differ from: its empty draft goes on to
   // the review too, which says what it lacks.
   const canGoOn = props.dirty || idField !== undefined;
+  // An upload under way would put its URL in the relay after the review took it.
+  const { uploader, uploading } = useImageUpload();
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (props.focusRequest === 0) return;
@@ -266,7 +268,7 @@ function SettingsStep(props: {
 
   return (
     <Stack component="form" ref={formRef} sx={{ gap: '20px' }} noValidate
-      onSubmit={(event) => { event.preventDefault(); if (canGoOn) props.onNext(); }}>
+      onSubmit={(event) => { event.preventDefault(); if (canGoOn && !uploading) props.onNext(); }}>
       {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
         A kódban tárolt verseny csak telepítéssel változik, az indítási ablaka kivételével: itt csak az módosítható.
@@ -341,7 +343,8 @@ function SettingsStep(props: {
               helperText={fieldErrors.relayMinutes} onChange={(event) => { update({ relayMinutes: event.target.value }); }}/>
           </Box>
           <RelayEditor entries={props.relay} setEntries={props.setRelay} errors={props.relayErrors} data={props.data}
-            locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}/>
+            locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}
+            uploader={uploader}/>
         </>}
       </Card>
 
@@ -404,7 +407,7 @@ function SettingsStep(props: {
           {props.blocked && <Typography role="alert" sx={{ fontSize: '13px', color: DANGER }}>
             Előbb javítsd a pirossal jelölt mezőket.
           </Typography>}
-          <Button variant="contained" type="submit" disabled={props.busy || !canGoOn}>Tovább: ellenőrzés</Button>
+          <Button variant="contained" type="submit" disabled={props.busy || uploading || !canGoOn}>Tovább: ellenőrzés</Button>
         </Stack>
       </Stack>
       <Typography sx={{ fontSize: '12px', color: MUTED }}>

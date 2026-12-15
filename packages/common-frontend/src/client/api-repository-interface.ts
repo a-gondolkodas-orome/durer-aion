@@ -1,5 +1,5 @@
 import type { Problem } from "schemas";
-import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, OwnProblemDto, ProblemOwnerDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeacherAccountDto, TeacherDto, TeacherLinkDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
+import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, OwnProblemDto, ProblemOwnerDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeacherAccountDto, TeacherDto, TeacherLinkDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
 import type { RelayEndReport } from 'game';
 
 // The session is the repository's to keep, not the caller's: online it is an
@@ -60,6 +60,11 @@ export interface EditorRepository {
   deleteCompetition(competitionId: string): Promise<DeleteResultDto>
   /** Deletes a database problem no relay uses. */
   deleteProblem(problemId: string): Promise<DeleteResultDto>
+  /** Whether the server takes image uploads. */
+  getImageUploadSettings(): Promise<ImageUploadSettingsDto>
+  /** Uploads an image for a problem and answers the URL it is served at.
+   *  Nothing is saved to a problem. */
+  uploadImage(file: File): Promise<string>
 }
 
 export interface ProblemSearchQuery {

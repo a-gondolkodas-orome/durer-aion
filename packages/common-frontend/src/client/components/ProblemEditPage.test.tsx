@@ -10,6 +10,7 @@ import { MockClientRepository } from '../mock-client-repository';
 import type { AdminCompetitionDto, AdminProblemDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
 import { Layout } from './Layout';
 import { ProblemEditPage } from './ProblemEditPage';
+import { I18nError } from '../utils/i18n-error';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -306,5 +307,76 @@ describe('stepping through the relay', () => {
     vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, problem: { ...problem, answer: 30 } });
     await renderPage();
     expect(field('Válasz')).toHaveValue('30');
+  });
+});
+
+describe('uploading an image', () => {
+  const UPLOADED = 'https://images.example/dev/0123.png';
+  const png = () => new File([new Uint8Array(10)], 'abra.png', { type: 'image/png' });
+  const choose = (language: 'hu' | 'en', file: File) => {
+    fireEvent.change(screen.getByTestId(`image-file-${language}`), { target: { files: [file] } });
+  };
+
+  beforeEach(() => {
+    vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: true });
+    vi.spyOn(repo, 'uploadImage').mockResolvedValue(UPLOADED);
+  });
+
+  it('offers nothing where the server takes no uploads', async () => {
+    vi.spyOn(repo, 'getImageUploadSettings').mockResolvedValue({ enabled: false });
+    await renderPage();
+    await waitFor(() => { expect(repo.getImageUploadSettings).toHaveBeenCalled(); });
+    expect(screen.queryByRole('button', { name: 'Kép feltöltése, magyar' })).not.toBeInTheDocument();
+  });
+
+  it('puts the URL in every language without an image of its own, and saves nothing', async () => {
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    // The English text has no image yet, so it takes the Hungarian one.
+    const file = png();
+    choose('hu', file);
+    await waitFor(() => { expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue(UPLOADED); });
+    expect(repo.uploadImage).toHaveBeenCalledWith(file);
+    expect(field('Kép címe, angol (nem kötelező)')).toHaveValue(UPLOADED);
+    expect(repo.saveProblem).not.toHaveBeenCalled();
+    expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
+  });
+
+  it('keeps another language\'s own image', async () => {
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, angol' });
+    choose('en', png());
+    await waitFor(() => { expect(field('Kép címe, angol (nem kötelező)')).toHaveValue(UPLOADED); });
+    expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue('https://durerinfo.hu/kocka.png');
+  });
+
+  it('uploads an image pasted into the card', async () => {
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    fireEvent.paste(field('Szöveg (LaTeX), magyar'), { clipboardData: { files: [png()], types: ['Files'] } });
+    await waitFor(() => { expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue(UPLOADED); });
+  });
+
+  it('holds the review back until the upload answers', async () => {
+    let answer: (url: string) => void = () => undefined;
+    vi.spyOn(repo, 'uploadImage').mockReturnValue(new Promise(resolve => { answer = resolve; }));
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    fireEvent.change(field('Válasz'), { target: { value: '31' } });
+    const next = screen.getByRole('button', { name: 'Tovább: ellenőrzés' });
+    expect(next).toBeEnabled();
+    choose('hu', png());
+    await waitFor(() => { expect(next).toBeDisabled(); });
+    answer(UPLOADED);
+    await waitFor(() => { expect(next).toBeEnabled(); });
+  });
+
+  it('shows why the server refused it, and keeps the URL', async () => {
+    vi.spyOn(repo, 'uploadImage').mockRejectedValue(new I18nError('error.imageUnsafeSvg'));
+    await renderPage();
+    await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+    choose('hu', png());
+    expect(await screen.findByRole('alert')).toHaveTextContent('error.imageUnsafeSvg');
+    expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue('https://durerinfo.hu/kocka.png');
   });
 });

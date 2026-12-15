@@ -1,6 +1,6 @@
 import urlcat from "urlcat";
 import { I18nError } from "common-frontend/core";
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, OwnProblemDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto } from "common-frontend";
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, ImageUploadSettingsDto, OwnProblemDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto } from "common-frontend";
 import type { Problem } from "schemas";
 import { request } from "./client-repository";
 
@@ -80,5 +80,16 @@ export class RealTeacherRepository implements TeacherClientRepository {
   async deleteProblem(problemId: string): Promise<DeleteResultDto> {
     const url = urlcat('/teacher/problems/:problemId', { problemId });
     return await request(api => api.delete<DeleteResultDto>(url));
+  }
+
+  async getImageUploadSettings(): Promise<ImageUploadSettingsDto> {
+    return await request(api => api.get<ImageUploadSettingsDto>('/teacher/images'));
+  }
+
+  // Into the teacher's own folder, under a daily limit of their own (editing.ts).
+  async uploadImage(file: File): Promise<string> {
+    const body = new FormData();
+    body.append('file', file);
+    return (await request(api => api.post<{ url: string }>('/teacher/images', body))).url;
   }
 }

@@ -21,6 +21,8 @@ export const API_ERROR_CODES = [
   "IMPORT_NOT_TSV",
   "ADD_MINUTES_INVALID",
   "INVALID_DRY_RUN",
+  "IMAGE_NO_FILE",
+  "IMAGE_UNSAFE_SVG",
   "TEACHER_INVALID_BODY",
   // 401
   "NOT_LOGGED_IN",
@@ -44,10 +46,14 @@ export const API_ERROR_CODES = [
   "STALE_MATCH_ID",
   "MATCH_FINISHED",
   "TEACHER_REVOKED",
+  // 413
+  "IMAGE_TOO_LARGE",
   // 415
   "JSON_REQUIRED",
+  "IMAGE_UNSUPPORTED_TYPE",
   // 429
   "TOO_MANY_ATTEMPTS",
+  "IMAGE_DAILY_LIMIT",
 ] as const;
 
 export type ApiErrorCode = typeof API_ERROR_CODES[number];

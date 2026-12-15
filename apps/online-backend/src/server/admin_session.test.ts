@@ -6,6 +6,7 @@ import type { Server } from "boardgame.io";
 import type { TeamsRepository } from "./db";
 import type { TeamModel } from "./model";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
+import type { ImageUploads } from "./image_upload";
 import { configureTeamsRouter } from "./router";
 import { ADMIN_ATTEMPT_LIMIT } from "./rate_limit";
 import { registry } from "problem-bank/all";
@@ -187,7 +188,9 @@ describe("every admin route", () => {
   function routes() {
     const adminAuth = requireAdmin(PASSWORD);
     const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teamsWith([]), [], adminAuth, registry);
+    // With uploads, since a server without them has no POST /team/admin/images.
+    const images: ImageUploads = { prefix: "dev/", store: { put: () => Promise.resolve() } };
+    configureTeamsRouter(router, teamsWith([]), [], adminAuth, registry, images);
     // @koa/router types a layer's middleware against the default context, not
     // the router's own, so the identity checks need the wider element type.
     const middleware = (layer: (typeof router.stack)[number]) => layer.stack as unknown[];

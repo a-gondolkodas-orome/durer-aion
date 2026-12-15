@@ -35,6 +35,8 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   IMPORT_NOT_TSV: t("error.importNotTsv"),
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),
+  IMAGE_NO_FILE: t("error.unexpected"),
+  IMAGE_UNSAFE_SVG: t("error.imageUnsafeSvg"),
   // The teacher accounts' (#573), on Hungarian-only pages: the teacher page
   // words an unknown link itself (TeacherPages.tsx), and the rest only a broken
   // client or a Tanárok tab left open across another organiser's change meets.
@@ -57,8 +59,11 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   PROBLEM_NOT_FOUND: t("error.problemNotFound"),
   STALE_MATCH_ID: t("error.staleMatchId"),
   MATCH_FINISHED: t("error.matchFinished"),
+  IMAGE_TOO_LARGE: t("error.imageTooLarge"),
   JSON_REQUIRED: t("error.unexpected"),
+  IMAGE_UNSUPPORTED_TYPE: t("error.imageUnsupportedType"),
   TOO_MANY_ATTEMPTS: t("login.error.tooManyAttempts"),
+  IMAGE_DAILY_LIMIT: t("error.imageDailyLimit"),
 };
 
 /** The server's refusal, from the body of its answer; null for a body that

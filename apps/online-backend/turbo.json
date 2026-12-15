@@ -14,7 +14,10 @@
     // since moved. A workspace that starts reading another's source through
     // tsconfig `paths` needs the same two lines.
     "build": { "dependsOn": [], "cache": false },
-    "dev": { "dependsOn": [] },
+    // turbo hands a task only the variables it lists, and the dev stack's
+    // server runs under turbo. Passed through rather than in globalEnv: they
+    // are read at run time, not built in, and one of them is a secret.
+    "dev": { "dependsOn": [], "passThroughEnv": ["IMAGE_UPLOAD_*", "TEACHER_ACCOUNTS"] },
     "typecheck": { "dependsOn": [], "cache": false },
     "lint": { "dependsOn": [], "cache": false },
     "lint:fix": { "dependsOn": [], "cache": false }

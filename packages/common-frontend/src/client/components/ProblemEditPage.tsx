@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
-import { useCompetition, useDeleteProblem, useProblem, useSaveProblem } from '../hooks/user-hooks';
+import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
@@ -209,6 +209,8 @@ function ProblemStep(props: {
 }) {
   const { form, data } = props;
   const locked = readOnly(data);
+  // An upload under way would put its URL in the form after the review took it.
+  const { uploader, uploading } = useImageUpload();
   const updateContent = (language: Language, change: Partial<ContentForm>) => {
     props.setForm(current => ({
       ...current, content: { ...current.content, [language]: { ...current.content[language], ...change } },
@@ -217,7 +219,7 @@ function ProblemStep(props: {
 
   return (
     <Stack component="form" sx={{ gap: '20px' }} noValidate
-      onSubmit={(event) => { event.preventDefault(); if (props.dirty) props.onNext(); }}>
+      onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
       {locked && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
         {data.owner === 'organisers'
@@ -235,12 +237,12 @@ function ProblemStep(props: {
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={locked}
         serial={props.opener?.position ?? 1} points={props.opener?.points ?? 0} broken={props.broken}
-        onPictureLoad={props.onPictureLoad}/>
+        onPictureLoad={props.onPictureLoad} uploader={uploader}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={props.back}>Mégse</Button>
         {!locked && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           {!props.dirty && <Typography sx={{ fontSize: '13px', color: MUTED }}>Még nincs mit menteni.</Typography>}
-          <Button variant="contained" type="submit" disabled={props.busy || !props.dirty}>Tovább: ellenőrzés</Button>
+          <Button variant="contained" type="submit" disabled={props.busy || uploading || !props.dirty}>Tovább: ellenőrzés</Button>
         </Stack>}
       </Stack>
       {!locked && <Typography sx={{ fontSize: '12px', color: MUTED }}>
