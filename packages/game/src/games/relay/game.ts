@@ -85,6 +85,10 @@ export const RELAY_DEFAULT_DURATION_MINUTES = 60;
 // also the only way to give a problem up.
 export const RELAY_MAX_TRIES = 3;
 
+// The largest answer a team can type: the answer form refuses anything above
+// it, so a problem whose answer is larger can never be solved (#947).
+export const RELAY_ANSWER_MAX = 9999;
+
 // What the wrapper reports after each answered step and when the play phase
 // ends; hosts accept a superset of this shape (the offline frontend's
 // SendGameDataParams).

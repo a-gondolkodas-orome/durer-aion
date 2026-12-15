@@ -1,8 +1,9 @@
 import type { Language, Problem, ProblemContent } from 'schemas';
 import { LANGUAGES } from 'schemas';
+import { RELAY_ANSWER_MAX } from 'game';
 
 // The problem editor's form, as typed. The server validates; the form only
-// refuses an answer that is no number. The hints are not edited, as nothing
+// refuses an answer a team could not type into the relay's answer form. The hints are not edited, as nothing
 // shows them to a team: stored ones are kept.
 
 const FIELDS = ['problemText', 'imageUrl'] as const satisfies readonly (keyof ProblemContent)[];
@@ -30,9 +31,17 @@ export function hasContent(form: ContentForm): boolean {
 
 /// `original` changed by the form. The text is kept as typed, since LaTeX can
 /// be whitespace-sensitive. A language left out takes its hints with it.
+const ANSWER_MIN = 1;
+export const ANSWER_RANGE = `${ANSWER_MIN} és ${RELAY_ANSWER_MAX} közötti egész számot írj ide.`;
+/// The answer field's hint while it holds no error.
+export const ANSWER_HINT = `Egész szám ${ANSWER_MIN} és ${RELAY_ANSWER_MAX} között.`;
+
 export function problemFromForm(form: ProblemForm, original: Problem): { problem: Problem } | { answerError: string } {
   const answer = form.answer.trim();
   if (!/^-?\d+$/.test(answer)) return { answerError: 'Egész számot írj ide.' };
+  // Here rather than in `validateProblem`, which the banks pass too: past
+  // rounds hold answers outside the range.
+  if (Number(answer) < ANSWER_MIN || Number(answer) > RELAY_ANSWER_MAX) return { answerError: ANSWER_RANGE };
   const content = Object.fromEntries(LANGUAGES.filter(language => hasContent(form.content[language])).map((language) => {
     const { problemText, imageUrl } = form.content[language];
     const { help1, help2 } = original.content[language] ?? {};

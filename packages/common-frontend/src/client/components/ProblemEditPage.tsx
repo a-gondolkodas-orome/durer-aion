@@ -15,7 +15,7 @@ import { type DiffPart, wordDiff } from '../utils/word-diff';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import {
-  type ContentForm, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
+  ANSWER_HINT, type ContentForm, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
   relayNeighbours,
 } from './problem-form';
 
@@ -220,7 +220,7 @@ function ProblemStep(props: {
         <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={inCode} sx={{ maxWidth: '240px' }}
           error={props.answerError !== undefined}
           helperText={props.answerError ?? (data.startedTeams > 0 && !inCode
-            ? `Egész szám. ${data.startedTeams} csapat már indult a régi válasszal.` : 'Egész szám.')}
+            ? `${ANSWER_HINT} ${data.startedTeams} csapat már indult a régi válasszal.` : ANSWER_HINT)}
           onChange={(event) => { const answer = event.target.value; props.setForm(current => ({ ...current, answer })); }}/>
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}
