@@ -167,7 +167,7 @@ test('keeps the answer editable once a team has started, saying how many have', 
   vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, startedTeams: 2 });
   await renderPage();
   expect(field('Válasz')).toBeEnabled();
-  expect(field('Válasz')).toHaveAccessibleDescription('Egész szám 1 és 9999 között. 2 csapat már indult a régi válasszal.');
+  expect(field('Válasz')).toHaveAccessibleDescription('Egész szám 0 és 9999 között. 2 csapat már indult a régi válasszal.');
   expect(field('Szöveg (LaTeX), magyar')).toBeEnabled();
 });
 

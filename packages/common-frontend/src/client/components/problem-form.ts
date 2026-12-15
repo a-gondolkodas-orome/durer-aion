@@ -31,7 +31,7 @@ export function hasContent(form: ContentForm): boolean {
 
 /// `original` changed by the form. The text is kept as typed, since LaTeX can
 /// be whitespace-sensitive. A language left out takes its hints with it.
-const ANSWER_MIN = 1;
+const ANSWER_MIN = 0;
 export const ANSWER_RANGE = `${ANSWER_MIN} és ${RELAY_ANSWER_MAX} közötti egész számot írj ide.`;
 /// The answer field's hint while it holds no error.
 export const ANSWER_HINT = `Egész szám ${ANSWER_MIN} és ${RELAY_ANSWER_MAX} között.`;
