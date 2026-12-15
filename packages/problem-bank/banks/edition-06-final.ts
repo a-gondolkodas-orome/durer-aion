@@ -628,10 +628,10 @@ export const problems: ProblemBank = {
     },
   },
   'lvqj3na522--nel-kisebb-tel': {
-    answer: 16497,
+    answer: 6497,
     content: {
       hu: {
-        problemText: "Mennyi a 7000-nél kisebb, 7-tel osztható természetes számok számjegyeinek összege?",
+        problemText: "Mennyi a 7000-nél kisebb, 7-tel osztható természetes számok számjegyeinek összege? \\textbf{Válaszként az eredmény 10000-es maradékát adjátok meg!}",
         help1: "Lehetséges-e, hogy az adott számok közül kettőnek megegyezik az utolsó 3 jegye?",
         help2: "143&sdot;7=1001.",
       },
