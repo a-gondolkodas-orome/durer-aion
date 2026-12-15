@@ -147,6 +147,16 @@ it("refuses an invalid problem with the validator's messages, and one leaving a 
   expect(await storedBody()).toEqual(sample.problems[SHARED]);
 });
 
+it("refuses an answer no team could type, but still serves a stored one (#947)", async () => {
+  expect((await report({ ...shared, answer: 10000 })).errors).toEqual([
+    `feladat ${SHARED}: a válasz (10000) nem 0 és 9999 közötti, így egy csapat nem tudja beírni`,
+  ]);
+  expect(await storedBody()).toEqual(sample.problems[SHARED]);
+  // Written before the range was checked: the relays using it still load.
+  await ProblemModel.update({ body: { ...sample.problems[SHARED], answer: 16497 } }, { where: { id: SHARED } });
+  expect((await sources.problemSource.getProblems([SHARED])).get(SHARED)?.answer).toBe(16497);
+});
+
 it("refuses an image not at an https: URL, and saves one on another host with a warning", async () => {
   const withImage = (imageUrl: string): Problem =>
     ({ ...shared, content: { ...shared.content, hu: { problemText: "Mennyi?", imageUrl } } });

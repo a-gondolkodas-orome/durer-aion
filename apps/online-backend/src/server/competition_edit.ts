@@ -1,7 +1,7 @@
 import { strategyGames } from 'game/strategy';
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import {
-  competitionShapeErrors, isRecord, problemImageWarnings, problemShapeErrors, validateCompetition, validateProblem,
+  answerRangeErrors, competitionShapeErrors, isRecord, problemImageWarnings, problemShapeErrors, validateCompetition, validateProblem,
   validateStartWindow,
 } from 'schemas';
 import { Op, type Transaction } from 'sequelize';
@@ -218,6 +218,7 @@ async function contentErrors(
   const foreign = await foreignProblems(named, createdBy);
   const errors: string[] = [
     ...newProblems.flatMap(validateProblem),
+    ...newProblems.flatMap(answerRangeErrors),
     ...newProblems.filter(({ id }) => !used.has(id)).map(({ id }) => `feladat ${id}: új feladat, de a váltó nem használja`),
     ...newProblems.filter(({ id }) => problemsInCode.has(id) || competitions.has(id)).map(({ id }) =>
       `feladat ${id}: ez az azonosító a kódban már egy ${problemsInCode.has(id) ? 'feladaté' : 'versenyé'}`),

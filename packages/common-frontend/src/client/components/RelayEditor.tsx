@@ -17,7 +17,7 @@ import { slug } from './CompetitionTable';
 import { useAdminPaths } from './admin-area';
 import { ProblemContentCards } from './ProblemContentCards';
 import { ProblemPicker } from './ProblemPicker';
-import type { ContentForm } from './problem-form';
+import { ANSWER_HINT, type ContentForm } from './problem-form';
 import { type EntryErrors, type RelayEntryForm, copyEntry, entryProblemId, move, newEntry, pickedEntries } from './relay-form';
 
 // The relay's problems on the competition's edit page: in play order, each
@@ -188,7 +188,7 @@ function CreatedProblemFields(props: {
           slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
           onChange={(event) => { const slugText = event.target.value; change(() => ({ slug: slugText })); }}/>
         <TextField label="Válasz" value={created.problem.answer} sx={{ width: '200px' }}
-          error={props.errors.answer !== undefined} helperText={props.errors.answer ?? 'Egész szám.'}
+          error={props.errors.answer !== undefined} helperText={props.errors.answer ?? ANSWER_HINT}
           onChange={(event) => {
             const answer = event.target.value;
             change(current => ({ problem: { ...current.problem, answer } }));
