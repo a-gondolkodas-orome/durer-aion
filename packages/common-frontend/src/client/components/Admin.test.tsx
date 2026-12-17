@@ -426,14 +426,14 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   renderAdmin();
 
   expect(await screen.findByText('Alpha')).toBeVisible();
-  expect(screen.getByText('hozzáadás')).toBeVisible();
+  expect(screen.getByText('Hozzáadás')).toBeVisible();
   expect(screen.getByText('Verseny')).not.toBeVisible();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Statisztika' }));
 
   expect(screen.getByText('Verseny')).toBeVisible();
   expect(screen.getByText('Alpha')).not.toBeVisible();
-  expect(screen.getByText('hozzáadás')).not.toBeVisible();
+  expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
 
   fireEvent.click(screen.getByRole('tab', { name: 'Csapatok' }));
@@ -606,7 +606,7 @@ test('the import tab links to the competitions tab', async () => {
   expect(screen.getByRole('tab', { name: 'Versenyek' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=competitions');
   expect(await screen.findByTestId('competitionTable')).toBeVisible();
-  expect(screen.getByText('Importálás')).not.toBeVisible();
+  expect(screen.getByText('Csapatok importálása')).not.toBeVisible();
 });
 
 // Every change to a competition goes through its edit page, the window of

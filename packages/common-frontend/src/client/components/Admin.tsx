@@ -1,6 +1,6 @@
 import { Stack } from '@mui/system';
 import { useAddMinutes, useAll, useCompetitions, useTeachers } from '../hooks/user-hooks';
-import { Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { Box, Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Fragment, ReactNode, useState } from 'react';
 import useSWR from 'swr';
 import { DataGrid, ExportCsv, QuickFilter, QuickFilterControl, Toolbar } from '@mui/x-data-grid';
@@ -23,6 +23,7 @@ import { alpha } from '@mui/system'
 import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
 import { TeachersTab } from '../teacher/TeachersTab';
+import { BORDER, MUTED } from './adminStyles';
 
 declare module '@mui/x-data-grid' {
   interface ToolbarPropsOverrides {
@@ -305,8 +306,14 @@ function AdminTabs(props: { teamId?: string }) {
           }}
           />
         </Stack>
-        <Stack sx={{ padding: "10px" }}>
-          idő hozzáadása minden aktív játékosnak:
+        <Stack sx={{
+          margin: '16px 0',
+          padding: { xs: '14px 16px', md: '16px 24px' },
+          gap: '6px',
+          backgroundColor: '#fff',
+          border: `1px solid ${BORDER}`,
+          borderRadius: '12px',
+        }}>
           <Form
           initialValues={{ time: '' }}
           validationSchema={Yup.object().shape({
@@ -345,36 +352,33 @@ function AdminTabs(props: { teamId?: string }) {
               },
             })
           }}>
-          <Stack sx={{ display: "flex", flexDirection: "row", margin: "15px" }}>
-          <Field
-            name="time"
-          >
-          {
-            ({ field }: FieldProps<string | number>) => <input
-              {...field}
-              className="text-input"
-              placeholder="perc"
-              style={{
-                width: '200px',
-                borderWidth: '2px',
-                borderColor: theme.palette.primary.main,
-              }}
-            />
-          }</Field>
-          <Button sx={{
-            width: '150px',
-            alignSelf: 'center',
-            textTransform: 'none',
-          }} variant='contained' color='primary' type="submit">
-            hozzáadás
-          </Button>
-          </Stack>
-          <ErrorMessage name="time"/><ErrorMessage name="time" render={msg => (
-            <Stack sx={{ color: 'red', fontSize: '0.875rem' }}>
-              {msg}
+          <Stack sx={{ gap: '4px' }}>
+            <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '8px 10px' }}>
+              <Box component="label" htmlFor="all-minutes" sx={{ fontWeight: 500 }}>Idő hozzáadása minden futó játéknak</Box>
+              <Field name="time">
+                {({ field, meta }: FieldProps<string | number>) => <Box
+                  component="input"
+                  {...field}
+                  id="all-minutes"
+                  aria-invalid={meta.touched && meta.error !== undefined}
+                  aria-describedby={meta.touched && meta.error !== undefined ? 'all-minutes-error' : 'all-minutes-hint'}
+                  placeholder="perc"
+                  inputMode="numeric"
+                  sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: '8px' }}
+                />}
+              </Field>
+              <Button variant="contained" color="primary" type="submit" sx={{ textTransform: 'none', height: 40 }}>
+                Hozzáadás
+              </Button>
             </Stack>
-          )}/>
-        </Form>
+            <ErrorMessage name="time" render={msg => (
+              <Box id="all-minutes-error" sx={{ color: 'error.main', fontSize: '0.875rem' }}>{msg}</Box>
+            )}/>
+            <Box id="all-minutes-hint" sx={{ fontSize: 13, color: MUTED }}>
+              Minden most futó váltó és stratégiás játék vége ennyivel tolódik; negatív szám elvesz. Hozzáadás előtt még megerősítést kér.
+            </Box>
+          </Stack>
+          </Form>
         </Stack>
       </Stack>
       <Stack {...panelProps('competitions', shownTab)}>

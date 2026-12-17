@@ -83,7 +83,7 @@ export function ImportExport(props: {
     <Stack sx={{ gap: '32px', padding: '10px' }}>
       <Stack sx={{ flexDirection: { xs: 'column', md: 'row' }, gap: '32px' }}>
         <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Importálás</Stack>
+          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Csapatok importálása</Stack>
           <ImportHelp onOpenCompetitions={props.onOpenCompetitions}/>
           <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <Button variant="outlined" color="primary" component="label" disabled={busy}>
@@ -130,7 +130,7 @@ export function ImportExport(props: {
           )}
         </Stack>
         <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Exportálás</Stack>
+          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Csapatok exportálása</Stack>
           <Stack sx={{ fontSize: 14 }}>
             Az összes csapat a belépőkódjával és a credentials-szel, az importálás oszlopaival. A fájl titkos
             adatokat tartalmaz: aki egy csapat belépőkódját ismeri, beléphet a csapat nevében.
@@ -199,7 +199,7 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
       </ul>
       <span>
         A csapatok egyenként kerülnek be: a hibás sorok kimaradnak, a többi bekerül. Az itt importált csapatok
-        belépőkódjait az importálás után megjelenő gomb adja, az összes csapatét az Exportálás rész.
+        belépőkódjait az importálás után megjelenő gomb adja, az összes csapatét a Csapatok exportálása rész.
       </span>
     </Stack>
   );
