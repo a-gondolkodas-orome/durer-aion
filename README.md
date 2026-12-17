@@ -442,14 +442,14 @@ vite does not pick up `.env` edits, and the docker stack reads `.env.docker` at
 
 Both backend samples also list, commented out, the problem editor's image
 upload ([`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#image-uploads)); unset, the
-editor takes image URLs only.
+editor takes image URLs only. They list `TEACHER_ACCOUNTS` the same way: unset
+everywhere but a teacher server built from the public repo, where `on` turns on
+teachers' own competitions and their pages at `/tanar`
+([`apps/online-backend/src/teacher/README.md`](apps/online-backend/src/teacher/README.md)).
 
 The backend also reads `BOT_FAILURE`, which no sample sets: unset, the server
 plays a random legal move for a bot whose strategy fails, and `stall` makes it
-wait instead, for a test drive (docs/ARCHITECTURE.md says why). It also reads
-`TEACHER_ACCOUNTS`, unset everywhere but a teacher server built from the public
-repo, where `on` turns on teachers' own competitions
-([`apps/online-backend/src/teacher/README.md`](apps/online-backend/src/teacher/README.md)).
+wait instead, for a test drive (docs/ARCHITECTURE.md says why).
 
 Because setup never overwrites, a file you already have goes stale when its
 sample gains a setting — so setup, and each `dev:*` script that runs it first,
