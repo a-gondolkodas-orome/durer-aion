@@ -10,8 +10,10 @@ organisers' Tanárok tab.
 **Only a server built from the public repo's `main` turns this on**, with
 `TEACHER_ACCOUNTS=on`. Everything in that build's code is already public, so
 nothing here hides an unreleased game or problem from teachers: the build does.
-The live competition's server, built from the year's private repo, leaves it
-unset.
+`npm run stack:teacher` is the one way a stack sets it, and refuses a checkout
+of any other repo (docs/DEPLOYMENT.md § *A teacher server*); the live competition's
+server, built from the year's private repo, leaves it unset. A developer sets
+it in this package's `.env`.
 
 ## What is here
 
@@ -71,8 +73,10 @@ The module is built to be removed whole. Nothing outside it imports it but
    app's `App.tsx`, and the `TeacherClientRepository` and the teacher methods of
    `AdminClientRepository` in `api-repository-interface.ts`.
 4. Delete the `/teacher/` proxy entries in `nginx.conf` and
-   `apps/online-frontend/vite.config.ts`, and `TEACHER_ACCOUNTS` from the
-   backend's environment in `docker-compose.yml`.
+   `apps/online-frontend/vite.config.ts`; `docker-compose.teacher.yml`,
+   `scripts/teacher-stack.mjs` and its test, the `stack:teacher` script and
+   the overlay's line in `.gitignore`; `TEACHER_ACCOUNTS` in the backend's
+   `.env.sample` and `turbo.json`; and DEPLOYMENT.md § *A teacher server*.
 5. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
    `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and from
    `eslint.config.mjs` the `teacher` pattern and the teacher pages' line among
