@@ -570,6 +570,38 @@ that changed a column needs the change applied by hand**, or the volume dropped
 - if it uploaded images: delete its IAM user, and its address from the upload policy
   ([*Image uploads*](#image-uploads))
 
+## A teacher server
+
+`tanar.durerinfo.hu` (#573): teachers build and hold relays of their own there, logged in
+by a link the organisers issue on the admin page's **Tanárok** tab. It has its own machine,
+database, domain, `.env.docker` and admin password, never the live competition's: it stays
+up for months, and a teacher's load or a bug in their pages must not reach a round.
+
+**It is built only from the public repo's `main`.** Everything in its build reaches
+teachers — the problems held in code, the hosted games, the pages — and the public repo's
+code is public already, while the year's private repo holds a game still secret.
+`npm run stack:teacher` is that rule: it refuses a checkout of any other repo, another
+branch, a `main` behind or ahead of origin's, or one with edits, and it alone adds
+`docker-compose.teacher.yml`, the one file that turns the teacher accounts on
+(`scripts/teacher-stack.mjs`). A `TEACHER_ACCOUNTS` line in `.env.docker` sets nothing.
+
+Steps 0 to 10 above, with these differences:
+
+- **2.** Clone the public repo over HTTPS, as a test drive does; no deploy key.
+- **4.** Credentials of its own. To let teachers upload figures, give it uploads as
+  [*Image uploads*](#image-uploads) says, `IMAGE_UPLOAD_PREFIX=admin/` included: each
+  teacher's images then go to `teacher/<their id>/`.
+- **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
+  too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
+  the TLS overlay `.env.docker` names in `COMPOSE_FILE`. The gate's check is the same.
+- **7.** No team import yet: teachers' teams are the next phase of #573.
+- **8.** `tanar.durerinfo.hu` in place of `verseny.durerinfo.hu`.
+
+Once it is up, organisers issue each teacher a link on the **Tanárok** tab, where they also
+rotate and revoke one. To remove what a revoked teacher wrote, `npm run teacher:purge`
+(`apps/online-backend/src/teacher/README.md`). At teardown the database goes with the
+machine, but the teachers' images stay in the bucket, under `teacher/`.
+
 ## Image uploads
 
 The problem editor uploads an image to the `durerimages` S3 bucket and puts its URL in the
@@ -602,7 +634,7 @@ To give a server uploads:
 3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
    and uncomment `IMAGE_UPLOAD_PREFIX=admin/`. `npm run stack:prod` again.
 
-On a teacher server (`TEACHER_ACCOUNTS=on`) each teacher's images go to
+On a teacher server ([*A teacher server*](#a-teacher-server)) each teacher's images go to
 `teacher/<their id>/`, within a daily limit of their own. A developer sets only the key, of
 a user in the dev group, in `apps/online-backend/.env`: uploads then go to `dev/`, and the
 editor warns about an image there.
