@@ -21,19 +21,20 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENV_FILE = '.env.docker';
 
 /** Why this checkout may not become a teacher server, or undefined when it
- *  may: it must be the public repo's `main`, as fetched, with nothing edited. */
-export const refusalFor = ({ remote, branch, head, originMain, changes }) => {
+ *  may: a checkout of the public repo whose HEAD is on `main` as fetched
+ *  (`onMain`), with nothing edited. An older commit of main is public too, so
+ *  a checkout behind origin's, a rollback's detached HEAD among them, may. */
+export const refusalFor = ({ remote, head, onMain, changes }) => {
   const repo = repoNameFromRemote(remote);
   if (repo !== PUBLIC_REPO) {
     return `this checkout is of ${repo}, not ${PUBLIC_REPO}: a teacher server is built only from `
       + 'the public repo, whose code teachers may see';
   }
-  if (branch !== 'main') return `this checkout is on ${branch}: a teacher server is built only from main`;
-  if (head !== originMain) {
-    return `main here is ${head.slice(0, 7)}, origin's is ${originMain.slice(0, 7)}: `
-      + 'git pull first, and build only what main holds';
+  if (!onMain) {
+    return `${head.slice(0, 7)} is not on origin's main: a teacher server builds only commits `
+      + 'the public main holds, so none of a branch and none not pushed';
   }
-  if (changes !== '') return `the checkout has changes git would commit; a teacher server builds main as it is:\n${changes}`;
+  if (changes !== '') return `the checkout has changes git would commit; a teacher server builds a commit of main as it is:\n${changes}`;
   return undefined;
 };
 
@@ -56,17 +57,20 @@ const run = (command, args, env = {}) =>
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   git('fetch', '--quiet', 'origin', 'main');
+  const head = git('rev-parse', 'HEAD');
+  const onMain = git('merge-base', 'origin/main', head) === head;
   const refusal = refusalFor({
     remote: git('remote', 'get-url', 'origin'),
-    branch: git('rev-parse', '--abbrev-ref', 'HEAD'),
-    head: git('rev-parse', 'HEAD'),
-    originMain: git('rev-parse', 'origin/main'),
+    head,
+    onMain,
     changes: git('status', '--porcelain', '--untracked-files=no'),
   });
   if (refusal !== undefined) {
     console.error(`refusing to bring up a teacher server: ${refusal}`);
     process.exit(1);
   }
+  const behind = Number(git('rev-list', '--count', `${head}..origin/main`));
+  if (behind > 0) console.log(`building ${head.slice(0, 7)}, ${behind} commit${behind === 1 ? '' : 's'} behind origin's main`);
   const envPath = join(repoRoot, ENV_FILE);
   if (!existsSync(envPath)) {
     console.error(`${ENV_FILE} is missing: npm run setup writes it, then fill in its secrets`);

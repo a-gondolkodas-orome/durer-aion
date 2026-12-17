@@ -580,8 +580,9 @@ up for months, and a teacher's load or a bug in their pages must not reach a rou
 **It is built only from the public repo's `main`.** Everything in its build reaches
 teachers — the problems held in code, the hosted games, the pages — and the public repo's
 code is public already, while the year's private repo holds a game still secret.
-`npm run stack:teacher` is that rule: it refuses a checkout of any other repo, another
-branch, a `main` behind or ahead of origin's, or one with edits, and it alone adds
+`npm run stack:teacher` is that rule: it refuses a checkout of any other repo, a commit
+origin's `main` does not hold — a branch's, or one not pushed — or a checkout with edits,
+and it alone adds
 `docker-compose.teacher.yml`, the one file that turns the teacher accounts on
 (`scripts/teacher-stack.mjs`). A `TEACHER_ACCOUNTS` line in `.env.docker` sets nothing.
 
@@ -594,6 +595,8 @@ Steps 0 to 10 above, with these differences:
 - **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
   too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
   the TLS overlay `.env.docker` names in `COMPOSE_FILE`. The gate's check is the same.
+  To roll back, check out an older commit of `main` and run it again: it builds any commit
+  `main` holds, and says how far behind origin's it is.
 - **7.** No team import yet: teachers' teams are the next phase of #573.
 - **8.** `tanar.durerinfo.hu` in place of `verseny.durerinfo.hu`.
 

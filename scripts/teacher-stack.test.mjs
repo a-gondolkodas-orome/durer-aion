@@ -1,19 +1,17 @@
 // A teacher server shows teachers everything in its build, so what is worth
-// pinning is that only the public repo's main, as fetched and unedited, becomes
-// one, and that the teacher overlay is the one compose file that turns the
-// teacher accounts on.
+// pinning is that only commits of the public repo's main, unedited, become one,
+// an older one included, and that the teacher overlay is the one compose file
+// that turns the teacher accounts on.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { composeFilesFor, refusalFor, TEACHER_OVERLAY } from './teacher-stack.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 
-const HEAD = 'a'.repeat(40);
 const ok = {
   remote: 'https://github.com/a-gondolkodas-orome/durer-aion.git',
-  branch: 'main',
-  head: HEAD,
-  originMain: HEAD,
+  head: 'a'.repeat(40),
+  onMain: true,
   changes: '',
 };
 
@@ -29,9 +27,8 @@ describe('refusalFor', () => {
     expect(refusalFor({ ...ok, remote })).toMatch(/durer-example-not-a-real-repo, not a-gondolkodas-orome\/durer-aion/);
   });
 
-  it('refuses another branch, a main behind or ahead of origin\'s, and edits', () => {
-    expect(refusalFor({ ...ok, branch: 'claude/teacher-purge' })).toMatch(/on claude\/teacher-purge/);
-    expect(refusalFor({ ...ok, originMain: 'b'.repeat(40) })).toMatch(/aaaaaaa, origin's is bbbbbbb/);
+  it('refuses a commit main does not hold, a branch\'s or one not pushed, and edits', () => {
+    expect(refusalFor({ ...ok, onMain: false })).toMatch(/aaaaaaa is not on origin's main/);
     expect(refusalFor({ ...ok, changes: ' M packages/game/src/index.ts' })).toMatch(/packages\/game\/src\/index.ts/);
   });
 });
