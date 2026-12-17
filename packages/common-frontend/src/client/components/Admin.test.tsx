@@ -644,6 +644,37 @@ test('the competitions tab opens a new competition, and shows the other kind onl
   expect(await within(table).findByRole('link', other)).toBeInTheDocument();
 });
 
+test('the competitions tab lists a teacher\'s competitions only when asked, apart from the organisers\' Egyéb ones', async () => {
+  vi.spyOn(repo, 'getAll').mockResolvedValue([]);
+  vi.spyOn(repo, 'getCompetitions').mockResolvedValue([
+    { id: COMPETITION_C, metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' }, storedIn: 'code', byOrganisers: true },
+    { id: 'gyak0rl0as--osz', metadata: { kind: 'other', label: { hu: 'Őszi gyakorló' } }, storedIn: 'database', byOrganisers: true },
+    { id: 'tanar0anna--szakkor', metadata: { kind: 'other', label: { hu: 'Szakkör' } }, storedIn: 'database', byOrganisers: false },
+  ]);
+  renderAdmin();
+
+  fireEvent.click(await screen.findByRole('tab', { name: 'Versenyek' }));
+  const table = await screen.findByTestId('competitionTable');
+  await within(table).findByText('20 online C');
+  const teachers = { name: 'Megtekintés: tanar0anna--szakkor' };
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Egyéb versenyek mutatása (1)' }));
+  expect(await within(table).findByRole('link', { name: 'Megtekintés: gyak0rl0as--osz' })).toBeInTheDocument();
+  expect(within(table).queryByRole('link', teachers)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Tanárok versenyeinek mutatása (1)' }));
+  expect(await within(table).findByRole('link', teachers)).toBeInTheDocument();
+});
+
+test('the competitions tab offers no teachers\' checkbox where there is no teacher\'s competition', async () => {
+  vi.spyOn(repo, 'getAll').mockResolvedValue([]);
+  vi.spyOn(repo, 'getCompetitions').mockResolvedValue([
+    { id: COMPETITION_C, metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' }, storedIn: 'code', byOrganisers: true },
+  ]);
+  renderAdmin();
+  fireEvent.click(await screen.findByRole('tab', { name: 'Versenyek' }));
+  await within(await screen.findByTestId('competitionTable')).findByText('20 online C');
+  expect(screen.queryByRole('checkbox', { name: /^Tanárok versenyeinek/ })).not.toBeInTheDocument();
+});
+
 test('the import tab lists the server\'s errors and warnings', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   vi.spyOn(repo, 'importTeams').mockResolvedValue(importAnswer({

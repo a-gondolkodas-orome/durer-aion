@@ -256,6 +256,11 @@ paths:
                         Where the competition is served from. One the database
                         holds a copy of, differing from the code's, is
                         database-overriding-code, and its copy is the one served.
+                    byOrganisers:
+                      type: boolean
+                      description: >
+                        Whether the organisers wrote it, through these routes,
+                        a bundle or the code; false for a teacher's (#573).
     post:
       summary: Create a competition in the database, or, with dryRun, say what that would do
       description: >

@@ -96,8 +96,16 @@ export function CompetitionTable(props: {
   const { enqueueSnackbar } = useSnackbar();
   const paths = useAdminPaths();
   const [showOther, setShowOther] = useState(false);
-  const otherCount = props.competitions.filter(({ metadata }) => metadata.kind === 'other').length;
-  const shown = showOther ? props.competitions : props.competitions.filter(({ metadata }) => metadata.kind !== 'other');
+  const [showTeachers, setShowTeachers] = useState(false);
+  // A teacher's (#573) is listed only when asked for, whatever its kind: the
+  // organisers' Egyéb ones are their own, and these are not.
+  const teachers = props.competitions.filter(({ byOrganisers }) => byOrganisers === false);
+  const organisers = props.competitions.filter(({ byOrganisers }) => byOrganisers !== false);
+  const otherCount = organisers.filter(({ metadata }) => metadata.kind === 'other').length;
+  const shown = [
+    ...showOther ? organisers : organisers.filter(({ metadata }) => metadata.kind !== 'other'),
+    ...showTeachers ? teachers : [],
+  ];
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -124,6 +132,9 @@ export function CompetitionTable(props: {
         <FormControlLabel label={`Egyéb versenyek mutatása (${otherCount})`} control={
           <Checkbox checked={showOther} onChange={(event) => { setShowOther(event.target.checked); }}/>
         }/>
+        {teachers.length > 0 && <FormControlLabel label={`Tanárok versenyeinek mutatása (${teachers.length})`} control={
+          <Checkbox checked={showTeachers} onChange={(event) => { setShowTeachers(event.target.checked); }}/>
+        }/>}
       </Stack>
       <Stack sx={{ height: '600px' }} data-testid="competitionTable">
         <DataGrid

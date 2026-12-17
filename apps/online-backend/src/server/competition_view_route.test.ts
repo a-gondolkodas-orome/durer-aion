@@ -13,6 +13,7 @@ import type { AdminCompetitionView } from "./competition_view";
 import { problemUses } from "./competition_view";
 import { importBundle } from "./bundle_import";
 import { openContentSources } from "./database_sources";
+import { CompetitionModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
 
@@ -98,6 +99,20 @@ it.each([
   ["without the password", FULL, {}, 401],
 ])("refuses %s", async (_, id, headers, status) => {
   expect((await get(id, headers)).status).toBe(status);
+});
+
+it("marks in the list which competitions the organisers wrote, a teacher's not", async () => {
+  await CompetitionModel.update({ createdBy: "teacher:t1" }, { where: { id: RELAY } });
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin });
+    const listed = await response.json() as { id: string, byOrganisers: boolean }[];
+    const byOrganisers = new Map(listed.map(({ id, byOrganisers }) => [id, byOrganisers]));
+    expect(byOrganisers.get(RELAY)).toBe(false);
+    expect(byOrganisers.get(FULL)).toBe(true);
+    expect(byOrganisers.get(IN_CODE)).toBe(true);
+  } finally {
+    await CompetitionModel.update({ createdBy: null }, { where: { id: RELAY } });
+  }
 });
 
 it("leaves /export to the export route", async () => {

@@ -17,7 +17,8 @@ import { JOIN_ATTEMPT_LIMIT, JOIN_ATTEMPT_WINDOW_SECONDS, rateLimit } from './ra
 import type { requireAdmin } from './admin_session';
 import { AnyBgioGame, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
-import { TeamModel, appendOtherNote } from './model';
+import { CompetitionModel, TeamModel, appendOtherNote } from './model';
+import { Op } from 'sequelize';
 import { createCompetition, deleteCompetition, startedTeams, writeCompetition } from './competition_edit';
 import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
@@ -300,7 +301,14 @@ export function configureTeamsRouter(
     const windows = await teams.competitionWindows();
     const listed = await competitions.listCompetitions();
     const storedIn = await competitionsStoredIn(listed.map(({ id }) => id), sources);
-    ctx.body = listed.map(competition => competitionSummary(competition, windows, storedIn.get(competition.id) ?? 'database'));
+    // Who else writes a competition (a teacher, #573) is theirs to name; here
+    // it is only not the organisers'.
+    const othersRows = await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: { [Op.ne]: null } } });
+    const others = new Set(othersRows.map(({ id }) => id));
+    ctx.body = listed.map(competition => ({
+      ...competitionSummary(competition, windows, storedIn.get(competition.id) ?? 'database'),
+      byOrganisers: !others.has(competition.id),
+    }));
   });
 
   /**
