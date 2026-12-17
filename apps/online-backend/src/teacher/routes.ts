@@ -11,6 +11,7 @@ import { apiErrorBody, refuse } from "../server/api_error";
 import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
 import { configureTeacherEditing } from "./editing";
+import { configureTeacherTeams } from "./teams";
 import { isTeacherId, openTeacherTable, TeacherModel } from "./model";
 import {
   clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
@@ -142,4 +143,5 @@ export async function configureTeacherAccounts(
   });
 
   configureTeacherEditing(router, teams, sources, teacherSession, images);
+  configureTeacherTeams(router, teams, sources, teacherSession);
 }

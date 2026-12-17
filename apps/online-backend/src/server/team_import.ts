@@ -1,4 +1,7 @@
 import { readFileSync } from 'fs';
+import { unlink } from 'node:fs/promises';
+import type { Server } from 'boardgame.io';
+import { refuse } from './api_error';
 import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
 import { TeamsRepository } from './db';
@@ -159,8 +162,20 @@ export async function import_teams_from_tsv_locally(
   });
 }
 
+/** What an importer other than the organisers may not do. */
+export interface ImportLimits {
+  /** A new team's ID, Login Code and Credentials are the server's to make:
+   *  a row giving one for a team not yet imported is refused, so no one picks
+   *  another team's secrets or probes for one that is taken. A row naming a
+   *  team already there may still repeat that team's own, as an export does. */
+  generatedIdentifiers?: boolean;
+  /** How many new teams the file may add; the rows past it are refused. */
+  newTeams?: number;
+}
+
 export async function import_teams_from_tsv(
   teams: TeamsRepository, filename: string, competitionSource: CompetitionSource,
+  { generatedIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -320,6 +335,15 @@ export async function import_teams_from_tsv(
       continue;
     }
 
+    if (ok && generatedIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
+      onerror(`${where}: új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
+      ok = false;
+    }
+    if (ok && successful >= newTeams) {
+      onerror(`${where}: legfeljebb ${newTeams} új csapat kerülhet be, ez már nem fér el.`);
+      ok = false;
+    }
+
     if (teamId === "") {
       teamId = randomUUID();
     }
@@ -378,4 +402,30 @@ export async function import_teams_from_tsv(
   }
 
   return { successful, existing: unchanged.length + updated.length, updated: updated.length, failed, export_table, logs };
+}
+
+interface UploadedFile { filepath: string; originalFilename?: string | null }
+
+/** Runs `importFile` on the TSV a multipart request uploaded as `file`,
+ *  refusing anything else, and deletes every upload after. formidable stores
+ *  the upload under a random name, so the extension is checked on the name the
+ *  client sent. */
+export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepath: string) => Promise<T>): Promise<T> {
+  // boardgame.io's context leaves the request untyped; this is what koa-body
+  // puts there: one file per field, or a list when a field is sent twice.
+  const files = ctx.request.files as Record<string, UploadedFile | UploadedFile[] | undefined> | undefined;
+  try {
+    const file = files?.file ?? refuse(ctx, 400, "IMPORT_NO_FILE", 'No files uploaded!');
+    if (Array.isArray(file)) {
+      refuse(ctx, 400, "IMPORT_MULTIPLE_FILES", 'Multiple files are not supported.');
+    }
+    if (!file.originalFilename?.endsWith('.tsv')) {
+      refuse(ctx, 400, "IMPORT_NOT_TSV", 'Invalid file format. Only TSV files are allowed.');
+    }
+    return await importFile(file.filepath);
+  } finally {
+    // Every field, not only `file`: formidable writes whatever is uploaded.
+    const uploaded = Object.values(files ?? {}).flat().filter(f => f !== undefined);
+    await Promise.all(uploaded.map(f => unlink(f.filepath).catch(() => undefined)));
+  }
 }
