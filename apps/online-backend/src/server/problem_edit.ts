@@ -8,6 +8,7 @@ import type { ContentSources } from './database_sources';
 import { competitionsAsStored, storedInOf } from './database_sources';
 import type { StoredIn } from './competition_view';
 import { CompetitionModel, ProblemModel } from './model';
+import { hiddenCompetitions } from './problem_search';
 import type { ProblemOwner } from './problem_search';
 
 // Changing one problem on its admin page. The change reaches every relay
@@ -57,8 +58,9 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
 
 /** The problem as its editor opens it. `viewer` is who opens it, null for the
  *  organisers; any other opens its own and the organisers' alone, the rest
- *  being answered as no one's, and is told whose it is, and the uses and the
- *  started teams of its own competitions only (`searchProblems`). */
+ *  being answered as no one's, and is told whose it is, the uses its own
+ *  competitions and the organisers' make (`searchProblems`), and the teams
+ *  started in its own, which a change of its would reach. */
 export async function adminProblemView(
   problemId: string, sources: Sources, viewer: string | null,
 ): Promise<AdminProblemView | undefined> {
@@ -70,10 +72,11 @@ export async function adminProblemView(
   if (stored.owner !== null && stored.owner !== viewer) return undefined;
   const own = new Set((await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: viewer } })).map(({ id }) => id));
   const using = stored.using.filter(({ id }) => own.has(id));
+  const hidden = await hiddenCompetitions(viewer);
   return {
     problem: stored.problem,
     storedIn: stored.storedIn,
-    uses: stored.uses.filter(({ competitionId }) => own.has(competitionId)),
+    uses: stored.uses.filter(({ competitionId }) => !hidden.has(competitionId)),
     startedTeams: using.length === 0 ? 0 : await startedTeams(using.map(({ id }) => id)),
     owner: stored.owner === viewer ? 'own' : 'organisers',
   };

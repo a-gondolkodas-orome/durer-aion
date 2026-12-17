@@ -23,6 +23,7 @@ const metadata = { kind: 'other', label: { hu: 'Szakkör' } } as const;
 const SAJAT = 'aaaaaaaaaa--sajat';
 const SZERVEZOI = 'bbbbbbbbbb--szervezoi';
 const COPY = 'cccccccccc--szervezoi';
+const ORGANISERS_ID = 'dddddddddd--19-online-c';
 const problem = (id: string, problemText: string): Problem => ({ id, answer: 5, content: { hu: { problemText } } });
 const config: CompetitionConfig = {
   id: ID, languages: ['hu'], metadata, relay: { durationMinutes: 30, problems: [{ problemId: SAJAT, points: 3 }] },
@@ -41,6 +42,11 @@ class FakeTeacherRepository implements TeacherClientRepository {
   ownProblem = vi.fn((_copyOf: string) => Promise.resolve({ problem: problem(COPY, 'Szervezői kérdés?'), created: true, errors: [] }));
   getCompetitions = vi.fn(() => Promise.resolve([
     { id: ID, metadata, startWindow: null, configStartWindow: null, storedIn: 'database' as const },
+  ]));
+  getPickerCompetitions = vi.fn(() => Promise.resolve([
+    { id: ID, metadata, startWindow: null, configStartWindow: null, storedIn: 'database' as const, byOrganisers: false },
+    { id: ORGANISERS_ID, metadata: { kind: 'competition' as const, edition: 19, round: 'online' as const, category: 'C' },
+      startWindow: null, configStartWindow: null, storedIn: 'code' as const, byOrganisers: true },
   ]));
   getCompetition = vi.fn((_id: string) => Promise.resolve(competition));
   saveCompetition = vi.fn((_change: unknown, { dryRun }: { dryRun: boolean }) =>
@@ -167,6 +173,21 @@ test('picks among the teacher\'s problems and the organisers\', an organisers\' 
   const [change] = repo.saveCompetition.mock.calls[0] ?? [];
   expect((change as { competition: CompetitionConfig }).competition.relay?.problems)
     .toEqual([{ problemId: SAJAT, points: 3 }, { problemId: COPY, points: 3 }]);
+});
+
+test('filters the picker by the teacher\'s competitions and the organisers\', grouped', async () => {
+  renderPage({ competitionId: ID, edit: true });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  fireEvent.click(screen.getByRole('button', { name: '+ Meglévő feladat' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Meglévő feladat hozzáadása' });
+  await waitFor(() => { expect(repo.getPickerCompetitions).toHaveBeenCalled(); });
+  fireEvent.mouseDown(within(dialog).getByRole('combobox', { name: 'Verseny' }));
+  const options = within(await screen.findByRole('listbox'));
+  expect(options.getByText('Saját versenyeim')).toBeInTheDocument();
+  expect(options.getByText('Szervezők versenyei')).toBeInTheDocument();
+  expect(options.getByRole('option', { name: 'Szakkör (ez a verseny)' })).toBeInTheDocument();
+  fireEvent.click(options.getByRole('option', { name: /19.*online.*C/ }));
+  await waitFor(() => { expect(repo.searchProblems).toHaveBeenLastCalledWith({ q: '', competition: ORGANISERS_ID }); });
 });
 
 test('keeps the picker open, saying why, when a copy is refused', async () => {

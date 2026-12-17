@@ -35,6 +35,10 @@ export class RealTeacherRepository implements TeacherClientRepository {
     return await request(api => api.get<CompetitionSummaryDto[]>('/teacher/competitions'));
   }
 
+  async getPickerCompetitions(): Promise<CompetitionSummaryDto[]> {
+    return await request(api => api.get<CompetitionSummaryDto[]>('/teacher/picker-competitions'));
+  }
+
   async getCompetition(competitionId: string): Promise<AdminCompetitionDto> {
     const url = urlcat('/teacher/competitions/:competitionId', { competitionId });
     return await request(api => api.get<AdminCompetitionDto>(url));

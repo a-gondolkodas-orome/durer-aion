@@ -228,6 +228,11 @@ export const useCreateCompetition = () => {
     await repo.createCompetition(change, options);
 };
 
+export const usePickerCompetitions = () => {
+  const repo = useEditorRepo();
+  return async () => await repo.getPickerCompetitions();
+};
+
 export const useStrategyGameIds = () => {
   const repo = useEditorRepo();
   return async () => await repo.getStrategyGameIds();

@@ -34,6 +34,10 @@ export interface ClientRepository {
 /// answer the same shapes for that teacher's rows alone.
 export interface EditorRepository {
   getCompetitions(): Promise<CompetitionSummaryDto[]>
+  /** The competitions the relay editor's picker filters by: every one for the
+   *  organisers; a teacher's own and the organisers', marked `byOrganisers`,
+   *  whose problems the teacher sees too. */
+  getPickerCompetitions(): Promise<CompetitionSummaryDto[]>
   /** One competition with its relay's problems, answers included. */
   getCompetition(competitionId: string): Promise<AdminCompetitionDto>
   /** Replaces a competition with `competition`, writing with it the new

@@ -163,6 +163,10 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.get<CompetitionSummaryDto[]>('/team/admin/competitions'));
   }
 
+  async getPickerCompetitions(): Promise<CompetitionSummaryDto[]> {
+    return await this.getCompetitions();
+  }
+
   async getCompetition(competitionId: string): Promise<AdminCompetitionDto> {
     const url = urlcat('/team/admin/competitions/:competitionId', { competitionId });
     return await request(api => api.get<AdminCompetitionDto>(url));

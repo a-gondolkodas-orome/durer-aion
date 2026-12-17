@@ -12,14 +12,15 @@ import { copyIdFor } from './problem_copy';
 // read-only; the relay editor's copy makes an editable one in the database.
 //
 // A writer other than the organisers (#573) searches its own problems and the
-// organisers', never another writer's, and sees the uses its own competitions
-// make of them alone.
+// organisers', never another writer's, and so sees the competitions of both
+// alike: as a filter, and as the uses of a problem.
 
 export interface ProblemSearchResult {
   problem: Problem;
   storedIn: StoredIn;
   /** Every use of the problem, in-code and database competitions alike; for
-   *  a writer other than the organisers, the uses its own competitions make. */
+   *  a writer other than the organisers, those its own competitions and the
+   *  organisers' make (`hiddenCompetitions`). */
   uses: ProblemUse[];
   /** Whose the problem is, told to a writer other than the organisers only. */
   owner?: ProblemOwner;
@@ -40,6 +41,24 @@ export const PROBLEM_SEARCH_LIMIT = 50;
 /** Which problems a search is among: those the database holds, a copy of one
  *  the code holds included, or those only the code holds. */
 export type SearchedStorage = 'database' | 'code';
+
+/** The competitions `viewer` does not see: those a writer other than it and
+ *  the organisers wrote. Everyone sees the organisers'. */
+export async function hiddenCompetitions(viewer: string): Promise<Set<string>> {
+  const written = await CompetitionModel.findAll({ attributes: ['id', 'createdBy'], where: { createdBy: { [Op.ne]: null } } });
+  return new Set(written.filter(({ createdBy }) => createdBy !== viewer).map(({ id }) => id));
+}
+
+/** The competitions `viewer` sees, null for the organisers, who see all: in
+ *  the picker's filter, and as a problem's uses. */
+export async function competitionsSeenBy(
+  sources: Pick<ContentSources, 'competitions'>, viewer: string | null,
+) {
+  const all = await competitionsAsStored(sources);
+  if (viewer === null) return all;
+  const hidden = await hiddenCompetitions(viewer);
+  return all.filter(({ id }) => !hidden.has(id));
+}
 
 const slugOf = (id: string) => id.split('--').slice(1).join('--');
 
@@ -74,14 +93,24 @@ export async function searchProblems(
   sources: Pick<ContentSources, 'competitions' | 'problems'>,
   viewer: string | null,
 ): Promise<ProblemSearchView | undefined> {
-  const all = await competitionsAsStored(sources);
-  const ownCompetitions = viewer === null ? undefined
-    : new Set((await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: viewer } })).map(({ id }) => id));
-  const visible = ownCompetitions === undefined ? all : all.filter(({ id }) => ownCompetitions.has(id));
-  if (competition !== undefined && !visible.some(({ id }) => id === competition)) return undefined;
+  const visible = await competitionsSeenBy(sources, viewer);
+  const filtered = competition === undefined ? undefined : visible.find(({ id }) => id === competition);
+  if (competition !== undefined && filtered === undefined) return undefined;
   const uses = problemUses(visible);
   const needle = folded(q.trim());
-  const order = (id: string) => uses.get(id)?.find(use => use.competitionId === competition)?.position;
+  // A relay's place for each problem, and for the viewer's copy of one the
+  // place of its source, which the copy appears in place of.
+  const positions = new Map<string, number>();
+  filtered?.relay?.problems.forEach(({ problemId }, index) => {
+    if (!positions.has(problemId)) positions.set(problemId, index + 1);
+  });
+  if (viewer !== null) {
+    for (const [problemId, position] of [...positions]) {
+      const copy = copyIdFor(viewer, problemId);
+      if (!positions.has(copy)) positions.set(copy, position);
+    }
+  }
+  const order = (id: string) => positions.get(id);
 
   const rows = await ProblemModel.findAll({
     ...viewer === null ? {} : { where: { [Op.or]: [{ createdBy: viewer }, { createdBy: null }] } },

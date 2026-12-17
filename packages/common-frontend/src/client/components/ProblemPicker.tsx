@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, Dialog, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Chip, Dialog, IconButton, ListSubheader, MenuItem, TextField, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import Visibility from '@mui/icons-material/Visibility';
 import { Stack } from '@mui/system';
@@ -7,7 +7,8 @@ import useSWR from 'swr';
 import type { Language, ProblemId } from 'schemas';
 import { localizeProblem } from 'schemas';
 import type { AdminProblemSearchResultDto, ProblemOwnerDto } from '../dto/TeamStateDto';
-import { useCompetitions, useOwnProblem, useSearchProblems } from '../hooks/user-hooks';
+import { useOwnProblem, usePickerCompetitions, useSearchProblems } from '../hooks/user-hooks';
+import type { CompetitionSummaryDto } from '../dto/TeamStateDto';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DIALOG_BACKGROUND, MUTED } from './adminStyles';
 import { competitionTitle, slug } from './CompetitionTable';
@@ -58,7 +59,7 @@ export function ProblemPicker(props: {
 // Mounted only while the picker is open, so each opening starts unselected.
 function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
   const errorMessage = useErrorMessage();
-  const getCompetitions = useCompetitions();
+  const getCompetitions = usePickerCompetitions();
   const searchProblems = useSearchProblems();
   const ownProblem = useOwnProblem();
   const { teacher } = useAdminArea();
@@ -75,7 +76,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
     const timer = setTimeout(() => { setQ(typed); }, SEARCH_DELAY_MS);
     return () => { clearTimeout(timer); };
   }, [typed]);
-  const { data: competitions } = useSWR('team/admin/competitions', getCompetitions);
+  // Its own key: a teacher's list holds the organisers' competitions too.
+  const { data: competitions } = useSWR('picker/competitions', getCompetitions);
   const { data, error, mutate } = useSWR(['team/admin/problems', q, competition, stored, owner],
     ([, query, id, storage, whose]) => searchProblems({
       q: query, ...(id !== '' && { competition: id }),
@@ -139,11 +141,17 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
             if (event.target.value !== '') setStored('any');
           }}>
           <MenuItem value="">Bármelyik</MenuItem>
-          {(competitions ?? []).map(each => (
-            <MenuItem key={each.id} value={each.id}>
-              {competitionTitle(each)}{each.id === props.competitionId ? ' (ez a verseny)' : ''}
-            </MenuItem>
-          ))}
+          {/* A select's options are its children alone, so the groups are a flat list. */}
+          {teacher
+            ? [
+              ...pickerGroup('Saját versenyeim', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers !== true), props.competitionId),
+              ...pickerGroup('Szervezők versenyei', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers === true), props.competitionId),
+            ]
+            : (competitions ?? []).map(each => (
+              <MenuItem key={each.id} value={each.id}>
+                {competitionTitle(each)}{each.id === props.competitionId ? ' (ez a verseny)' : ''}
+              </MenuItem>
+            ))}
         </TextField>
         {teacher
           ? <TextField select size="small" label="Kié" value={owner} sx={{ flex: '0 1 150px' }}
@@ -222,4 +230,16 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       </Button>
     </Stack>
   </>;
+}
+
+/// A teacher's group of the picker's competitions, under its heading, by
+/// title, `current` marked as the one edited; none for an empty one.
+function pickerGroup(heading: string, competitions: CompetitionSummaryDto[], current: string | undefined) {
+  if (competitions.length === 0) return [];
+  return [
+    <ListSubheader key={heading}>{heading}</ListSubheader>,
+    ...[...competitions].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
+      <MenuItem key={each.id} value={each.id}>{competitionTitle(each)}{each.id === current ? ' (ez a verseny)' : ''}</MenuItem>
+    )),
+  ];
 }

@@ -92,6 +92,9 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
   getCompetitions(): Promise<CompetitionSummaryDto[]> {
     return Promise.resolve([]);
   }
+  getPickerCompetitions(): Promise<CompetitionSummaryDto[]> {
+    return this.getCompetitions();
+  }
   getCompetition(_competitionId: string): Promise<AdminCompetitionDto> {
     throw Error("NOT call this");
   }

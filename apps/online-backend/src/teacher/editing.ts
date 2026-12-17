@@ -9,14 +9,14 @@ import {
 } from "../server/competition_edit";
 import { adminCompetitionView, competitionSummary, problemUses } from "../server/competition_view";
 import type { ContentSources } from "../server/database_sources";
-import { problemsStoredIn } from "../server/database_sources";
+import { competitionsStoredIn, problemsStoredIn } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
 import type { ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
 import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
-import { searchProblems, type ProblemOwner } from "../server/problem_search";
+import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
 import { teacherAuthor } from "./model";
@@ -90,6 +90,21 @@ export function configureTeacherEditing(
     const windows = await teams.competitionWindows();
     ctx.body = (await ownCompetitionRows(author(ctx)))
       .map(({ id, body }) => competitionSummary({ ...body, id }, windows, "database"));
+  });
+
+  /** The competitions the picker filters by: the teacher's and the
+   *  organisers', whose problems the teacher sees too, each marked as the
+   *  admin list marks it. */
+  router.get("/teacher/picker-competitions", apiErrorBody, teacherSession, async (ctx) => {
+    const createdBy = author(ctx);
+    const own = new Set((await ownCompetitionRows(createdBy)).map(({ id }) => id));
+    const seen = await competitionsSeenBy(sources, createdBy);
+    const windows = await teams.competitionWindows();
+    const storedIn = await competitionsStoredIn(seen.map(({ id }) => id), sources);
+    ctx.body = seen.map(competition => ({
+      ...competitionSummary(competition, windows, storedIn.get(competition.id) ?? "database"),
+      byOrganisers: !own.has(competition.id),
+    }));
   });
 
   /** A new competition of the teacher's, as `POST /team/admin/competitions`
