@@ -126,7 +126,7 @@ test('says a link no teacher has is not valid', async () => {
   expect(await screen.findByRole('status')).toHaveTextContent(/^Ez a link nem érvényes/);
 });
 
-test('links the competition\'s page within /tanar, without the organisers\' storage row', async () => {
+test('links the competition\'s page within /tanar, without the organisers\' rows', async () => {
   renderPage({ competitionId: ID });
   await screen.findByRole('heading', { name: 'Szakkör' });
   expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
@@ -134,7 +134,11 @@ test('links the competition\'s page within /tanar, without the organisers\' stor
   // In the relay's table and on the problem's preview.
   for (const link of screen.getAllByRole('link', { name: 'Szerkesztés: sajat' })) expect(link)
     .toHaveAttribute('href', `/tanar/problem/${SAJAT}?competition=${ID}`);
-  expect(within(screen.getByRole('table', { name: 'Beállítások' })).queryByText('Tárolás')).not.toBeInTheDocument();
+  const settings = screen.getByRole('table', { name: 'Beállítások' });
+  for (const row of ['Tárolás', 'Nyelvek', 'Stratégiás játék', 'Továbbjutás', 'Befejező üzenet']) {
+    expect(within(settings).queryByText(row)).not.toBeInTheDocument();
+  }
+  expect(within(settings).getByText('Váltó')).toBeInTheDocument();
 });
 
 test('picks among the teacher\'s problems and the organisers\', an organisers\' one joining as the teacher\'s copy', async () => {
@@ -177,7 +181,7 @@ test('keeps the picker open, saying why, when a copy is refused', async () => {
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('feladat x: ez az azonosító már foglalt');
 });
 
-test('makes a new competition a relay of the Egyéb kind, offering no Dürer round and no strategy game', async () => {
+test('makes a new competition a Hungarian relay of the Egyéb kind, offering nothing more', async () => {
   renderPage({ newCompetition: true });
   await screen.findByRole('heading', { name: 'Váltó' });
   expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
@@ -185,13 +189,21 @@ test('makes a new competition a relay of the Egyéb kind, offering no Dürer rou
   expect(screen.queryByRole('combobox', { name: 'Kiadás' })).not.toBeInTheDocument();
   expect(screen.queryByRole('checkbox', { name: 'Van váltó' })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Stratégiás játék' })).not.toBeInTheDocument();
+  expect(screen.queryByText('Nyelvek')).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: 'angol' })).not.toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Címke' })).toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: /^Címke, angol/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: /^Továbbjutási pontszám/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: /^Záróüzenet/ })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: '+ Meglévő feladat' })).toBeInTheDocument();
   expect(repo.getStrategyGameIds).toHaveBeenCalled();
 });
 
-test('saves a stored competition with a strategy game as a relay alone', async () => {
-  repo.getCompetition.mockResolvedValue({ ...competition,
-    competition: { ...config, strategy: { durationMinutes: 30, gameId: '19o-c' } } });
+test('saves a stored competition with more than a teacher sets as a Hungarian relay alone', async () => {
+  repo.getCompetition.mockResolvedValue({ ...competition, competition: {
+    ...config, languages: ['hu', 'en'], metadata: { kind: 'other', label: { hu: 'Szakkör', en: 'Club' } },
+    strategy: { durationMinutes: 30, gameId: '19o-c' }, advancingPoints: 40, finishMessage: { hu: 'Köszönjük!' },
+  } });
   renderPage({ competitionId: ID, edit: true });
   await screen.findByRole('heading', { name: 'Szakkör' });
   expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
@@ -221,6 +233,9 @@ test('uploads an image to the teacher\'s own folder, and offers none on an organ
   });
   const view = renderPage({ problemId: SAJAT });
   await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+  // A teacher's competitions are Hungarian alone, so their problems are too.
+  expect(screen.queryByRole('region', { name: /angol/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: /angol/ })).not.toBeInTheDocument();
   const file = new File([new Uint8Array(10)], 'abra.png', { type: 'image/png' });
   fireEvent.change(screen.getByTestId('image-file-hu'), { target: { files: [file] } });
   await waitFor(() => {

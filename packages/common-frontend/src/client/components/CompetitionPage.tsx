@@ -125,14 +125,17 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
       ['Kategória', metadata.category],
     ] satisfies [string, string][] : []),
     ...labelRows('Címke', metadata.label, competition),
-    ['Nyelvek', competition.languages.map(each => LANGUAGE_NAMES[each]).join(', ')],
+    // A teacher's is a Hungarian relay with neither of the last two (`teacherCompetitionErrors`).
+    ...teacher ? [] : [['Nyelvek', competition.languages.map(each => LANGUAGE_NAMES[each]).join(', ')] satisfies [string, string]],
     ['Váltó', competition.relay === undefined ? 'nincs'
       : `${competition.relay.problems.length} feladat · ${competition.relay.durationMinutes} perc`],
-    ['Stratégiás játék', competition.strategy === undefined ? 'nincs'
-      : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`],
+    ...teacher ? [] : [['Stratégiás játék', competition.strategy === undefined ? 'nincs'
+      : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`] satisfies [string, string]],
     ['Indítási ablak', `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`],
-    ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
-    ...labelRows('Befejező üzenet', competition.finishMessage, competition),
+    ...teacher ? [] : [
+      ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
+      ...labelRows('Befejező üzenet', competition.finishMessage, competition),
+    ] satisfies [string, string][],
   ];
   return (
     <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px' }}>

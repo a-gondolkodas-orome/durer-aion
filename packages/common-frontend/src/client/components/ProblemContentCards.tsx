@@ -3,6 +3,7 @@ import { Stack } from '@mui/system';
 import { type ClipboardEvent, type DragEvent, useRef, useState } from 'react';
 import type { Language, Problem } from 'schemas';
 import { LANGUAGES, localizeProblem } from 'schemas';
+import { useAdminArea } from './admin-area';
 import { BORDER, MUTED } from './adminStyles';
 import { Card } from './EditPageParts';
 import { ExerciseTask } from './ExerciseTask';
@@ -30,8 +31,10 @@ export function ProblemContentCards(props: ContentCardsProps) {
       .map(each => [each, { ...content[each], imageUrl: content[each].imageUrl.trim() || undefined }])),
   };
   const uploader = props.disabled === true ? undefined : props.uploader;
+  // A teacher's competitions are Hungarian alone (`teacherCompetitionErrors`).
+  const { teacher } = useAdminArea();
   return <>
-    {LANGUAGES.map(language =>
+    {(teacher ? ['hu' as const] : LANGUAGES).map(language =>
       <LanguageCard key={language} {...props} language={language} draft={draft} uploader={uploader}/>)}
   </>;
 }

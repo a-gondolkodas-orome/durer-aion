@@ -32,17 +32,25 @@ const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
 export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú versenyt készíthet: a Dürer fordulói a szervezőkéi.';
 export const NO_STRATEGY_ERROR = 'Tanár versenyében csak váltó lehet, stratégiás játék nem.';
+export const HUNGARIAN_ONLY_ERROR = 'Tanár versenye csak magyar nyelvű lehet.';
+export const NO_ADVANCING_POINTS_ERROR = 'Tanár versenyének nincs továbbjutási pontszáma.';
+export const NO_FINISH_MESSAGE_ERROR = 'Tanár versenyének nincs záróüzenete.';
 
 /** Why a teacher may not write the competition a change brings: a teacher's
- *  is a relay of the Egyéb kind, never a Dürer round nor one with a strategy
- *  game. A body of the wrong shape passes, for the core to refuse as it
- *  refuses the organisers'. */
+ *  is a Hungarian relay of the Egyéb kind, never a Dürer round nor one with a
+ *  strategy game, an advancing score or a finish message of its own. A body
+ *  of the wrong shape passes, for the core to refuse as it refuses the
+ *  organisers'. */
 export function teacherCompetitionErrors(body: unknown): string[] {
   const competition = isRecord(body) && isRecord(body.competition) ? body.competition : undefined;
   if (competition === undefined) return [];
   return [
     ...isRecord(competition.metadata) && competition.metadata.kind !== "other" ? [OTHER_KIND_ONLY_ERROR] : [],
     ...competition.strategy !== undefined ? [NO_STRATEGY_ERROR] : [],
+    ...Array.isArray(competition.languages) && (competition.languages.length !== 1 || competition.languages[0] !== "hu")
+      ? [HUNGARIAN_ONLY_ERROR] : [],
+    ...competition.advancingPoints !== undefined ? [NO_ADVANCING_POINTS_ERROR] : [],
+    ...competition.finishMessage !== undefined ? [NO_FINISH_MESSAGE_ERROR] : [],
   ];
 }
 
