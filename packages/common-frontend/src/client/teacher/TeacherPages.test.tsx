@@ -9,6 +9,7 @@ import type { TeacherClientRepository } from '../api-repository-interface';
 import { TeacherRepoProvider } from '../client-repo-context';
 import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
 import { Layout } from '../components/Layout';
+import { HeaderAccountProvider, useHeaderAccount } from '../components/header-account';
 import { I18nError } from '../utils/i18n-error';
 import { TeacherPages, type TeacherPath } from './TeacherPages';
 
@@ -74,12 +75,19 @@ afterEach(() => {
 
 const outerTheme = { palette: { primary: { main: '#11009E', contrastText: '#fff' } } };
 
+/** The account the page offers the header, which `Main` renders. */
+function AccountProbe() {
+  const account = useHeaderAccount();
+  return account && <button type="button" onClick={() => { void account.logout(); }}>Fiók: {account.name}</button>;
+}
+
 const renderPage = (path: TeacherPath = {}) => render(
   <ThemeProvider theme={outerTheme}><TeacherRepoProvider value={repo}>
     <SWRConfig value={{ provider: () => new Map() }}>
-      <Layout>
+      <Layout><HeaderAccountProvider>
+        <AccountProbe/>
         <TeacherPages {...path}/>
-      </Layout>
+      </HeaderAccountProvider></Layout>
     </SWRConfig>
   </TeacherRepoProvider></ThemeProvider>,
 );
@@ -92,7 +100,7 @@ test('logs in with the link\'s token, takes it off the address, and lists the te
   expect(repo.getTeacher).not.toHaveBeenCalled();
   expect(window.location.hash).toBe('');
   expect(window.location.pathname).toBe('/tanar');
-  expect(screen.getByText('Tanári oldal · Kiss Anna')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Fiók: Kiss Anna' })).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: 'Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
   expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/tanar/competition/new');
 });
@@ -209,4 +217,19 @@ test('uploads an image to the teacher\'s own folder, and offers none on an organ
   renderPage({ problemId: SZERVEZOI });
   await screen.findByRole('note');
   expect(screen.queryByRole('button', { name: 'Kép feltöltése, magyar' })).not.toBeInTheDocument();
+});
+
+test('offers the header no account until a teacher is logged in, and its logout ends the session', async () => {
+  repo.getTeacher.mockResolvedValue(null);
+  const view = renderPage();
+  await screen.findByRole('status');
+  expect(screen.queryByRole('button', { name: /^Fiók/ })).not.toBeInTheDocument();
+  view.unmount();
+
+  repo.getTeacher.mockResolvedValue({ id: 't1', name: 'Kiss Anna' });
+  vi.stubGlobal('location', { ...window.location, assign });
+  renderPage();
+  fireEvent.click(await screen.findByRole('button', { name: 'Fiók: Kiss Anna' }));
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/tanar'); });
+  expect(repo.logout).toHaveBeenCalled();
 });

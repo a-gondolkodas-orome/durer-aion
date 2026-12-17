@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useTeamState, LoadTeamState } from "../hooks/user-hooks";
 import { Header, PAGE_MAX_WIDTH, STRATEGY_PAGE_MAX_WIDTH } from "./Header";
 import { Layout } from "./Layout";
+import { HeaderAccountProvider } from "./header-account";
 import { Login } from "./Login";
 import { FROM_COMPETITION_PARAM } from "./admin-params";
 import { LoginLayout } from "./LoginLayout";
@@ -90,7 +91,9 @@ export function Main(props: { gitCommitHash: string }) {
   }, [language])
 
   const { t } = useTranslation();
-  const heading = competitionHeading(admin ? undefined : teamState?.competition, language, t);
+  // A teacher's pages are no round of the Dürer's.
+  const heading = teacher ? { title: t('header.titlePlain'), subtitle: 'Tanári oldal' }
+    : competitionHeading(admin ? undefined : teamState?.competition, language, t);
   // The dry run's tab keeps its own title, which says it is a rehearsal.
   const online = useClientRepo().version === "ONLINE";
   useEffect(() => {
@@ -99,7 +102,7 @@ export function Main(props: { gitCommitHash: string }) {
 
   return (
     <Layout>
-      <EndRoundProvider>
+      <EndRoundProvider><HeaderAccountProvider>
       {/* The admin pages are no team's: asking `team/me` there only costs a
           request, and its error if the basic-auth prompt outlasts the timeout */}
       {!admin && <LoadTeamState />}
@@ -159,7 +162,7 @@ export function Main(props: { gitCommitHash: string }) {
       {/* The note only on the login page: an admin page loads no tracker, and
           a team mid-round has the clock to read, not this */}
       <SiteFooter gitCommitHash={props.gitCommitHash} trackingNote={!admin && teamState === null}/>
-      </EndRoundProvider>
+      </HeaderAccountProvider></EndRoundProvider>
     </Layout>
   );
 }

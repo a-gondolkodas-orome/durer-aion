@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { MockTeamState } from '../hooks/mock-user-hooks';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 // `Main` calls `i18next.changeLanguage` while rendering, so i18next has to be
 // initialised the same way the apps initialise it: by importing this module.
 import '../../common/i18n';
-import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
+import { AdminRepoProvider, ClientRepoProvider, TeacherRepoProvider } from '../client-repo-context';
+import type { TeacherClientRepository } from '../api-repository-interface';
 import { MockClientRepository } from '../mock-client-repository';
 import { ThemeProvider } from '@mui/material/styles';
 import { Main, adminPath, isTeacherPath } from './Main';
+import { useOfferHeaderAccount } from './header-account';
 import i18next from 'i18next';
 
 vi.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
@@ -24,6 +26,15 @@ vi.mock('../hooks/user-hooks', () => {
 // holds — and the real one renders a data grid jsdom cannot lay out.
 vi.mock('./Admin', () => ({
   Admin: () => <div data-testid="adminRoot" />,
+}));
+// Offers its teacher to the header, as the real one does once logged in.
+const teacherLogout = vi.fn(() => Promise.resolve());
+const teacherAccount = { name: 'Kiss Anna', logout: teacherLogout };
+vi.mock('../teacher/TeacherPages', () => ({
+  TeacherPages: () => {
+    useOfferHeaderAccount(teacherAccount);
+    return <div data-testid="teacherRoot" />;
+  },
 }));
 
 // `Main` reads the path once, on mount, so each test below sets it before
@@ -40,9 +51,12 @@ const outerTheme = { palette: { primary: { main: '#11009E', contrastText: '#fff'
 // `Header` reads the client repository off context, so `Main` cannot render
 // outside a provider — same as in the apps. The admin repository is the online
 // app's alone; `{ admin: false }` renders as the local apps do.
-const renderMain = (options: { admin: boolean } = { admin: true }) => {
+const renderMain = (options: { admin: boolean, teacher?: boolean } = { admin: true }) => {
   const repo = new MockClientRepository();
-  const main = <Main gitCommitHash="0123456789abcdef" />;
+  const page = <Main gitCommitHash="0123456789abcdef" />;
+  // `Main` only asks whether a teacher repository is there, never calls it.
+  const main = options.teacher === true
+    ? <TeacherRepoProvider value={{} as TeacherClientRepository}>{page}</TeacherRepoProvider> : page;
   return render(
     <ThemeProvider theme={outerTheme}>
       <ClientRepoProvider value={repo}>
@@ -284,4 +298,23 @@ test('a teacher\'s pages are laid out as the admin page\'s', () => {
 test('a problem\'s editor takes the competition it was opened from as a query parameter', () => {
   expect(adminPath('/admin/problem/10iqp4vy6b--csomag-kockak', '?competition=aqvco71pta--csomag-teljes'))
     .toEqual({ problemId: '10iqp4vy6b--csomag-kockak', competitionId: 'aqvco71pta--csomag-teljes' });
+});
+
+test('a teacher\'s header names the teacher and logs them out, under no round\'s subtitle', async () => {
+  window.history.replaceState({}, '', '/tanar');
+  const { findByTestId, findByText, getByRole, getByText, queryByText } = renderMain({ admin: true, teacher: true });
+  await findByTestId('teacherRoot');
+  // Named once the page has offered its teacher, a render after its own.
+  expect(getByRole('banner')).toContainElement(await findByText('Kiss Anna'));
+  expect(getByText('Tanári oldal')).toBeInTheDocument();
+  expect(queryByText('Online forduló')).not.toBeInTheDocument();
+  fireEvent.click(getByRole('button', { name: 'kilépés' }));
+  expect(teacherLogout).toHaveBeenCalled();
+});
+
+test('the organisers\' admin page keeps the online round\'s subtitle', async () => {
+  window.history.replaceState({}, '', '/admin');
+  const { findByTestId, getByText } = renderMain();
+  await findByTestId('adminRoot');
+  expect(getByText('Online forduló')).toBeInTheDocument();
 });

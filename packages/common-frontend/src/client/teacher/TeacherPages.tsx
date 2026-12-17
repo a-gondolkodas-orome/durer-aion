@@ -1,7 +1,8 @@
 import { Box, Button, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
 import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/admin-area';
@@ -9,12 +10,13 @@ import { CompetitionEditPage, NewCompetitionPage } from '../components/Competiti
 import { CompetitionPage } from '../components/CompetitionPage';
 import { competitionTitle } from '../components/CompetitionTable';
 import { useSavedNotice } from '../components/EditPageParts';
+import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
 import { BORDER, MUTED } from '../components/adminStyles';
 import { Loading } from '../components/Loading';
 import { ProblemEditPage } from '../components/ProblemEditPage';
 import type { TeacherDto } from '../dto/TeamStateDto';
 import { useCompetitions } from '../hooks/user-hooks';
-import { I18nError } from '../utils/i18n-error';
+import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { teacherSession } from './teacher-session';
@@ -36,6 +38,7 @@ export function TeacherPages(props: TeacherPath) {
   // Fetched once: the link's token is taken off the address on the first call.
   const { data: teacher, error } = useSWR('teacher/me', () => teacherSession(repo),
     { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false });
+  useOfferHeaderAccount(useTeacherAccount(teacher ?? null));
 
   if (error !== undefined) {
     return <Notice title="A tanári oldal nem nyílt meg">
@@ -54,7 +57,6 @@ export function TeacherPages(props: TeacherPath) {
     <AdminAreaProvider value={TEACHER_AREA}>
       <EditorRepoProvider value={repo}>
         <Stack sx={{ paddingX: { xs: '10px', lg: 0 } }} data-testid="teacherRoot">
-          <TeacherBar teacher={teacher}/>
           <TeacherRoute {...props}/>
         </Stack>
       </EditorRepoProvider>
@@ -72,28 +74,24 @@ function Notice(props: { title: string, children: ReactNode }) {
   );
 }
 
-function TeacherBar({ teacher }: { teacher: TeacherDto }) {
+/// The teacher the header names, its logout ending their session as a team's
+/// does theirs; null while no teacher is logged in. Stable while the teacher
+/// is, as the header's offer asks.
+function useTeacherAccount(teacher: TeacherDto | null): HeaderAccount | null {
   const repo = useTeacherRepo();
-  const errorMessage = useErrorMessage();
+  const { t } = useTranslation();
   const { enqueueSnackbar } = useSnackbar();
-  const [busy, setBusy] = useState(false);
-  const logout = async () => {
-    setBusy(true);
-    try {
-      await repo.logout();
-      window.location.assign(TEACHER_AREA.base);
-    } catch (e: unknown) {
-      enqueueSnackbar(errorMessage(e), { variant: 'error' });
-      setBusy(false);
-    }
-  };
-  return (
-    <Stack sx={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '12px',
-      padding: '10px 10px 0', fontSize: '14px', color: MUTED }}>
-      <span>Tanári oldal · {teacher.name}</span>
-      <Button size="small" disabled={busy} onClick={() => { void logout(); }}>Kijelentkezés</Button>
-    </Stack>
-  );
+  return useMemo(() => teacher === null ? null : {
+    name: teacher.name,
+    logout: async () => {
+      try {
+        await repo.logout();
+        window.location.assign(TEACHER_AREA.base);
+      } catch (e: unknown) {
+        enqueueSnackbar(messageOf(e, t), { variant: 'error' });
+      }
+    },
+  }, [teacher, repo, t, enqueueSnackbar]);
 }
 
 /// The page the address opens, laid out as the admin page's.
