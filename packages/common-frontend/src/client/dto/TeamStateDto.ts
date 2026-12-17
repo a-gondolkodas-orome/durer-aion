@@ -93,6 +93,10 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   strategyGameIds: string[];
   /// How many teams of it have started a match, which an edit warns about.
   startedTeams: number;
+  /// Who wrote it, null for the organisers: on the organisers' page alone.
+  createdBy?: string | null;
+  /// The name `createdBy` stands for, where the server knows it.
+  author?: string;
 }
 
 /// The body of `PUT /team/admin/competitions/:id`: the competition whole, and

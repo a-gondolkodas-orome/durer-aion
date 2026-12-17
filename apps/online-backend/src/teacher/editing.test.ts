@@ -18,7 +18,7 @@ import { copyIdFor } from "../server/problem_copy";
 import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
 import { HUNGARIAN_ONLY_ERROR, NO_ADVANCING_POINTS_ERROR, NO_FINISH_MESSAGE_ERROR, NO_STRATEGY_ERROR, OTHER_KIND_ONLY_ERROR, TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
-import { teacherAuthor } from "./model";
+import { teacherAuthor, teacherAuthorName } from "./model";
 import type { ImageUploads } from "../server/image_upload";
 import { configureTeacherAccounts } from "./routes";
 
@@ -307,6 +307,13 @@ describe("the picker", () => {
     expect(byOrganisers.get(A_COMPETITION)).toBe(false);
     expect(byOrganisers.has("bbbbbbbbbb--bela-versenye")).toBe(false);
   });
+});
+
+it("names a teacher's createdBy for the organisers' page of a competition, and no other", async () => {
+  const anna = await teacher("Anna");
+  expect(await teacherAuthorName(anna.author)).toBe("Anna (tanár)");
+  expect(await teacherAuthorName(teacherAuthor("00000000-0000-4000-8000-000000000000"))).toBeUndefined();
+  expect(await teacherAuthorName("writer:other")).toBeUndefined();
 });
 
 describe("a problem's own page", () => {

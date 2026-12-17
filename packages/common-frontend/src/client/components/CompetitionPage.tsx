@@ -31,7 +31,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 /// Where a competition is held, and what that means for changing it.
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
   code: 'kód (csak telepítéssel változik)',
-  database: 'adatbázis (az Import/export fülön került be)',
+  database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
 
@@ -119,6 +119,8 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
   const rows: [string, string][] = [
     ['Azonosító', competition.id],
     ...teacher ? [] : [['Tárolás', STORAGE[data.storedIn]] satisfies [string, string]],
+    // Shown where anyone but the organisers wrote it: a teacher (#573).
+    ...data.createdBy == null ? [] : [['Készítette', data.author ?? data.createdBy] satisfies [string, string]],
     ...(metadata.kind === 'competition' ? [
       ['Kiadás', `${metadata.edition}. (${editionSchoolYear(metadata.edition)})`],
       ['Forduló', ROUND_NAMES[metadata.round]],

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 // `toBeInTheDocument` and friends.
 import '@testing-library/jest-dom';
 import { SWRConfig } from 'swr';
@@ -97,12 +97,27 @@ test('lists the relay\'s problems in play order, with points, answer, storage an
   expect(within(second).queryByText('EN hiányzik')).not.toBeInTheDocument();
 });
 
+test('names who wrote a competition other than the organisers, by name where the server knows it', async () => {
+  vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, createdBy: 'teacher:t1', author: 'Kiss Anna (tanár)' });
+  renderPage();
+  const settings = await screen.findByRole('table', { name: 'Beállítások' });
+  expect(within(within(settings).getByText('Készítette').closest('tr') as HTMLElement).getByText('Kiss Anna (tanár)'))
+    .toBeInTheDocument();
+  cleanup();
+
+  vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, createdBy: 'teacher:t2' });
+  renderPage();
+  expect(within(await screen.findByRole('table', { name: 'Beállítások' })).getByText('teacher:t2')).toBeInTheDocument();
+});
+
 test('shows the settings, the strategy game and the advancing points among them', async () => {
   renderPage();
 
   const settings = await screen.findByRole('table', { name: 'Beállítások' });
   expect(within(settings).getByText(ID)).toBeInTheDocument();
-  expect(within(settings).getByText('adatbázis (az Import/export fülön került be)')).toBeInTheDocument();
+  expect(within(settings).getByText('adatbázis')).toBeInTheDocument();
+  // The organisers', so no one is named.
+  expect(within(settings).queryByText('Készítette')).not.toBeInTheDocument();
   expect(within(settings).getByText('minta-ketkupac · 20 perc')).toBeInTheDocument();
   expect(within(settings).getByText('10 pont')).toBeInTheDocument();
   expect(within(settings).getByText('Magyar, Angol')).toBeInTheDocument();

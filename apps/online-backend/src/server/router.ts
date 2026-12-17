@@ -63,6 +63,11 @@ export function readDryRun(ctx: Server.AppCtx): boolean {
  *   `readImageUploads`; undefined on a server without uploads, whose
  *   image routes answer that.
  */
+/** The name a competition's page gives the writer a `createdBy` stands for,
+ *  undefined for one it does not know: a writer other than the organisers
+ *  (#573) is another module's, which server.ts passes in. */
+export type AuthorName = (createdBy: string) => Promise<string | undefined>;
+
 export function configureTeamsRouter(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -70,6 +75,7 @@ export function configureTeamsRouter(
   adminAuth: ReturnType<typeof requireAdmin>,
   sources: ContentSources,
   images?: ImageUploads,
+  authorName?: AuthorName,
 ) {
   const { competitionSource: competitions, problemSource: problems } = sources;
   // Per router rather than per module, so its counts belong to the server it
@@ -356,9 +362,15 @@ export function configureTeamsRouter(
     const problemIds = competition.relay?.problems.map(({ problemId }) => problemId) ?? [];
     const storedIn = (await competitionsStoredIn([competitionId], sources)).get(competitionId) ?? 'database';
     const summary = competitionSummary(competition, await teams.competitionWindows(), storedIn);
-    ctx.body = adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
-      await problemsStoredIn(problemIds, sources),
-      problemUses(await competitions.listCompetitions()), await startedTeams(competitionId));
+    // Who wrote it, null for the organisers, and their name where it is known.
+    const createdBy = (await CompetitionModel.findByPk(competitionId, { attributes: ['createdBy'] }))?.createdBy ?? null;
+    const author = createdBy === null ? undefined : await authorName?.(createdBy);
+    ctx.body = {
+      ...adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
+        await problemsStoredIn(problemIds, sources),
+        problemUses(await competitions.listCompetitions()), await startedTeams(competitionId)),
+      createdBy, ...author !== undefined && { author },
+    };
   });
 
   /**

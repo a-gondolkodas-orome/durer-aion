@@ -494,6 +494,13 @@ paths:
                   startedTeams:
                     type: integer
                     description: How many teams of the competition have started a match, which an edit warns about
+                  createdBy:
+                    type: string
+                    nullable: true
+                    description: Who wrote it, null for the organisers; `teacher:<id>` for a teacher (#573)
+                  author:
+                    type: string
+                    description: The name of whom createdBy stands for, where the server knows it
         "401":
           description: Not an organiser
         "404":

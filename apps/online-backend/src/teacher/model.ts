@@ -37,3 +37,11 @@ export async function openTeacherTable(sequelize: Sequelize): Promise<void> {
 export function teacherAuthor(teacherId: string): string {
   return `teacher:${teacherId}`;
 }
+
+/** The name the organisers' page of a competition gives a teacher's
+ *  `createdBy`, the core's `AuthorName`; undefined for any other. */
+export async function teacherAuthorName(createdBy: string): Promise<string | undefined> {
+  if (!createdBy.startsWith("teacher:")) return undefined;
+  const teacher = await TeacherModel.findByPk(createdBy.slice("teacher:".length), { attributes: ["name"] });
+  return teacher === null ? undefined : `${teacher.name} (tanár)`;
+}
