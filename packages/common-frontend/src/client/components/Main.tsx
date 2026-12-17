@@ -91,9 +91,9 @@ export function Main(props: { gitCommitHash: string }) {
   }, [language])
 
   const { t } = useTranslation();
-  // A teacher's pages are no round of the Dürer's.
-  const heading = teacher ? { title: t('header.titlePlain'), subtitle: 'Tanári oldal' }
-    : competitionHeading(admin ? undefined : teamState?.competition, language, t);
+  // The admin pages are no round of the Dürer's, so the subtitle names whose they are.
+  const heading = admin ? { title: t('header.titlePlain'), subtitle: teacher ? 'Tanári oldal' : 'Admin felület' }
+    : competitionHeading(teamState?.competition, language, t);
   // The dry run's tab keeps its own title, which says it is a rehearsal.
   const online = useClientRepo().version === "ONLINE";
   useEffect(() => {

@@ -312,9 +312,10 @@ test('a teacher\'s header names the teacher and logs them out, under no round\'s
   expect(teacherLogout).toHaveBeenCalled();
 });
 
-test('the organisers\' admin page keeps the online round\'s subtitle', async () => {
+test('the organisers\' admin page names itself in the header, not the online round', async () => {
   window.history.replaceState({}, '', '/admin');
-  const { findByTestId, getByText } = renderMain();
+  const { findByTestId, getByRole, queryByText } = renderMain();
   await findByTestId('adminRoot');
-  expect(getByText('Online forduló')).toBeInTheDocument();
+  expect(getByRole('banner')).toHaveTextContent('Admin felület');
+  expect(queryByText('Online forduló')).not.toBeInTheDocument();
 });
