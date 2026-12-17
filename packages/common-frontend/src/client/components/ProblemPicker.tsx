@@ -1,4 +1,4 @@
-import { Box, Button, Checkbox, Chip, Dialog, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Chip, Dialog, IconButton, ListSubheader, MenuItem, TextField, Typography } from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import Visibility from '@mui/icons-material/Visibility';
 import { Stack } from '@mui/system';
@@ -6,13 +6,16 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import type { Language, ProblemId } from 'schemas';
 import { localizeProblem } from 'schemas';
-import type { AdminProblemSearchResultDto } from '../dto/TeamStateDto';
-import { useCompetitions, useSearchProblems } from '../hooks/user-hooks';
+import type { AdminProblemSearchResultDto, ProblemOwnerDto } from '../dto/TeamStateDto';
+import { useOwnProblem, usePickerCompetitions, useSearchProblems } from '../hooks/user-hooks';
+import type { CompetitionSummaryDto } from '../dto/TeamStateDto';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DIALOG_BACKGROUND, MUTED } from './adminStyles';
 import { competitionTitle, slug } from './CompetitionTable';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
+import { useAdminArea } from './admin-area';
+import { ownPicks } from './own-picks';
 
 // The relay editor's picker: every problem held, the database's and the
 // code's, found by id or slug or by a competition using them, to add to this
@@ -21,6 +24,11 @@ import { Loading } from './Loading';
 // relay editor's Másolat makes an editable copy of it. The search starts among
 // the database's problems, what a relay most often reuses; the competition
 // filter widens it to both, as an in-code competition's problems are in code.
+//
+// A teacher (#573) picks among their own problems and the organisers', which
+// the filter tells apart in place of where each is stored. An organisers' one
+// joins the relay as the teacher's own copy, made as it is added
+// (`ownPicks`): one already made is shown in its source's place.
 
 const TITLE_ID = 'problem-picker-title';
 /** The search waits for the typing to pause. */
@@ -28,6 +36,8 @@ const SEARCH_DELAY_MS = 250;
 
 type Storage = 'any' | 'database' | 'code';
 const STORAGE_LABEL: Record<Storage, string> = { any: 'Bármelyik', database: 'Adatbázis', code: 'Kód' };
+type Owner = 'any' | ProblemOwnerDto;
+const OWNER_LABEL: Record<Owner, string> = { any: 'Mind', own: 'Saját', organisers: 'Szervezői' };
 
 export function ProblemPicker(props: {
   open: boolean, onClose: () => void, onAdd: (picked: AdminProblemSearchResultDto[]) => void,
@@ -49,22 +59,29 @@ export function ProblemPicker(props: {
 // Mounted only while the picker is open, so each opening starts unselected.
 function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
   const errorMessage = useErrorMessage();
-  const getCompetitions = useCompetitions();
+  const getCompetitions = usePickerCompetitions();
   const searchProblems = useSearchProblems();
+  const ownProblem = useOwnProblem();
+  const { teacher } = useAdminArea();
   const [typed, setTyped] = useState('');
   const [q, setQ] = useState('');
   const [competition, setCompetition] = useState('');
   const [stored, setStored] = useState<Storage>('database');
+  const [owner, setOwner] = useState<Owner>('any');
+  const [adding, setAdding] = useState(false);
+  const [addErrors, setAddErrors] = useState<string[]>([]);
   const [selected, setSelected] = useState<ReadonlyMap<ProblemId, AdminProblemSearchResultDto>>(new Map());
   const [previewed, setPreviewed] = useState<ProblemId | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => { setQ(typed); }, SEARCH_DELAY_MS);
     return () => { clearTimeout(timer); };
   }, [typed]);
-  const { data: competitions } = useSWR('team/admin/competitions', getCompetitions);
-  const { data, error } = useSWR(['team/admin/problems', q, competition, stored],
-    ([, query, id, storage]) => searchProblems({
-      q: query, ...(id !== '' && { competition: id }), ...(storage !== 'any' && { stored: storage }),
+  // Its own key: a teacher's list holds the organisers' competitions too.
+  const { data: competitions } = useSWR('picker/competitions', getCompetitions);
+  const { data, error, mutate } = useSWR(['team/admin/problems', q, competition, stored, owner],
+    ([, query, id, storage, whose]) => searchProblems({
+      q: query, ...(id !== '' && { competition: id }),
+      ...teacher ? whose !== 'any' && { owner: whose } : storage !== 'any' && { stored: storage },
     }), { revalidateOnFocus: false });
 
   const toggle = (result: AdminProblemSearchResultDto, on: boolean) => {
@@ -76,9 +93,30 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
     });
   };
   // In the order the results show them: a competition's filter gives its relay's.
-  const add = () => {
+  const add = async () => {
     const shown = data?.problems.filter(({ problem }) => selected.has(problem.id)) ?? [];
-    props.onAdd([...shown, ...[...selected.values()].filter(each => !shown.includes(each))]);
+    const picked = [...shown, ...[...selected.values()].filter(each => !shown.includes(each))];
+    if (!teacher) {
+      props.onAdd(picked);
+      return;
+    }
+    setAdding(true);
+    setAddErrors([]);
+    try {
+      const own = await ownPicks(picked, props.inRelay, ownProblem);
+      if (own.errors.length === 0) {
+        props.onAdd(own.picked);
+        return;
+      }
+      // What was made stays selected, as the copy the next search shows.
+      setAddErrors(own.errors);
+      setSelected(new Map(own.picked.map(each => [each.problem.id, each])));
+    } catch (e: unknown) {
+      setAddErrors([errorMessage(e)]);
+    } finally {
+      setAdding(false);
+    }
+    void mutate();
   };
 
   return <>
@@ -86,8 +124,11 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       borderBottom: `1px solid ${BORDER}`, borderRadius: '12px 12px 0 0' }}>
       <Box component="h2" id={TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Meglévő feladat hozzáadása</Box>
       <Typography sx={{ fontSize: '13px', color: MUTED }}>
-        Az adatbázisban és a kódban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat,
-        amely használja. A kódban tárolt nem szerkeszthető, a Másolat szerkeszthető példányt készít belőle.
+        {teacher
+          ? 'A saját feladataid és a szervezőké. A szervezői feladat a saját másolatodként kerül a váltóba: azt '
+            + 'szerkesztheted, és a javításod csak a te versenyeidre hat ki.'
+          : 'Az adatbázisban és a kódban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat, '
+            + 'amely használja. A kódban tárolt nem szerkeszthető, a Másolat szerkeszthető példányt készít belőle.'}
       </Typography>
     </Stack>
     <Stack sx={{ padding: { xs: '16px', sm: '16px 24px' }, gap: '12px' }}>
@@ -100,18 +141,32 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
             if (event.target.value !== '') setStored('any');
           }}>
           <MenuItem value="">Bármelyik</MenuItem>
-          {(competitions ?? []).map(each => (
-            <MenuItem key={each.id} value={each.id}>
-              {competitionTitle(each)}{each.id === props.competitionId ? ' (ez a verseny)' : ''}
-            </MenuItem>
-          ))}
+          {/* A select's options are its children alone, so the groups are a flat list. */}
+          {teacher
+            ? [
+              ...pickerGroup('Saját versenyeim', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers !== true), props.competitionId),
+              ...pickerGroup('Szervezők versenyei', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers === true), props.competitionId),
+            ]
+            : (competitions ?? []).map(each => (
+              <MenuItem key={each.id} value={each.id}>
+                {competitionTitle(each)}{each.id === props.competitionId ? ' (ez a verseny)' : ''}
+              </MenuItem>
+            ))}
         </TextField>
-        <TextField select size="small" label="Tárolás" value={stored} sx={{ flex: '0 1 150px' }}
-          onChange={(event) => { setStored(event.target.value as Storage); }}>
-          {(['database', 'code', 'any'] as const).map(each => <MenuItem key={each} value={each}>{STORAGE_LABEL[each]}</MenuItem>)}
-        </TextField>
+        {teacher
+          ? <TextField select size="small" label="Kié" value={owner} sx={{ flex: '0 1 150px' }}
+            onChange={(event) => { setOwner(event.target.value as Owner); }}>
+            {(['any', 'own', 'organisers'] as const).map(each => <MenuItem key={each} value={each}>{OWNER_LABEL[each]}</MenuItem>)}
+          </TextField>
+          : <TextField select size="small" label="Tárolás" value={stored} sx={{ flex: '0 1 150px' }}
+            onChange={(event) => { setStored(event.target.value as Storage); }}>
+            {(['database', 'code', 'any'] as const).map(each => <MenuItem key={each} value={each}>{STORAGE_LABEL[each]}</MenuItem>)}
+          </TextField>}
       </Stack>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
+      {addErrors.length > 0 && <Stack role="alert" sx={{ color: 'error.main', fontSize: '14px' }}>
+        {addErrors.map(each => <span key={each}>{each}</span>)}
+      </Stack>}
       {data === undefined && error === undefined && <Loading/>}
       {data !== undefined && data.problems.length === 0 &&
         <Typography sx={{ fontSize: '14px', color: MUTED }}>Nincs ilyen feladat.</Typography>}
@@ -135,8 +190,11 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
                     <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Box component="span" sx={{ fontWeight: 500 }}>{name}</Box>
                       <Box component="span" sx={{ fontSize: '12px', color: MUTED, fontFamily: 'monospace' }}>{problem.id}</Box>
-                      {result.storedIn === 'code' && <Chip size="small" variant="outlined" label="kód"
+                      {!teacher && result.storedIn === 'code' && <Chip size="small" variant="outlined" label="kód"
                         title="Kódban tárolt feladat: csak telepítéssel változik. A Másolat szerkeszthető példányt készít belőle."/>}
+                      {result.owner === 'own' && <Chip size="small" color="primary" label="saját"/>}
+                      {result.owner === 'organisers' && <Chip size="small" color="primary" variant="outlined" label="szervezői"
+                        title="A szervezők feladata: a hozzáadás a saját másolatodat teszi a váltóba."/>}
                       {present && <Chip size="small" label="már a váltóban"/>}
                     </Stack>
                     <Box sx={{ fontSize: '12px', color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -167,9 +225,21 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
     <Stack sx={{ flexDirection: 'row', justifyContent: 'flex-end', gap: '12px', padding: { xs: '12px 16px', sm: '14px 24px' },
       borderTop: `1px solid ${BORDER}` }}>
       <Button variant="outlined" onClick={props.onClose}>Mégse</Button>
-      <Button variant="contained" disabled={selected.size === 0} onClick={add}>
+      <Button variant="contained" disabled={selected.size === 0 || adding} onClick={() => { void add(); }}>
         {selected.size === 0 ? 'Hozzáadás' : `Hozzáadás (${selected.size})`}
       </Button>
     </Stack>
   </>;
+}
+
+/// A teacher's group of the picker's competitions, under its heading, by
+/// title, `current` marked as the one edited; none for an empty one.
+function pickerGroup(heading: string, competitions: CompetitionSummaryDto[], current: string | undefined) {
+  if (competitions.length === 0) return [];
+  return [
+    <ListSubheader key={heading}>{heading}</ListSubheader>,
+    ...[...competitions].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
+      <MenuItem key={each.id} value={each.id}>{competitionTitle(each)}{each.id === current ? ' (ez a verseny)' : ''}</MenuItem>
+    )),
+  ];
 }

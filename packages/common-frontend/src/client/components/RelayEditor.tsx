@@ -13,7 +13,8 @@ import { localizeProblem } from 'schemas';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
 import type { ImageUploader } from '../hooks/user-hooks';
 import { BORDER, DANGER, MUTED } from './adminStyles';
-import { problemEditPath, slug } from './CompetitionTable';
+import { slug } from './CompetitionTable';
+import { useAdminPaths } from './admin-area';
 import { ProblemContentCards } from './ProblemContentCards';
 import { ProblemPicker } from './ProblemPicker';
 import { ANSWER_HINT, type ContentForm } from './problem-form';
@@ -41,6 +42,7 @@ export function RelayEditor(props: {
   const { entries, setEntries, data } = props;
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [picking, setPicking] = useState(false);
+  const paths = useAdminPaths();
   const held = new Map(data.relayProblems.map(each => [each.problem.id, each]));
   const language: Language = data.competition.languages[0] ?? 'hu';
   const toggle = (key: string, opened: boolean) => {
@@ -111,7 +113,7 @@ export function RelayEditor(props: {
                       onClick={() => { setEntries(current => move(current, index, 1)); }}><ArrowDownward fontSize="inherit"/></IconButton>
                   </>}
                   {created === undefined
-                    ? <IconButton size="small" href={problemEditPath(entry.problemId ?? '', data.id)}
+                    ? <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
                       aria-label={`${heldProblem?.storedIn === 'code' ? 'Megnyitás' : 'Szerkesztés'}: ${name}`}
                       title={heldProblem?.storedIn === 'code' ? 'Megnyitás (kódban tárolt, nem szerkeszthető)'
                         : 'Szerkesztés: minden versenyre kihat, amely használja'}>

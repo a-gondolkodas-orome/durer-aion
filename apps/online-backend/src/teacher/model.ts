@@ -10,7 +10,6 @@ export class TeacherModel extends Model<
 > {
   declare id: string;
   declare name: string;
-  declare email: string;
   /** The SHA-256 of the link's token, hex (`session.ts`): the token itself is
    *  shown once, when it is issued, and stored nowhere. */
   declare tokenHash: string;
@@ -23,7 +22,6 @@ export class TeacherModel extends Model<
 const teacherAttributes: ModelAttributes<TeacherModel, InferAttributes<TeacherModel, OmitTimestamps>> = {
   id: { type: DataTypes.UUID, primaryKey: true },
   name: { type: DataTypes.STRING, allowNull: false },
-  email: { type: DataTypes.STRING, allowNull: false, defaultValue: "" },
   tokenHash: { type: DataTypes.STRING, allowNull: false, unique: true },
   revokedAt: { type: DataTypes.DATE, allowNull: true, defaultValue: null },
 };
@@ -38,4 +36,12 @@ export async function openTeacherTable(sequelize: Sequelize): Promise<void> {
 /** The `createdBy` a teacher's competitions and problems are stored with. */
 export function teacherAuthor(teacherId: string): string {
   return `teacher:${teacherId}`;
+}
+
+/** The name the organisers' page of a competition gives a teacher's
+ *  `createdBy`, the core's `AuthorName`; undefined for any other. */
+export async function teacherAuthorName(createdBy: string): Promise<string | undefined> {
+  if (!createdBy.startsWith("teacher:")) return undefined;
+  const teacher = await TeacherModel.findByPk(createdBy.slice("teacher:".length), { attributes: ["name"] });
+  return teacher === null ? undefined : `${teacher.name} (tanár)`;
 }

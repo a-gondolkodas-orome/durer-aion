@@ -50,6 +50,9 @@ export function adminTeamId(team: TeamModelDto): string {
 export interface CompetitionSummaryDto {
   id: string;
   metadata: CompetitionMetadata;
+  /// Whether the organisers wrote it, not a teacher (#573): on the admin
+  /// list alone.
+  byOrganisers?: boolean;
   /// The start window in force: the one set on the admin page, else the one
   /// the competition's config gives; null for any time.
   startWindow?: StartWindow | null;
@@ -90,6 +93,10 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   strategyGameIds: string[];
   /// How many teams of it have started a match, which an edit warns about.
   startedTeams: number;
+  /// Who wrote it, null for the organisers: on the organisers' page alone.
+  createdBy?: string | null;
+  /// The name `createdBy` stands for, where the server knows it.
+  author?: string;
 }
 
 /// The body of `PUT /team/admin/competitions/:id`: the competition whole, and
@@ -118,7 +125,13 @@ export interface AdminProblemDto {
   storedIn: StoredInDto;
   uses: ProblemUseDto[];
   startedTeams: number;
+  /// Whose it is, served to a teacher only: one of the organisers' is theirs
+  /// to read, and to use as their own copy (`OwnProblemDto`).
+  owner?: ProblemOwnerDto;
 }
+
+/// Whose a problem is, as a teacher sees it (#573).
+export type ProblemOwnerDto = 'own' | 'organisers';
 
 /// What `GET /team/admin/problems` answers, for the relay editor's picker:
 /// the problems that match, the database's and the code's, at most 50, `truncated` saying
@@ -132,6 +145,38 @@ export interface AdminProblemSearchResultDto {
   problem: Problem;
   storedIn: StoredInDto;
   uses: ProblemUseDto[];
+  /// Served to a teacher only, as on `AdminProblemDto`.
+  owner?: ProblemOwnerDto;
+}
+
+/// What `POST /teacher/problems/own` answers: the problem a teacher uses in
+/// place of the one asked for, their own as it is or their copy of an
+/// organisers' one, or why there is none, in Hungarian.
+export interface OwnProblemDto {
+  problem?: Problem;
+  created: boolean;
+  errors: string[];
+}
+
+/// A logged-in teacher, as `/teacher/me` answers.
+export interface TeacherDto {
+  id: string;
+  name: string;
+}
+
+/// A teacher as the organisers' Tanárok tab lists one.
+export interface TeacherAccountDto {
+  id: string;
+  name: string;
+  revoked: boolean;
+  createdAt: string;
+}
+
+/// A teacher with the token of their link, which the server answers once:
+/// on issuing the account and on rotating it.
+export interface TeacherLinkDto {
+  teacher: TeacherAccountDto;
+  token: string;
 }
 
 /// What `PUT /team/admin/problems/:id` answers, with `?dryRun=1` too, as

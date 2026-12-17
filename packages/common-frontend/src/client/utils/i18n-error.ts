@@ -37,7 +37,9 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   INVALID_DRY_RUN: t("error.unexpected"),
   IMAGE_NO_FILE: t("error.unexpected"),
   IMAGE_UNSAFE_SVG: t("error.imageUnsafeSvg"),
-  // The teacher accounts' (#573), which no page of this package calls.
+  // The teacher accounts' (#573), on Hungarian-only pages: the teacher page
+  // words an unknown link itself (TeacherPages.tsx), and the rest only a broken
+  // client or a Tanárok tab left open across another organiser's change meets.
   TEACHER_INVALID_BODY: t("error.unexpected"),
   UNKNOWN_TEACHER_LINK: t("error.unexpected"),
   TEACHER_NOT_FOUND: t("error.unexpected"),

@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { competitionName, editionSchoolYear } from 'schemas';
 import type { CompetitionMetadata, StartWindow } from 'schemas';
 import { CompetitionSummaryDto } from '../dto/TeamStateDto';
-import { FROM_COMPETITION_PARAM } from './admin-params';
+import { useAdminPaths } from './admin-area';
 import { windowText } from '../utils/window-time';
 
 export const ROUND_NAMES: Record<Extract<CompetitionMetadata, { kind: 'competition' }>['round'], string> = {
@@ -57,41 +57,20 @@ function competitionRow({ id, metadata, startWindow = null, configStartWindow = 
   };
 }
 
-/// Where a competition's own page is (CompetitionPage.tsx): what `adminPath`
-/// in Main.tsx reads back.
-export function competitionPath(competitionId: string): string {
-  return `/admin/competition/${encodeURIComponent(competitionId)}`;
-}
-
-/// Where a new competition is made (`NewCompetitionPage`): what `adminPath`
-/// reads back.
-export const NEW_COMPETITION_PATH = '/admin/competition/new';
-
 /// The query parameter the edit page leaves for the competition's page, to
 /// say the change it was opened by is saved.
 export const SAVED_PARAM = 'saved';
-
-/// Where a competition's edit page is (CompetitionEditPage.tsx).
-export function competitionEditPath(competitionId: string): string {
-  return `${competitionPath(competitionId)}/edit`;
-}
 
 /// The part of an id people recognise a problem by: its slug.
 export function slug(id: string): string {
   return id.split('--').slice(1).join('--') || id;
 }
 
-/// Where a problem's editor is (ProblemEditPage.tsx), opened from a competition's page or not.
-export function problemEditPath(problemId: string, competitionId?: string): string {
-  const path = `/admin/problem/${encodeURIComponent(problemId)}`;
-  return competitionId === undefined ? path
-    : `${path}?${new URLSearchParams({ [FROM_COMPETITION_PARAM]: competitionId }).toString()}`;
-}
-
 /// An eye icon opening the competition's own page.
 export function CompetitionPageLink(props: { id: string, title: string }) {
+  const paths = useAdminPaths();
   return (
-    <IconButton size="small" href={competitionPath(props.id)} aria-label={`Megtekintés: ${props.title}`} title="Megtekintés">
+    <IconButton size="small" href={paths.competition(props.id)} aria-label={`Megtekintés: ${props.title}`} title="Megtekintés">
       <Visibility fontSize="inherit"/>
     </IconButton>
   );
@@ -115,9 +94,18 @@ export function CompetitionTable(props: {
   teamCounts: ReadonlyMap<string, number>,
 }) {
   const { enqueueSnackbar } = useSnackbar();
+  const paths = useAdminPaths();
   const [showOther, setShowOther] = useState(false);
-  const otherCount = props.competitions.filter(({ metadata }) => metadata.kind === 'other').length;
-  const shown = showOther ? props.competitions : props.competitions.filter(({ metadata }) => metadata.kind !== 'other');
+  const [showTeachers, setShowTeachers] = useState(false);
+  // A teacher's (#573) is listed only when asked for, whatever its kind: the
+  // organisers' Egyéb ones are their own, and these are not.
+  const teachers = props.competitions.filter(({ byOrganisers }) => byOrganisers === false);
+  const organisers = props.competitions.filter(({ byOrganisers }) => byOrganisers !== false);
+  const otherCount = organisers.filter(({ metadata }) => metadata.kind === 'other').length;
+  const shown = [
+    ...showOther ? organisers : organisers.filter(({ metadata }) => metadata.kind !== 'other'),
+    ...showTeachers ? teachers : [],
+  ];
   const copy = async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -140,10 +128,13 @@ export function CompetitionTable(props: {
   return (
     <Stack sx={{ gap: '10px' }}>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-        <Button variant="contained" href={NEW_COMPETITION_PATH}>+ Új verseny</Button>
+        <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
         <FormControlLabel label={`Egyéb versenyek mutatása (${otherCount})`} control={
           <Checkbox checked={showOther} onChange={(event) => { setShowOther(event.target.checked); }}/>
         }/>
+        {teachers.length > 0 && <FormControlLabel label={`Tanárok versenyeinek mutatása (${teachers.length})`} control={
+          <Checkbox checked={showTeachers} onChange={(event) => { setShowTeachers(event.target.checked); }}/>
+        }/>}
       </Stack>
       <Stack sx={{ height: '600px' }} data-testid="competitionTable">
         <DataGrid
@@ -185,8 +176,8 @@ export function CompetitionTable(props: {
             {
               field: 'storedIn',
               headerName: 'Tárolás',
-              description: 'A kódban tárolt verseny csak telepítéssel változik; az adatbázisbeli itt készült, '
-                + 'vagy az Import/export fülön került be.',
+              description: 'A kódban tárolt verseny csak telepítéssel változik; az adatbázisbeli az Új verseny gombbal '
+                + 'vagy egy tanár oldalán készült, vagy az Import/export fülön került be.',
               width: 100,
             },
             {
@@ -201,7 +192,7 @@ export function CompetitionTable(props: {
                 // column, and would push a button after it out of sight.
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px', minWidth: 0 }}>
                   <IconButton size="small" aria-label={`Indítási ablak módosítása: ${row.importAs}`} title="Módosítás"
-                    href={competitionEditPath(row.id)}>
+                    href={paths.competitionEdit(row.id)}>
                     <Edit fontSize="inherit"/>
                   </IconButton>
                   <Box component="span" title={windowText(row.startWindow)}

@@ -1,6 +1,7 @@
 import React from 'react';
-import { Main, GameProvider, ClientRepoProvider, AdminRepoProvider } from 'common-frontend';
+import { Main, GameProvider, ClientRepoProvider, AdminRepoProvider, TeacherRepoProvider } from 'common-frontend';
 import { RealClientRepository } from './client-repository';
+import { RealTeacherRepository } from './teacher-repository';
 import { tracker } from './tracking';
 import { ThemeProvider } from '@mui/material/styles';
 
@@ -24,6 +25,7 @@ const theme = {
 const RelayClient = React.lazy(() => import('./ReactClient').then(module => ({ default: module.RelayClient })));
 const StrategyClient = React.lazy(() => import('./ReactClient').then(module => ({ default: module.StrategyClient })));
 const clientRepository = new RealClientRepository(tracker);
+const teacherRepository = new RealTeacherRepository();
 
 function App() {
   return (
@@ -36,7 +38,9 @@ function App() {
         <ClientRepoProvider
           value={clientRepository}>
           <AdminRepoProvider value={clientRepository}>
-            <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}/>
+            <TeacherRepoProvider value={teacherRepository}>
+              <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}/>
+            </TeacherRepoProvider>
           </AdminRepoProvider>
         </ClientRepoProvider>
       </ThemeProvider>

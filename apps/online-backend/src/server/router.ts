@@ -17,7 +17,8 @@ import { JOIN_ATTEMPT_LIMIT, JOIN_ATTEMPT_WINDOW_SECONDS, rateLimit } from './ra
 import type { requireAdmin } from './admin_session';
 import { AnyBgioGame, PlayerIDType } from 'game';
 import { apiErrorBody, refuse } from './api_error';
-import { TeamModel, appendOtherNote } from './model';
+import { CompetitionModel, TeamModel, appendOtherNote } from './model';
+import { Op } from 'sequelize';
 import { createCompetition, deleteCompetition, startedTeams, writeCompetition } from './competition_edit';
 import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
@@ -62,6 +63,11 @@ export function readDryRun(ctx: Server.AppCtx): boolean {
  *   `readImageUploads`; undefined on a server without uploads, whose
  *   image routes answer that.
  */
+/** The name a competition's page gives the writer a `createdBy` stands for,
+ *  undefined for one it does not know: a writer other than the organisers
+ *  (#573) is another module's, which server.ts passes in. */
+export type AuthorName = (createdBy: string) => Promise<string | undefined>;
+
 export function configureTeamsRouter(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -69,6 +75,7 @@ export function configureTeamsRouter(
   adminAuth: ReturnType<typeof requireAdmin>,
   sources: ContentSources,
   images?: ImageUploads,
+  authorName?: AuthorName,
 ) {
   const { competitionSource: competitions, problemSource: problems } = sources;
   // Per router rather than per module, so its counts belong to the server it
@@ -300,7 +307,14 @@ export function configureTeamsRouter(
     const windows = await teams.competitionWindows();
     const listed = await competitions.listCompetitions();
     const storedIn = await competitionsStoredIn(listed.map(({ id }) => id), sources);
-    ctx.body = listed.map(competition => competitionSummary(competition, windows, storedIn.get(competition.id) ?? 'database'));
+    // Who else writes a competition (a teacher, #573) is theirs to name; here
+    // it is only not the organisers'.
+    const othersRows = await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: { [Op.ne]: null } } });
+    const others = new Set(othersRows.map(({ id }) => id));
+    ctx.body = listed.map(competition => ({
+      ...competitionSummary(competition, windows, storedIn.get(competition.id) ?? 'database'),
+      byOrganisers: !others.has(competition.id),
+    }));
   });
 
   /**
@@ -348,9 +362,15 @@ export function configureTeamsRouter(
     const problemIds = competition.relay?.problems.map(({ problemId }) => problemId) ?? [];
     const storedIn = (await competitionsStoredIn([competitionId], sources)).get(competitionId) ?? 'database';
     const summary = competitionSummary(competition, await teams.competitionWindows(), storedIn);
-    ctx.body = adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
-      await problemsStoredIn(problemIds, sources),
-      problemUses(await competitions.listCompetitions()), await startedTeams(competitionId));
+    // Who wrote it, null for the organisers, and their name where it is known.
+    const createdBy = (await CompetitionModel.findByPk(competitionId, { attributes: ['createdBy'] }))?.createdBy ?? null;
+    const author = createdBy === null ? undefined : await authorName?.(createdBy);
+    ctx.body = {
+      ...adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
+        await problemsStoredIn(problemIds, sources),
+        problemUses(await competitions.listCompetitions()), await startedTeams(competitionId)),
+      createdBy, ...author !== undefined && { author },
+    };
   });
 
   /**

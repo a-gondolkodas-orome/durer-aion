@@ -8,7 +8,8 @@ import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../d
 import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
-import { SAVED_PARAM, competitionPath, competitionTitle, problemEditPath, slug } from './CompetitionTable';
+import { SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
+import { useAdminPaths } from './admin-area';
 import { DeleteButton } from './DeleteButton';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { type DiffPart, wordDiff } from '../utils/word-diff';
@@ -28,7 +29,6 @@ import {
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
-const COMPETITIONS_TAB = '/admin?tab=competitions';
 
 export function ProblemEditPage(props: { competitionId?: string, problemId: string }) {
   const errorMessage = useErrorMessage();
@@ -44,6 +44,12 @@ export function ProblemEditPage(props: { competitionId?: string, problemId: stri
   );
 }
 
+/// Whether the problem is shown and not changed here: one held in code, and
+/// for a teacher the organisers' (#573), which they use only as their copy.
+function readOnly(data: AdminProblemDto): boolean {
+  return data.storedIn === 'code' || data.owner === 'organisers';
+}
+
 function describeUse(use: ProblemUseDto): string {
   return `${competitionTitle({ id: use.competitionId, metadata: use.metadata })} · ${use.position}. feladat · ${use.points} pont`;
 }
@@ -53,6 +59,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const saveProblem = useSaveProblem();
   const deleteProblem = useDeleteProblem();
   const { enqueueSnackbar } = useSnackbar();
+  const paths = useAdminPaths();
   const [initial] = useState(() => problemForm(data.problem));
   const [form, setForm] = useState(() => readDraft(data.problem.id, initial) ?? initial);
   useEffect(() => { dropDraft(data.problem.id); }, [data.problem.id]);
@@ -66,7 +73,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const [loads, setLoads] = useState<Record<string, boolean>>({});
   const dirty = !saved && JSON.stringify(form) !== JSON.stringify(initial);
   const leaving = useLeaveWarning(dirty);
-  const back = competitionId === undefined ? COMPETITIONS_TAB : competitionPath(competitionId);
+  const back = competitionId === undefined ? paths.competitions : paths.competition(competitionId);
   const opener = data.uses.find(use => use.competitionId === competitionId) ?? data.uses[0];
   const broken = (url: string) => url !== '' && loads[url] === false;
   const brokenImages = brokenImageWarnings(form.content, broken);
@@ -115,7 +122,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   return <>
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={COMPETITIONS_TAB}>Versenyek</Link>
+        <Link href={paths.competitions}>Versenyek</Link>
         {competitionId !== undefined && <>{' › '}<Link href={back}>{title}</Link></>} › {slug(data.problem.id)}
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
@@ -132,7 +139,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
             if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
           }}/>}
         {/* Not over an unsaved change, which leaving the page would warn about */}
-        {data.storedIn !== 'code' && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
+        {!readOnly(data) && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
           warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
             data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
           remove={() => deleteProblem(data.problem.id)} after={back}/>}
@@ -154,13 +161,14 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
 /// the problem has left it since.
 function RelaySteps(props: { competitionId: string, problemId: string, onStep: () => void }) {
   const getCompetition = useCompetition();
+  const paths = useAdminPaths();
   const { data } = useSWR(['team/admin/competitions', props.competitionId],
     ([, id]) => getCompetition(id), { revalidateOnFocus: false });
   const steps = data?.competition.relay === undefined ? undefined
     : relayNeighbours(data.competition.relay.problems.map(({ problemId }) => problemId), props.problemId);
   if (steps === undefined) return null;
   const step = (problemId?: string) => problemId === undefined ? {}
-    : { href: problemEditPath(problemId, props.competitionId), onClick: props.onStep };
+    : { href: paths.problemEdit(problemId, props.competitionId), onClick: props.onStep };
   return (
     <Stack component="nav" aria-label="Lépés a váltó feladatai között"
       sx={{ flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
@@ -176,13 +184,14 @@ function RelaySteps(props: { competitionId: string, problemId: string, onStep: (
 }
 
 function Uses({ uses }: { uses: ProblemUseDto[] }) {
+  const paths = useAdminPaths();
   return (
     <Card title="Ezekre a versenyekre hat ki">
       {uses.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Egy váltó sem használja.</Typography>
         : <Box component="ul" sx={{ margin: 0, paddingLeft: '20px', fontSize: '14px' }}>
           {uses.map(use => (
             <li key={`${use.competitionId}-${use.position}`}>
-              <Link href={competitionPath(use.competitionId)}>{describeUse(use)}</Link>
+              <Link href={paths.competition(use.competitionId)}>{describeUse(use)}</Link>
             </li>
           ))}
         </Box>}
@@ -199,7 +208,7 @@ function ProblemStep(props: {
   onPictureLoad: (url: string, loaded: boolean) => void, onNext: () => void,
 }) {
   const { form, data } = props;
-  const inCode = data.storedIn === 'code';
+  const locked = readOnly(data);
   // An upload under way would put its URL in the form after the review took it.
   const { uploader, uploading } = useImageUpload();
   const updateContent = (language: Language, change: Partial<ContentForm>) => {
@@ -211,29 +220,32 @@ function ProblemStep(props: {
   return (
     <Stack component="form" sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
-      {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
+      {locked && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
-        A kódban tárolt feladat csak telepítéssel változik: itt nem szerkeszthető.
+        {data.owner === 'organisers'
+          ? 'A szervezők feladata: itt nem szerkeszthető. A váltódba a „Meglévő feladat” gombbal kerül, a saját '
+            + 'másolatodként, amelyet aztán szerkeszthetsz.'
+          : 'A kódban tárolt feladat csak telepítéssel változik: itt nem szerkeszthető.'}
       </Typography>}
       <Uses uses={data.uses}/>
       <Card title="Válasz">
-        <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={inCode} sx={{ maxWidth: '240px' }}
+        <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={locked} sx={{ maxWidth: '240px' }}
           error={props.answerError !== undefined}
-          helperText={props.answerError ?? (data.startedTeams > 0 && !inCode
+          helperText={props.answerError ?? (data.startedTeams > 0 && !locked
             ? `${ANSWER_HINT} ${data.startedTeams} csapat már indult a régi válasszal.` : ANSWER_HINT)}
           onChange={(event) => { const answer = event.target.value; props.setForm(current => ({ ...current, answer })); }}/>
       </Card>
-      <ProblemContentCards content={form.content} onChange={updateContent} disabled={inCode}
+      <ProblemContentCards content={form.content} onChange={updateContent} disabled={locked}
         serial={props.opener?.position ?? 1} points={props.opener?.points ?? 0} broken={props.broken}
         onPictureLoad={props.onPictureLoad} uploader={uploader}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={props.back}>Mégse</Button>
-        {!inCode && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+        {!locked && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           {!props.dirty && <Typography sx={{ fontSize: '13px', color: MUTED }}>Még nincs mit menteni.</Typography>}
           <Button variant="contained" type="submit" disabled={props.busy || uploading || !props.dirty}>Tovább: ellenőrzés</Button>
         </Stack>}
       </Stack>
-      {!inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>
+      {!locked && <Typography sx={{ fontSize: '12px', color: MUTED }}>
         Semmi nem kerül az adatbázisba a mentésig. A félkész változtatás csak ezen az oldalon
         {props.stepping && ', és az előző vagy következő feladatra lépve'} marad meg.
       </Typography>}

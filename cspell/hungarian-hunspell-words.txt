@@ -545,6 +545,7 @@ indulása
 indulásakor
 indulhattak
 ingadozások
+írhatsz
 írhattunk
 írhatunk
 ismerők
@@ -556,6 +557,7 @@ járhatnak
 járhattak
 járhatunk
 javítása
+javításod
 jelentése
 jelölései
 jelöléssel
@@ -598,6 +600,7 @@ késése
 késésétől
 készíthetne
 készíthetnek
+készíthetsz
 kétágyas
 kételemű
 kétfejű
@@ -683,6 +686,7 @@ kiírni
 kiírt
 kijavítani
 kijavította
+Kijelentkezés
 kijelezni
 kijelölhető
 kijelölni
@@ -944,6 +948,7 @@ magokat
 maradékosan
 maradhatnak
 marsiak
+másolása
 megadni
 megadta
 megadva
@@ -1009,6 +1014,7 @@ megjelölve
 megkaphatjátok
 megkaphatók
 megkaphattam
+megkapja
 megkapjátok
 megkapjuk
 megkapni
@@ -1335,9 +1341,14 @@ szélességét
 szerese
 szeresét
 szerezhette
+szerkesztheted
+szerkeszthetsz
 szervezője
 szervezők
+szervezőké
+szervezőkéi
 szervezőknek
+szervezőktől
 szervezőt
 szétdarabolni
 szétosztani
@@ -1447,6 +1458,7 @@ vágásátlépések
 választhatja
 választhatják
 választhatjuk
+választhatsz
 valószínűsége
 valószínűséget
 valószínűségét
@@ -1486,6 +1498,8 @@ visszatehesse
 visszatérjen
 visszatérni
 visszatérve
+visszavonták
+visszavonva
 vízmélysége
 vízszintesen
 vonalkijelzője

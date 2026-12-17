@@ -14,7 +14,8 @@ import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
-import { ROUND_NAMES, SAVED_PARAM, competitionPath, competitionTitle, slug } from './CompetitionTable';
+import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
+import { useAdminArea, useAdminPaths } from './admin-area';
 import {
   type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, suggestedSlug,
 } from './competition-form';
@@ -49,8 +50,6 @@ export function CompetitionEditPage(props: { competitionId: string }) {
   );
 }
 
-const COMPETITIONS_PATH = '/admin?tab=competitions';
-
 /// A new competition's draft. Its `id` is empty: the id is the form's to
 /// settle until the save, and an empty one names no competition, so a problem
 /// editor opened from the relay returns to none (`adminPath` in Main.tsx).
@@ -76,18 +75,22 @@ export function NewCompetitionPage() {
 }
 
 function Breadcrumb(props: { data: AdminCompetitionDto, dirty: boolean, creating: boolean }) {
+  const paths = useAdminPaths();
   return (
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={COMPETITIONS_PATH}>Versenyek</Link>
+        <Link href={paths.competitions}>Versenyek</Link>
         {props.creating ? ' › Új verseny' : <>
-          {' › '}<Link href={competitionPath(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
+          {' › '}<Link href={paths.competition(props.data.id)}>{competitionTitle(props.data)}</Link> › Szerkesztés
         </>}
       </Box>
       {props.dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
     </Stack>
   );
 }
+
+/// Every language's text empty.
+const noTexts = Object.fromEntries(LANGUAGES.map(language => [language, ''])) as Record<Language, string>;
 
 const SLUG_RULE = 'Kisbetűk és számjegyek, a szavak között egy-egy kötőjel.';
 const NO_SLUG = 'Adj meg címkét, vagy írj ide nevet.';
@@ -97,11 +100,19 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
   const saveCompetition = useSaveCompetition();
   const createCompetition = useCreateCompetition();
   const { enqueueSnackbar } = useSnackbar();
+  const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   // The window in force: for one held in code, the one set apart from its
-  // config where there is one.
-  const [initial] = useState(() => creating ? newSettingsForm()
+  // config where there is one. A teacher's is a relay of the Egyéb kind, as
+  // the server takes only that from a teacher (`teacherCompetitionErrors`).
+  // A stored one that is not opens with that as a change, for the save to make.
+  const asTeacher = (settings: SettingsForm): SettingsForm => !teacher ? settings : {
+    ...settings, kind: 'other', hasRelay: true, hasStrategy: false, languages: ['hu'], advancingPoints: '',
+    label: { ...noTexts, hu: settings.label.hu }, finishMessage: noTexts,
+  };
+  const [initial] = useState(() => creating ? asTeacher(newSettingsForm())
     : settingsForm({ ...data.competition, startWindow: data.startWindow ?? undefined }));
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(() => asTeacher(initial));
   const [initialRelay] = useState(() => relayForm(data.competition.relay));
   const [relay, setRelay] = useState(initialRelay);
   // Whether Tovább has been pressed: from then on an empty field the form
@@ -185,7 +196,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
     leaving.current = true;
     // The competition's page says it was saved: a snackbar here would go with
     // the page it is shown on.
-    window.location.assign(`${competitionPath(review.competition.id)}?${SAVED_PARAM}=1`);
+    window.location.assign(`${paths.competition(review.competition.id)}?${SAVED_PARAM}=1`);
   };
 
   return <>
@@ -232,6 +243,8 @@ function SettingsStep(props: {
   broken: (url: string) => boolean, onPictureLoad: (url: string, loaded: boolean) => void,
 }) {
   const { form, update, fieldErrors, idField } = props;
+  const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   // A new competition has nothing to differ from: its empty draft goes on to
   // the review too, which says what it lacks.
   const canGoOn = props.dirty || idField !== undefined;
@@ -270,14 +283,14 @@ function SettingsStep(props: {
         A kódban tárolt verseny csak telepítéssel változik, az indítási ablaka kivételével: itt csak az módosítható.
       </Typography>}
       <Card title="Alapadatok">
-        <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
+        {!teacher && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
           <Box component="span" id="kind-label" sx={{ color: MUTED }}>Fajta</Box>
           <ToggleButtonGroup exclusive size="small" color="primary" value={form.kind} aria-labelledby="kind-label" disabled={inCode}
             onChange={(_, kind: SettingsForm['kind'] | null) => { if (kind !== null) update({ kind }); }}>
             <ToggleButton value="competition">Dürer-forduló</ToggleButton>
             <ToggleButton value="other">Egyéb</ToggleButton>
           </ToggleButtonGroup>
-        </Stack>
+        </Stack>}
         {form.kind === 'competition' && <Box sx={fieldRow}>
           <TextField select label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
             helperText={fieldErrors.edition === undefined ? ' ' : 'Válassz kiadást.'}
@@ -295,15 +308,15 @@ function SettingsStep(props: {
             onChange={(event) => { update({ category: event.target.value }); }}/>
         </Box>}
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
-          {LANGUAGES.map(language => (
+          {(teacher ? ['hu' as const] : LANGUAGES).map(language => (
             <TextField key={language} value={form.label[language]} disabled={inCode}
               slotProps={{ inputLabel: { shrink: true } }}
-              label={`Címke, ${LANGUAGE_NAMES[language]}${form.kind === 'competition' ? ' (nem kötelező)' : ''}`}
+              label={teacher ? 'Címke' : `Címke, ${LANGUAGE_NAMES[language]}${form.kind === 'competition' ? ' (nem kötelező)' : ''}`}
               onChange={(event) => { languageText('label', language, event.target.value); }}/>
           ))}
         </Box>
         <Stack sx={{ flexDirection: 'row', gap: '24px', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <Box component="fieldset" sx={{ border: 0, padding: 0, margin: 0 }}>
+          {!teacher && <Box component="fieldset" sx={{ border: 0, padding: 0, margin: 0 }}>
             <FormLabel component="legend" sx={{ fontSize: '13px' }}>Nyelvek</FormLabel>
             <FormGroup row>
               {LANGUAGES.map(language => (
@@ -315,7 +328,7 @@ function SettingsStep(props: {
                 }/>
               ))}
             </FormGroup>
-          </Box>
+          </Box>}
           {idField === undefined
             ? <TextField label="Azonosító" value={props.data.id} disabled helperText="Mentés után nem változik."
               sx={{ flex: '1 1 320px' }} slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}/>
@@ -328,7 +341,7 @@ function SettingsStep(props: {
         </Stack>
       </Card>
 
-      <Card title="Váltó" action={
+      <Card title="Váltó" action={!teacher &&
         <FormControlLabel label="Van váltó" control={
           <Checkbox checked={form.hasRelay} disabled={inCode} onChange={(event) => { update({ hasRelay: event.target.checked }); }}/>
         }/>
@@ -344,7 +357,7 @@ function SettingsStep(props: {
         </>}
       </Card>
 
-      <Card title="Stratégiás játék" action={
+      {!teacher && <Card title="Stratégiás játék" action={
         <FormControlLabel label="Van stratégiás játék" control={
           <Checkbox checked={form.hasStrategy} disabled={inCode} onChange={(event) => { update({ hasStrategy: event.target.checked }); }}/>
         }/>
@@ -358,7 +371,7 @@ function SettingsStep(props: {
             helperText={fieldErrors.strategyMinutes}
             onChange={(event) => { update({ strategyMinutes: event.target.value }); }}/>
         </Box>}
-      </Card>
+      </Card>}
 
       <Card title="Forduló menete" action={inCode && !showsCodeWindow &&
         <Button size="small" onClick={() => { update({ opensAt: codeWindow?.opensAt ?? '', closesAt: codeWindow?.closesAt ?? '' }); }}>
@@ -373,16 +386,16 @@ function SettingsStep(props: {
             helperText="Üresen: a kezdete után bármikor."
             slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow('Indítás eddig', 'closesAt') } }}
             onChange={(event) => { update({ closesAt: event.target.value }); }}/>
-          <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints} disabled={inCode}
+          {!teacher && <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints} disabled={inCode}
             error={fieldErrors.advancingPoints !== undefined}
             helperText={fieldErrors.advancingPoints ?? 'A szabályok oldal írja ki, más nem dönt belőle.'}
             slotProps={{ inputLabel: { shrink: true } }}
-            onChange={(event) => { update({ advancingPoints: event.target.value }); }}/>
+            onChange={(event) => { update({ advancingPoints: event.target.value }); }}/>}
         </Box>
         {inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>
           {showsCodeWindow ? 'Ez a kódbeli ablak.' : `A kódbeli ablak: ${windowText(codeWindow)}.`}
         </Typography>}
-        <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
+        {!teacher && <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {LANGUAGES.map(language => (
             <TextField key={language} multiline minRows={3} value={form.finishMessage[language]} disabled={inCode}
               slotProps={{ inputLabel: { shrink: true } }}
@@ -391,11 +404,11 @@ function SettingsStep(props: {
                 : 'Üres: a másik nyelvé látszik.'}
               onChange={(event) => { languageText('finishMessage', language, event.target.value); }}/>
           ))}
-        </Box>
+        </Box>}
       </Card>
 
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-        <Button variant="outlined" href={idField === undefined ? competitionPath(props.data.id) : COMPETITIONS_PATH}>
+        <Button variant="outlined" href={idField === undefined ? paths.competition(props.data.id) : paths.competitions}>
           Mégse
         </Button>
         <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -421,24 +434,33 @@ function startText(window: StartWindow | undefined): string {
   return `hibás: ${window.opensAt || '(nincs kezdete)'}${window.closesAt === undefined ? '' : ` – ${window.closesAt}`}`;
 }
 
-/// What the rules page and the end of the round tell a team, line by line.
-export function rulesLines(competition: CompetitionConfig): [string, string][] {
+/// What the rules page and the end of the round tell a team, line by line;
+/// for a teacher's, only what a teacher sets (`teacherCompetitionErrors`).
+export function rulesLines(competition: CompetitionConfig, teacher = false): [string, string][] {
   const { relay, strategy } = competition;
   const languages = competition.languages.map(each => LANGUAGE_NAMES[each]);
-  const points = relay?.problems.map(each => each.points) ?? [];
   const finish = competition.finishMessage;
+  if (teacher) return [
+    ['Indítás', startText(competition.startWindow)],
+    ['Váltó', relayLine(relay)],
+  ];
   return [
     ['Nyelv', languages.length > 1 ? `${languages.join(' és ')}, a csapat választ` : languages.join('')],
     ['Indítás', startText(competition.startWindow)],
-    ['Váltó', relay === undefined ? 'nincs'
-      : `${points.length} feladat, ${relay.durationMinutes} perc, összesen ${points.reduce((sum, each) => sum + each, 0)} pont`
-        + (points.length > 0 ? ` (${points.join(', ')})` : '')],
+    ['Váltó', relayLine(relay)],
     ['Stratégiás játék', strategy === undefined ? 'nincs' : `${strategy.gameId}, ${strategy.durationMinutes} perc`],
     ['Továbbjutás', competition.advancingPoints === undefined ? 'nem írja ki' : `${competition.advancingPoints} ponttól`],
     ...(finish === undefined ? [['Záróüzenet', 'az online forduló szokásos szövege'] satisfies [string, string]]
       : competition.languages.map((language): [string, string] =>
         [`Záróüzenet (${LANGUAGE_NAMES[language]})`, finish[language] ?? 'a másik nyelvé']))
   ];
+}
+
+function relayLine(relay: CompetitionConfig['relay']): string {
+  if (relay === undefined) return 'nincs';
+  const points = relay.problems.map(each => each.points);
+  return `${points.length} feladat, ${relay.durationMinutes} perc, összesen ${points.reduce((sum, each) => sum + each, 0)} pont`
+    + (points.length > 0 ? ` (${points.join(', ')})` : '');
 }
 
 interface Review {
@@ -456,13 +478,14 @@ function ReviewStep(props: {
   const before = props.data.competition.relay?.problems ?? [];
   const after = competition.relay?.problems ?? [];
   const relayChanged = JSON.stringify(before) !== JSON.stringify(after);
-  const was = new Map(rulesLines(props.data.competition));
+  const { teacher } = useAdminArea();
+  const was = new Map(rulesLines(props.data.competition, teacher));
   return (
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
       <Card title="Amit a csapat a szabályok oldalon lát">
         <Box component="dl" sx={{ margin: 0 }}>
-          {rulesLines(competition).map(([name, value]) => (
+          {rulesLines(competition, teacher).map(([name, value]) => (
             <Stack key={name} sx={{ flexDirection: 'row', gap: '10px', padding: '6px 0', fontSize: '14px',
               borderBottom: `1px solid ${BORDER}`, '&:last-child': { borderBottom: 0 } }}>
               <Box component="dt" sx={{ color: MUTED, fontSize: '13px', minWidth: '170px' }}>{name}</Box>

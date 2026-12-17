@@ -16,6 +16,7 @@ import { openContentSources } from './server/database_sources';
 import { getAdminCredentials, getBotCredentials } from './server/common';
 import { requireAdmin } from './server/admin_session';
 import { readImageUploads } from './server/image_upload';
+import { teacherAuthorName } from './teacher/model';
 import { configureTeacherAccounts, teacherAccountsEnabled } from './teacher/routes';
 
 // CI validates the same registry (packages/problem-bank/src/registry.test.ts);
@@ -88,7 +89,8 @@ Promise.all([openContentSources(teams, registry), pool.start()]).then(async ([so
   // The organisers' login travels with the admin routes rather than being
   // mounted on the prefix they share — server/admin_session.ts says why.
   const adminAuth = requireAdmin(getAdminCredentials());
-  configureTeamsRouter(server.router, teams, games, adminAuth, sources, images);
+  configureTeamsRouter(server.router, teams, games, adminAuth, sources, images,
+    teacherAccounts ? teacherAuthorName : undefined);
   if (teacherAccounts) await configureTeacherAccounts(server.router, teams, sources, adminAuth, images);
   await server.run(PORT);
 }).catch((e: unknown) => {

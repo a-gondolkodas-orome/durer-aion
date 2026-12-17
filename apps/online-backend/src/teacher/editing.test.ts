@@ -17,8 +17,8 @@ import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor } from "../server/problem_copy";
 import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
-import { TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
-import { teacherAuthor } from "./model";
+import { HUNGARIAN_ONLY_ERROR, NO_ADVANCING_POINTS_ERROR, NO_FINISH_MESSAGE_ERROR, NO_STRATEGY_ERROR, OTHER_KIND_ONLY_ERROR, TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
+import { teacherAuthor, teacherAuthorName } from "./model";
 import type { ImageUploads } from "../server/image_upload";
 import { configureTeacherAccounts } from "./routes";
 
@@ -34,6 +34,8 @@ const sample = JSON.parse(readFileSync(
 const PAROS = "roow9oo75t--csomag-paros";
 const IN_CODE = "k5g58wuf6h--minta-korongok";
 const ORGANISERS_COMPETITION = "aqvco71pta--csomag-teljes";
+/** The second problem of the organisers' competition's relay, after `PAROS`. */
+const KOCKAK = "10iqp4vy6b--csomag-kockak";
 const PASSWORD = "pw";
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "content-type": "application/json" };
 
@@ -166,6 +168,32 @@ describe("competitions", () => {
     expect(await CompetitionModel.findByPk(A_COMPETITION)).toBeNull();
   });
 
+  it("are Hungarian relays of the Egyéb kind: anything more is refused, created or changed", async () => {
+    const anna = await annaWithCompetition();
+    const round = { kind: "competition", edition: 19, round: "online", category: "C" } as const;
+    const strategy = { durationMinutes: 30, gameId: "19o-c" };
+    const otherKind = { ...competition("bbbbbbbbbb--anna-masik", A_PROBLEM), metadata: round };
+    const base = competition("bbbbbbbbbb--anna-masik", A_PROBLEM);
+    const withGame = { ...base, strategy };
+    const refusals = [
+      [otherKind, OTHER_KIND_ONLY_ERROR],
+      [withGame, NO_STRATEGY_ERROR],
+      [{ ...base, languages: ["hu", "en"] }, HUNGARIAN_ONLY_ERROR],
+      [{ ...base, languages: ["en"] }, HUNGARIAN_ONLY_ERROR],
+      [{ ...base, advancingPoints: 40 }, NO_ADVANCING_POINTS_ERROR],
+      [{ ...base, finishMessage: { hu: "Köszönjük!" } }, NO_FINISH_MESSAGE_ERROR],
+    ] as const;
+    for (const [refused, error] of refusals) {
+      expect(await anna.json("POST", "/teacher/competitions", { competition: refused }))
+        .toMatchObject({ written: false, errors: [error] });
+      expect(await anna.json("PUT", `/teacher/competitions/${A_COMPETITION}`, { competition: { ...refused, id: A_COMPETITION } }))
+        .toMatchObject({ written: false, errors: [error] });
+    }
+    expect(await CompetitionModel.count({ where: { createdBy: anna.author } })).toBe(1);
+    const stored = await anna.json<{ competition: CompetitionConfig }>("GET", `/teacher/competitions/${A_COMPETITION}`);
+    expect(stored.competition).toEqual(competition(A_COMPETITION, A_PROBLEM));
+  });
+
   it("name only the teacher's own problems: an organiser's, in the database or in code, or another teacher's not", async () => {
     const anna = await annaWithCompetition();
     const bela = await teacher("Béla");
@@ -250,8 +278,10 @@ describe("the picker", () => {
     expect(problems.slice(2).every(({ owner }) => owner === "organisers")).toBe(true);
     expect(ids).not.toContain(PAROS);
     expect(ids).not.toContain("bbbbbbbbbc--bela-feladata");
-    // The organisers' competitions are not the teacher's to see.
-    expect(problems.flatMap(({ uses }) => uses.map(({ competitionId }) => competitionId))).toEqual([A_COMPETITION]);
+    // The organisers' competitions are seen too.
+    const kockak = await anna.json<ProblemSearchView>("GET", "/teacher/problems?q=kockak");
+    expect(kockak.problems.find(({ problem }) => problem.id === KOCKAK)?.uses)
+      .toContainEqual(expect.objectContaining({ competitionId: ORGANISERS_COMPETITION, position: 2 }));
 
     const inCode = await anna.json<ProblemSearchView>("GET", "/teacher/problems?q=korongok");
     expect(inCode.problems).toContainEqual(expect.objectContaining({ problem: expect.objectContaining({ id: IN_CODE }), owner: "organisers" }));
@@ -259,18 +289,42 @@ describe("the picker", () => {
     expect(own.problems.map(({ problem }) => problem.id).sort()).toEqual([A_PROBLEM, copy].sort());
     const ofCompetition = await anna.json<ProblemSearchView>("GET", `/teacher/problems?competition=${A_COMPETITION}`);
     expect(ofCompetition.problems.map(({ problem }) => problem.id)).toEqual([A_PROBLEM]);
-    expect((await anna.request("GET", `/teacher/problems?competition=${ORGANISERS_COMPETITION}`)).status).toBe(404);
+    // An organisers' relay in its order, the teacher's copy in its source's place.
+    const ofOrganisers = await anna.json<ProblemSearchView>("GET", `/teacher/problems?competition=${ORGANISERS_COMPETITION}`);
+    expect(ofOrganisers.problems.map(({ problem }) => problem.id)).toEqual([copy, KOCKAK]);
     expect((await anna.request("GET", "/teacher/problems?competition=bbbbbbbbbb--bela-versenye")).status).toBe(404);
+  });
+
+  it("filters by the teacher's competitions and the organisers', marked so, and no other teacher's", async () => {
+    const anna = await annaWithCompetition();
+    const bela = await teacher("Béla");
+    await bela.json("POST", "/teacher/competitions",
+      { competition: competition("bbbbbbbbbb--bela-versenye", "bbbbbbbbbc--bela-feladata"), problems: [fresh("bbbbbbbbbc--bela-feladata")] });
+    const listed = await anna.json<{ id: string, byOrganisers: boolean }[]>("GET", "/teacher/picker-competitions");
+    const byOrganisers = new Map(listed.map(({ id, byOrganisers }) => [id, byOrganisers]));
+    expect(byOrganisers.get(ORGANISERS_COMPETITION)).toBe(true);
+    expect(byOrganisers.get([...registry.competitions.keys()][0] ?? "")).toBe(true);
+    expect(byOrganisers.get(A_COMPETITION)).toBe(false);
+    expect(byOrganisers.has("bbbbbbbbbb--bela-versenye")).toBe(false);
   });
 });
 
+it("names a teacher's createdBy for the organisers' page of a competition, and no other", async () => {
+  const anna = await teacher("Anna");
+  expect(await teacherAuthorName(anna.author)).toBe("Anna (tanár)");
+  expect(await teacherAuthorName(teacherAuthor("00000000-0000-4000-8000-000000000000"))).toBeUndefined();
+  expect(await teacherAuthorName("writer:other")).toBeUndefined();
+});
+
 describe("a problem's own page", () => {
-  it("shows the teacher their problem and the organisers', with their own uses only, and another teacher's not", async () => {
+  it("shows the teacher their problem and the organisers', with their uses and the organisers', and another teacher's not", async () => {
     const anna = await annaWithCompetition();
     expect(await anna.json("GET", `/teacher/problems/${A_PROBLEM}`))
       .toMatchObject({ owner: "own", uses: [expect.objectContaining({ competitionId: A_COMPETITION })] });
-    expect(await anna.json("GET", `/teacher/problems/${PAROS}`)).toMatchObject({ owner: "organisers", uses: [], startedTeams: 0 });
-    expect(await anna.json("GET", `/teacher/problems/${IN_CODE}`)).toMatchObject({ owner: "organisers", uses: [] });
+    expect(await anna.json("GET", `/teacher/problems/${PAROS}`)).toMatchObject({ owner: "organisers",
+      uses: [expect.objectContaining({ competitionId: ORGANISERS_COMPETITION, position: 1 })], startedTeams: 0 });
+    expect(await anna.json("GET", `/teacher/problems/${IN_CODE}`)).toMatchObject({ owner: "organisers",
+      uses: expect.arrayContaining([expect.objectContaining({ competitionId: "903xajr9et--csomag-valto" })]) });
     const bela = await teacher("Béla");
     expect((await bela.request("GET", `/teacher/problems/${A_PROBLEM}`)).status).toBe(404);
   });

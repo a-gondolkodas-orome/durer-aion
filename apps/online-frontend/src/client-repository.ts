@@ -1,7 +1,7 @@
 import urlcat from "urlcat";
 import axios, { AxiosInstance } from 'axios';
 import { I18nError, apiRefusal, serverOffsetMs, setServerOffsetMs } from "common-frontend/core";
-import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, DeleteResultDto, ProblemWriteResultDto } from "common-frontend";
+import type { AdminClientRepository, ClientRepository, MatchStatus, TeamModelDto, MatchStateDto, TeamImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, BundleImportResultDto, AdminCompetitionDto, CompetitionChangeDto, CompetitionWriteResultDto, AdminProblemDto, ProblemSearchDto, ProblemSearchQuery, DeleteResultDto, ProblemWriteResultDto, TeacherAccountDto, TeacherLinkDto } from "common-frontend";
 import type { Problem } from "schemas";
 import type { Tracker } from "./tracking";
 
@@ -36,7 +36,7 @@ const LOGIN_TIMEOUT_MS = 30_000;
  * A failure with no code is an unexpected error to the user, and its details
  * go to the console.
  */
-async function request<T>(
+export async function request<T>(
   send: (api: AxiosInstance) => Promise<{ data: T }>,
   { timeoutMs, timedOutKey = 'error.timedOut' }: { timeoutMs?: number, timedOutKey?: string } = {},
 ): Promise<T> {
@@ -163,6 +163,10 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.get<CompetitionSummaryDto[]>('/team/admin/competitions'));
   }
 
+  async getPickerCompetitions(): Promise<CompetitionSummaryDto[]> {
+    return await this.getCompetitions();
+  }
+
   async getCompetition(competitionId: string): Promise<AdminCompetitionDto> {
     const url = urlcat('/team/admin/competitions/:competitionId', { competitionId });
     return await request(api => api.get<AdminCompetitionDto>(url));
@@ -182,7 +186,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     return await request(api => api.get<string[]>('/team/admin/strategy-games'));
   }
 
-  async searchProblems({ q, competition, stored }: { q: string, competition?: string, stored?: 'database' | 'code' }): Promise<ProblemSearchDto> {
+  async searchProblems({ q, competition, stored }: ProblemSearchQuery): Promise<ProblemSearchDto> {
     const url = urlcat('/team/admin/problems', {
       q, ...(competition !== undefined && { competition }), ...(stored !== undefined && { stored }),
     });
@@ -236,6 +240,34 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
 
   async exportCompetitions(): Promise<object> {
     return await request(api => api.get<object>('/team/admin/competitions/export'));
+  }
+
+  async getTeachers(): Promise<TeacherAccountDto[] | null> {
+    // A server without the teacher accounts has no such route. Its 404 is
+    // answered here, before `request` would log it as an unexpected failure.
+    return await request<TeacherAccountDto[] | null>(async api => {
+      try {
+        return await api.get<TeacherAccountDto[]>('/team/admin/teachers');
+      } catch (e: unknown) {
+        if (axios.isAxiosError(e) && e.response?.status === 404) return { data: null };
+        throw e;
+      }
+    });
+  }
+
+  async issueTeacher(teacher: { name: string }): Promise<TeacherLinkDto> {
+    return await request(api => api.post<TeacherLinkDto>('/team/admin/teachers', teacher));
+  }
+
+  async rotateTeacher(teacherId: string): Promise<TeacherLinkDto> {
+    const url = urlcat('/team/admin/teachers/:teacherId/rotate', { teacherId });
+    // The empty body is what makes it JSON, which the server requires.
+    return await request(api => api.post<TeacherLinkDto>(url, {}));
+  }
+
+  async revokeTeacher(teacherId: string): Promise<TeacherAccountDto> {
+    const url = urlcat('/team/admin/teachers/:teacherId/revoke', { teacherId });
+    return (await request(api => api.post<{ teacher: TeacherAccountDto }>(url, {}))).teacher;
   }
 
   async getMatchState(matchId: string): Promise<MatchStateDto> {

@@ -1,6 +1,5 @@
 import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
-import { strategyGames } from "game/strategy";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
 import { isRecord } from "schemas";
@@ -10,14 +9,14 @@ import {
 } from "../server/competition_edit";
 import { adminCompetitionView, competitionSummary, problemUses } from "../server/competition_view";
 import type { ContentSources } from "../server/database_sources";
-import { problemsStoredIn } from "../server/database_sources";
+import { competitionsStoredIn, problemsStoredIn } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
 import type { ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
 import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
-import { searchProblems, type ProblemOwner } from "../server/problem_search";
+import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
 import { teacherAuthor } from "./model";
@@ -31,6 +30,29 @@ export const TEACHER_PROBLEM_LIMIT = 5000;
 
 const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
+export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú versenyt készíthet: a Dürer fordulói a szervezőkéi.';
+export const NO_STRATEGY_ERROR = 'Tanár versenyében csak váltó lehet, stratégiás játék nem.';
+export const HUNGARIAN_ONLY_ERROR = 'Tanár versenye csak magyar nyelvű lehet.';
+export const NO_ADVANCING_POINTS_ERROR = 'Tanár versenyének nincs továbbjutási pontszáma.';
+export const NO_FINISH_MESSAGE_ERROR = 'Tanár versenyének nincs záróüzenete.';
+
+/** Why a teacher may not write the competition a change brings: a teacher's
+ *  is a Hungarian relay of the Egyéb kind, never a Dürer round nor one with a
+ *  strategy game, an advancing score or a finish message of its own. A body
+ *  of the wrong shape passes, for the core to refuse as it refuses the
+ *  organisers'. */
+export function teacherCompetitionErrors(body: unknown): string[] {
+  const competition = isRecord(body) && isRecord(body.competition) ? body.competition : undefined;
+  if (competition === undefined) return [];
+  return [
+    ...isRecord(competition.metadata) && competition.metadata.kind !== "other" ? [OTHER_KIND_ONLY_ERROR] : [],
+    ...competition.strategy !== undefined ? [NO_STRATEGY_ERROR] : [],
+    ...Array.isArray(competition.languages) && (competition.languages.length !== 1 || competition.languages[0] !== "hu")
+      ? [HUNGARIAN_ONLY_ERROR] : [],
+    ...competition.advancingPoints !== undefined ? [NO_ADVANCING_POINTS_ERROR] : [],
+    ...competition.finishMessage !== undefined ? [NO_FINISH_MESSAGE_ERROR] : [],
+  ];
+}
 
 /** The bytes one teacher may upload in any 24 hours, within the server's
  *  limit: a relay's figures several times over, and a twentieth of the
@@ -70,6 +92,21 @@ export function configureTeacherEditing(
       .map(({ id, body }) => competitionSummary({ ...body, id }, windows, "database"));
   });
 
+  /** The competitions the picker filters by: the teacher's and the
+   *  organisers', whose problems the teacher sees too, each marked as the
+   *  admin list marks it. */
+  router.get("/teacher/picker-competitions", apiErrorBody, teacherSession, async (ctx) => {
+    const createdBy = author(ctx);
+    const own = new Set((await ownCompetitionRows(createdBy)).map(({ id }) => id));
+    const seen = await competitionsSeenBy(sources, createdBy);
+    const windows = await teams.competitionWindows();
+    const storedIn = await competitionsStoredIn(seen.map(({ id }) => id), sources);
+    ctx.body = seen.map(competition => ({
+      ...competitionSummary(competition, windows, storedIn.get(competition.id) ?? "database"),
+      byOrganisers: !own.has(competition.id),
+    }));
+  });
+
   /** A new competition of the teacher's, as `POST /team/admin/competitions`
    *  takes one: its relay names the teacher's own problems and the new ones
    *  it brings. */
@@ -77,6 +114,7 @@ export function configureTeacherEditing(
     const createdBy = author(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
     const errors = [
+      ...teacherCompetitionErrors(ctx.request.body),
       ...(await ownCompetitionRows(createdBy)).length >= TEACHER_COMPETITION_LIMIT ? [competitionLimitError] : [],
       ...await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT ? [problemLimitError] : [],
     ];
@@ -103,8 +141,12 @@ export function configureTeacherEditing(
     const { competitionId } = ctx.params;
     const createdBy = author(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
-    if (brought > 0 && await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT) {
-      ctx.body = refused([problemLimitError]);
+    const errors = [
+      ...teacherCompetitionErrors(ctx.request.body),
+      ...brought > 0 && await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT ? [problemLimitError] : [],
+    ];
+    if (errors.length > 0) {
+      ctx.body = refused(errors);
       return;
     }
     ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy })
@@ -172,10 +214,4 @@ export function configureTeacherEditing(
     prefix: teacherImagePrefix(prefix, (state as TeacherState).teacher.id),
     dailyBytes: IMAGE_TEACHER_DAILY_BYTES,
   }));
-
-  /** Every strategy game the server hosts: on a server built from the public
-   *  repo, every one is public (README.md beside this file). */
-  router.get("/teacher/strategy-games", apiErrorBody, teacherSession, (ctx) => {
-    ctx.body = Object.keys(strategyGames);
-  });
 }

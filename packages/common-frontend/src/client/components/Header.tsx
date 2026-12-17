@@ -10,6 +10,7 @@ import type { Heading } from './competition-heading';
 import { RoundsBadge, RoundsList } from './RoundsBadge';
 import type { RoundsView } from './rounds-view';
 import { useEndRoundAction } from './end-round';
+import { useHeaderAccount } from './header-account';
 
 /// How wide a page gets. The strategy page is wider, as the game's rules sit
 /// beside its board.
@@ -18,7 +19,8 @@ export const STRATEGY_PAGE_MAX_WIDTH = 1320;
 
 /// `heading` is the two lines in the middle, already translated; without one,
 /// the online round's before login. `teamLabel` is shown in place of the team's
-/// name.
+/// name. A page whose session is not a team's names its own account in its
+/// place (header-account.tsx).
 /// `languageSwitcher` is for a page meant to be read in either language: the
 /// practice sites, and a team's pages in a competition held in both.
 /// `compact` is for the game pages, where the height goes to the game.
@@ -47,13 +49,18 @@ export function Header(props: {
   const logout = useLogout();
   const { enqueueSnackbar } = useSnackbar();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const account = useHeaderAccount();
   const onLogout = () => {
+    if (account !== null) {
+      void account.logout();
+      return;
+    }
     logout()
       .catch(() => {
         enqueueSnackbar(t('error.unexpected'), { variant: 'error' });
       });
   };
-  const teamLabel = props.teamLabel ?? props.teamName;
+  const teamLabel = account?.name ?? props.teamLabel ?? props.teamName;
   // Only the strategy round may be ended early (#111), and only while its
   // board offers it.
   const endRound = useEndRoundAction();
@@ -87,7 +94,7 @@ export function Header(props: {
         '& > *': { minWidth: 0 },
       }}>
         <Stack direction="row" sx={{ alignItems: 'center', gap: '10px' }}>
-          {props.teamName && <>
+          {teamLabel && <>
             <Box sx={{
               display: { xs: 'none', md: 'block' },
               fontSize: props.compact ? 15 : 17,
@@ -112,7 +119,7 @@ export function Header(props: {
               </IconButton>
             </Tooltip>
           </>}
-          {props.teamName &&
+          {teamLabel &&
             <IconButton color="inherit" aria-label={t('header.menu')} onClick={() => setMobileMenuOpen(true)}
               sx={{ display: { xs: 'inline-flex', md: 'none' }, marginLeft: '-8px' }}>
               <AccountCircleOutlined sx={{ fontSize: '30px' }} />
@@ -183,7 +190,7 @@ export function Header(props: {
             }
           }}
         >
-          {props.teamName && <>
+          {teamLabel && <>
             <Stack sx={{
               fontSize: 24,
               fontWeight: 600,

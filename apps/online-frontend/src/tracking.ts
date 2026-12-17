@@ -9,10 +9,12 @@ deferred script there runs before the app's, so a slow umami server would hold
 up the competition page. Automatic tracking is off, and an admin page loads no
 tracker at all: its URL holds a team's id, which is the team's session cookie
 (`team_view.ts` in the backend), and every umami request carries the page's URL.
+Nor does a teacher's page (#573), which opens with their login token after `#`.
 */
 
 import i18next from "i18next";
 import { setUsageReporter } from "common-frontend/core";
+import { isTeacherPath } from "common-frontend";
 import type { TeamModelDto } from "common-frontend";
 
 declare global {
@@ -26,7 +28,7 @@ declare global {
 
 const umami = () => window.umami;
 
-const isAdminPage = () => window.location.pathname.includes('/admin');
+const isAdminPage = () => window.location.pathname.includes('/admin') || isTeacherPath(window.location.pathname);
 
 // The same three properties the practice sites' tags send.
 const device = () => ({

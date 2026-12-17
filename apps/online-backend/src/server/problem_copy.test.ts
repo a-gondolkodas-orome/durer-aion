@@ -89,14 +89,24 @@ describe("searchProblems for a writer other than the organisers", () => {
     expect(problems.slice(0, 2).map(({ problem, owner }) => [problem.id, owner]).sort())
       .toEqual([[OWN, "own"], [copyIdFor(ONE, PAROS), "own"]].sort());
     expect(problems.map(({ problem }) => problem.id)).not.toContain(PAROS);
-    expect(problems.flatMap(({ uses }) => uses.map(({ competitionId }) => competitionId))).toEqual([OWN_COMPETITION]);
+    const usedIn = async (writer: string) =>
+      (await found({ q: "csomag" }, sources, writer)).flatMap(({ uses }) => uses.map(({ competitionId }) => competitionId));
+    expect(problems.find(({ problem }) => problem.id === OWN)?.uses.map(({ competitionId }) => competitionId))
+      .toEqual([OWN_COMPETITION]);
+    // The organisers' competitions are every writer's to see, another writer's not.
+    expect(await usedIn(OTHER)).toContain(ORGANISERS_COMPETITION);
+    expect(await usedIn(OTHER)).not.toContain(OWN_COMPETITION);
 
     const other = (await found({ q: "csomag" }, sources, OTHER)).map(({ problem }) => problem.id);
     expect(other).toContain(PAROS);
     expect(other).not.toContain(OWN);
     expect(other).not.toContain(copyIdFor(ONE, PAROS));
     expect(await searchProblems({ competition: OWN_COMPETITION }, sources, OTHER)).toBeUndefined();
-    expect(await searchProblems({ competition: ORGANISERS_COMPETITION }, sources, ONE)).toBeUndefined();
+    // The organisers' relay in its order, the writer's copy in its source's place.
+    expect((await found({ competition: ORGANISERS_COMPETITION }, sources, ONE)).map(({ problem }) => problem.id)[0])
+      .toBe(copyIdFor(ONE, PAROS));
+    expect((await found({ competition: ORGANISERS_COMPETITION }, sources, OTHER)).map(({ problem }) => problem.id)[0])
+      .toBe(PAROS);
   });
 
   it("narrows to whose the problems are, which the organisers' search is never told", async () => {
@@ -108,9 +118,10 @@ describe("searchProblems for a writer other than the organisers", () => {
 });
 
 describe("adminProblemView for a writer other than the organisers", () => {
-  it("opens its own problem and the organisers', with its own uses alone, and no other writer's", async () => {
+  it("opens its own problem and the organisers', with its uses and the organisers', and no other writer's", async () => {
     expect(await adminProblemView(OWN, sources, ONE)).toMatchObject({ owner: "own", uses: [{ competitionId: OWN_COMPETITION }] });
-    expect(await adminProblemView(PAROS, sources, ONE)).toMatchObject({ owner: "organisers", uses: [], startedTeams: 0 });
+    expect(await adminProblemView(PAROS, sources, ONE)).toMatchObject({ owner: "organisers",
+      uses: [expect.objectContaining({ competitionId: ORGANISERS_COMPETITION })], startedTeams: 0 });
     expect(await adminProblemView(OWN, sources, OTHER)).toBeUndefined();
     const organisers = await adminProblemView(PAROS, sources, null);
     expect(organisers?.uses).toContainEqual(expect.objectContaining({ competitionId: ORGANISERS_COMPETITION }));

@@ -13,6 +13,7 @@ import type { AdminCompetitionView } from "./competition_view";
 import { problemUses } from "./competition_view";
 import { importBundle } from "./bundle_import";
 import { openContentSources } from "./database_sources";
+import { CompetitionModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
 
@@ -43,7 +44,10 @@ beforeAll(async () => {
   app.silent = true;
   app.context.db = database.db;
   const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
+  // Knows one writer's name, as the teacher module knows a teacher's.
+  const authorName = async (createdBy: string) => await Promise.resolve(createdBy === "teacher:t1" ? "Kiss Anna (tanár)" : undefined);
+  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources,
+    undefined, authorName);
   app.use(router.routes());
   const handle = app.callback();
   server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
@@ -64,10 +68,10 @@ async function get(id: string, headers: Record<string, string> = admin) {
   return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${id}`, { headers });
 }
 
-async function view(id: string): Promise<AdminCompetitionView> {
+async function view(id: string): Promise<AdminCompetitionView & { createdBy: string | null, author?: string }> {
   const response = await get(id);
   expect(response.status).toBe(200);
-  return await response.json() as AdminCompetitionView;
+  return await response.json() as AdminCompetitionView & { createdBy: string | null, author?: string };
 }
 
 it("serves a database competition with its relay's problems in play order, answers included", async () => {
@@ -98,6 +102,35 @@ it.each([
   ["without the password", FULL, {}, 401],
 ])("refuses %s", async (_, id, headers, status) => {
   expect((await get(id, headers)).status).toBe(status);
+});
+
+it("marks in the list which competitions the organisers wrote, a teacher's not", async () => {
+  await CompetitionModel.update({ createdBy: "teacher:t1" }, { where: { id: RELAY } });
+  try {
+    const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin });
+    const listed = await response.json() as { id: string, byOrganisers: boolean }[];
+    const byOrganisers = new Map(listed.map(({ id, byOrganisers }) => [id, byOrganisers]));
+    expect(byOrganisers.get(RELAY)).toBe(false);
+    expect(byOrganisers.get(FULL)).toBe(true);
+    expect(byOrganisers.get(IN_CODE)).toBe(true);
+  } finally {
+    await CompetitionModel.update({ createdBy: null }, { where: { id: RELAY } });
+  }
+});
+
+it("names who wrote a competition, by name where the server knows it, and the organisers' as no one", async () => {
+  expect(await view(FULL)).toMatchObject({ createdBy: null });
+  expect(await view(FULL)).not.toHaveProperty("author");
+  for (const [createdBy, author] of [["teacher:t1", "Kiss Anna (tanár)"], ["teacher:t2", undefined]] as const) {
+    await CompetitionModel.update({ createdBy }, { where: { id: RELAY } });
+    try {
+      const page = await view(RELAY);
+      expect(page.createdBy).toBe(createdBy);
+      expect(page.author).toBe(author);
+    } finally {
+      await CompetitionModel.update({ createdBy: null }, { where: { id: RELAY } });
+    }
+  }
 });
 
 it("leaves /export to the export route", async () => {

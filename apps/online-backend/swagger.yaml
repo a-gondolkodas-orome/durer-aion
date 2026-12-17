@@ -256,6 +256,11 @@ paths:
                         Where the competition is served from. One the database
                         holds a copy of, differing from the code's, is
                         database-overriding-code, and its copy is the one served.
+                    byOrganisers:
+                      type: boolean
+                      description: >
+                        Whether the organisers wrote it, through these routes,
+                        a bundle or the code; false for a teacher's (#573).
     post:
       summary: Create a competition in the database, or, with dryRun, say what that would do
       description: >
@@ -489,6 +494,13 @@ paths:
                   startedTeams:
                     type: integer
                     description: How many teams of the competition have started a match, which an edit warns about
+                  createdBy:
+                    type: string
+                    nullable: true
+                    description: Who wrote it, null for the organisers; `teacher:<id>` for a teacher (#573)
+                  author:
+                    type: string
+                    description: The name of whom createdBy stands for, where the server knows it
         "401":
           description: Not an organiser
         "404":

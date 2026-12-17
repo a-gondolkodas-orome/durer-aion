@@ -56,8 +56,8 @@ beforeEach(async () => {
 
 const url = (path: string) => `http://127.0.0.1:${port}${path}`;
 
-async function issue(name = "Kovács Anna", email = "anna@example.com"): Promise<{ teacher: TeacherView, token: string }> {
-  const response = await fetch(url("/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name, email }) });
+async function issue(name = "Kovács Anna"): Promise<{ teacher: TeacherView, token: string }> {
+  const response = await fetch(url("/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name }) });
   expect(response.status).toBe(200);
   return await response.json() as { teacher: TeacherView, token: string };
 }
@@ -86,7 +86,7 @@ describe("the switch", () => {
 describe("issuing a link", () => {
   it("answers the token once and stores only its hash", async () => {
     const { teacher, token } = await issue();
-    expect(teacher).toMatchObject({ name: "Kovács Anna", email: "anna@example.com", revoked: false });
+    expect(teacher).toEqual({ id: expect.any(String), name: "Kovács Anna", revoked: false, createdAt: expect.any(String) });
     expect(token).toMatch(/^[A-Za-z0-9_-]{22}$/);
     const row = await TeacherModel.findByPk(teacher.id);
     expect(row?.tokenHash).toBe(hashToken(token));
@@ -97,7 +97,7 @@ describe("issuing a link", () => {
   });
 
   it("refuses a body without a name", async () => {
-    for (const body of [{}, { name: " " }, { name: "A", email: 3 }, { name: "x".repeat(256) }]) {
+    for (const body of [{}, { name: " " }, { name: 3 }, { name: "x".repeat(256) }]) {
       const response = await fetch(url("/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify(body) });
       expect(response.status).toBe(400);
       expect(await response.json()).toMatchObject({ code: "TEACHER_INVALID_BODY" });

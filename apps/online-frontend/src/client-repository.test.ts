@@ -234,6 +234,22 @@ describe("the team import", () => {
 });
 
 describe("the admin routes", () => {
+  test("a server without the teacher accounts answers no teachers, and logs nothing", async () => {
+    fakeAxios(() => status(404, "Not Found"));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    expect(await new RealClientRepository().getTeachers()).toBeNull();
+
+    expect(logged).not.toHaveBeenCalled();
+  });
+
+  test("any other failure to list the teachers is thrown", async () => {
+    fakeAxios(() => status(500));
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(new RealClientRepository().getTeachers()).rejects.toMatchObject({ i18nKey: "error.unexpected" });
+  });
+
   test("a competition bundle is a POST of the bundle as JSON, its dry run flagged", async () => {
     const calls = fakeAxios(ok);
     const bundle = { format: "durer-competitions", version: 1, competitions: {}, problems: {} };
