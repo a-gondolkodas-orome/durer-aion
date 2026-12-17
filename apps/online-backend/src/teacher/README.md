@@ -37,13 +37,34 @@ unset.
   upload with the teacher's own folder and daily limit, on a server with
   uploads (docs/DEPLOYMENT.md § *Image uploads*)
 
+- `purge.ts` — removes what teachers wrote: their competitions with the
+  windows set for them, the teams imported into those and their matches, their
+  problems, and the teacher's row, or with `--all` every teacher's rows and the
+  `Teachers` table. All or nothing, and only once every teacher it removes is
+  revoked. `purge_cli.ts` runs it, as its own bundle entry,
+  `dist/teacher_purge.js`, which `npm run teacher:purge` runs in the backend's
+  container; `--dry-run` lists what it would remove:
+
+  ```bash
+  npm run teacher:purge -- <teacher id> --dry-run
+  ```
+
+  `npm run teacher:purge -- --all --dry-run` lists every teacher with their
+  id, which the Tanárok tab does not show. Their images stay in the bucket, since no
+  server key may delete there: the purge names the folders to delete in the
+  S3 console
+
 ## Deleting it
 
 The module is built to be removed whole. Nothing outside it imports it but
 `server.ts` (ESLint's `no-restricted-imports`, `eslint.config.mjs`).
 
-1. Delete this folder.
-2. Delete its import and its two lines in `server.ts`.
+1. Revoke every teacher on the Tanárok tab, then remove their rows and the
+   `Teachers` table with `npm run teacher:purge -- --all`, before the code
+   that can run it goes.
+2. Delete this folder, its import and its two lines in `server.ts`, its
+   `teacher_purge` entry in `tsdown.config.mts`, and the `teacher:purge`
+   scripts in the root's and the backend's `package.json`.
 3. Delete the frontend's side: the `teacher/` folder beside `components/` in
    `packages/common-frontend`, its two lines in `Admin.tsx` and its lazy
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
@@ -56,5 +77,3 @@ The module is built to be removed whole. Nothing outside it imports it but
    `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and from
    `eslint.config.mjs` the `teacher` pattern and the teacher pages' line among
    the Hungarian-only files.
-6. Drop the `Teachers` table, once the rows teachers wrote, whose `createdBy`
-   starts with `teacher:`, are gone too.

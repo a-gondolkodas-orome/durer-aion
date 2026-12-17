@@ -33,6 +33,13 @@ export async function openTeacherTable(sequelize: Sequelize): Promise<void> {
   await TeacherModel.sync();
 }
 
+/** Whether `id` has the shape of `Teachers.id`. Postgres refuses to compare a
+ *  `uuid` column with anything else, so an id of another shape is answered
+ *  as no one's before the query rather than failing it. */
+export function isTeacherId(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
 /** The `createdBy` a teacher's competitions and problems are stored with. */
 export function teacherAuthor(teacherId: string): string {
   return `teacher:${teacherId}`;
