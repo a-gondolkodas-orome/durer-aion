@@ -10,8 +10,8 @@ organisers' Tanárok tab.
 **Only a server built from the public repo's `main` turns this on**, with
 `TEACHER_ACCOUNTS=on`. Everything in that build's code is already public, so
 nothing here hides an unreleased game or problem from teachers: the build does.
-`npm run stack:teacher` is the one way a stack sets it, and refuses any other
-checkout (docs/DEPLOYMENT.md § *A teacher server*); the live competition's
+`npm run stack:teacher` is the one way a stack sets it, and refuses a checkout
+of any other repo (docs/DEPLOYMENT.md § *A teacher server*); the live competition's
 server, built from the year's private repo, leaves it unset. A developer sets
 it in this package's `.env`.
 

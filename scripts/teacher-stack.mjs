@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Brings up a teacher server (#573): the stack:prod stack with teachers' own
-// competitions turned on. Everything in a teacher server's build is shown to
-// teachers, so it is built only from the public repo's `main`, whose code is
-// public already, never from the year's private repo, which holds a game
-// still secret. This script is that rule: it refuses any other checkout, and
+// competitions turned on. Its one rule is that the live competition's server,
+// built from the year's private repo, never opens to teachers: the script
+// refuses a checkout of any repo but the public one, and
 // docker-compose.teacher.yml, the one file that sets TEACHER_ACCOUNTS, is
 // added only here (docs/DEPLOYMENT.md § *A teacher server*).
 
@@ -21,21 +20,12 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENV_FILE = '.env.docker';
 
 /** Why this checkout may not become a teacher server, or undefined when it
- *  may: a checkout of the public repo whose HEAD is on `main` as fetched
- *  (`onMain`), with nothing edited. An older commit of main is public too, so
- *  a checkout behind origin's, a rollback's detached HEAD among them, may. */
-export const refusalFor = ({ remote, head, onMain, changes }) => {
+ *  may: one whose origin is the public repo. */
+export const refusalFor = (remote) => {
   const repo = repoNameFromRemote(remote);
-  if (repo !== PUBLIC_REPO) {
-    return `this checkout is of ${repo}, not ${PUBLIC_REPO}: a teacher server is built only from `
-      + 'the public repo, whose code teachers may see';
-  }
-  if (!onMain) {
-    return `${head.slice(0, 7)} is not on origin's main: a teacher server builds only commits `
-      + 'the public main holds, so none of a branch and none not pushed';
-  }
-  if (changes !== '') return `the checkout has changes git would commit; a teacher server builds a commit of main as it is:\n${changes}`;
-  return undefined;
+  if (repo === PUBLIC_REPO) return undefined;
+  return `this checkout is of ${repo}, not ${PUBLIC_REPO}: a teacher server is built only from `
+    + 'the public repo, never the live competition\'s private one';
 };
 
 /** The compose files a teacher server's commands use: the ones `.env.docker`
@@ -56,21 +46,11 @@ const run = (command, args, env = {}) =>
   execFileSync(command, args, { cwd: repoRoot, stdio: 'inherit', env: { ...process.env, ...env } });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  git('fetch', '--quiet', 'origin', 'main');
-  const head = git('rev-parse', 'HEAD');
-  const onMain = git('merge-base', 'origin/main', head) === head;
-  const refusal = refusalFor({
-    remote: git('remote', 'get-url', 'origin'),
-    head,
-    onMain,
-    changes: git('status', '--porcelain', '--untracked-files=no'),
-  });
+  const refusal = refusalFor(git('remote', 'get-url', 'origin'));
   if (refusal !== undefined) {
     console.error(`refusing to bring up a teacher server: ${refusal}`);
     process.exit(1);
   }
-  const behind = Number(git('rev-list', '--count', `${head}..origin/main`));
-  if (behind > 0) console.log(`building ${head.slice(0, 7)}, ${behind} commit${behind === 1 ? '' : 's'} behind origin's main`);
   const envPath = join(repoRoot, ENV_FILE);
   if (!existsSync(envPath)) {
     console.error(`${ENV_FILE} is missing: npm run setup writes it, then fill in its secrets`);

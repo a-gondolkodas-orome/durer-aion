@@ -1,6 +1,6 @@
 # A teacher server's overlay for docker-compose.yml (#573): the one place
 # TEACHER_ACCOUNTS is set. Only `npm run stack:teacher` adds it, after checking
-# that the checkout is the public repo's main (scripts/teacher-stack.mjs), so
+# that the checkout is of the public repo (scripts/teacher-stack.mjs), so
 # the live competition's stack, built from the year's private repo, does not
 # turn teachers' pages on: a TEACHER_ACCOUNTS line in .env.docker sets nothing,
 # since docker-compose.yml does not pass it on.

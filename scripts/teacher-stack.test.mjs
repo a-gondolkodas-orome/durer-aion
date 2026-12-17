@@ -1,35 +1,23 @@
-// A teacher server shows teachers everything in its build, so what is worth
-// pinning is that only commits of the public repo's main, unedited, become one,
-// an older one included, and that the teacher overlay is the one compose file
-// that turns the teacher accounts on.
+// What is worth pinning is that the live competition's server, built from the
+// year's private repo, never becomes a teacher server: only a checkout of the
+// public repo does, and the teacher overlay is the one compose file that turns
+// the teacher accounts on.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { composeFilesFor, refusalFor, TEACHER_OVERLAY } from './teacher-stack.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 
-const ok = {
-  remote: 'https://github.com/a-gondolkodas-orome/durer-aion.git',
-  head: 'a'.repeat(40),
-  onMain: true,
-  changes: '',
-};
-
 describe('refusalFor', () => {
-  it('lets the public repo\'s main through, cloned either way', () => {
-    expect(refusalFor(ok)).toBeUndefined();
-    expect(refusalFor({ ...ok, remote: 'git@github.com:a-gondolkodas-orome/durer-aion.git' })).toBeUndefined();
+  it('lets the public repo through, cloned either way', () => {
+    expect(refusalFor('https://github.com/a-gondolkodas-orome/durer-aion.git')).toBeUndefined();
+    expect(refusalFor('git@github.com:a-gondolkodas-orome/durer-aion.git')).toBeUndefined();
   });
 
   it('refuses a checkout of any other repo, the year\'s private one above all', () => {
     // The obvious placeholder deploy-dry-run.test.mjs explains.
     const remote = 'git@github.com:a-gondolkodas-orome/durer-example-not-a-real-repo.git';
-    expect(refusalFor({ ...ok, remote })).toMatch(/durer-example-not-a-real-repo, not a-gondolkodas-orome\/durer-aion/);
-  });
-
-  it('refuses a commit main does not hold, a branch\'s or one not pushed, and edits', () => {
-    expect(refusalFor({ ...ok, onMain: false })).toMatch(/aaaaaaa is not on origin's main/);
-    expect(refusalFor({ ...ok, changes: ' M packages/game/src/index.ts' })).toMatch(/packages\/game\/src\/index.ts/);
+    expect(refusalFor(remote)).toMatch(/durer-example-not-a-real-repo, not a-gondolkodas-orome\/durer-aion/);
   });
 });
 
