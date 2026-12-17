@@ -8,11 +8,17 @@ import { defineConfig } from 'tsdown'
 // carries no board and requires neither React nor MUI.
 
 export default defineConfig({
-  // Three entries: the server, the bot worker it starts (bot_pool.ts), and the
-  // team import. rolldown puts what they share — the database and the team
-  // repository, the strategies — in chunks beside them, which each `require`s
-  // by name.
-  entry: ['src/server.ts', 'src/bot_worker.ts', 'src/import_teams.ts'],
+  // Four entries: the server, the bot worker it starts (bot_pool.ts), the
+  // team import and the teacher purge. rolldown puts what they share — the
+  // database and the team repository, the strategies — in chunks beside them,
+  // which each `require`s by name. Named, so every entry lands directly in
+  // `dist`, where env.ts looks for the package's `.env` one level up.
+  entry: {
+    server: 'src/server.ts',
+    bot_worker: 'src/bot_worker.ts',
+    import_teams: 'src/import_teams.ts',
+    teacher_purge: 'src/teacher/purge_cli.ts',
+  },
   // CommonJS, not ESM: every dependency stays a bare `require()` below, and
   // boardgame.io ships no `exports` map — its subpaths are directories, which
   // Node's ESM loader refuses (ERR_UNSUPPORTED_DIR_IMPORT on

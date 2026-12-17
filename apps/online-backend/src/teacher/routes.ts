@@ -11,7 +11,7 @@ import { apiErrorBody, refuse } from "../server/api_error";
 import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
 import { configureTeacherEditing } from "./editing";
-import { openTeacherTable, TeacherModel } from "./model";
+import { isTeacherId, openTeacherTable, TeacherModel } from "./model";
 import {
   clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
 } from "./session";
@@ -24,11 +24,6 @@ export const TEACHER_LOGIN_ATTEMPT_LIMIT = 10;
 export const TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS = 15 * 60;
 
 const MAX_FIELD_LENGTH = 255;
-
-/** The shape of `Teachers.id`. Postgres refuses to compare a `uuid` column with
- *  anything else, so an id of another shape is answered 404 before the query
- *  rather than failing it with a 500. */
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Whether `TEACHER_ACCOUNTS` turns the teacher accounts on: `on`, or off when
  *  unset or `off`. Only a server built from the public repo turns them on
@@ -76,7 +71,7 @@ export async function configureTeacherAccounts(
 
   async function teacherOf(ctx: Server.AppCtx): Promise<TeacherModel> {
     const { teacherId } = ctx.params as { teacherId: string };
-    return (UUID.test(teacherId) ? await TeacherModel.findByPk(teacherId) : null)
+    return (isTeacherId(teacherId) ? await TeacherModel.findByPk(teacherId) : null)
       ?? refuse(ctx, 404, "TEACHER_NOT_FOUND", `No teacher with id ${teacherId}.`);
   }
 

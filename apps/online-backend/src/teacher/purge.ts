@@ -1,0 +1,138 @@
+import { Op, type Transaction, type WhereOptions } from "sequelize";
+import type { TeamsRepository } from "../server/db";
+import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
+import { isTeacherId, openTeacherTable, TeacherModel, teacherAuthor } from "./model";
+
+/** What `purgeTeachers` removed, or with `dryRun` would remove. */
+export interface PurgeReport {
+  /** False when it removed nothing: a dry run, or `errors`. */
+  purged: boolean;
+  /** Why it removed nothing; empty when it could. */
+  errors: string[];
+  teachers: { id: string; name: string }[];
+  competitions: string[];
+  problems: string[];
+  /** The teams imported into those competitions, and the matches they started. */
+  teams: number;
+  matches: number;
+  /** The teachers' image folders in the bucket, which no server key may
+   *  delete (docs/DEPLOYMENT.md § *Image uploads*): an organiser does, by hand. */
+  imageFolders: string[];
+}
+
+/** One teacher, by id, or every teacher and the `Teachers` table with them. */
+export type PurgeTarget = { teacherId: string } | "all";
+
+const TEACHER_AUTHOR_PREFIX = teacherAuthor("");
+
+/**
+ * Removes what teachers wrote (#573): their competitions with the windows set
+ * for them, the teams imported into those and the teams' matches, and their
+ * problems; then the teacher's row, or, for `all`, the whole `Teachers`
+ * table, which is the last step of deleting the module (README.md beside
+ * this file). The one operation that crosses ownership (`mayChange`).
+ *
+ * All of it or nothing, in one transaction. It refuses while a teacher it
+ * would remove is not revoked, so no one is editing what it deletes, and while
+ * a competition it keeps names a problem it would delete, which the core's
+ * rule that a relay names only its writer's problems should make impossible.
+ */
+export async function purgeTeachers(
+  teams: TeamsRepository,
+  target: PurgeTarget,
+  { dryRun }: { dryRun: boolean },
+): Promise<PurgeReport> {
+  const queryInterface = teams.sequelize.getQueryInterface();
+  // Only an `all` purge meets a database with no table: one whose server never
+  // had teacher accounts, which still may hold nothing of theirs.
+  const hasTable = target !== "all" || await queryInterface.tableExists("Teachers");
+  if (hasTable) await openTeacherTable(teams.sequelize);
+
+  return await teams.sequelize.transaction(async (transaction) => {
+    const teacherRows = !hasTable || (target !== "all" && !isTeacherId(target.teacherId)) ? [] : await TeacherModel.findAll({
+      where: target === "all" ? {} : { id: target.teacherId },
+      order: [["createdAt", "ASC"]],
+      transaction,
+    });
+    const errors: string[] = [];
+    if (target !== "all" && teacherRows.length === 0) errors.push(`No teacher has the id ${target.teacherId}.`);
+    for (const { id, name, revokedAt } of teacherRows) {
+      if (revokedAt === null) errors.push(`Teacher ${id} (${name}) is not revoked: revoke their link on the Tanárok tab first.`);
+    }
+
+    const createdBy: WhereOptions<{ createdBy: string | null }> = target === "all"
+      ? { createdBy: { [Op.startsWith]: TEACHER_AUTHOR_PREFIX } }
+      : { createdBy: teacherAuthor(target.teacherId) };
+    const competitions = (await CompetitionModel.findAll({ attributes: ["id"], where: createdBy, order: [["id", "ASC"]], transaction }))
+      .map(({ id }) => id);
+    const problems = (await ProblemModel.findAll({ attributes: ["id"], where: createdBy, order: [["id", "ASC"]], transaction }))
+      .map(({ id }) => id);
+    errors.push(...await keptCompetitionsNaming(new Set(problems), competitions, transaction));
+
+    const teamRows = await TeamModel.findAll({
+      attributes: ["teamId", "relayMatchID", "strategyMatchID"],
+      where: { competitionId: competitions },
+      transaction,
+    });
+    const matchIDs = teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
+      [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+
+    const teacherIds = target === "all" ? undefined : new Set([target.teacherId]);
+    const report: PurgeReport = {
+      purged: false,
+      errors,
+      teachers: teacherRows.map(({ id, name }) => ({ id, name })),
+      competitions,
+      problems,
+      teams: teamRows.length,
+      matches: matchIDs.length,
+      imageFolders: await imageFolders(teacherIds, transaction),
+    };
+    if (errors.length > 0 || dryRun) return report;
+
+    // The model bgio-postgres registers over its "Games" table (match_status.ts).
+    await teams.sequelize.model("Match").destroy({ where: { id: matchIDs }, transaction });
+    await TeamModel.destroy({ where: { teamId: teamRows.map(({ teamId }) => teamId) }, transaction });
+    await CompetitionWindowModel.destroy({ where: { competitionId: competitions }, transaction });
+    await CompetitionModel.destroy({ where: { id: competitions }, transaction });
+    await ProblemModel.destroy({ where: { id: problems }, transaction });
+    if (target === "all") {
+      if (hasTable) await queryInterface.dropTable("Teachers", { transaction });
+    } else {
+      await TeacherModel.destroy({ where: { id: target.teacherId }, transaction });
+    }
+    return { ...report, purged: true };
+  });
+}
+
+/** An error for each competition outside `purged` whose relay names a problem
+ *  in `problems`, which a purge would leave naming nothing. */
+async function keptCompetitionsNaming(problems: Set<string>, purged: string[], transaction: Transaction): Promise<string[]> {
+  if (problems.size === 0) return [];
+  const kept = await CompetitionModel.findAll({
+    attributes: ["id", "body"],
+    where: { id: { [Op.notIn]: purged } },
+    order: [["id", "ASC"]],
+    transaction,
+  });
+  return kept.flatMap(({ id, body }) => {
+    const named = (body.relay?.problems ?? []).map(({ problemId }) => problemId).filter(each => problems.has(each));
+    return named.length === 0 ? [] : [`Competition ${id}, which stays, names ${named.join(", ")}, which would be deleted.`];
+  });
+}
+
+/** The image folders, `…teacher/<id>/`, the teachers have uploaded to:
+ *  `teacherIds`', or every teacher's. Read from the uploads' log, since no
+ *  server key may list the bucket. */
+async function imageFolders(teacherIds: Set<string> | undefined, transaction: Transaction): Promise<string[]> {
+  const rows = await ImageUploadModel.findAll({
+    attributes: ["key"],
+    where: { key: { [Op.like]: "%teacher/%" } },
+    transaction,
+  });
+  const folders = new Set(rows.flatMap(({ key }) => {
+    const match = /^(.*?teacher\/([^/]+)\/)/.exec(key);
+    return match !== null && (teacherIds === undefined || teacherIds.has(match[2])) ? [match[1]] : [];
+  }));
+  return [...folders].sort();
+}
