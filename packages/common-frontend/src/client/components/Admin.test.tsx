@@ -606,7 +606,7 @@ test('the import tab links to the competitions tab', async () => {
   expect(screen.getByRole('tab', { name: 'Versenyek' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=competitions');
   expect(await screen.findByTestId('competitionTable')).toBeVisible();
-  expect(screen.getByText('Importálás')).not.toBeVisible();
+  expect(screen.getByText('Csapatok importálása')).not.toBeVisible();
 });
 
 // Every change to a competition goes through its edit page, the window of
