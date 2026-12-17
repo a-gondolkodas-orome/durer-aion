@@ -175,8 +175,8 @@ function AdminTabs(props: { teamId?: string }) {
           {selectedRow && <TeamDetailDialog data={selectedRow} setConfirmDialog={setConfirmDialog}/>}
       </Dialog>
       <ConfirmDialog confirmDialog={confirmDialog}  setConfirmDialog={setConfirmDialog}/>
-      {/* A team's own tab is titled with the team's name, by the dialog. */}
-      {!teamFromPath && <Stack sx={{ fontSize: "32px", textAlign: "center" }}>Admin felület</Stack>}
+      {/* A team's own tab is titled with the team's name, by the dialog; the
+          list, by the header's subtitle alone. */}
       {teamFromPath && <TeamDetailDialog data={teamFromPath} setConfirmDialog={setConfirmDialog} page/>}
       {teams && <>
       <Tabs

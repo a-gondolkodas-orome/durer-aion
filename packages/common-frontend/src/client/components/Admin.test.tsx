@@ -374,7 +374,7 @@ test('a team\'s own tab is titled with its name and links back to the list', asy
   expect(screen.getByRole('link', { name: 'Admin felület' })).toHaveAttribute('href', '/admin');
 });
 
-test('the team dialog opened from the list keeps the page\'s own title', async () => {
+test('the team dialog opened from the list is titled with the team, the list by the header alone', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
@@ -383,8 +383,8 @@ test('the team dialog opened from the list keeps the page\'s own title', async (
   expect(await screen.findByRole('dialog', { name: 'Alpha' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 2, name: 'Alpha' })).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 3, name: 'Váltó' })).toBeInTheDocument();
-  expect(screen.getByText('Admin felület')).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: 'Admin felület' })).not.toBeInTheDocument();
+  // The header, which Main renders, names the page: nothing here repeats it.
+  expect(screen.queryByText('Admin felület')).not.toBeInTheDocument();
 });
 
 test('the team dialog shows the email and the join code only on request, each on its own', async () => {
