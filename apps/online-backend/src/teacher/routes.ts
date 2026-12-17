@@ -43,13 +43,12 @@ export function teacherAccountsEnabled(value: string | undefined): boolean {
 export interface TeacherView {
   id: string;
   name: string;
-  email: string;
   revoked: boolean;
   createdAt: string;
 }
 
-function teacherView({ id, name, email, revokedAt, createdAt }: TeacherModel): TeacherView {
-  return { id, name, email, revoked: revokedAt !== null, createdAt: createdAt.toISOString() };
+function teacherView({ id, name, revokedAt, createdAt }: TeacherModel): TeacherView {
+  return { id, name, revoked: revokedAt !== null, createdAt: createdAt.toISOString() };
 }
 
 /** Creates the teachers' table and adds the teacher accounts' routes: the
@@ -86,16 +85,15 @@ export async function configureTeacherAccounts(
     ctx.body = (await TeacherModel.findAll({ order: [["createdAt", "ASC"]] })).map(teacherView);
   });
 
-  /** A new teacher from `{ name, email? }`, answered with the link's token,
+  /** A new teacher from `{ name }`, answered with the link's token,
    *  which is shown this once. */
   router.post("/team/admin/teachers", adminAuth, apiErrorBody, requireJson, koaBody(), async (ctx) => {
-    const { name, email = "" } = (ctx.request.body ?? {}) as Record<string, unknown>;
-    if (typeof name !== "string" || name.trim() === "" || name.length > MAX_FIELD_LENGTH
-      || typeof email !== "string" || email.length > MAX_FIELD_LENGTH) {
-      refuse(ctx, 400, "TEACHER_INVALID_BODY", `Expected { name: string, email?: string }, each at most ${MAX_FIELD_LENGTH} characters.`);
+    const { name } = (ctx.request.body ?? {}) as Record<string, unknown>;
+    if (typeof name !== "string" || name.trim() === "" || name.length > MAX_FIELD_LENGTH) {
+      refuse(ctx, 400, "TEACHER_INVALID_BODY", `Expected { name: string }, at most ${MAX_FIELD_LENGTH} characters.`);
     }
     const token = newToken();
-    const teacher = await TeacherModel.create({ id: randomUUID(), name: name.trim(), email: email.trim(), tokenHash: hashToken(token), revokedAt: null });
+    const teacher = await TeacherModel.create({ id: randomUUID(), name: name.trim(), tokenHash: hashToken(token), revokedAt: null });
     ctx.body = { teacher: teacherView(teacher), token };
   });
 
