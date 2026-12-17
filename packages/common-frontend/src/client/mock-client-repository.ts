@@ -138,7 +138,7 @@ export class MockClientRepository implements ClientRepository, AdminClientReposi
   getTeachers(): Promise<TeacherAccountDto[] | null> {
     return Promise.resolve(null);
   }
-  issueTeacher(_teacher: { name: string, email: string }): Promise<TeacherLinkDto> {
+  issueTeacher(_teacher: { name: string }): Promise<TeacherLinkDto> {
     throw Error("NOT call this");
   }
   rotateTeacher(_teacherId: string): Promise<TeacherLinkDto> {

@@ -161,7 +161,6 @@ export interface TeacherDto {
 export interface TeacherAccountDto {
   id: string;
   name: string;
-  email: string;
   revoked: boolean;
   createdAt: string;
 }

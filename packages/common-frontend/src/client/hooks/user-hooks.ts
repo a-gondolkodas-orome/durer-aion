@@ -302,7 +302,7 @@ export const useTeachers = () => {
 
 export const useIssueTeacher = () => {
   const repo = useAdminRepo();
-  return async (teacher: { name: string, email: string }) => await repo.issueTeacher(teacher);
+  return async (teacher: { name: string }) => await repo.issueTeacher(teacher);
 };
 
 export const useRotateTeacher = () => {

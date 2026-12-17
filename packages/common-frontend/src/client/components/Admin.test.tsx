@@ -912,7 +912,7 @@ test('the team list\'s CSV holds no login secret', async () => {
 });
 
 describe('the Tanárok tab (#573)', () => {
-  const anna = { id: '0b8e7c1a-1d2e-4f3a-9b4c-5d6e7f8a9b0c', name: 'Kiss Anna', email: 'anna@iskola.hu', revoked: false,
+  const anna = { id: '0b8e7c1a-1d2e-4f3a-9b4c-5d6e7f8a9b0c', name: 'Kiss Anna', revoked: false,
     createdAt: '2026-12-01T10:00:00.000Z' };
 
   test('is not there on a server without teacher accounts', async () => {
@@ -932,11 +932,11 @@ describe('the Tanárok tab (#573)', () => {
     const tab = screen.getByTestId('teachersTab');
     expect(within(tab).getByText('Még nincs tanár.')).toBeVisible();
     fireEvent.change(within(tab).getByRole('textbox', { name: 'Név' }), { target: { value: ' Kiss Anna ' } });
-    fireEvent.change(within(tab).getByRole('textbox', { name: 'E-mail (nem kötelező)' }), { target: { value: 'anna@iskola.hu' } });
     fireEvent.click(within(tab).getByRole('button', { name: 'Tanár hozzáadása' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Kiss Anna linkje' });
-    expect(issue).toHaveBeenCalledWith({ name: 'Kiss Anna', email: 'anna@iskola.hu' });
+    expect(issue).toHaveBeenCalledWith({ name: 'Kiss Anna' });
+    expect(within(tab).queryByRole('textbox', { name: /E-mail/ })).not.toBeInTheDocument();
     expect(within(dialog).getByRole('textbox', { name: 'Link' })).toHaveValue(`${window.location.origin}/tanar#titkos`);
 
     // Shown this once, so only Kész closes it: not Escape, not a click beside it.

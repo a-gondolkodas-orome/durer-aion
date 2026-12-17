@@ -99,7 +99,7 @@ export interface AdminClientRepository extends EditorRepository {
    *  runs without them (`TEACHER_ACCOUNTS`). */
   getTeachers(): Promise<TeacherAccountDto[] | null>
   /** A new teacher, with their link's token, shown this once. */
-  issueTeacher(teacher: { name: string, email: string }): Promise<TeacherLinkDto>
+  issueTeacher(teacher: { name: string }): Promise<TeacherLinkDto>
   /** A new token for the teacher, which ends the old link and its sessions. */
   rotateTeacher(teacherId: string): Promise<TeacherLinkDto>
   /** Ends the teacher's account and sessions for good. */

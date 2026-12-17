@@ -30,7 +30,6 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
   const revokeTeacher = useRevokeTeacher();
   const { enqueueSnackbar } = useSnackbar();
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<TeacherLinkDto | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogInterface | null>(null);
@@ -38,9 +37,8 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
   const issue = async () => {
     setBusy(true);
     try {
-      setLink(await issueTeacher({ name: name.trim(), email: email.trim() }));
+      setLink(await issueTeacher({ name: name.trim() }));
       setName('');
-      setEmail('');
       void props.refresh();
     } catch (e: unknown) {
       enqueueSnackbar(errorMessage(e), { variant: 'error' });
@@ -96,8 +94,6 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
         onSubmit={(event) => { event.preventDefault(); if (name.trim() !== '') void issue(); }}>
         <TextField size="small" label="Név" value={name} required sx={{ flex: '1 1 220px' }}
           onChange={(event) => { setName(event.target.value); }}/>
-        <TextField size="small" label="E-mail (nem kötelező)" value={email} sx={{ flex: '1 1 220px' }}
-          onChange={(event) => { setEmail(event.target.value); }}/>
         <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
       </Stack>
       {props.teachers.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Még nincs tanár.</Typography>
@@ -106,7 +102,6 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
             <TableHead>
               <TableRow>
                 <TableCell>Név</TableCell>
-                <TableCell>E-mail</TableCell>
                 <TableCell>Hozzáadva</TableCell>
                 <TableCell>Állapot</TableCell>
                 <TableCell/>
@@ -116,7 +111,6 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
               {props.teachers.map(teacher => (
                 <TableRow key={teacher.id}>
                   <TableCell>{teacher.name}</TableCell>
-                  <TableCell>{teacher.email}</TableCell>
                   <TableCell>{new Date(teacher.createdAt).toLocaleDateString('hu-HU')}</TableCell>
                   <TableCell>{teacher.revoked ? 'visszavonva' : 'aktív'}</TableCell>
                   <TableCell>

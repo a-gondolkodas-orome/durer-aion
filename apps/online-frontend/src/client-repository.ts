@@ -251,7 +251,7 @@ export class RealClientRepository implements ClientRepository, AdminClientReposi
     });
   }
 
-  async issueTeacher(teacher: { name: string, email: string }): Promise<TeacherLinkDto> {
+  async issueTeacher(teacher: { name: string }): Promise<TeacherLinkDto> {
     return await request(api => api.post<TeacherLinkDto>('/team/admin/teachers', teacher));
   }
 
