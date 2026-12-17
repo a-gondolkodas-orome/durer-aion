@@ -426,14 +426,14 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   renderAdmin();
 
   expect(await screen.findByText('Alpha')).toBeVisible();
-  expect(screen.getByText('hozzáadás')).toBeVisible();
+  expect(screen.getByText('Hozzáadás')).toBeVisible();
   expect(screen.getByText('Verseny')).not.toBeVisible();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Statisztika' }));
 
   expect(screen.getByText('Verseny')).toBeVisible();
   expect(screen.getByText('Alpha')).not.toBeVisible();
-  expect(screen.getByText('hozzáadás')).not.toBeVisible();
+  expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
 
   fireEvent.click(screen.getByRole('tab', { name: 'Csapatok' }));
