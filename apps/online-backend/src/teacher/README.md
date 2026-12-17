@@ -28,7 +28,9 @@ unset.
 - `editing.ts` — the teacher's competitions, problems and images under `/teacher`:
   listed, opened, created, changed and deleted as the admin page's are, the
   relay editor's picker, `POST /teacher/problems/own` for the copy a teacher
-  uses an organiser's problem as, and the per-teacher limits. Who may change
+  uses an organiser's problem as, and the per-teacher limits. A teacher's
+  competition is a relay of the Egyéb kind: never a Dürer round, and never one
+  with a strategy game (`teacherCompetitionErrors`). Who may change
   and name what is the core's (`mayChange`, `ownProblemFor`); these routes
   only say who the writer is. `/teacher/images` is the organisers' image
   upload with the teacher's own folder and daily limit, on a server with

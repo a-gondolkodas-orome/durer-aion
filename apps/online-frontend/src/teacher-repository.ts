@@ -50,8 +50,9 @@ export class RealTeacherRepository implements TeacherClientRepository {
     return await request(api => api.post<CompetitionWriteResultDto>(url, change));
   }
 
-  async getStrategyGameIds(): Promise<string[]> {
-    return await request(api => api.get<string[]>('/teacher/strategy-games'));
+  // A teacher's competition is a relay alone, so it names no game.
+  getStrategyGameIds(): Promise<string[]> {
+    return Promise.resolve([]);
   }
 
   // `stored` is the organisers' filter: a teacher narrows by `owner`.

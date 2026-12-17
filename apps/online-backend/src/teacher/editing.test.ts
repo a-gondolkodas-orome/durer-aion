@@ -17,7 +17,7 @@ import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor } from "../server/problem_copy";
 import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
-import { TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
+import { NO_STRATEGY_ERROR, OTHER_KIND_ONLY_ERROR, TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
 import { teacherAuthor } from "./model";
 import type { ImageUploads } from "../server/image_upload";
 import { configureTeacherAccounts } from "./routes";
@@ -164,6 +164,23 @@ describe("competitions", () => {
       .toMatchObject({ written: true });
     expect(await anna.json("DELETE", `/teacher/competitions/${A_COMPETITION}`)).toEqual({ deleted: true, errors: [] });
     expect(await CompetitionModel.findByPk(A_COMPETITION)).toBeNull();
+  });
+
+  it("are relays of the Egyéb kind: a Dürer round or a strategy game is refused, created or changed", async () => {
+    const anna = await annaWithCompetition();
+    const round = { kind: "competition", edition: 19, round: "online", category: "C" } as const;
+    const strategy = { durationMinutes: 30, gameId: "19o-c" };
+    const otherKind = { ...competition("bbbbbbbbbb--anna-masik", A_PROBLEM), metadata: round };
+    const withGame = { ...competition("bbbbbbbbbb--anna-masik", A_PROBLEM), strategy };
+    for (const [refused, error] of [[otherKind, OTHER_KIND_ONLY_ERROR], [withGame, NO_STRATEGY_ERROR]] as const) {
+      expect(await anna.json("POST", "/teacher/competitions", { competition: refused }))
+        .toMatchObject({ written: false, errors: [error] });
+      expect(await anna.json("PUT", `/teacher/competitions/${A_COMPETITION}`, { competition: { ...refused, id: A_COMPETITION } }))
+        .toMatchObject({ written: false, errors: [error] });
+    }
+    expect(await CompetitionModel.count({ where: { createdBy: anna.author } })).toBe(1);
+    const stored = await anna.json<{ competition: CompetitionConfig }>("GET", `/teacher/competitions/${A_COMPETITION}`);
+    expect(stored.competition).toEqual(competition(A_COMPETITION, A_PROBLEM));
   });
 
   it("name only the teacher's own problems: an organiser's, in the database or in code, or another teacher's not", async () => {

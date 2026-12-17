@@ -177,10 +177,28 @@ test('keeps the picker open, saying why, when a copy is refused', async () => {
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('feladat x: ez az azonosító már foglalt');
 });
 
-test('starts a new competition as Egyéb, the Dürer\'s kind being the organisers\'', async () => {
+test('makes a new competition a relay of the Egyéb kind, offering no Dürer round and no strategy game', async () => {
   renderPage({ newCompetition: true });
-  expect(await screen.findByRole('button', { name: 'Egyéb' })).toHaveAttribute('aria-pressed', 'true');
+  await screen.findByRole('heading', { name: 'Váltó' });
   expect(screen.getByRole('link', { name: 'Versenyek' })).toHaveAttribute('href', '/tanar');
+  for (const offered of ['Dürer-forduló', 'Egyéb']) expect(screen.queryByRole('button', { name: offered })).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: 'Kiadás' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('checkbox', { name: 'Van váltó' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Stratégiás játék' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '+ Meglévő feladat' })).toBeInTheDocument();
+  expect(repo.getStrategyGameIds).toHaveBeenCalled();
+});
+
+test('saves a stored competition with a strategy game as a relay alone', async () => {
+  repo.getCompetition.mockResolvedValue({ ...competition,
+    competition: { ...config, strategy: { durationMinutes: 30, gameId: '19o-c' } } });
+  renderPage({ competitionId: ID, edit: true });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  expect(screen.getByText('● Mentetlen változások')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
+  await waitFor(() => { expect(repo.saveCompetition).toHaveBeenCalled(); });
+  const [change] = repo.saveCompetition.mock.calls[0] ?? [];
+  expect((change as { competition: CompetitionConfig }).competition).toEqual(config);
 });
 
 test('shows an organisers\' problem read-only, with no delete', async () => {

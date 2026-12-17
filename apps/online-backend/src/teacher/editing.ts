@@ -1,6 +1,5 @@
 import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
-import { strategyGames } from "game/strategy";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
 import { isRecord } from "schemas";
@@ -31,6 +30,21 @@ export const TEACHER_PROBLEM_LIMIT = 5000;
 
 const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
+export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú versenyt készíthet: a Dürer fordulói a szervezőkéi.';
+export const NO_STRATEGY_ERROR = 'Tanár versenyében csak váltó lehet, stratégiás játék nem.';
+
+/** Why a teacher may not write the competition a change brings: a teacher's
+ *  is a relay of the Egyéb kind, never a Dürer round nor one with a strategy
+ *  game. A body of the wrong shape passes, for the core to refuse as it
+ *  refuses the organisers'. */
+export function teacherCompetitionErrors(body: unknown): string[] {
+  const competition = isRecord(body) && isRecord(body.competition) ? body.competition : undefined;
+  if (competition === undefined) return [];
+  return [
+    ...isRecord(competition.metadata) && competition.metadata.kind !== "other" ? [OTHER_KIND_ONLY_ERROR] : [],
+    ...competition.strategy !== undefined ? [NO_STRATEGY_ERROR] : [],
+  ];
+}
 
 /** The bytes one teacher may upload in any 24 hours, within the server's
  *  limit: a relay's figures several times over, and a twentieth of the
@@ -77,6 +91,7 @@ export function configureTeacherEditing(
     const createdBy = author(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
     const errors = [
+      ...teacherCompetitionErrors(ctx.request.body),
       ...(await ownCompetitionRows(createdBy)).length >= TEACHER_COMPETITION_LIMIT ? [competitionLimitError] : [],
       ...await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT ? [problemLimitError] : [],
     ];
@@ -103,8 +118,12 @@ export function configureTeacherEditing(
     const { competitionId } = ctx.params;
     const createdBy = author(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
-    if (brought > 0 && await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT) {
-      ctx.body = refused([problemLimitError]);
+    const errors = [
+      ...teacherCompetitionErrors(ctx.request.body),
+      ...brought > 0 && await ownProblemCount(createdBy) + brought > TEACHER_PROBLEM_LIMIT ? [problemLimitError] : [],
+    ];
+    if (errors.length > 0) {
+      ctx.body = refused(errors);
       return;
     }
     ctx.body = await writeCompetition(teams, competitionId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy })
@@ -172,10 +191,4 @@ export function configureTeacherEditing(
     prefix: teacherImagePrefix(prefix, (state as TeacherState).teacher.id),
     dailyBytes: IMAGE_TEACHER_DAILY_BYTES,
   }));
-
-  /** Every strategy game the server hosts: on a server built from the public
-   *  repo, every one is public (README.md beside this file). */
-  router.get("/teacher/strategy-games", apiErrorBody, teacherSession, (ctx) => {
-    ctx.body = Object.keys(strategyGames);
-  });
 }

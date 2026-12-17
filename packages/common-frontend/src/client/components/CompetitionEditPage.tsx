@@ -100,11 +100,13 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
   const paths = useAdminPaths();
   const { teacher } = useAdminArea();
   // The window in force: for one held in code, the one set apart from its
-  // config where there is one. A teacher's starts as Egyéb: the Dürer's
-  // edition, round and category are the organisers'.
-  const [initial] = useState(() => creating ? { ...newSettingsForm(), ...teacher && { kind: 'other' as const } }
+  // config where there is one. A teacher's is a relay of the Egyéb kind, as
+  // the server takes only that from a teacher (`teacherCompetitionErrors`).
+  // A stored one that is not opens with that as a change, for the save to make.
+  const teacherOnly = teacher ? { kind: 'other' as const, hasRelay: true, hasStrategy: false } : {};
+  const [initial] = useState(() => creating ? { ...newSettingsForm(), ...teacherOnly }
     : settingsForm({ ...data.competition, startWindow: data.startWindow ?? undefined }));
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(() => ({ ...initial, ...teacherOnly }));
   const [initialRelay] = useState(() => relayForm(data.competition.relay));
   const [relay, setRelay] = useState(initialRelay);
   // Whether Tovább has been pressed: from then on an empty field the form
@@ -236,6 +238,7 @@ function SettingsStep(props: {
 }) {
   const { form, update, fieldErrors, idField } = props;
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   // A new competition has nothing to differ from: its empty draft goes on to
   // the review too, which says what it lacks.
   const canGoOn = props.dirty || idField !== undefined;
@@ -274,14 +277,14 @@ function SettingsStep(props: {
         A kódban tárolt verseny csak telepítéssel változik, az indítási ablaka kivételével: itt csak az módosítható.
       </Typography>}
       <Card title="Alapadatok">
-        <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
+        {!teacher && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
           <Box component="span" id="kind-label" sx={{ color: MUTED }}>Fajta</Box>
           <ToggleButtonGroup exclusive size="small" color="primary" value={form.kind} aria-labelledby="kind-label" disabled={inCode}
             onChange={(_, kind: SettingsForm['kind'] | null) => { if (kind !== null) update({ kind }); }}>
             <ToggleButton value="competition">Dürer-forduló</ToggleButton>
             <ToggleButton value="other">Egyéb</ToggleButton>
           </ToggleButtonGroup>
-        </Stack>
+        </Stack>}
         {form.kind === 'competition' && <Box sx={fieldRow}>
           <TextField select label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
             helperText={fieldErrors.edition === undefined ? ' ' : 'Válassz kiadást.'}
@@ -332,7 +335,7 @@ function SettingsStep(props: {
         </Stack>
       </Card>
 
-      <Card title="Váltó" action={
+      <Card title="Váltó" action={!teacher &&
         <FormControlLabel label="Van váltó" control={
           <Checkbox checked={form.hasRelay} disabled={inCode} onChange={(event) => { update({ hasRelay: event.target.checked }); }}/>
         }/>
@@ -348,7 +351,7 @@ function SettingsStep(props: {
         </>}
       </Card>
 
-      <Card title="Stratégiás játék" action={
+      {!teacher && <Card title="Stratégiás játék" action={
         <FormControlLabel label="Van stratégiás játék" control={
           <Checkbox checked={form.hasStrategy} disabled={inCode} onChange={(event) => { update({ hasStrategy: event.target.checked }); }}/>
         }/>
@@ -362,7 +365,7 @@ function SettingsStep(props: {
             helperText={fieldErrors.strategyMinutes}
             onChange={(event) => { update({ strategyMinutes: event.target.value }); }}/>
         </Box>}
-      </Card>
+      </Card>}
 
       <Card title="Forduló menete" action={inCode && !showsCodeWindow &&
         <Button size="small" onClick={() => { update({ opensAt: codeWindow?.opensAt ?? '', closesAt: codeWindow?.closesAt ?? '' }); }}>
