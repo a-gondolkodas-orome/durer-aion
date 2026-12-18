@@ -11,7 +11,7 @@ import { openContentSources, type ContentSources } from "../server/database_sour
 import { TeamModel } from "../server/model";
 import { startTestDatabase } from "../server/test_database";
 import { configureTeacherAccounts } from "./routes";
-import { TEACHER_TEAM_LIMIT } from "./teams";
+import { TEACHER_IMPORT_MAX_BYTES, TEACHER_TEAM_LIMIT } from "./teams";
 
 // A teacher's teams over HTTP against PGlite (#573): imported into their own
 // competitions alone, under identifiers the server makes, listed and reset by
@@ -111,6 +111,8 @@ describe("a teacher's teams", () => {
     const anna = await teacher("Anna", ANNA);
     const imported = await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
     expect(imported).toMatchObject({ successful: 2, failed: 0 });
+    // The export holds no credentials either, only the team's browser does.
+    expect(imported.export_table.map(row => row[6])).toEqual(["", ""]);
 
     const listed = await anna.teams();
     expect(listed.map(({ teamName, competitionId }) => [teamName, competitionId])).toEqual([["Alfa", ANNA], ["Béta", ANNA]]);
@@ -150,6 +152,17 @@ describe("a teacher's teams", () => {
     const [alfa] = await anna.teams();
 
     expect(await anna.import(["Alfa", ANNA, alfa.teamId, alfa.joinCode])).toMatchObject({ successful: 0, existing: 1, failed: 0 });
+  });
+
+  it("are not imported from a file over the size limit", async () => {
+    const anna = await teacher("Anna", ANNA);
+    const body = new FormData();
+    body.append("file", new Blob(["x".repeat(TEACHER_IMPORT_MAX_BYTES + 1)]), "teams.tsv");
+
+    const response = await anna.request("PUT", "/teacher/teams/import", body);
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ code: "IMPORT_TOO_LARGE" });
   });
 
   it("are held to the teacher's limit", async () => {

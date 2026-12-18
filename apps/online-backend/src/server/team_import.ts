@@ -171,11 +171,15 @@ export interface ImportLimits {
   generatedIdentifiers?: boolean;
   /** How many new teams the file may add; the rows past it are refused. */
   newTeams?: number;
+  /** The export's Credentials column is left blank: they are the team's own
+   *  browser's, which gets them at login. A blank cell still re-imports as the
+   *  same team. */
+  withheldCredentials?: boolean;
 }
 
 export async function import_teams_from_tsv(
   teams: TeamsRepository, filename: string, competitionSource: CompetitionSource,
-  { generatedIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
+  { generatedIdentifiers = false, newTeams = Infinity, withheldCredentials = false }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -381,7 +385,7 @@ export async function import_teams_from_tsv(
       // The id, however the row named the competition: it stays the same when
       // a competition with the same name is registered later.
       const row_to_export = [teamname, into !== null && !('refused' in into) ? into.id : competitionId, email, other,
-        teamId, login_code, credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
+        teamId, login_code, withheldCredentials ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
       export_table.push(row_to_export);
       successful++;
     } else {

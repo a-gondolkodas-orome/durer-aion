@@ -60,6 +60,7 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   STALE_MATCH_ID: t("error.staleMatchId"),
   MATCH_FINISHED: t("error.matchFinished"),
   IMAGE_TOO_LARGE: t("error.imageTooLarge"),
+  IMPORT_TOO_LARGE: t("error.importTooLarge"),
   JSON_REQUIRED: t("error.unexpected"),
   IMAGE_UNSUPPORTED_TYPE: t("error.imageUnsupportedType"),
   TOO_MANY_ATTEMPTS: t("login.error.tooManyAttempts"),

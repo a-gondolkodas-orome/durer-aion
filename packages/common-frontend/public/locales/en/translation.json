@@ -60,6 +60,7 @@
     "importMultipleFiles": "Only one file can be imported at a time.",
     "importNoFile": "No file was uploaded.",
     "importNotTsv": "Only .tsv files can be imported.",
+    "importTooLarge": "The file is too large: at most 900 kB.",
     "importTimedOut": "The import took too long. Refresh and check which teams were added before trying again.",
     "invalidStartWindow": "Invalid start window: the start is required, and every time needs a time zone.",
     "matchFinished": "A finished match can no longer be changed.",

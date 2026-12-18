@@ -2,7 +2,7 @@ import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
-import type { CompetitionConfig, CompetitionSource } from "schemas";
+import type { ApiErrorCode, CompetitionConfig, CompetitionSource } from "schemas";
 import { apiErrorBody, refuse } from "../server/api_error";
 import type { ContentSources } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
@@ -16,6 +16,12 @@ import type { TeacherState } from "./session";
 /** The teams one teacher may hold across their competitions: a few schools'
  *  worth many times over, against a runaway file rather than real use. */
 export const TEACHER_TEAM_LIMIT = 2000;
+
+/** The largest TSV a teacher may upload: a full TEACHER_TEAM_LIMIT of teams,
+ *  each row a few hundred bytes, fits with room to spare. Under nginx's
+ *  default 1 MB request body, like the image limit, so the server's refusal is
+ *  the one a teacher sees, and the server holds to it without nginx too. */
+export const TEACHER_IMPORT_MAX_BYTES = 900 * 1024;
 
 /** A team as a teacher sees it: the admin view without the match credentials,
  *  which only the team's own browser needs. The join code stays, since the
@@ -54,7 +60,20 @@ export function configureTeacherTeams(
 
   /** The organisers' TSV import, into the teacher's competitions alone: a row
    *  naming any other is refused as one naming no competition. */
-  router.put("/teacher/teams/import", apiErrorBody, teacherSession, koaBody({ multipart: true }), async (ctx) => {
+  router.put("/teacher/teams/import", apiErrorBody, teacherSession, koaBody({
+    multipart: true,
+    formidable: { maxFileSize: TEACHER_IMPORT_MAX_BYTES },
+    onError: (error, ctx) => {
+      // formidable's codes for a file, or files together, over its limit.
+      const { code } = error as Error & { code?: unknown };
+      // The answer `refuse` gives, which cannot take koa-body's context type.
+      if (code === 1016 || code === 1009) {
+        ctx.throw(413, `An import is at most ${TEACHER_IMPORT_MAX_BYTES} bytes.`,
+          { code: "IMPORT_TOO_LARGE" satisfies ApiErrorCode });
+      }
+      throw error;
+    },
+  }), async (ctx) => {
     const createdBy = author(ctx);
     const own = new Set(await ownCompetitionIds(createdBy));
     const competitionSource: CompetitionSource = {
@@ -67,6 +86,7 @@ export function configureTeacherTeams(
     ctx.body = await withUploadedTsv(ctx, async (filepath) => await import_teams_from_tsv(teams, filepath, competitionSource, {
       generatedIdentifiers: true,
       newTeams: Math.max(0, TEACHER_TEAM_LIMIT - held),
+      withheldCredentials: true,
     }));
   });
 

@@ -1237,6 +1237,7 @@ components:
             - MATCH_FINISHED
             - TEACHER_REVOKED
             - IMAGE_TOO_LARGE
+            - IMPORT_TOO_LARGE
             - JSON_REQUIRED
             - IMAGE_UNSUPPORTED_TYPE
             - TOO_MANY_ATTEMPTS

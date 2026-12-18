@@ -60,6 +60,7 @@
     "importMultipleFiles": "Egyszerre csak egy fájlt lehet importálni.",
     "importNoFile": "Nem érkezett fájl.",
     "importNotTsv": "Csak .tsv kiterjesztésű fájlt lehet importálni.",
+    "importTooLarge": "A fájl túl nagy: legfeljebb 900 kB lehet.",
     "importTimedOut": "Az importálás túl sokáig tartott. Frissíts, és nézd meg, mely csapatok kerültek be, mielőtt újra próbálod.",
     "invalidStartWindow": "Hibás időablak: a kezdet kötelező, és minden időpont mellé időzóna kell.",
     "matchFinished": "Lejárt játékot már nem lehet módosítani.",
