@@ -38,7 +38,6 @@ it in this package's `.env`.
   only say who the writer is. `/teacher/images` is the organisers' image
   upload with the teacher's own folder and daily limit, on a server with
   uploads (docs/DEPLOYMENT.md § *Image uploads*)
-
 - `teams.ts` — the teacher's teams under `/teacher/teams`: the organisers'
   TSV import (`PUT /teacher/teams/import`), into the teacher's own
   competitions alone, a new team's ID, join code and credentials made by the

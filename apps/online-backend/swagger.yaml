@@ -1022,6 +1022,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+        "413":
+          description: The upload is over formidable's limits (IMPORT_TOO_LARGE)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /team/join:
     post:
       summary: Log a team in

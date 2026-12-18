@@ -437,7 +437,8 @@ export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepa
 }
 
 /** formidable's error codes the import answers with a code of its own. */
-const UPLOAD_TOO_LARGE = new Set([1006, 1009, 1016]); // fields, all files, one file
+// The size of the fields, the number of fields, all files, the number of files, one file.
+const UPLOAD_TOO_LARGE = new Set([1006, 1007, 1009, 1015, 1016]);
 const UPLOAD_EMPTY_FILE = 1010;
 
 /** koa-body's `onError` for a TSV upload. formidable gives its status in
