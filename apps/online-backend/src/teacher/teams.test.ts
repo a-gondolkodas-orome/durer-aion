@@ -107,7 +107,7 @@ const ANNA = "aaaaaaaaaa--anna-versenye";
 const BELA = "bbbbbbbbbb--bela-versenye";
 
 describe("a teacher's teams", () => {
-  it("are imported into the teacher's competition under identifiers the server makes, and listed without credentials", async () => {
+  it("are imported into the teacher's competition under identifiers the server makes, and listed without credentials or notes", async () => {
     const anna = await teacher("Anna", ANNA);
     const imported = await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
     expect(imported).toMatchObject({ successful: 2, failed: 0 });
@@ -118,6 +118,7 @@ describe("a teacher's teams", () => {
     expect(listed.map(({ teamName, competitionId }) => [teamName, competitionId])).toEqual([["Alfa", ANNA], ["Béta", ANNA]]);
     expect(listed[0].joinCode).toMatch(/^\d{3}-\d{4}-\d{3}$/);
     expect(listed[0]).not.toHaveProperty("credentials");
+    expect(listed[0]).not.toHaveProperty("other");
     expect(listed[0]).toHaveProperty("relayMatch");
   });
 

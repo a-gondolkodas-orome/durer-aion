@@ -22,11 +22,17 @@ export const TEACHER_TEAM_LIMIT = 2000;
  *  the one a teacher sees, and the server holds to it without nginx too. */
 export const TEACHER_IMPORT_MAX_BYTES = 900 * 1024;
 
-/** A team as a teacher sees it: the admin view without the match credentials,
- *  which only the team's own browser needs. The join code stays, since the
- *  teacher is who hands it out. */
-function teacherTeamView<T extends object>(view: T): Omit<T, "credentials"> {
-  return Object.fromEntries(Object.entries(view).filter(([key]) => key !== "credentials")) as Omit<T, "credentials">;
+/** What the admin view holds that a teacher's does not: the match credentials,
+ *  which only the team's own browser needs, and `other`, which carries the
+ *  organisers' notes and the admin routes' audit trail. The join code stays,
+ *  since the teacher is who hands it out. */
+const ORGANISERS_ONLY = ["credentials", "other"] as const;
+type OrganisersOnly = typeof ORGANISERS_ONLY[number];
+
+/** A team as a teacher sees it. */
+function teacherTeamView<T extends object>(view: T): Omit<T, OrganisersOnly> {
+  return Object.fromEntries(Object.entries(view)
+    .filter(([key]) => !(ORGANISERS_ONLY as readonly string[]).includes(key))) as Omit<T, OrganisersOnly>;
 }
 
 /** A teacher's teams under `/teacher/teams` (#573): imported into their own
