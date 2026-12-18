@@ -14,8 +14,8 @@ import { configureTeacherAccounts } from "./routes";
 import { TEACHER_IMPORT_MAX_BYTES, TEACHER_TEAM_LIMIT } from "./teams";
 
 // A teacher's teams over HTTP against PGlite (#573): imported into their own
-// competitions alone, under identifiers the server makes, listed and reset by
-// that teacher and no other.
+// competitions alone, under identifiers the server makes, and listed to that
+// teacher and no other.
 
 const PASSWORD = "pw";
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "content-type": "application/json" };
@@ -58,7 +58,7 @@ beforeEach(async () => {
 
 const url = (path: string) => `http://127.0.0.1:${port}${path}`;
 
-interface TeamView { teamId: string; teamName: string; competitionId: string; joinCode: string; relayMatchID: string | null; other: string }
+interface TeamView { teamId: string; teamName: string; competitionId: string; joinCode: string }
 interface ImportResult { successful: number; existing: number; failed: number; export_table: string[][]; logs: { value: string[] } }
 
 /** A teacher issued a link, logged in, and holding a competition of their own. */
@@ -181,26 +181,4 @@ describe("a teacher's teams", () => {
     expect(imported).toMatchObject({ successful: 1, failed: 1 });
   });
 
-  it("have their relay reset by their teacher alone", async () => {
-    const anna = await teacher("Anna", ANNA);
-    const bela = await teacher("Béla", BELA);
-    await anna.import(["Alfa", ANNA, "", ""]);
-    const [alfa] = await anna.teams();
-    const running = { G: { start: new Date().toISOString(), end: "2099-01-01T00:00:00Z", points: 0 }, ctx: {} };
-    await database.db.createMatch("alfa-relay", {
-      initialState: running as never, metadata: { gameName: "relay", players: {} } as never,
-    });
-    await TeamModel.update({ relayMatchID: "alfa-relay", pageState: "RELAY" }, { where: { teamId: alfa.teamId } });
-
-    expect((await bela.request("POST", `/teacher/teams/${alfa.teamId}/reset/relay`)).status).toBe(404);
-    expect((await anna.request("POST", "/teacher/teams/not-a-team/reset/relay")).status).toBe(404);
-    expect((await TeamModel.findByPk(alfa.teamId))?.relayMatchID).toBe("alfa-relay");
-
-    const reset = await anna.request("POST", `/teacher/teams/${alfa.teamId}/reset/relay`);
-    expect(reset.status).toBe(200);
-    const view = await reset.json() as TeamView;
-    expect(view).toMatchObject({ relayMatchID: null, other: "prevrelayid:alfa-relay" });
-    expect(view).not.toHaveProperty("credentials");
-    expect((await TeamModel.findByPk(alfa.teamId))?.pageState).toBe("HOME");
-  });
 });

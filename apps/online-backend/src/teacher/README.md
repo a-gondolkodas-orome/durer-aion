@@ -43,9 +43,7 @@ it in this package's `.env`.
   TSV import (`PUT /teacher/teams/import`), into the teacher's own
   competitions alone, a new team's ID, join code and credentials made by the
   server, and at most 2000 teams per teacher; the list, with join codes and
-  without the match credentials; and the relay's reset
-  (`POST /teacher/teams/:teamId/reset/relay`). Another teacher's team is
-  answered 404
+  without the match credentials
 - `purge.ts` — removes what teachers wrote: their competitions with the
   windows set for them, the teams imported into those and their matches, their
   problems, and the teacher's row, or with `--all` every teacher's rows and the

@@ -7,7 +7,7 @@ import { GameType, RELAY_GAME_NAME, startWindowState, strategyGameName } from "s
 import type { CompetitionConfig, ProblemSource } from "schemas";
 import { relaySetup } from "../games";
 import { BOT_ID, fetch } from "../socketio_botmoves";
-import { appendOtherNote, TeamModel } from "./model";
+import { TeamModel } from "./model";
 import { teamMatches, type TeamMatches } from "./match_status";
 import { teamStartWindow } from "./start_window";
 import { refuse } from "./api_error";
@@ -166,18 +166,4 @@ export async function getNewGame(
   ) ?? refuse(ctx, 404, "GAME_NOT_FOUND", "Game " + match.gameName + " not found");
 
   return { game, team, setupData: await match.setup() };
-}
-
-/** Takes the team's match of `gameType` away, so the team may start a fresh
- *  one: the old match stays in storage, its id noted in `other`, and a team
- *  on that game's page is sent home. */
-export async function resetMatch(team: TeamModel, gameType: GameType): Promise<void> {
-  const [page, kind, note] = gameType === 'RELAY'
-    ? ['RELAY', 'relayMatchID', 'prevrelayid'] as const
-    : ['STRATEGY', 'strategyMatchID', 'prevstratid'] as const;
-  if (team.pageState === page) team.pageState = 'HOME';
-  const matchID = team[kind];
-  if (matchID !== null) team.other = appendOtherNote(team.other, `${note}:${matchID}`);
-  team[kind] = null;
-  await team.save();
 }

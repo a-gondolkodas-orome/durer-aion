@@ -3,13 +3,12 @@ import type { Server } from "boardgame.io";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
 import type { ApiErrorCode, CompetitionConfig, CompetitionSource } from "schemas";
-import { apiErrorBody, refuse } from "../server/api_error";
+import { apiErrorBody } from "../server/api_error";
 import type { ContentSources } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
-import { adminTeamView, adminTeamViews } from "../server/match_status";
+import { adminTeamViews } from "../server/match_status";
 import { CompetitionModel, TeamModel } from "../server/model";
 import { import_teams_from_tsv, withUploadedTsv } from "../server/team_import";
-import { resetMatch } from "../server/team_manage";
 import { teacherAuthor } from "./model";
 import type { TeacherState } from "./session";
 
@@ -31,9 +30,7 @@ function teacherTeamView<T extends object>(view: T): Omit<T, "credentials"> {
 }
 
 /** A teacher's teams under `/teacher/teams` (#573): imported into their own
- *  competitions only, listed, and their relay reset. Teachers' competitions
- *  are relays alone (`teacherCompetitionErrors`), so there is no strategy
- *  match to reset. */
+ *  competitions only, and listed. */
 export function configureTeacherTeams(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -47,12 +44,6 @@ export function configureTeacherTeams(
     where: { competitionId: await ownCompetitionIds(createdBy) },
     order: [["competitionId", "ASC"], ["teamName", "ASC"]],
   });
-  /** The teacher's team `teamId`, or a 404 as for a team no one has. */
-  const ownTeam = async (ctx: Server.AppCtx & { state: unknown }) => {
-    const { teamId } = ctx.params as { teamId: string };
-    return await TeamModel.findOne({ where: { teamId, competitionId: await ownCompetitionIds(author(ctx)) } })
-      ?? refuse(ctx, 404, "TEAM_NOT_FOUND", `Team not found with teamID ${teamId}.`);
-  };
 
   router.get("/teacher/teams", apiErrorBody, teacherSession, async (ctx) => {
     ctx.body = (await adminTeamViews(ctx.db, await ownTeams(author(ctx)))).map(teacherTeamView);
@@ -88,11 +79,5 @@ export function configureTeacherTeams(
       newTeams: Math.max(0, TEACHER_TEAM_LIMIT - held),
       withheldCredentials: true,
     }));
-  });
-
-  router.post("/teacher/teams/:teamId/reset/relay", apiErrorBody, teacherSession, async (ctx) => {
-    const team = await ownTeam(ctx);
-    await resetMatch(team, "RELAY");
-    ctx.body = teacherTeamView(await adminTeamView(ctx.db, team));
   });
 }

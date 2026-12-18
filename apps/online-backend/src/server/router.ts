@@ -5,7 +5,7 @@ import type { LobbyAPI, Server, StorageAPI } from 'boardgame.io';
 import { TeamsRepository } from './db';
 import { GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
-import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer, resetMatch } from './team_manage';
+import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
 import { import_teams_from_tsv, withUploadedTsv } from './team_import';
 import { publicTeamView } from './team_view';
@@ -229,7 +229,13 @@ export function configureTeamsRouter(
     if (!team) {
       refuse(ctx, 404, "TEAM_NOT_FOUND", `Team not found with teamID ${teamId}.`);
     }
-    await resetMatch(team, 'STRATEGY');
+    if (team.pageState === 'STRATEGY')
+      team.pageState = 'HOME'
+
+    if (team.strategyMatchID !== null)
+      team.other = appendOtherNote(team.other, `prevstratid:${team.strategyMatchID}`)
+    team.strategyMatchID = null
+    await team.save();
     ctx.body = await adminTeamView(ctx.db, team);
   });
 
@@ -246,7 +252,13 @@ export function configureTeamsRouter(
     if (!team) {
       refuse(ctx, 404, "TEAM_NOT_FOUND", `Team not found with teamID ${teamId}.`);
     }
-    await resetMatch(team, 'RELAY');
+    if (team.pageState === 'RELAY')
+      team.pageState = 'HOME'
+
+    if (team.relayMatchID !== null)
+      team.other = appendOtherNote(team.other, `prevrelayid:${team.relayMatchID}`)
+    team.relayMatchID = null
+    await team.save();
     ctx.body = await adminTeamView(ctx.db, team);
   });
 
