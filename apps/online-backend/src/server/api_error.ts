@@ -1,5 +1,5 @@
 import type * as Router from '@koa/router';
-import type { DefaultState } from 'koa';
+import type { Context, DefaultState } from 'koa';
 import type { Server } from 'boardgame.io';
 import { API_ERROR_CODES, type ApiErrorBody, type ApiErrorCode } from 'schemas';
 
@@ -39,3 +39,31 @@ export const apiErrorBody: Router.Middleware<DefaultState, Server.AppCtx> = asyn
     writeRefusal(ctx, err.status, err.code, err.message);
   }
 };
+
+/** formidable's error codes for an upload over its limits: the size of the
+ *  fields, the number of fields, all files, the number of files, one file. */
+const UPLOAD_TOO_LARGE = new Set([1006, 1007, 1009, 1015, 1016]);
+const UPLOAD_EMPTY_FILE = 1010;
+
+/** A koa-body `onError` answering formidable's limits with the codes given.
+ *  formidable gives its status in `httpCode`, which Koa does not read, so
+ *  rethrown as it is a client's mistake — an empty file, too many fields —
+ *  answers 500. Throws the answer `refuse` gives, which cannot take koa-body's
+ *  context type. */
+export function refuseUpload(
+  codes: { tooLarge: ApiErrorCode; empty?: ApiErrorCode }, tooLargeMessage?: string,
+): (error: Error, ctx: Context) => never {
+  return (error, ctx) => {
+    const { code, httpCode } = error as Error & { code?: unknown; httpCode?: unknown };
+    if (typeof code === 'number' && UPLOAD_TOO_LARGE.has(code)) {
+      ctx.throw(413, tooLargeMessage ?? error.message, { code: codes.tooLarge });
+    }
+    if (code === UPLOAD_EMPTY_FILE && codes.empty !== undefined) {
+      ctx.throw(400, 'The uploaded file is empty.', { code: codes.empty });
+    }
+    if (typeof httpCode === 'number' && httpCode >= 400 && httpCode < 500) {
+      ctx.throw(httpCode, error.message);
+    }
+    throw error;
+  };
+}

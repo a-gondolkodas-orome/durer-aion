@@ -1017,7 +1017,13 @@ paths:
                           type: string
                         description: Log messages
         "400":
-          description: IMPORT_NO_FILE, IMPORT_MULTIPLE_FILES, or IMPORT_NOT_TSV
+          description: IMPORT_NO_FILE, IMPORT_MULTIPLE_FILES, IMPORT_NOT_TSV, or IMPORT_EMPTY_FILE
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "413":
+          description: The upload is over formidable's limits (IMPORT_TOO_LARGE)
           content:
             application/json:
               schema:
@@ -1213,6 +1219,7 @@ components:
             - IMPORT_NO_FILE
             - IMPORT_MULTIPLE_FILES
             - IMPORT_NOT_TSV
+            - IMPORT_EMPTY_FILE
             - ADD_MINUTES_INVALID
             - INVALID_DRY_RUN
             - IMAGE_NO_FILE
@@ -1237,6 +1244,7 @@ components:
             - MATCH_FINISHED
             - TEACHER_REVOKED
             - IMAGE_TOO_LARGE
+            - IMPORT_TOO_LARGE
             - JSON_REQUIRED
             - IMAGE_UNSUPPORTED_TYPE
             - TOO_MANY_ATTEMPTS

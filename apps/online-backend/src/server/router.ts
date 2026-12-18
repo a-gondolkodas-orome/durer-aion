@@ -1,5 +1,4 @@
 import koaBody from 'koa-body';
-import { unlink } from 'node:fs/promises';
 import * as Router from '@koa/router';
 import type { DefaultState } from 'koa';
 import type { LobbyAPI, Server, StorageAPI } from 'boardgame.io';
@@ -8,7 +7,7 @@ import { GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
 import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
-import { import_teams_from_tsv } from './team_import';
+import { import_teams_from_tsv, refuseTsvUpload, withUploadedTsv } from './team_import';
 import { publicTeamView } from './team_view';
 import { GATED_STRATEGY_PATH, startedStrategyFolder } from './strategy_client';
 import { readStartWindowBody, withCompetitionWindow } from './start_window';
@@ -463,24 +462,9 @@ export function configureTeamsRouter(
 
   /**
    * Import teams from an uploaded TSV, the way `npm run teams:import` does.
-   * formidable stores the upload under a random name, so the extension is
-   * checked on the name the client sent.
    */
-  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true }), async (ctx) => {
-    const { file } = ctx.request.files ?? refuse(ctx, 400, "IMPORT_NO_FILE", 'No files uploaded!');
-    try {
-      if (Array.isArray(file)) {
-        refuse(ctx, 400, "IMPORT_MULTIPLE_FILES", 'Multiple files are not supported.');
-      }
-      if (!file?.originalFilename?.endsWith('.tsv')) {
-        refuse(ctx, 400, "IMPORT_NOT_TSV", 'Invalid file format. Only TSV files are allowed.');
-      }
-      ctx.body = await import_teams_from_tsv(teams, file.filepath, competitions);
-    } finally {
-      // Every field, not only `file`: formidable writes whatever is uploaded.
-      const uploaded = Object.values(ctx.request.files ?? {}).flat();
-      await Promise.all(uploaded.map(f => unlink(f.filepath).catch(() => undefined)));
-    }
+  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTsvUpload }), async (ctx) => {
+    ctx.body = await withUploadedTsv(ctx, filepath => import_teams_from_tsv(teams, filepath, competitions));
   })
 
   /**

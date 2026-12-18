@@ -605,6 +605,41 @@ describe('import_teams_from_tsv', () => {
     });
   });
 
+  // What a teacher's import is held to (#573).
+  describe('with limits', () => {
+    it('refuses a new team\'s identifiers when the server is to make them, but not an existing team\'s own', async () => {
+      const there = TeamModel.build({
+        teamName: 'Alpha', competitionId: C, email: '', other: '', pageState: 'HOME',
+        teamId: TEAM_ID, joinCode: JOIN_CODE, credentials: CREDENTIALS, relayMatchID: null, strategyMatchID: null,
+      });
+      live = [there];
+      tsv(
+        ['Alpha', C, '', '', TEAM_ID, JOIN_CODE, CREDENTIALS],
+        ['Beta', C, '', '', '', '999-9999-999', ''],
+        ['Gamma', C, '', '', '', '', ''],
+      );
+
+      const result = await import_teams_from_tsv(teams, 'dummy_file.tsv', registry.competitionSource, { serverIdentifiers: true });
+
+      expect(result).toMatchObject({ successful: 1, existing: 1, failed: 1 });
+      expect(result.logs.value).toContain(
+        '3. sor (Beta): új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.');
+      expect(result.export_table.map(row => row[0])).toEqual(['Gamma']);
+      // Credentials, blank: the team's browser gets them at login.
+      expect(result.export_table[0][6]).toBe('');
+    });
+
+    it('adds no more new teams than it may, and refuses the rest by line', async () => {
+      tsv(['One', C, '', '', '', '', ''], ['Two', C, '', '', '', '', ''], ['Three', C, '', '', '', '', '']);
+
+      const result = await import_teams_from_tsv(teams, 'dummy_file.tsv', registry.competitionSource, { newTeams: 2 });
+
+      expect(create).toHaveBeenCalledTimes(2);
+      expect(result).toMatchObject({ successful: 2, failed: 1 });
+      expect(result.logs.value).toEqual(['4. sor (Three): legfeljebb 2 új csapat kerülhet be, ez már nem fér el.']);
+    });
+  });
+
   // The caller's shell redirects stdout into the export file, so nothing but
   // the export may reach it (#784).
   it('writes the export alone to stdout, header first', async () => {

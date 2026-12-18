@@ -19,8 +19,7 @@ import { adminProblemView, deleteProblem, writeProblem } from "../server/problem
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
-import { teacherAuthor } from "./model";
-import type { TeacherState } from "./session";
+import { teacherAuthorOf, type TeacherState } from "./session";
 
 /** How many competitions and problems, copies included, one teacher may
  *  hold: far past what a teacher makes, so it stops a runaway script, not a
@@ -79,7 +78,6 @@ export function configureTeacherEditing(
 ) {
   // The session admits a route only with its teacher on the state, which the
   // routes do not declare: koa-body's middleware types allow no state of theirs.
-  const author = (ctx: { state: unknown }) => teacherAuthor((ctx.state as TeacherState).teacher.id);
   const ownCompetitionRows = async (createdBy: string) =>
     await CompetitionModel.findAll({ where: { createdBy }, order: [["id", "ASC"]] });
   const ownProblemCount = async (createdBy: string) => await ProblemModel.count({ where: { createdBy } });
@@ -88,7 +86,7 @@ export function configureTeacherEditing(
   /** The teacher's competitions, as the Versenyek tab lists the organisers'. */
   router.get("/teacher/competitions", apiErrorBody, teacherSession, async (ctx) => {
     const windows = await teams.competitionWindows();
-    ctx.body = (await ownCompetitionRows(author(ctx)))
+    ctx.body = (await ownCompetitionRows(teacherAuthorOf(ctx)))
       .map(({ id, body }) => competitionSummary({ ...body, id }, windows, "database"));
   });
 
@@ -96,7 +94,7 @@ export function configureTeacherEditing(
    *  organisers', whose problems the teacher sees too, each marked as the
    *  admin list marks it. */
   router.get("/teacher/picker-competitions", apiErrorBody, teacherSession, async (ctx) => {
-    const createdBy = author(ctx);
+    const createdBy = teacherAuthorOf(ctx);
     const own = new Set((await ownCompetitionRows(createdBy)).map(({ id }) => id));
     const seen = await competitionsSeenBy(sources, createdBy);
     const windows = await teams.competitionWindows();
@@ -111,7 +109,7 @@ export function configureTeacherEditing(
    *  takes one: its relay names the teacher's own problems and the new ones
    *  it brings. */
   router.post("/teacher/competitions", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
-    const createdBy = author(ctx);
+    const createdBy = teacherAuthorOf(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
     const errors = [
       ...teacherCompetitionErrors(ctx.request.body),
@@ -125,7 +123,7 @@ export function configureTeacherEditing(
   /** One of the teacher's competitions whole, answers included. */
   router.get("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, async (ctx) => {
     const { competitionId } = ctx.params;
-    const createdBy = author(ctx);
+    const createdBy = teacherAuthorOf(ctx);
     const own = await ownCompetitionRows(createdBy);
     const competition = own.some(({ id }) => id === competitionId)
       ? await sources.competitionSource.getCompetition(competitionId) : undefined;
@@ -139,7 +137,7 @@ export function configureTeacherEditing(
 
   router.put("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
     const { competitionId } = ctx.params;
-    const createdBy = author(ctx);
+    const createdBy = teacherAuthorOf(ctx);
     const brought = isRecord(ctx.request.body) && Array.isArray(ctx.request.body.problems) ? ctx.request.body.problems.length : 0;
     const errors = [
       ...teacherCompetitionErrors(ctx.request.body),
@@ -155,7 +153,7 @@ export function configureTeacherEditing(
 
   router.delete("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, async (ctx) => {
     const { competitionId } = ctx.params;
-    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
 
@@ -165,7 +163,7 @@ export function configureTeacherEditing(
     const text = (value: unknown) => typeof value === "string" && value !== "" ? value : undefined;
     const competition = text(ctx.query.competition);
     const owner: ProblemOwner | undefined = ctx.query.owner === "own" || ctx.query.owner === "organisers" ? ctx.query.owner : undefined;
-    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, owner }, sources, author(ctx))
+    ctx.body = await searchProblems({ q: text(ctx.query.q), competition, owner }, sources, teacherAuthorOf(ctx))
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
   });
 
@@ -173,7 +171,7 @@ export function configureTeacherEditing(
    *  is, an organiser's as their copy of it, made now if need be
    *  (`ownProblemFor`). */
   router.post("/teacher/problems/own", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
-    const createdBy = author(ctx);
+    const createdBy = teacherAuthorOf(ctx);
     const copyOf = isRecord(ctx.request.body) ? ctx.request.body.copyOf : undefined;
     if (typeof copyOf !== "string") refuse(ctx, 400, "TEACHER_INVALID_BODY", "Expected { copyOf: string }.");
     // At the limit, only a problem already the teacher's is answered: their
@@ -189,19 +187,19 @@ export function configureTeacherEditing(
 
   router.get("/teacher/problems/:problemId", apiErrorBody, teacherSession, async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await adminProblemView(problemId, sources, author(ctx))
+    ctx.body = await adminProblemView(problemId, sources, teacherAuthorOf(ctx))
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
   router.put("/teacher/problems/:problemId", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+    ctx.body = await writeProblem(teams, problemId, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 
   router.delete("/teacher/problems/:problemId", apiErrorBody, teacherSession, async (ctx) => {
     const { problemId } = ctx.params;
-    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: author(ctx) })
+    ctx.body = await deleteProblem(teams, problemId, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
       ?? refuse(ctx, 404, "PROBLEM_NOT_FOUND", `No problem with id ${problemId}.`);
   });
 

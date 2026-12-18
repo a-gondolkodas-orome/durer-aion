@@ -3,7 +3,7 @@ import type { Server } from "boardgame.io";
 import { createHash, randomBytes } from "node:crypto";
 import { writeRefusal } from "../server/api_error";
 import type { attemptLimiter } from "../server/rate_limit";
-import { TeacherModel } from "./model";
+import { teacherAuthor, TeacherModel } from "./model";
 
 /** A teacher's session (#573).
  *
@@ -55,6 +55,11 @@ export function clearTeacherCookie(ctx: Server.AppCtx) {
 
 export interface TeacherState {
   teacher: TeacherModel;
+}
+
+/** The `createdBy` of what the signed-in teacher writes. */
+export function teacherAuthorOf(ctx: { state: unknown }): string {
+  return teacherAuthor((ctx.state as TeacherState).teacher.id);
 }
 
 /** Loads the cookie's teacher into `ctx.state.teacher`, renewing the cookie,
