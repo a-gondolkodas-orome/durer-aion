@@ -3,8 +3,7 @@ import type { Server } from 'boardgame.io';
 import type { DefaultState } from 'koa';
 import koaBody from 'koa-body';
 import { readFile, unlink } from 'node:fs/promises';
-import type { ApiErrorCode } from 'schemas';
-import { apiErrorBody, refuse } from './api_error';
+import { apiErrorBody, refuse, refuseUpload } from './api_error';
 import type { TeamsRepository } from './db';
 import {
   IMAGE_DAILY_BYTES, IMAGE_MAX_BYTES, IMAGE_PUBLIC_URL, type ImageUploads, imageKey, imageKind, isUnsafeSvg,
@@ -51,13 +50,7 @@ export function addImageRoutes(
   router.post(path, auth, apiErrorBody, koaBody({
     multipart: true,
     formidable: { maxFileSize: IMAGE_MAX_BYTES },
-    onError: (error, ctx) => {
-      // formidable's codes for a file, or files together, over its limit.
-      const { code } = error as Error & { code?: unknown };
-      // The answer `refuse` gives, which cannot take koa-body's context type.
-      if (code === 1016 || code === 1009) ctx.throw(413, TOO_LARGE, { code: "IMAGE_TOO_LARGE" satisfies ApiErrorCode });
-      throw error;
-    },
+    onError: refuseUpload({ tooLarge: "IMAGE_TOO_LARGE" }, TOO_LARGE),
   }), async (ctx) => {
     try {
       const folder = folderOf(images, ctx.state);

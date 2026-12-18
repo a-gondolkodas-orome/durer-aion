@@ -619,12 +619,14 @@ describe('import_teams_from_tsv', () => {
         ['Gamma', C, '', '', '', '', ''],
       );
 
-      const result = await import_teams_from_tsv(teams, 'dummy_file.tsv', registry.competitionSource, { generatedIdentifiers: true });
+      const result = await import_teams_from_tsv(teams, 'dummy_file.tsv', registry.competitionSource, { serverIdentifiers: true });
 
       expect(result).toMatchObject({ successful: 1, existing: 1, failed: 1 });
       expect(result.logs.value).toContain(
         '3. sor (Beta): új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.');
       expect(result.export_table.map(row => row[0])).toEqual(['Gamma']);
+      // Credentials, blank: the team's browser gets them at login.
+      expect(result.export_table[0][6]).toBe('');
     });
 
     it('adds no more new teams than it may, and refuses the rest by line', async () => {

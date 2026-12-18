@@ -1,9 +1,7 @@
 import { readFileSync } from 'fs';
 import { unlink } from 'node:fs/promises';
 import type { Server } from 'boardgame.io';
-import type { Context } from 'koa';
-import type { ApiErrorCode } from 'schemas';
-import { refuse } from './api_error';
+import { refuse, refuseUpload } from './api_error';
 import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
 import { TeamsRepository } from './db';
@@ -169,19 +167,18 @@ export interface ImportLimits {
   /** A new team's ID, Login Code and Credentials are the server's to make:
    *  a row giving one for a team not yet imported is refused, so no one picks
    *  another team's secrets or probes for one that is taken. A row naming a
-   *  team already there may still repeat that team's own, as an export does. */
-  generatedIdentifiers?: boolean;
+   *  team already there may still repeat that team's own, as an export does.
+   *  The export's Credentials column is left blank: they are the team's own
+   *  browser's, which gets them at login, and a blank cell still re-imports
+   *  as the same team. */
+  serverIdentifiers?: boolean;
   /** How many new teams the file may add; the rows past it are refused. */
   newTeams?: number;
-  /** The export's Credentials column is left blank: they are the team's own
-   *  browser's, which gets them at login. A blank cell still re-imports as the
-   *  same team. */
-  withheldCredentials?: boolean;
 }
 
 export async function import_teams_from_tsv(
-  teams: TeamsRepository, filename: string, competitionSource: CompetitionSource,
-  { generatedIdentifiers = false, newTeams = Infinity, withheldCredentials = false }: ImportLimits = {},
+  teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
+  { serverIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -341,7 +338,7 @@ export async function import_teams_from_tsv(
       continue;
     }
 
-    if (ok && generatedIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
+    if (ok && serverIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
       onerror(`${where}: új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
       ok = false;
     }
@@ -387,7 +384,7 @@ export async function import_teams_from_tsv(
       // The id, however the row named the competition: it stays the same when
       // a competition with the same name is registered later.
       const row_to_export = [teamname, into !== null && !('refused' in into) ? into.id : competitionId, email, other,
-        teamId, login_code, withheldCredentials ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
+        teamId, login_code, serverIdentifiers ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
       export_table.push(row_to_export);
       successful++;
     } else {
@@ -436,25 +433,5 @@ export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepa
   }
 }
 
-/** formidable's error codes the import answers with a code of its own. */
-// The size of the fields, the number of fields, all files, the number of files, one file.
-const UPLOAD_TOO_LARGE = new Set([1006, 1007, 1009, 1015, 1016]);
-const UPLOAD_EMPTY_FILE = 1010;
-
-/** koa-body's `onError` for a TSV upload. formidable gives its status in
- *  `httpCode`, which Koa does not read, so rethrown as it is a client's
- *  mistake — an empty file, too many fields — answers 500. Throws the answer
- *  `refuse` gives, which cannot take koa-body's context type. */
-export function refuseUpload(error: Error, ctx: Context): never {
-  const { code, httpCode } = error as Error & { code?: unknown; httpCode?: unknown };
-  if (typeof code === 'number' && UPLOAD_TOO_LARGE.has(code)) {
-    ctx.throw(413, error.message, { code: "IMPORT_TOO_LARGE" satisfies ApiErrorCode });
-  }
-  if (code === UPLOAD_EMPTY_FILE) {
-    ctx.throw(400, 'The uploaded file is empty.', { code: "IMPORT_EMPTY_FILE" satisfies ApiErrorCode });
-  }
-  if (typeof httpCode === 'number' && httpCode >= 400 && httpCode < 500) {
-    ctx.throw(httpCode, error.message);
-  }
-  throw error;
-}
+/** koa-body's `onError` for a TSV upload. */
+export const refuseTsvUpload = refuseUpload({ tooLarge: "IMPORT_TOO_LARGE", empty: "IMPORT_EMPTY_FILE" });
