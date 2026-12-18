@@ -20,7 +20,7 @@ function apiAxiosInstance(timeoutMs = 10000): AxiosInstance {
 // server, and the answer it drops is the only copy of the join codes the
 // import generated, so this outlasts nginx's own 60-second
 // `proxy_read_timeout`: past that the codes are lost either way.
-const IMPORT_TIMEOUT_MS = 90_000;
+export const IMPORT_TIMEOUT_MS = 90_000;
 
 // What the login page waits on: `team/me`, which decides whether it is the
 // login page at all, and the join itself. On a school network the first

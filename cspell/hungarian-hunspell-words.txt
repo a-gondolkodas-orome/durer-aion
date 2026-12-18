@@ -53,7 +53,6 @@ azonosítók
 beágyazott
 beállíthatók
 beállította
-beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -538,6 +537,7 @@ hússzorosánál
 húzhatod
 húzhatunk
 importálása
+importálhatsz
 indítása
 indíthatja
 indíthatjátok
@@ -686,7 +686,6 @@ kiírni
 kiírt
 kijavítani
 kijavította
-Kijelentkezés
 kijelezni
 kijelölhető
 kijelölni
@@ -911,6 +910,7 @@ leszúrni
 leszúrt
 letaszítják
 létezését
+letöltött
 letörli
 letörni
 letörölhetjük
@@ -1136,6 +1136,7 @@ meggyújtja
 mélysége
 mélységét
 mentésig
+mentéssel
 mennyiséget
 mérésen
 mérésre
@@ -1397,6 +1398,7 @@ tányérok
 tárolásúak
 tárolóba
 tárolójába
+tartalmazhatja
 tartózkodhattak
 távolságok
 távolságokat
