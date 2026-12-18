@@ -17,6 +17,7 @@
     "@koa/router": "10.1.1",
     "bgio-postgres": "1.0.16",
     "boardgame.io": "0.50.2",
+    "csv-parse": "7.0.3",
     "dompurify": "3.5.1",
     "dotenv": "18.0.10",
     "game": "*",

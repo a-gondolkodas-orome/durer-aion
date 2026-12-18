@@ -866,12 +866,12 @@ test('a second import keeps the codes of the first', async () => {
 
 test('the import tab says why the server refused the file', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
-  vi.spyOn(repo, 'importTeams').mockRejectedValue(new I18nError('error.importNotTsv'));
+  vi.spyOn(repo, 'importTeams').mockRejectedValue(new I18nError('error.importEmptyFile'));
   renderAdmin();
 
   await importFile('teams.csv');
 
-  expect(await screen.findByText('error.importNotTsv')).toBeInTheDocument();
+  expect(await screen.findByText('error.importEmptyFile')).toBeInTheDocument();
 });
 
 test('a reset asks first, names the team, and does nothing when cancelled', async () => {

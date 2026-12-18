@@ -979,7 +979,7 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: The TSV file to be uploaded, its name ending in .tsv
+                  description: The teams table to import, as tab-, semicolon- or comma-separated text in UTF-8, UTF-16 or Windows-1250, whatever its name. A file that is not such a table is answered with 200 and a report saying so
               required:
                 - file
       responses:
@@ -1017,7 +1017,7 @@ paths:
                           type: string
                         description: Log messages
         "400":
-          description: IMPORT_NO_FILE, IMPORT_MULTIPLE_FILES, IMPORT_NOT_TSV, or IMPORT_EMPTY_FILE
+          description: IMPORT_NO_FILE, IMPORT_MULTIPLE_FILES, or IMPORT_EMPTY_FILE
           content:
             application/json:
               schema:
@@ -1218,7 +1218,6 @@ components:
             - INVALID_START_WINDOW
             - IMPORT_NO_FILE
             - IMPORT_MULTIPLE_FILES
-            - IMPORT_NOT_TSV
             - IMPORT_EMPTY_FILE
             - ADD_MINUTES_INVALID
             - INVALID_DRY_RUN

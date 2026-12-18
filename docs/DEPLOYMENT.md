@@ -299,8 +299,10 @@ answers `404`, though the file is in `dist/gated/strategy/`. On the local stack,
 
 ## 7. Import the teams
 
-Drop the TSV into `scripts/` on the host — that directory is bind-mounted into the
-container — and name it:
+Drop the team list into `scripts/` on the host — that directory is bind-mounted
+into the container — and name it. It may be tab-separated or a CSV (README §
+*Admin*), but name it `.tsv` or `.csv`: those are what `.gitignore` and
+`.dockerignore` keep out of the repo and the image.
 
 ```bash
 docker compose --env-file=.env.docker exec -T backend ./scripts/import_teams.sh scripts/<file>.tsv > scripts/<file>.tsv.export
@@ -310,7 +312,7 @@ The importer prints the export, the same rows plus the generated join codes, and
 your shell writes it to `scripts/<file>.tsv.export`; its messages go to the
 terminal. `-T` keeps them out of the file, which a terminal would merge in, with
 CRLF line endings. The shell empties its target before the import starts, so never
-redirect over a file you still need. The admin page's TSV upload does the same job
+redirect over a file you still need. The admin page's upload does the same job
 through the browser, and its download has every team's code.
 
 Each row's `Competition` column names its team's competition, such as

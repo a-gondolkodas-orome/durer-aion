@@ -53,7 +53,6 @@ azonosítók
 beágyazott
 beállíthatók
 beállította
-beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -686,7 +685,6 @@ kiírni
 kiírt
 kijavítani
 kijavította
-Kijelentkezés
 kijelezni
 kijelölhető
 kijelölni
@@ -933,6 +931,8 @@ levonhatjuk
 levonjuk
 levonni
 levontak
+lezárnia
+lezárva
 lóghatnak
 lókötők
 magassága

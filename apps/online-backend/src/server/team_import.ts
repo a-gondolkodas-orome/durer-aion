@@ -1,6 +1,8 @@
 import { readFileSync } from 'fs';
 import { unlink } from 'node:fs/promises';
 import type { Server } from 'boardgame.io';
+import { CsvError } from 'csv-parse';
+import { parse } from 'csv-parse/sync';
 import { refuse, refuseUpload } from './api_error';
 import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
@@ -50,6 +52,110 @@ export function readStartWindow(opensAt: string, closesAt: string): StartWindow 
 }
 
 const headerKey = (cell: string) => cell.trim().toLowerCase();
+
+// What separates the columns, which the header says: a tab, as the export and
+// a spreadsheet's tab-delimited text have it; a semicolon, as Excel's CSV has
+// it where the decimal mark is a comma, so in Hungarian; or a comma, as an
+// English CSV has it. Tried in this order when a header reads the same either way.
+const SEPARATORS = [
+  { separator: '\t', name: 'tabulátor', by: 'tabulátorral' },
+  { separator: ';', name: 'pontosvessző', by: 'pontosvesszővel' },
+  { separator: ',', name: 'vessző', by: 'vesszővel' },
+] as const;
+type Separator = typeof SEPARATORS[number];
+
+/** The text of an uploaded file, whatever it was saved as, or why it holds no
+ * table. Its name is not asked: the content says what it is. */
+export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string } {
+  const startsWith = (...signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
+  // A zip is an .xlsx or an .ods, and this signature an .xls: a workbook,
+  // which a spreadsheet saves as text on request.
+  if (startsWith(0x50, 0x4b, 0x03, 0x04) || startsWith(0xd0, 0xcf, 0x11, 0xe0)) {
+    return { refused: 'Ez táblázatkezelő munkafüzete (például .xlsx), nem szöveges táblázat. A táblázatkezelőben '
+      + 'mentsd el CSV-ként vagy tabulátorral tagolt szövegként, és azt importáld.' };
+  }
+  // Excel's "Unicode text" is tab-separated UTF-16, with a byte order mark.
+  if (startsWith(0xff, 0xfe)) return new TextDecoder('utf-16le').decode(bytes);
+  if (startsWith(0xfe, 0xff)) return new TextDecoder('utf-16be').decode(bytes);
+  if (bytes.includes(0)) {
+    return { refused: 'Ez nem szöveges fájl. CSV vagy tabulátorral tagolt szöveg kell, ahogy egy táblázatkezelő menti.' };
+  }
+  try {
+    // Drops a UTF-8 byte order mark, which Excel's "CSV UTF-8" writes.
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    // Not UTF-8: Hungarian Excel's plain CSV is Windows-1250, and a file in
+    // another single-byte encoding at least keeps its ASCII.
+    return new TextDecoder('windows-1250').decode(bytes);
+  }
+}
+
+// Quotes as a CSV has them, in a file of any separator: a spreadsheet quotes a
+// cell holding the separator, a quote or a line break, tab-delimited text too.
+// A quote inside an unquoted cell is the cell's own. Both line endings, mixed.
+const parseOptions = (separator: Separator) => ({
+  delimiter: separator.separator, relax_quotes: true, relax_column_count: true, record_delimiter: ['\r\n', '\n'],
+});
+
+/** The header's cells as `separator` splits them, or the whole line as one
+ *  cell when it does not parse that way. */
+function headerCells(firstLine: string, separator: Separator): string[] {
+  try {
+    return parse(firstLine, parseOptions(separator))[0] ?? [];
+  } catch {
+    return [firstLine];
+  }
+}
+
+/** The separator whose split of the header names the most known columns; with
+ *  none named, the first that splits it at all. */
+function separatorOf(firstLine: string): Separator | undefined {
+  const known = (cells: string[]) => cells.filter(cell => COLUMNS.some(name => headerKey(name) === headerKey(cell))).length;
+  const split = SEPARATORS.map(separator => ({ separator, cells: headerCells(firstLine, separator) }))
+    .filter(({ cells }) => cells.length > 1);
+  return split.reduce<typeof split[number] | undefined>(
+    (best, each) => best === undefined || known(each.cells) > known(best.cells) ? each : best, undefined)?.separator;
+}
+
+interface TableRow { line: number, cells: string[] }
+
+/** The file's header and rows, each row with the line it starts on, or why it
+ *  cannot be read as a table. */
+function readTable(text: string):
+  { separator: Separator, header: string[], rows: TableRow[] } | { refused: string[] } {
+  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const separator = separatorOf(firstLine);
+  if (separator === undefined) {
+    // A header that is one cell lacks every column, even when it names them
+    // all: the separator is the one thing to say about it.
+    if (firstLine.trim() !== '') {
+      return { refused: ['A fejlécben nincs elválasztó: az oszlopokat tabulátorral, pontosvesszővel vagy vesszővel '
+        + 'kell elválasztani, nem szóközzel.', `A fájl első sora: „${firstLine.trim()}”`] };
+    }
+    return { separator: SEPARATORS[0], header: [], rows: [] };
+  }
+  let records: { record: string[], info: { lines: number } }[];
+  try {
+    // The typings leave out what `info` makes of each record.
+    records = parse(text, { ...parseOptions(separator), info: true }) as unknown as typeof records;
+  } catch (e) {
+    if (!(e instanceof CsvError)) throw e;
+    // The one way a file fails as a whole: a quote that opens a cell and
+    // never closes, so the cell would run to the end.
+    const end = typeof e.lines === 'number' ? `, így a fájl ${e.lines}. soráig tartana` : '';
+    return { refused: [`Egy idézőjellel kezdődő mező nincs lezárva${end}. Egy mezőt kezdő idézőjelet egy másiknak `
+      + 'kell lezárnia; idézőjel a mezőben kettőzve írható.'] };
+  }
+  // `info.lines` is the line a record ends on, so the next one starts after it.
+  const rows = records.map(({ record }, index) => ({
+    line: index === 0 ? 1 : records[index - 1].info.lines + 1,
+    // A line break or a tab inside a quoted cell would split the row it is
+    // written back to in the export, and has no place in a name anyway.
+    cells: record.map(cell => cell.replace(/[\t\r\n]+/g, ' ')),
+  }));
+  const [header, ...body] = rows;
+  return { separator, header: header?.cells ?? [], rows: body };
+}
 
 /** Where each known column is in the file, or the reason the header cannot be
  * read. A column the header does not name reads as blank. */
@@ -141,11 +247,11 @@ function randomDigits(numDigits: number) {
 function generateLoginCode() {
   return `${randomDigits(3)}-${randomDigits(4)}-${randomDigits(3)}`;
 }
-export async function import_teams_from_tsv_locally(
+export async function import_teams_from_file_locally(
   teams: TeamsRepository, filename: string, competitionSource: CompetitionSource,
 ) {
   const { successful, existing, updated, failed, export_table, logs } =
-    await import_teams_from_tsv(teams, filename, competitionSource);
+    await import_teams_from_file(teams, filename, competitionSource);
   for (let i = 0; i < logs.value.length; i++) {
     console[logs.sev[i]](logs.value[i]);
   }
@@ -176,7 +282,7 @@ export interface ImportLimits {
   newTeams?: number;
 }
 
-export async function import_teams_from_tsv(
+export async function import_teams_from_file(
   teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
   { serverIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
 ) {
@@ -194,23 +300,21 @@ export async function import_teams_from_tsv(
   function onerror(msg: string) { logs.value.push(msg); logs.sev.push('error') }
 
 
-  const untrimmed_rows = readFileSync(filename, 'utf-8').split('\n');
-  const rows = untrimmed_rows;
-  if (rows[rows.length - 1].trim() === "") {
-    rows.pop();
-  }
-  const table = rows.map(row => row.split('\t'));
-  const header = table.shift() ?? [];
   const export_table: string[][] = [];
-  const read = readHeader(header);
-  // A header with no tab is one cell, so every column reads as missing even
-  // when the words are all there: that is the one thing to say about it.
-  if (header.length === 1 && header[0].trim() !== '') {
-    onerror('Egy csapat sem került be. A fejlécben nincs tabulátor: az oszlopokat tabulátorral kell elválasztani, '
-      + 'nem szóközzel.');
-    onerror(`A fájl első sora: „${header[0].trim()}”`);
+  const text = decodeTeamsFile(readFileSync(filename));
+  if (typeof text !== 'string') {
+    onerror(`Egy csapat sem került be. ${text.refused}`);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
+  const table = readTable(text);
+  if ('refused' in table) {
+    const [first, ...rest] = table.refused;
+    onerror(`Egy csapat sem került be. ${first}`);
+    rest.forEach(onerror);
+    return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
+  }
+  const { separator, header } = table;
+  const read = readHeader(header);
   if ('refused' in read) {
     onerror(`Egy csapat sem került be. ${read.refused}`);
     onerror(`A fájl első sora: ${header.map(cell => cell.trim()).join(', ')}`);
@@ -238,23 +342,22 @@ export async function import_teams_from_tsv(
     .map(team => [liveKey(team.competitionId, team.teamName), team]));
   const unchanged: string[] = [];
   const updated: string[] = [];
-  for (const [index, row] of table.entries()) {
-    // The file's own line number, header included, as an editor shows it.
-    const line = index + 2;
+  // `line` is the file's own line number, header included, as an editor shows it.
+  for (const { line, cells: row } of table.rows) {
     // A blank line is what an editor leaves between blocks or at the end.
     if (row.every(column => column.trim() === '')) {
       continue;
     }
-    // A line with text and no tab is not a row with blank columns: it is a
-    // file separated by spaces, which cannot be split safely — a team name
-    // holds spaces of its own.
+    // A line with text and no separator is not a row with blank columns: it
+    // is a row separated by spaces, which cannot be split safely — a team
+    // name holds spaces of its own.
     if (row.length === 1) {
-      onerror(`${line}. sor: nincs benne tabulátor („${row[0].trim()}”), az oszlopokat tabulátorral kell `
-        + 'elválasztani, nem szóközzel.');
+      onerror(`${line}. sor: nincs benne ${separator.name} („${row[0].trim()}”), az oszlopokat a fejléchez `
+        + `hasonlóan ${separator.by} kell elválasztani, nem szóközzel.`);
       failed++;
       continue;
     }
-    // Trim: Remove possible '\r' characters in windows CRLF. A column the
+    // Trim: a cell may be padded. A column the
     // header leaves out, or a row ending before it, reads as blank, so a team
     // with no Email or Other is stored with empty strings.
     const cell = (column: Column) => {
@@ -407,13 +510,12 @@ export async function import_teams_from_tsv(
   return { successful, existing: unchanged.length + updated.length, updated: updated.length, failed, export_table, logs };
 }
 
-interface UploadedFile { filepath: string; originalFilename?: string | null }
+interface UploadedFile { filepath: string }
 
-/** Runs `importFile` on the TSV a multipart request uploaded as `file`,
- *  refusing anything else, and deletes every upload after. formidable stores
- *  the upload under a random name, so the extension is checked on the name the
- *  client sent. */
-export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepath: string) => Promise<T>): Promise<T> {
+/** Runs `importFile` on the one file a multipart request uploaded as `file`,
+ *  and deletes every upload after. Its name is not checked: the importer reads
+ *  what the file holds, and says so when that is no table (`decodeTeamsFile`). */
+export async function withUploadedTeams<T>(ctx: Server.AppCtx, importFile: (filepath: string) => Promise<T>): Promise<T> {
   // boardgame.io's context leaves the request untyped; this is what koa-body
   // puts there: one file per field, or a list when a field is sent twice.
   const files = ctx.request.files as Record<string, UploadedFile | UploadedFile[] | undefined> | undefined;
@@ -421,9 +523,6 @@ export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepa
     const file = files?.file ?? refuse(ctx, 400, "IMPORT_NO_FILE", 'No files uploaded!');
     if (Array.isArray(file)) {
       refuse(ctx, 400, "IMPORT_MULTIPLE_FILES", 'Multiple files are not supported.');
-    }
-    if (!file.originalFilename?.endsWith('.tsv')) {
-      refuse(ctx, 400, "IMPORT_NOT_TSV", 'Invalid file format. Only TSV files are allowed.');
     }
     return await importFile(file.filepath);
   } finally {
@@ -433,5 +532,5 @@ export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepa
   }
 }
 
-/** koa-body's `onError` for a TSV upload. */
-export const refuseTsvUpload = refuseUpload({ tooLarge: "IMPORT_TOO_LARGE", empty: "IMPORT_EMPTY_FILE" });
+/** koa-body's `onError` for a teams upload. */
+export const refuseTeamsUpload = refuseUpload({ tooLarge: "IMPORT_TOO_LARGE", empty: "IMPORT_EMPTY_FILE" });

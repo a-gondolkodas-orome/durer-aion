@@ -88,7 +88,8 @@ export function ImportExport(props: {
           <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
             <Button variant="outlined" color="primary" component="label" disabled={busy}>
               Fájl kiválasztása
-              <input type="file" accept=".tsv" hidden data-testid="importTeamsFile" onChange={onPick}/>
+              {/* Any name: the server reads what the file holds, and says when it is no table. */}
+              <input type="file" hidden data-testid="importTeamsFile" onChange={onPick}/>
             </Button>
             <Stack>{file?.name ?? 'Nincs kiválasztott fájl.'}</Stack>
             <Button
@@ -165,8 +166,8 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
   return (
     <Stack sx={{ fontSize: 14, gap: '8px', '& ul': { margin: 0, paddingLeft: '20px' }, '& li': { margin: '4px 0' } }}>
       <span>
-        Tabulátorral elválasztott .tsv fájl, az első sora a fejléc. Az oszlopok sorrendje tetszőleges, az ismeretlenek
-        kimaradnak.
+        Táblázat CSV-ként vagy tabulátorral tagolt szövegként, ahogy egy táblázatkezelő menti; a fájl neve mindegy.
+        Az első sora a fejléc. Az oszlopok sorrendje tetszőleges, az ismeretlenek kimaradnak.
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>
