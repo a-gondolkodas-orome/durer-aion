@@ -1,0 +1,21 @@
+{
+  "include": ["."],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    // Typecheck only: tsdown bundles the Lambda (tsdown.config.mts), and Node
+    // runs the teams CLI from source. Relative imports name the `.ts` file, which
+    // is what lets Node strip the types and run a file as it is.
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "vitest/globals"]
+  }
+}
