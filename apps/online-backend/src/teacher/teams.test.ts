@@ -165,6 +165,30 @@ describe("a teacher's teams", () => {
     expect(await response.json()).toMatchObject({ code: "IMPORT_TOO_LARGE" });
   });
 
+  it("are not imported from a file under the limit sent with fields over it", async () => {
+    const anna = await teacher("Anna", ANNA);
+    const body = new FormData();
+    body.append("file", new Blob(["Teamname\tCompetition\n"]), "teams.tsv");
+    body.append("padding", "x".repeat(64 * 1024));
+
+    const response = await anna.request("PUT", "/teacher/teams/import", body);
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ code: "IMPORT_TOO_LARGE" });
+  });
+
+  // formidable refuses an empty file itself, with a status Koa does not read.
+  it("are refused an empty file as one, not as a server error", async () => {
+    const anna = await teacher("Anna", ANNA);
+    const body = new FormData();
+    body.append("file", new Blob([]), "teams.tsv");
+
+    const response = await anna.request("PUT", "/teacher/teams/import", body);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ code: "IMPORT_EMPTY_FILE" });
+  });
+
   it("are held to the teacher's limit", async () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""]);

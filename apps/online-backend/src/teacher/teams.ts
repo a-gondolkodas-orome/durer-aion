@@ -2,13 +2,13 @@ import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
-import type { ApiErrorCode, CompetitionConfig, CompetitionSource } from "schemas";
+import type { CompetitionConfig, CompetitionSource } from "schemas";
 import { apiErrorBody } from "../server/api_error";
 import type { ContentSources } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
 import { adminTeamViews } from "../server/match_status";
 import { CompetitionModel, TeamModel } from "../server/model";
-import { import_teams_from_tsv, withUploadedTsv } from "../server/team_import";
+import { import_teams_from_tsv, refuseUpload, withUploadedTsv } from "../server/team_import";
 import { teacherAuthor } from "./model";
 import type { TeacherState } from "./session";
 
@@ -53,17 +53,9 @@ export function configureTeacherTeams(
    *  naming any other is refused as one naming no competition. */
   router.put("/teacher/teams/import", apiErrorBody, teacherSession, koaBody({
     multipart: true,
-    formidable: { maxFileSize: TEACHER_IMPORT_MAX_BYTES },
-    onError: (error, ctx) => {
-      // formidable's codes for a file, or files together, over its limit.
-      const { code } = error as Error & { code?: unknown };
-      // The answer `refuse` gives, which cannot take koa-body's context type.
-      if (code === 1016 || code === 1009) {
-        ctx.throw(413, `An import is at most ${TEACHER_IMPORT_MAX_BYTES} bytes.`,
-          { code: "IMPORT_TOO_LARGE" satisfies ApiErrorCode });
-      }
-      throw error;
-    },
+    // The import sends no field but the file, so a few kB of fields is plenty.
+    formidable: { maxFileSize: TEACHER_IMPORT_MAX_BYTES, maxFieldsSize: 16 * 1024 },
+    onError: refuseUpload,
   }), async (ctx) => {
     const createdBy = author(ctx);
     const own = new Set(await ownCompetitionIds(createdBy));

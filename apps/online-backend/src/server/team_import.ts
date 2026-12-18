@@ -1,6 +1,8 @@
 import { readFileSync } from 'fs';
 import { unlink } from 'node:fs/promises';
 import type { Server } from 'boardgame.io';
+import type { Context } from 'koa';
+import type { ApiErrorCode } from 'schemas';
 import { refuse } from './api_error';
 import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
@@ -432,4 +434,26 @@ export async function withUploadedTsv<T>(ctx: Server.AppCtx, importFile: (filepa
     const uploaded = Object.values(files ?? {}).flat().filter(f => f !== undefined);
     await Promise.all(uploaded.map(f => unlink(f.filepath).catch(() => undefined)));
   }
+}
+
+/** formidable's error codes the import answers with a code of its own. */
+const UPLOAD_TOO_LARGE = new Set([1006, 1009, 1016]); // fields, all files, one file
+const UPLOAD_EMPTY_FILE = 1010;
+
+/** koa-body's `onError` for a TSV upload. formidable gives its status in
+ *  `httpCode`, which Koa does not read, so rethrown as it is a client's
+ *  mistake — an empty file, too many fields — answers 500. Throws the answer
+ *  `refuse` gives, which cannot take koa-body's context type. */
+export function refuseUpload(error: Error, ctx: Context): never {
+  const { code, httpCode } = error as Error & { code?: unknown; httpCode?: unknown };
+  if (typeof code === 'number' && UPLOAD_TOO_LARGE.has(code)) {
+    ctx.throw(413, error.message, { code: "IMPORT_TOO_LARGE" satisfies ApiErrorCode });
+  }
+  if (code === UPLOAD_EMPTY_FILE) {
+    ctx.throw(400, 'The uploaded file is empty.', { code: "IMPORT_EMPTY_FILE" satisfies ApiErrorCode });
+  }
+  if (typeof httpCode === 'number' && httpCode >= 400 && httpCode < 500) {
+    ctx.throw(httpCode, error.message);
+  }
+  throw error;
 }
