@@ -271,6 +271,21 @@ describe('import_teams_from_file', () => {
 
       expect(result.successful).toBe(1);
       expect(imported()).toEqual(['Őrs Űr']);
+      expect(result.logs.value).toEqual([]);
+    });
+
+    // A UTF-8 list with one Windows-1250 row joined on: read whole as
+    // Windows-1250, its UTF-8 accents come out garbled.
+    it('says where a file mixing UTF-8 and another encoding breaks', async () => {
+      holds(Buffer.concat([
+        Buffer.from(`Teamname;Competition\r\nŐrs;${C}\r\n`), Buffer.from([0xdb]), Buffer.from(`r;${C}\r\n`),
+      ]));
+
+      const result = await import_teams_from_file(teams, 'x', registry.competitionSource);
+
+      expect(result.successful).toBe(2);
+      expect(result.logs.sev).toEqual(['warn']);
+      expect(result.logs.value[0]).toMatch(/^A fájl 3\. sorában olyan bájt van, amely nem UTF-8/);
     });
 
     it.each([

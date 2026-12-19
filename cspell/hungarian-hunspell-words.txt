@@ -595,6 +595,7 @@ kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
+kerülhettek
 késése
 késésétől
 készíthetne

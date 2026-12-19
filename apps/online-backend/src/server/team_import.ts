@@ -66,9 +66,43 @@ const SEPARATORS = [
 ] as const;
 type Separator = typeof SEPARATORS[number];
 
-/** The text of an uploaded file, whatever it was saved as, or why it holds no
- * table. Its name is not asked: the content says what it is. */
-export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string } {
+/** Where `bytes` first stops being UTF-8, and whether it holds a UTF-8
+ *  character beyond ASCII anywhere; undefined when it is UTF-8 throughout.
+ *  Overlong forms and surrogates pass: `TextDecoder` has already said the
+ *  file is not UTF-8, and this only says how. */
+function utf8Break(bytes: Uint8Array): { offset: number, multibyte: boolean } | undefined {
+  let offset: number | undefined;
+  let multibyte = false;
+  for (let i = 0; i < bytes.length;) {
+    const lead = bytes[i];
+    const length = lead < 0x80 ? 1 : lead >= 0xc2 && lead <= 0xdf ? 2 : lead >= 0xe0 && lead <= 0xef ? 3
+      : lead >= 0xf0 && lead <= 0xf4 ? 4 : 0;
+    if (length === 0 || i + length > bytes.length
+      || !bytes.subarray(i + 1, i + length).every(byte => (byte & 0xc0) === 0x80)) {
+      offset ??= i;
+      i++;
+      continue;
+    }
+    if (length > 1) multibyte = true;
+    i += length;
+  }
+  return offset === undefined ? undefined : { offset, multibyte };
+}
+
+/** The line, counted from 1 as an editor counts it, that byte `offset` is on. */
+function lineAt(bytes: Uint8Array, offset: number): number {
+  let line = 1;
+  for (let i = 0; i < offset; i++) {
+    // `\r\n` is one ending, counted at its `\n`; a bare `\r` is one too.
+    if (bytes[i] === 0x0a || (bytes[i] === 0x0d && bytes[i + 1] !== 0x0a)) line++;
+  }
+  return line;
+}
+
+/** The text of an uploaded file, whatever it was saved as, with a word on how
+ *  it may have been misread, or why it holds no table. Its name is not asked:
+ *  the content says what it is. */
+export function decodeTeamsFile(bytes: Uint8Array): { text: string, warning?: string } | { refused: string } {
   const startsWith = (...signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
   // A zip is an .xlsx or an .ods, and this signature an .xls: a workbook,
   // which a spreadsheet saves as text on request.
@@ -77,18 +111,28 @@ export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string }
       + 'mentsd el CSV-ként (Excelben: „CSV UTF-8”), és azt importáld.' };
   }
   // Excel's "Unicode text" is tab-separated UTF-16, with a byte order mark.
-  if (startsWith(0xff, 0xfe)) return new TextDecoder('utf-16le').decode(bytes);
-  if (startsWith(0xfe, 0xff)) return new TextDecoder('utf-16be').decode(bytes);
+  if (startsWith(0xff, 0xfe)) return { text: new TextDecoder('utf-16le').decode(bytes) };
+  if (startsWith(0xfe, 0xff)) return { text: new TextDecoder('utf-16be').decode(bytes) };
   if (bytes.includes(0)) {
     return { refused: 'Ez nem szöveges fájl. A táblázatot egy táblázatkezelőben CSV-ként kell menteni.' };
   }
   try {
     // Drops a UTF-8 byte order mark, which Excel's "CSV UTF-8" writes.
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
   } catch {
     // Not UTF-8: Hungarian Excel's plain CSV is Windows-1250, and a file in
     // another single-byte encoding at least keeps its ASCII.
-    return new TextDecoder('windows-1250').decode(bytes);
+    const text = new TextDecoder('windows-1250').decode(bytes);
+    // A file with UTF-8 accents as well is two encodings joined, or a UTF-8
+    // one with a stray byte: read whole as Windows-1250, every UTF-8 accent
+    // in it comes out garbled, so say where it broke. A real Windows-1250
+    // file has no UTF-8 sequence to find, and is not worded about.
+    const broke = utf8Break(bytes);
+    if (broke === undefined || !broke.multibyte) return { text };
+    return { text, warning: `A fájl ${lineAt(bytes, broke.offset)}. sorában olyan bájt van, amely nem UTF-8, pedig `
+      + 'máshol UTF-8 ékezetes betűk vannak benne. Ezért az egészet Windows-1250-ként olvastuk, így az ékezetes '
+      + 'betűk hibásan kerülhettek be. Ellenőrizd a csapatneveket, és a fájlt egységesen UTF-8-ban mentve importáld '
+      + 'újra.' };
   }
 }
 
@@ -321,12 +365,13 @@ export async function import_teams_from_file(
 
 
   const export_table: string[][] = [];
-  const text = decodeTeamsFile(readFileSync(filename));
-  if (typeof text !== 'string') {
-    onerror(`Egy csapat sem került be. ${text.refused}`);
+  const decoded = decodeTeamsFile(readFileSync(filename));
+  if ('refused' in decoded) {
+    onerror(`Egy csapat sem került be. ${decoded.refused}`);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
-  const table = readTable(text);
+  if (decoded.warning !== undefined) onwarn(decoded.warning);
+  const table = readTable(decoded.text);
   if ('refused' in table) {
     const [first, ...rest] = table.refused;
     onerror(`Egy csapat sem került be. ${first}`);

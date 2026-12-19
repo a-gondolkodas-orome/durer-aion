@@ -186,7 +186,9 @@ semicolons (Excel's, where the decimal mark is a comma, as in Hungarian) or
 commas, quoted as a CSV quotes, or tab-separated text; in UTF-8, UTF-16 or
 Windows-1250 (Hungarian Excel's plain CSV). The header says which separator, and
 a workbook such as an `.xlsx` is refused with a word on saving it as CSV. The
-export is tab-separated whatever came in.
+export is tab-separated whatever came in. A file mixing UTF-8 with another
+encoding, such as two lists joined, is read as Windows-1250, garbling its UTF-8
+accents, with a warning naming the line where it stops being UTF-8.
 
 A tab-separated file is read as it is, quotes and all, so that the export comes
 back unchanged — a team called `"Pi"` stays so. A spreadsheet's tab-delimited
