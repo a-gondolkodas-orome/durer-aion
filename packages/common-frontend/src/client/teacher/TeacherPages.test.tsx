@@ -7,7 +7,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import type { CompetitionConfig, Problem } from 'schemas';
 import type { TeacherClientRepository } from '../api-repository-interface';
 import { TeacherRepoProvider } from '../client-repo-context';
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
 import { Layout } from '../components/Layout';
 import { HeaderAccountProvider, useHeaderAccount } from '../components/header-account';
 import { I18nError } from '../utils/i18n-error';
@@ -32,6 +32,15 @@ const competition: AdminCompetitionDto = {
   id: ID, metadata, storedIn: 'database', startWindow: null, configStartWindow: null, competition: config,
   relayProblems: [{ problem: problem(SAJAT, 'Saját kérdés?'), points: 3, storedIn: 'database', uses: [] }],
   strategyGameIds: [], startedTeams: 0,
+};
+const team = (teamName: string, joinCode: string, relayMatch: TeamModelDto['relayMatch']): TeamModelDto => ({
+  teamId: `id-${joinCode}`, teamName, joinCode, competitionId: ID, credentials: '', pageState: 'HOME',
+  relayMatch, strategyMatch: { state: 'NOT STARTED' },
+});
+const imported: TeamImportResultDto = {
+  successful: 1, existing: 0, updated: 0, failed: 1,
+  export_table: [['Gauss', ID, '', '', 'id-k2', 'kod-2', '', '', '']],
+  logs: { sev: ['error'], value: ['2. sor: hiányzik a név (Teamname).'] },
 };
 const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
@@ -63,6 +72,10 @@ class FakeTeacherRepository implements TeacherClientRepository {
   deleteProblem = vi.fn(() => Promise.reject(new Error('unused')));
   getImageUploadSettings = vi.fn(() => Promise.resolve({ enabled: false }));
   uploadImage = vi.fn((_file: File) => Promise.reject<string>(new Error('unused')));
+  getTeams = vi.fn(() => Promise.resolve<TeamModelDto[]>([
+    team('Euler', 'kod-1', { state: 'FINISHED', startAt: new Date(), endAt: new Date(), matchID: 'm1', score: 12 }),
+  ]));
+  importTeams = vi.fn((_file: File) => Promise.resolve(imported));
 }
 
 let repo: FakeTeacherRepository;
@@ -286,4 +299,38 @@ test('offers the header no account until a teacher is logged in, and its logout 
   fireEvent.click(await screen.findByRole('button', { name: 'Fiók: Kiss Anna' }));
   await waitFor(() => { expect(assign).toHaveBeenCalledWith('/tanar'); });
   expect(repo.logout).toHaveBeenCalled();
+});
+
+test('lists the teacher\'s participants with their join codes, under their competition\'s title', async () => {
+  renderPage();
+  const table = await screen.findByRole('table', { name: 'Résztvevők' });
+  const row = within(table).getByRole('row', { name: /Euler/ });
+  expect(within(row).getByText('Szakkör')).toBeInTheDocument();
+  expect(within(row).getByText('kod-1')).toBeInTheDocument();
+  expect(within(row).getByText('Befejezte: 12 pont')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mind a(z) 1 résztvevő letöltése belépőkódokkal' })).toBeInTheDocument();
+});
+
+test('imports a file through the teacher\'s route, then lists the teams again', async () => {
+  renderPage();
+  await screen.findByRole('table', { name: 'Résztvevők' });
+  const file = new File(['Teamname\tCompetition\nGauss\t' + ID + '\n'], 'csapatok.tsv');
+  fireEvent.change(screen.getByTestId('importTeamsFile'), { target: { files: [file] } });
+  repo.getTeams.mockResolvedValue([
+    team('Euler', 'kod-1', { state: 'NOT STARTED' }), team('Gauss', 'kod-2', { state: 'NOT STARTED' }),
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Importálás indítása' }));
+  expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 résztvevő importálva, 1 sor hibás.');
+  expect(repo.importTeams).toHaveBeenCalledWith(file);
+  expect(screen.getByText('2. sor: hiányzik a név (Teamname).')).toBeInTheDocument();
+  expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Az importáltak belépőkódjainak letöltése' })).toBeInTheDocument();
+});
+
+test('offers no import before the teacher has a competition to import into', async () => {
+  repo.getCompetitions.mockResolvedValue([]);
+  renderPage();
+  expect(await screen.findByText(/előbb készíts egy versenyt/)).toBeInTheDocument();
+  expect(screen.queryByTestId('importTeamsFile')).not.toBeInTheDocument();
+  expect(repo.getTeams).not.toHaveBeenCalled();
 });

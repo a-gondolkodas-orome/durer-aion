@@ -24,3 +24,6 @@ export function teamTsvRow(team: TeamModelDto & { other?: string | null }): (str
 export function joinCodesFileName(): string {
   return `durer-belepokodok-${new Date().toISOString().replace(/[:.]/g, '-')}.tsv`;
 }
+
+/** The type a file of teams is downloaded as. */
+export const TSV = 'text/tab-separated-values';

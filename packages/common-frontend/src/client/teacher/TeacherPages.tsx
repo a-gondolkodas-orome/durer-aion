@@ -20,6 +20,7 @@ import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { teacherSession } from './teacher-session';
+import { TeacherTeams } from './TeacherTeams';
 
 // A teacher's own pages, /tanar (#573): their competitions, made and changed
 // with the organisers' editors, which write through the teacher's routes and
@@ -105,7 +106,7 @@ function TeacherRoute(path: TeacherPath) {
   return <TeacherHome/>;
 }
 
-/// The teacher's competitions, and the button making a new one.
+/// The teacher's competitions, the button making a new one, and their teams.
 function TeacherHome() {
   useSavedNotice();
   const errorMessage = useErrorMessage();
@@ -145,6 +146,7 @@ function TeacherHome() {
             </TableBody>
           </Table>
         </Box>}
+      {data !== undefined && <TeacherTeams competitions={data}/>}
     </Stack>
   );
 }

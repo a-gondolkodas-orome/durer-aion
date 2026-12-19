@@ -130,7 +130,7 @@ describe('import_teams_from_file', () => {
     // Only that: read as one cell, the header would also seem to lack the
     // columns it plainly names.
     expect(result.logs.value).toEqual([
-      'Egy csapat sem került be. A fejlécben nincs elválasztó: az oszlopokat tabulátorral, pontosvesszővel vagy '
+      'Egy résztvevő sem került be. A fejlécben nincs elválasztó: az oszlopokat tabulátorral, pontosvesszővel vagy '
         + 'vesszővel kell elválasztani, nem szóközzel.',
       'A fájl első sora: „Teamname  Competition”',
     ]);
@@ -142,7 +142,7 @@ describe('import_teams_from_file', () => {
     const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
 
     expect(result.successful).toBe(0);
-    expect(result.logs.value[0]).toMatch(/^Egy csapat sem került be\. Az első sornak a fejlécnek kell lennie/);
+    expect(result.logs.value[0]).toMatch(/^Egy résztvevő sem került be\. Az első sornak a fejlécnek kell lennie/);
   });
 
   it('fails a row with no tab under a header that has them', async () => {
@@ -204,7 +204,7 @@ describe('import_teams_from_file', () => {
 
       expect(result.successful).toBe(0);
       expect(create).not.toHaveBeenCalled();
-      expect(result.logs.value[0]).toMatch(/^Egy csapat sem került be\. Egy idézőjellel kezdődő mező nincs lezárva/);
+      expect(result.logs.value[0]).toMatch(/^Egy résztvevő sem került be\. Egy idézőjellel kezdődő mező nincs lezárva/);
     });
 
     // Tab-separated text quotes nothing: a team called `"Pi"` stays so, and a
@@ -290,7 +290,7 @@ describe('import_teams_from_file', () => {
 
     it.each([
       ['a workbook', Buffer.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]), /munkafüzete .* mentsd el CSV-ként/],
-      ['binary', Buffer.from([0x01, 0x00, 0x02]), /^Egy csapat sem került be\. Ez nem szöveges fájl/],
+      ['binary', Buffer.from([0x01, 0x00, 0x02]), /^Egy résztvevő sem került be\. Ez nem szöveges fájl/],
     ])('refuses %s, saying what to save instead', async (_, bytes, said) => {
       holds(bytes);
 
@@ -350,7 +350,7 @@ describe('import_teams_from_file', () => {
 
       expect(result.successful).toBe(0);
       expect(create).not.toHaveBeenCalled();
-      expect(result.logs.value[0]).toBe('Egy csapat sem került be. Az első sornak a fejlécnek kell lennie, '
+      expect(result.logs.value[0]).toBe('Egy résztvevő sem került be. Az első sornak a fejlécnek kell lennie, '
         + 'benne legalább a Teamname és a Competition oszloppal; ebből hiányzik: Teamname, Competition.');
     });
 
@@ -361,7 +361,7 @@ describe('import_teams_from_file', () => {
 
       expect(result.successful).toBe(0);
       expect(create).not.toHaveBeenCalled();
-      expect(result.logs.value).toContain('Egy csapat sem került be. A fejléc többször is tartalmazza: Email.');
+      expect(result.logs.value).toContain('Egy résztvevő sem került be. A fejléc többször is tartalmazza: Email.');
     });
   });
 
@@ -517,7 +517,7 @@ describe('import_teams_from_file', () => {
       ['a login code in the wrong format', ['Bad', C, '', 'x', '', 'ABC-123-XYZ', ''], '2. sor (Bad): a belépőkód nem 111-2222-333 alakú.'],
       ['a team id that is not a UUID', ['Bad', C, '', 'x', 'custom-id', '', ''], '2. sor (Bad): az ID nem érvényes UUIDv4.'],
       ['credentials that are not a UUID', ['Bad', C, '', 'x', '', '', 'not-a-uuid'], '2. sor (Bad): a Credentials nem érvényes UUID.'],
-      ['a team name over 255 characters', ['B'.repeat(256), C, '', 'x', '', '', ''], `2. sor (${'B'.repeat(256)}): a csapatnév túl hosszú (legfeljebb 255 karakter).`],
+      ['a team name over 255 characters', ['B'.repeat(256), C, '', 'x', '', '', ''], `2. sor (${'B'.repeat(256)}): a név (Teamname) túl hosszú (legfeljebb 255 karakter).`],
       ['an email over 255 characters', ['Bad', C, 'e'.repeat(256), 'x', '', '', ''], '2. sor (Bad): az Email túl hosszú (legfeljebb 255 karakter).'],
     ])('%s', async (_, row, message) => {
       tsv(row, ['Good', C, '', 'x', '', '', '']);
@@ -551,7 +551,7 @@ describe('import_teams_from_file', () => {
 
     expect(result.logs.value).toEqual([
       '3. sor (Bravo): a belépőkód nem 111-2222-333 alakú.',
-      '4. sor: hiányzik a csapatnév.',
+      '4. sor: hiányzik a név (Teamname).',
     ]);
     expect(result.logs.sev).toEqual(['error', 'error']);
   });
@@ -568,7 +568,7 @@ describe('import_teams_from_file', () => {
     expect(result.successful).toBe(2);
     expect(result.failed).toBe(1);
     expect(result.export_table.map(exported => exported[3])).toEqual(['first', 'third']);
-    expect(result.logs.value).toEqual(['3. sor (Twice): már van ilyen nevű csapat ebben a versenyben.']);
+    expect(result.logs.value).toEqual(['3. sor (Twice): már van ilyen nevű résztvevő ebben a versenyben.']);
   });
 
   // Re-running a grown registration list is how late teams are added. Each
@@ -600,7 +600,7 @@ describe('import_teams_from_file', () => {
       // New, and Bad, which the model refuses.
       expect(create).toHaveBeenCalledTimes(2);
       expect(result.logs.value).toEqual([
-        '12 csapat már szerepelt, változatlanul: '
+        '12 résztvevő már szerepelt, változatlanul: '
           + 'Old 1, Old 2, Old 3, Old 4, Old 5, Old 6, Old 7, Old 8, Old 9, Old 10 és még 2.',
         '15. sor (Bad): a belépőkód nem 111-2222-333 alakú.',
       ]);
@@ -626,7 +626,7 @@ describe('import_teams_from_file', () => {
       const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
 
       expect(result).toMatchObject({ successful: 0, existing: 0, failed: 1 });
-      expect(result.logs.value).toEqual(['2. sor (Alpha): már van ilyen nevű csapat, de más belépőkód értékkel.']);
+      expect(result.logs.value).toEqual(['2. sor (Alpha): már van ilyen nevű résztvevő, de más belépőkód értékkel.']);
     });
 
     // A bad import is fixed by importing the corrected file: its values win.
@@ -654,8 +654,8 @@ describe('import_teams_from_file', () => {
         expect(create).not.toHaveBeenCalled();
         expect(alpha.email).toBe('new@b.com');
         expect(result.logs.value).toEqual([
-          '1 csapat már szerepelt, a fájl szerint frissült: Alpha.',
-          '1 csapat már szerepelt, változatlanul: Beta.',
+          '1 résztvevő már szerepelt, a fájl szerint frissült: Alpha.',
+          '1 résztvevő már szerepelt, változatlanul: Beta.',
         ]);
       });
 
@@ -732,7 +732,7 @@ describe('import_teams_from_file', () => {
         const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
 
         expect(update).not.toHaveBeenCalled();
-        expect(result.logs.value).toEqual(['1 csapat már szerepelt, változatlanul: Alpha.']);
+        expect(result.logs.value).toEqual(['1 résztvevő már szerepelt, változatlanul: Alpha.']);
       });
     });
 
@@ -777,7 +777,7 @@ describe('import_teams_from_file', () => {
 
       expect(result).toMatchObject({ successful: 1, existing: 1, failed: 1 });
       expect(result.logs.value).toContain(
-        '3. sor (Beta): új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.');
+        '3. sor (Beta): új résztvevőnek az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.');
       expect(result.export_table.map(row => row[0])).toEqual(['Gamma']);
       // Credentials, blank: the team's browser gets them at login.
       expect(result.export_table[0][6]).toBe('');
@@ -790,7 +790,7 @@ describe('import_teams_from_file', () => {
 
       expect(create).toHaveBeenCalledTimes(2);
       expect(result).toMatchObject({ successful: 2, failed: 1 });
-      expect(result.logs.value).toEqual(['4. sor (Three): legfeljebb 2 új csapat kerülhet be, ez már nem fér el.']);
+      expect(result.logs.value).toEqual(['4. sor (Three): legfeljebb 2 új résztvevő kerülhet be, ez már nem fér el.']);
     });
   });
 
@@ -806,6 +806,6 @@ describe('import_teams_from_file', () => {
 
     expect(stdout).toHaveBeenCalledTimes(1);
     expect(String(stdout.mock.calls[0][0])).toMatch(/^Teamname\tCompetition\t[^\n]*\nTest Team\t[^\n]*\n$/);
-    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/^Összesen 1 csapat került be/));
+    expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/^Összesen 1 résztvevő került be/));
   });
 });

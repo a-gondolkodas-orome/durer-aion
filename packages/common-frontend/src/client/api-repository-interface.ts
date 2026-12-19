@@ -121,4 +121,10 @@ export interface TeacherClientRepository extends EditorRepository {
   /** The problem the teacher uses in place of `copyOf`: their own as it is,
    *  an organisers' one as their copy of it, made now if need be. */
   ownProblem(copyOf: string): Promise<OwnProblemDto>
+  /** The teams of the teacher's own competitions, with their join codes and
+   *  without their match credentials. */
+  getTeams(): Promise<TeamModelDto[]>
+  /** Imports a TSV of teams into the teacher's own competitions: a new team's
+   *  ID, join code and credentials are the server's to make. */
+  importTeams(file: File): Promise<TeamImportResultDto>
 }

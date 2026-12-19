@@ -537,6 +537,7 @@ hússzorosánál
 húzhatod
 húzhatunk
 importálása
+importálhatsz
 indítása
 indíthatja
 indíthatjátok
@@ -910,6 +911,7 @@ leszúrni
 leszúrt
 letaszítják
 létezését
+letöltött
 letörli
 letörni
 letörölhetjük
@@ -1399,6 +1401,7 @@ tányérok
 tárolásúak
 tárolóba
 tárolójába
+tartalmazhatja
 tartózkodhattak
 távolságok
 távolságokat
