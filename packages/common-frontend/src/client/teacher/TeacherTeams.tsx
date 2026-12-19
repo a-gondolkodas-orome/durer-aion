@@ -16,8 +16,7 @@ import { joinCodesFileName, teamTsvRow, teamsTsv, TSV } from '../utils/team-tsv'
 // The teams of a teacher's own competitions (#573), on their /tanar page: the
 // organisers' TSV import, into those competitions alone, and the list with the
 // join codes the teacher hands out. Resetting a team or giving it more time is
-// still the organisers'. A teacher may give each student a code of their own,
-// so a team is a résztvevő here, whichever it stands for.
+// still the organisers'. TeamImport.tsx says why a team is a résztvevő here.
 
 /** A team's relay, as the teacher follows it. */
 function relayText(match: MatchStatus): string {

@@ -537,7 +537,7 @@ test('the import tab uploads the picked file, and saves the join codes when aske
 
   const file = await importFile();
 
-  expect(await screen.findByText('1 csapat importálva, 0 sor hibás.')).toBeInTheDocument();
+  expect(await screen.findByText('1 résztvevő importálva, 0 sor hibás.')).toBeInTheDocument();
   expect(importTeams).toHaveBeenCalledWith(file);
   await waitFor(() => { expect(getAll).toHaveBeenCalledTimes(2); });
   // A file of every team's secrets is not saved unasked.
@@ -606,7 +606,7 @@ test('the import tab links to the competitions tab', async () => {
   expect(screen.getByRole('tab', { name: 'Versenyek' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=competitions');
   expect(await screen.findByTestId('competitionTable')).toBeVisible();
-  expect(screen.getByText('Csapatok importálása')).not.toBeVisible();
+  expect(screen.getByText('Résztvevők importálása')).not.toBeVisible();
 });
 
 // Every change to a competition goes through its edit page, the window of
@@ -692,7 +692,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
   expect(await screen.findByText('2. sor (Bravo): hiányzik a csapatnév.')).toBeInTheDocument();
   expect(screen.getByText('Ezeket az oszlopokat nem ismerjük, kimaradnak: School')).toBeInTheDocument();
   // Nothing went in, so there is nothing to save.
-  expect(screen.getByText('0 csapat importálva, 1 sor hibás.')).toBeInTheDocument();
+  expect(screen.getByText('0 résztvevő importálva, 1 sor hibás.')).toBeInTheDocument();
   expect(saved).toEqual([]);
 });
 
@@ -838,9 +838,9 @@ test('the import tab calls a file of teams already there no failure', async () =
 
   await importFile();
 
-  expect(await screen.findByText('Nem került be új csapat: mind a(z) 2 már szerepelt.')).toBeInTheDocument();
-  expect(screen.getByText('0 csapat importálva, 2 már szerepelt, 0 sor hibás.')).toBeInTheDocument();
-  expect(screen.queryByText('Egy csapat sem került be.')).not.toBeInTheDocument();
+  expect(await screen.findByText('Nem került be új résztvevő: mind a(z) 2 már szerepelt.')).toBeInTheDocument();
+  expect(screen.getByText('0 résztvevő importálva, 2 már szerepelt, 0 sor hibás.')).toBeInTheDocument();
+  expect(screen.queryByText('Egy résztvevő sem került be.')).not.toBeInTheDocument();
 });
 
 test('a second import keeps the codes of the first', async () => {
@@ -855,7 +855,7 @@ test('a second import keeps the codes of the first', async () => {
   await importFile();
   expect(await screen.findByText('Az importáltak belépőkódjainak letöltése')).toBeInTheDocument();
   await importFile();
-  expect(await screen.findByText('1 csapat importálva, 0 sor hibás.')).toBeInTheDocument();
+  expect(await screen.findByText('1 résztvevő importálva, 0 sor hibás.')).toBeInTheDocument();
   await waitFor(() => { expect(screen.getByText('Importálás indítása')).toBeDisabled(); });
   fireEvent.click(screen.getByText('Az importáltak belépőkódjainak letöltése'));
   await waitFor(() => { expect(saved).toHaveLength(1); });
@@ -913,7 +913,7 @@ test('the list points to the export, which downloads every team with its join co
 
   expect(screen.getByRole('tab', { name: 'Import/export' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=import-export');
-  fireEvent.click(screen.getByText('Mind a(z) 2 csapat letöltése belépőkódokkal'));
+  fireEvent.click(screen.getByText('Mind a(z) 2 résztvevő letöltése belépőkódokkal'));
 
   await waitFor(() => { expect(saved).toHaveLength(1); });
   expect(saved[0]).toBe([

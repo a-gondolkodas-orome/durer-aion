@@ -11,13 +11,15 @@ import { useErrorMessage } from '../utils/error-message';
 function summary(result: TeamImportResultDto): string {
   const updated = result.updated > 0 ? ` (${result.updated} frissült)` : '';
   const existing = result.existing > 0 ? `, ${result.existing} már szerepelt${updated}` : '';
-  return `${result.successful} csapat importálva${existing}, ${result.failed} sor hibás`;
+  return `${result.successful} résztvevő importálva${existing}, ${result.failed} sor hibás`;
 }
 
 /// A TSV of teams, uploaded to the importer row by row, so a file with bad rows
 /// still loads the good ones, and the join codes of what landed to download:
 /// the organisers' Import/export tab and a teacher's own page (#573), each
 /// with its own route and its own `children`, the help on what to write.
+/// The text says résztvevő, not csapat, for what a row brings in: a teacher may
+/// give each student a code of their own, and the organisers' page says the same.
 export function TeamImport(props: {
   importTeams: (file: File) => Promise<TeamImportResultDto>, onImported: () => void, children: ReactNode,
 }) {
@@ -47,10 +49,10 @@ export function TeamImport(props: {
         // A file whose every team is already there is a re-run, not a failure.
         if (answer.failed === 0 && answer.existing > 0) {
           const updated = answer.updated > 0 ? `, közülük ${answer.updated} a fájl szerint frissült` : '';
-          enqueueSnackbar(`Nem került be új csapat: mind a(z) ${answer.existing} már szerepelt${updated}.`, { variant: 'info' });
+          enqueueSnackbar(`Nem került be új résztvevő: mind a(z) ${answer.existing} már szerepelt${updated}.`, { variant: 'info' });
           if (answer.updated > 0) props.onImported();
         } else {
-          enqueueSnackbar('Egy csapat sem került be.', { variant: 'error' });
+          enqueueSnackbar('Egy résztvevő sem került be.', { variant: 'error' });
         }
         return;
       }

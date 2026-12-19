@@ -320,7 +320,7 @@ test('imports a file through the teacher\'s route, then lists the teams again', 
     team('Euler', 'kod-1', { state: 'NOT STARTED' }), team('Gauss', 'kod-2', { state: 'NOT STARTED' }),
   ]);
   fireEvent.click(screen.getByRole('button', { name: 'Importálás indítása' }));
-  expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 csapat importálva, 1 sor hibás.');
+  expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 résztvevő importálva, 1 sor hibás.');
   expect(repo.importTeams).toHaveBeenCalledWith(file);
   expect(screen.getByText('2. sor: hiányzik a csapat neve (Teamname).')).toBeInTheDocument();
   expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();

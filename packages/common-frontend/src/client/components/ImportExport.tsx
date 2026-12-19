@@ -25,16 +25,16 @@ export function ImportExport(props: {
     <Stack sx={{ gap: '32px', padding: '10px' }}>
       <Stack sx={{ flexDirection: { xs: 'column', md: 'row' }, gap: '32px' }}>
         <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Csapatok importálása</Stack>
+          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Résztvevők importálása</Stack>
           <TeamImport importTeams={importTeams} onImported={props.onImported}>
             <ImportHelp onOpenCompetitions={props.onOpenCompetitions}/>
           </TeamImport>
         </Stack>
         <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Csapatok exportálása</Stack>
+          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Résztvevők exportálása</Stack>
           <Stack sx={{ fontSize: 14 }}>
-            Az összes csapat a belépőkódjával és a credentials-szel, az importálás oszlopaival. A fájl titkos
-            adatokat tartalmaz: aki egy csapat belépőkódját ismeri, beléphet a csapat nevében.
+            Az összes résztvevő a belépőkódjával és a credentials-szel, az importálás oszlopaival. A fájl titkos
+            adatokat tartalmaz: aki egy résztvevő belépőkódját ismeri, beléphet a nevében.
           </Stack>
           <Stack sx={{ flexDirection: 'row' }}>
             <Button
@@ -43,7 +43,7 @@ export function ImportExport(props: {
               disabled={props.teams.length === 0}
               onClick={() => { download(joinCodesFileName(), teamsTsv(props.teams.map(teamTsvRow)), TSV); }}
             >
-              {`Mind a(z) ${props.teams.length} csapat letöltése belépőkódokkal`}
+              {`Mind a(z) ${props.teams.length} résztvevő letöltése belépőkódokkal`}
             </Button>
           </Stack>
         </Stack>
@@ -72,15 +72,15 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>
-        <li><b>Teamname</b></li>
+        <li><b>Teamname</b>: a résztvevő neve, egy csapaté vagy egy diáké</li>
         <li>
-          <b>Competition</b>: a csapat versenye, a{' '}
+          <b>Competition</b>: a résztvevő versenye, a{' '}
           <Link component="button" variant="inherit" onClick={props.onOpenCompetitions} sx={{ verticalAlign: 'baseline' }}>
             Versenyek fül
           </Link>{' '}
           szerint, például 20 online C
           <InfoTip label="Competition">
-            A verseny neve vagy azonosítója. Soronként más lehet, így egy fájlban több verseny csapatai is lehetnek.
+            A verseny neve vagy azonosítója. Soronként más lehet, így egy fájlban több verseny résztvevői is lehetnek.
           </InfoTip>
         </li>
       </ul>
@@ -91,17 +91,17 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
           <b>ID</b>, <b>Login Code</b>, <b>Credentials</b>: üresen a szerver generálja
         </li>
         <li>
-          <b>Opens At</b>, <b>Closes At</b>: a csapat saját indítási ablaka a versenyé helyett
+          <b>Opens At</b>, <b>Closes At</b>: a résztvevő saját indítási ablaka a versenyé helyett
           <InfoTip label="Opens At, Closes At">
             Időzónás időpont, például 2026-11-20T15:00+01:00; a Closes At elhagyható. Tesztkódnak tág ablak való, például
-            2001-től 2099-ig, egy később író csapatnak a saját napja. Csak azt korlátozza, mikor kezdhet játékot: az elkezdett játék
+            2001-től 2099-ig, egy később író résztvevőnek a saját napja. Csak azt korlátozza, mikor kezdhet játékot: az elkezdett játék
             végig fut.
           </InfoTip>
         </li>
       </ul>
       <span>
-        A csapatok egyenként kerülnek be: a hibás sorok kimaradnak, a többi bekerül. Az itt importált csapatok
-        belépőkódjait az importálás után megjelenő gomb adja, az összes csapatét a Csapatok exportálása rész.
+        A sorok egyenként kerülnek be: a hibás sorok kimaradnak, a többi bekerül. Az itt importáltak
+        belépőkódjait az importálás után megjelenő gomb adja, az összesét a Résztvevők exportálása rész.
       </span>
     </Stack>
   );
