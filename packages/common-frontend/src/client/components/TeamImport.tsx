@@ -73,7 +73,8 @@ export function TeamImport(props: {
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
         <Button variant="outlined" color="primary" component="label" disabled={busy}>
           Fájl kiválasztása
-          <input type="file" accept=".tsv" hidden data-testid="importTeamsFile" onChange={onPick}/>
+          {/* Any name: the server reads what the file holds, and says when it is no table. */}
+          <input type="file" hidden data-testid="importTeamsFile" onChange={onPick}/>
         </Button>
         <Stack>{file?.name ?? 'Nincs kiválasztott fájl.'}</Stack>
         <Button

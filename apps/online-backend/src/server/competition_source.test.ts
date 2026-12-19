@@ -16,7 +16,7 @@ import type { CompetitionConfig, CompetitionSource, Problem, ProblemSource } fro
 import { hostedGames } from "../games";
 import { requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
-import { import_teams_from_tsv } from "./team_import";
+import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
 
@@ -75,7 +75,7 @@ afterAll(async () => {
 async function importTeam(name: string): Promise<string> {
   const file = join(mkdtempSync(join(tmpdir(), "teams-")), "teams.tsv");
   writeFileSync(file, `Teamname\tCompetition\n${name}\t${competition.id}\n`);
-  const { successful } = await import_teams_from_tsv(database.teams, file, source);
+  const { successful } = await import_teams_from_file(database.teams, file, source);
   expect(successful).toBe(1);
   const team = (await database.teams.listTeams())?.find(({ teamName }) => teamName === name);
   if (team === undefined) throw new Error(`${name} was not imported`);

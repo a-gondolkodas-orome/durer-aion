@@ -9,10 +9,11 @@ import { configureTeamsRouter } from "./router";
 import { registry } from "problem-bank/all";
 
 // Over HTTP, as admin_session.test.ts serves its routes: koa-body needs a real
-// multipart request.
+// multipart request. The file's name is not asked: what it holds is read.
 it.each([
   ["teams.tsv", 200, 1],
-  ["teams.csv", 400, 0],
+  ["teams.csv", 200, 1],
+  ["csapatok.txt", 200, 1],
 ])("PUT /team/admin/import of %s answers %i", async (filename, status, inserted) => {
   const teams: Partial<TeamsRepository> = { connect: vi.fn(), listTeams: vi.fn().mockResolvedValue([]), insertTeam: vi.fn() };
   const app = new Koa<Koa.DefaultState, Server.AppCtx>();

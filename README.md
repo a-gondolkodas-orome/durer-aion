@@ -175,13 +175,29 @@ mutatása** is ticked.
 Team import has two paths: `npm run teams:import`, which runs
 `scripts/import_teams.sh` inside the container and redirects the export it
 prints to `scripts/test.tsv.export`, and the admin page's
-**Import/export** tab, which uploads the TSV to `PUT /team/admin/import`. The
+**Import/export** tab, which uploads the file to `PUT /team/admin/import`. The
 same tab downloads every team with its join code, in the import's own format,
 whenever the codes are to be mailed out: the one download on the admin page that
 carries a login secret. The team list's CSV leaves out the ID too, since a team's
 GUID is its session cookie's value.
 
-Both read the TSV's columns by their header, in any order and any case:
+Both take a table as text, whatever the file is called: a CSV separated by
+semicolons (Excel's, where the decimal mark is a comma, as in Hungarian) or
+commas, quoted as a CSV quotes, or tab-separated text; in UTF-8, UTF-16 or
+Windows-1250 (Hungarian Excel's plain CSV). The header says which separator, and
+a workbook such as an `.xlsx` is refused with a word on saving it as CSV. The
+export is tab-separated whatever came in. A file mixing UTF-8 with another
+encoding, such as two lists joined, is read as Windows-1250, garbling its UTF-8
+accents, with a warning naming the line where it stops being UTF-8.
+
+A tab-separated file is read as it is, quotes and all, so that the export comes
+back unchanged — a team called `"Pi"` stays so. A spreadsheet's tab-delimited
+save, Excel's "Unicode text" included, quotes a cell holding a comma, a quote or
+a line break, and those quotes would then be read as part of the cell: a
+spreadsheet's list goes in as CSV. A tab-separated cell that looks quoted that
+way is imported as it is and named, by line, in a warning.
+
+Both read the columns by their header, in any order and any case:
 `Teamname` and `Competition` are required, `Email`, `Other`, `ID`, `Login Code`,
 `Credentials`, `Opens At` and `Closes At` may be left out, and a column the import
 does not know is ignored. A file whose first line is not such a header is refused
@@ -558,7 +574,7 @@ database from its save, with no deploy. What follows is the code's way;
    practice site serves the banks `practice-sets.ts` names, which must be
    released.
 5. **Import the teams** with the competition's id, or its name such as
-   `20 online C`, in the TSV's `Competition` column (README § *Admin*).
+   `20 online C`, in the team list's `Competition` column (README § *Admin*).
 
 This year's competitions are added in the year's private repo until the round
 is over, as its game is (§ *Competition secrecy*).

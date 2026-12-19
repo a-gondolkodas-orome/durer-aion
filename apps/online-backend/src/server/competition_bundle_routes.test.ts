@@ -15,7 +15,7 @@ import type { ContentSources } from "./database_sources";
 import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
-import { import_teams_from_tsv } from "./team_import";
+import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
 
@@ -126,7 +126,7 @@ it("writes the sample bundle, which the list then shows as held in the database,
   // A team each, since a team in the middle of one match may not start the other.
   const file = join(mkdtempSync(join(tmpdir(), "teams-")), "teams.tsv");
   writeFileSync(file, `Teamname\tCompetition\nAlpha\t${FULL}\nBravo\t${FULL}\n`);
-  expect((await import_teams_from_tsv(database.teams, file, sources.competitionSource)).successful).toBe(2);
+  expect((await import_teams_from_file(database.teams, file, sources.competitionSource)).successful).toBe(2);
   for (const [name, match] of [["Alpha", "relay"], ["Bravo", "strategy"]]) {
     const team = (await database.teams.listTeams())?.find(({ teamName }) => teamName === name);
     if (team === undefined) throw new Error(`${name} was not imported`);

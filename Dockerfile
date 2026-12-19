@@ -23,7 +23,7 @@ COPY . .
 
 # Fails the build if .dockerignore stops keeping credentials and team lists out
 # (#443). The trailing `*` also catches the importer's `<file>.tsv.export`.
-RUN leaked=$(find . -name node_modules -prune -o \( -name '.env*' -o -name '*.tsv*' \) -print); \
+RUN leaked=$(find . -name node_modules -prune -o \( -name '.env*' -o -name '*.tsv*' -o -name '*.csv*' -o -path './scripts/*.txt*' \) ! -path ./scripts/requirements.txt -print); \
     if [ -n "$leaked" ]; then \
       echo "These must not reach the image — check .dockerignore:" >&2; \
       echo "$leaked" >&2; \

@@ -59,7 +59,6 @@
     "imageDailyLimit": "Az elmúlt 24 órában elérted a feltöltési korlátot; később próbáld újra.",
     "importMultipleFiles": "Egyszerre csak egy fájlt lehet importálni.",
     "importNoFile": "Nem érkezett fájl.",
-    "importNotTsv": "Csak .tsv kiterjesztésű fájlt lehet importálni.",
     "importEmptyFile": "A fájl üres.",
     "importTooLarge": "A fájl túl nagy.",
     "importTimedOut": "Az importálás túl sokáig tartott. Frissíts, és nézd meg, mely csapatok kerültek be, mielőtt újra próbálod.",

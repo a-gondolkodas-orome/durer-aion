@@ -7,7 +7,7 @@ import { GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
 import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
-import { import_teams_from_tsv, refuseTsvUpload, withUploadedTsv } from './team_import';
+import { import_teams_from_file, refuseTeamsUpload, withUploadedTeams } from './team_import';
 import { publicTeamView } from './team_view';
 import { GATED_STRATEGY_PATH, startedStrategyFolder } from './strategy_client';
 import { readStartWindowBody, withCompetitionWindow } from './start_window';
@@ -461,10 +461,10 @@ export function configureTeamsRouter(
   addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix }));
 
   /**
-   * Import teams from an uploaded TSV, the way `npm run teams:import` does.
+   * Import teams from an uploaded table (`decodeTeamsFile`), the way `npm run teams:import` does.
    */
-  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTsvUpload }), async (ctx) => {
-    ctx.body = await withUploadedTsv(ctx, filepath => import_teams_from_tsv(teams, filepath, competitions));
+  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTeamsUpload }), async (ctx) => {
+    ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, competitions));
   })
 
   /**
