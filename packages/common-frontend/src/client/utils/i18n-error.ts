@@ -32,7 +32,6 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   INVALID_START_WINDOW: t("error.invalidStartWindow"),
   IMPORT_NO_FILE: t("error.importNoFile"),
   IMPORT_MULTIPLE_FILES: t("error.importMultipleFiles"),
-  IMPORT_NOT_TSV: t("error.importNotTsv"),
   IMPORT_EMPTY_FILE: t("error.importEmptyFile"),
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),

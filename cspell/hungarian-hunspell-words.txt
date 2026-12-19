@@ -53,7 +53,6 @@ azonosítók
 beágyazott
 beállíthatók
 beállította
-beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -596,6 +595,7 @@ kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
+kerülhettek
 késése
 késésétől
 készíthetne
@@ -686,7 +686,6 @@ kiírni
 kiírt
 kijavítani
 kijavította
-Kijelentkezés
 kijelezni
 kijelölhető
 kijelölni
@@ -933,6 +932,8 @@ levonhatjuk
 levonjuk
 levonni
 levontak
+lezárnia
+lezárva
 lóghatnak
 lókötők
 magassága
@@ -1135,6 +1136,7 @@ megvizsgálni
 meggyújtja
 mélysége
 mélységét
+mentése
 mentésig
 mennyiséget
 mérésen
