@@ -181,13 +181,19 @@ whenever the codes are to be mailed out: the one download on the admin page that
 carries a login secret. The team list's CSV leaves out the ID too, since a team's
 GUID is its session cookie's value.
 
-Both take a table as a spreadsheet saves it as text, whatever the file is
-called: tab-separated, or a CSV separated by semicolons (Excel's, where the
-decimal mark is a comma, as in Hungarian) or commas, quoted as a CSV quotes; a
-tab-separated file is read as it is, quotes and all, as the export writes it; in
-UTF-8, UTF-16 or Windows-1250 (Hungarian Excel's plain CSV). The header says
-which separator, and a workbook such as an `.xlsx` is refused with a word on
-saving it as CSV. The export is tab-separated whatever came in.
+Both take a table as text, whatever the file is called: a CSV separated by
+semicolons (Excel's, where the decimal mark is a comma, as in Hungarian) or
+commas, quoted as a CSV quotes, or tab-separated text; in UTF-8, UTF-16 or
+Windows-1250 (Hungarian Excel's plain CSV). The header says which separator, and
+a workbook such as an `.xlsx` is refused with a word on saving it as CSV. The
+export is tab-separated whatever came in.
+
+A tab-separated file is read as it is, quotes and all, so that the export comes
+back unchanged — a team called `"Pi"` stays so. A spreadsheet's tab-delimited
+save, Excel's "Unicode text" included, quotes a cell holding a comma, a quote or
+a line break, and those quotes would then be read as part of the cell: a
+spreadsheet's list goes in as CSV. A tab-separated cell that looks quoted that
+way is imported as it is and named, by line, in a warning.
 
 Both read the columns by their header, in any order and any case:
 `Teamname` and `Competition` are required, `Email`, `Other`, `ID`, `Login Code`,

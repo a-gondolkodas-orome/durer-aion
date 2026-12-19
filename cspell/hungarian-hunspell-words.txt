@@ -1135,6 +1135,7 @@ megvizsgálni
 meggyújtja
 mélysége
 mélységét
+mentése
 mentésig
 mennyiséget
 mérésen

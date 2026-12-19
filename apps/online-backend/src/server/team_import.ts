@@ -74,13 +74,13 @@ export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string }
   // which a spreadsheet saves as text on request.
   if (startsWith(0x50, 0x4b, 0x03, 0x04) || startsWith(0xd0, 0xcf, 0x11, 0xe0)) {
     return { refused: 'Ez táblázatkezelő munkafüzete (például .xlsx), nem szöveges táblázat. A táblázatkezelőben '
-      + 'mentsd el CSV-ként vagy tabulátorral tagolt szövegként, és azt importáld.' };
+      + 'mentsd el CSV-ként (Excelben: „CSV UTF-8”), és azt importáld.' };
   }
   // Excel's "Unicode text" is tab-separated UTF-16, with a byte order mark.
   if (startsWith(0xff, 0xfe)) return new TextDecoder('utf-16le').decode(bytes);
   if (startsWith(0xfe, 0xff)) return new TextDecoder('utf-16be').decode(bytes);
   if (bytes.includes(0)) {
-    return { refused: 'Ez nem szöveges fájl. CSV vagy tabulátorral tagolt szöveg kell, ahogy egy táblázatkezelő menti.' };
+    return { refused: 'Ez nem szöveges fájl. A táblázatot egy táblázatkezelőben CSV-ként kell menteni.' };
   }
   try {
     // Drops a UTF-8 byte order mark, which Excel's "CSV UTF-8" writes.
@@ -98,6 +98,13 @@ export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string }
 // the export writes it (`teamTableCell`). Every line ending, mixed: a bare
 // `\r` is the old Mac one, which Excel for Mac's "CSV (Macintosh)" writes.
 const LINE_ENDINGS = ['\r\n', '\n', '\r'];
+
+/** A tab-separated cell as Excel writes one holding a comma or a quote:
+ *  wrapped in quotes, with its own doubled. The import keeps it as it is, so
+ *  it is only pointed out. `"Pi"` alone is not one: the export writes that
+ *  for a team called so, and it must come back the same. */
+const looksSpreadsheetQuoted = (cell: string) =>
+  cell.length >= 2 && cell.startsWith('"') && cell.endsWith('"') && /,|""/.test(cell.slice(1, -1));
 const parseOptions = (separator: Separator) => ({
   delimiter: separator.separator, relax_quotes: true, relax_column_count: true, record_delimiter: LINE_ENDINGS,
   ...separator.separator === '\t' ? { quote: false } : {},
@@ -355,6 +362,7 @@ export async function import_teams_from_file(
     .map(team => [liveKey(team.competitionId, team.teamName), team]));
   const unchanged: string[] = [];
   const updated: string[] = [];
+  const quotedLines: number[] = [];
   // `line` is the file's own line number, header included, as an editor shows it.
   for (const { line, cells: row } of table.rows) {
     // A blank line is what an editor leaves between blocks or at the end.
@@ -377,6 +385,9 @@ export async function import_teams_from_file(
       const position = positions[column];
       return position === undefined ? '' : (row[position] ?? '').trim();
     };
+    if (separator.separator === '\t' && COLUMNS.some(column => looksSpreadsheetQuoted(cell(column)))) {
+      quotedLines.push(line);
+    }
     const teamname = cell("Teamname");
     const competitionId = cell("Competition");
     const email = cell("Email");
@@ -506,6 +517,13 @@ export async function import_teams_from_file(
     } else {
       failed++;
     }
+  }
+
+  if (quotedLines.length > 0) {
+    const more = quotedLines.length > NAMED_EXISTING ? ` és még ${quotedLines.length - NAMED_EXISTING}` : '';
+    onwarn(`${quotedLines.slice(0, NAMED_EXISTING).map(line => `${line}.`).join(', ')}${more} sor: idézőjelek közti mező, ahogy egy táblázatkezelő `
+      + 'tabulátorral tagolt mentése írja. Tabulátorral tagolt fájlban az idézőjel a mező része, és így is olvastuk be. '
+      + 'Ha nem az, a táblázatot CSV-ként mentve importáld.');
   }
 
   const names = (teams: string[]) => teams.slice(0, NAMED_EXISTING).join(', ')

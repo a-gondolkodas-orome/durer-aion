@@ -218,6 +218,30 @@ describe('import_teams_from_file', () => {
       expect(imported()).toEqual(['"Pi"', '"Pi csapat', '"Az ""Egyik"""', 'Beta']);
     });
 
+    // Excel's tab-delimited save quotes a cell holding a comma or a quote,
+    // which tab-separated text keeps as it is: said, by line, once.
+    it('points out a tab-separated cell quoted as a spreadsheet quotes it, and keeps it', async () => {
+      holds(`Teamname\tCompetition\tOther\n"Kiss, Nagy"\t${C}\t\nAlpha\t${C}\t"Az ""Egyik"""\n"Pi"\t${C}\t\n`);
+
+      const result = await import_teams_from_file(teams, 'x', registry.competitionSource);
+
+      expect(result.successful).toBe(3);
+      expect(imported()).toEqual(['"Kiss, Nagy"', 'Alpha', '"Pi"']);
+      expect(result.logs.value).toEqual(['2., 3. sor: idézőjelek közti mező, ahogy egy táblázatkezelő tabulátorral '
+        + 'tagolt mentése írja. Tabulátorral tagolt fájlban az idézőjel a mező része, és így is olvastuk be. Ha nem '
+        + 'az, a táblázatot CSV-ként mentve importáld.']);
+      expect(result.logs.sev).toEqual(['warn']);
+    });
+
+    it('does not point out a quoted cell in a CSV, which reads its quotes', async () => {
+      holds(`Teamname,Competition\n"Kiss, Nagy",${C}\n`);
+
+      const result = await import_teams_from_file(teams, 'x', registry.competitionSource);
+
+      expect(imported()).toEqual(['Kiss, Nagy']);
+      expect(result.logs.value).toEqual([]);
+    });
+
     // The join-code download is imported again to keep the codes, so its
     // names must come back as they went out.
     it('reads back the quotes its own export writes', async () => {

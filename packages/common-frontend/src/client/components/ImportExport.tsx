@@ -166,8 +166,9 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
   return (
     <Stack sx={{ fontSize: 14, gap: '8px', '& ul': { margin: 0, paddingLeft: '20px' }, '& li': { margin: '4px 0' } }}>
       <span>
-        Táblázat CSV-ként vagy tabulátorral tagolt szövegként, ahogy egy táblázatkezelő menti; a fájl neve mindegy.
-        Az első sora a fejléc. Az oszlopok sorrendje tetszőleges, az ismeretlenek kimaradnak.
+        Táblázatkezelőből CSV-ként mentett táblázat (Excelben: „CSV UTF-8”), vagy tabulátorral tagolt szöveg, ahogy
+        az export írja; a fájl neve mindegy. Tabulátorral tagolt fájlban az idézőjel a mező része, ezért ha egy mezőben
+        vessző, idézőjel vagy sortörés van, CSV kell. Az első sora a fejléc. Az oszlopok sorrendje tetszőleges, az ismeretlenek kimaradnak.
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>
