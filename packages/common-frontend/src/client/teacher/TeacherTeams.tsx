@@ -16,7 +16,8 @@ import { joinCodesFileName, teamTsvRow, teamsTsv, TSV } from '../utils/team-tsv'
 // The teams of a teacher's own competitions (#573), on their /tanar page: the
 // organisers' TSV import, into those competitions alone, and the list with the
 // join codes the teacher hands out. Resetting a team or giving it more time is
-// still the organisers'.
+// still the organisers'. A teacher may give each student a code of their own,
+// so a team is a résztvevő here, whichever it stands for.
 
 /** A team's relay, as the teacher follows it. */
 function relayText(match: MatchStatus): string {
@@ -37,30 +38,30 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
 
   return (
     <Stack sx={{ gap: '16px' }} data-testid="teacherTeams">
-      <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Csapataim</Typography>
+      <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Résztvevők</Typography>
       {props.competitions.length === 0 ? <Typography sx={{ color: MUTED }}>
-        Csapatokat a saját versenyeidbe importálhatsz: előbb készíts egy versenyt.
+        Résztvevőket a saját versenyeidbe importálhatsz: előbb készíts egy versenyt.
       </Typography> : <>
         <TeamImport importTeams={file => repo.importTeams(file)} onImported={() => { void mutate(); }}>
           <TeacherImportHelp/>
         </TeamImport>
         {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
         {teams === undefined && error === undefined && <Loading/>}
-        {teams !== undefined && teams.length === 0 && <Typography sx={{ color: MUTED }}>Még nincs csapatod.</Typography>}
+        {teams !== undefined && teams.length === 0 && <Typography sx={{ color: MUTED }}>Még nincs résztvevő.</Typography>}
         {teams !== undefined && teams.length > 0 && <>
           <Stack sx={{ flexDirection: 'row' }}>
             <Button
               variant="outlined"
               onClick={() => { download(joinCodesFileName(), teamsTsv(teams.map(teamTsvRow)), TSV); }}
             >
-              {`Mind a(z) ${teams.length} csapat letöltése belépőkódokkal`}
+              {`Mind a(z) ${teams.length} résztvevő letöltése belépőkódokkal`}
             </Button>
           </Stack>
           <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
-            <Table size="small" aria-label="Csapataim">
+            <Table size="small" aria-label="Résztvevők">
               <TableHead>
                 <TableRow>
-                  <TableCell>Csapat</TableCell>
+                  <TableCell>Név</TableCell>
                   <TableCell>Verseny</TableCell>
                   <TableCell>Belépőkód</TableCell>
                   <TableCell>Váltó</TableCell>
@@ -97,20 +98,20 @@ function TeacherImportHelp() {
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>
-        <li><b>Teamname</b>: a csapat neve</li>
+        <li><b>Teamname</b>: a résztvevő neve, egy csapaté vagy egy diáké</li>
         <li><b>Competition</b>: a verseny azonosítója, a fenti táblázat Azonosító oszlopából</li>
       </ul>
       <span>Elhagyható vagy üresen hagyható oszlopok:</span>
       <ul>
         <li><b>Email</b>, <b>Other</b></li>
         <li>
-          <b>ID</b>, <b>Login Code</b>, <b>Credentials</b>: új csapatnál üresen kell hagyni, a szerver adja őket
+          <b>ID</b>, <b>Login Code</b>, <b>Credentials</b>: új résztvevőnél üresen kell hagyni, a szerver adja őket
           <InfoTip label="ID, Login Code, Credentials">
-            Egy már importált csapat sora a sajátjait tartalmazhatja: így a letöltött fájl javítva újra importálható.
+            Egy már importált résztvevő sora a sajátjait tartalmazhatja: így a letöltött fájl javítva újra importálható.
           </InfoTip>
         </li>
         <li>
-          <b>Opens At</b>, <b>Closes At</b>: a csapat saját indítási ablaka a versenyé helyett
+          <b>Opens At</b>, <b>Closes At</b>: a résztvevő saját indítási ablaka a versenyé helyett
           <InfoTip label="Opens At, Closes At">
             Időzónás időpont, például 2026-11-20T15:00+01:00; a Closes At elhagyható. Csak azt korlátozza, mikor kezdhet
             játékot: az elkezdett játék végig fut.
@@ -118,7 +119,7 @@ function TeacherImportHelp() {
         </li>
       </ul>
       <span>
-        A csapatok egyenként kerülnek be: a hibás sorok kimaradnak, a többi bekerül. Az importált csapatok belépőkódjait
+        A sorok egyenként kerülnek be: a hibás sorok kimaradnak, a többi bekerül. Az importáltak belépőkódjait
         az importálás után megjelenő gomb adja, az összesét a lista feletti gomb.
       </span>
     </Stack>

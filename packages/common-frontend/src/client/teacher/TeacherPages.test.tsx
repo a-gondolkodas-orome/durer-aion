@@ -301,19 +301,19 @@ test('offers the header no account until a teacher is logged in, and its logout 
   expect(repo.logout).toHaveBeenCalled();
 });
 
-test('lists the teacher\'s teams with their join codes, under their competition\'s title', async () => {
+test('lists the teacher\'s participants with their join codes, under their competition\'s title', async () => {
   renderPage();
-  const table = await screen.findByRole('table', { name: 'Csapataim' });
+  const table = await screen.findByRole('table', { name: 'Résztvevők' });
   const row = within(table).getByRole('row', { name: /Euler/ });
   expect(within(row).getByText('Szakkör')).toBeInTheDocument();
   expect(within(row).getByText('kod-1')).toBeInTheDocument();
   expect(within(row).getByText('Befejezte: 12 pont')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Mind a(z) 1 csapat letöltése belépőkódokkal' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mind a(z) 1 résztvevő letöltése belépőkódokkal' })).toBeInTheDocument();
 });
 
 test('imports a file through the teacher\'s route, then lists the teams again', async () => {
   renderPage();
-  await screen.findByRole('table', { name: 'Csapataim' });
+  await screen.findByRole('table', { name: 'Résztvevők' });
   const file = new File(['Teamname\tCompetition\nGauss\t' + ID + '\n'], 'csapatok.tsv');
   fireEvent.change(screen.getByTestId('importTeamsFile'), { target: { files: [file] } });
   repo.getTeams.mockResolvedValue([
@@ -323,7 +323,7 @@ test('imports a file through the teacher\'s route, then lists the teams again', 
   expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 csapat importálva, 1 sor hibás.');
   expect(repo.importTeams).toHaveBeenCalledWith(file);
   expect(screen.getByText('2. sor: hiányzik a csapat neve (Teamname).')).toBeInTheDocument();
-  expect(await within(screen.getByRole('table', { name: 'Csapataim' })).findByText('kod-2')).toBeInTheDocument();
+  expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Az importáltak belépőkódjainak letöltése' })).toBeInTheDocument();
 });
 
