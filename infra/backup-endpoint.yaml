@@ -1,0 +1,362 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  The backup round's login and upload endpoint (#717): a private bucket and two
+  Lambda function URLs. docs/DEPLOYMENT.md, section "The backup round's endpoint",
+  is the walkthrough. Deploy it with `aws cloudformation package` first, which
+  uploads the built function code and rewrites the Code paths below.
+
+Parameters:
+  PageOrigin:
+    Type: String
+    Description: The backup page's origin, the only one CORS allows, such as https://example.github.io
+    AllowedPattern: '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'
+  Folder:
+    Type: String
+    Description: Where uploads go in the bucket, such as 2026-online. Not config.
+    AllowedPattern: '^[A-Za-z0-9_-][A-Za-z0-9_.-]*$'
+  RoundStart:
+    Type: String
+    Description: When logins open, with a time zone, such as 2026-11-20T15:00+01:00
+  RoundEnd:
+    Type: String
+    Description: When logins close, with a time zone
+  Pepper:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Keys teams.json by the hashed join codes; give the same to npm run backup:teams. openssl rand -base64 32
+  TokenSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Signs the team tokens. openssl rand -base64 32
+  TokenTtlHours:
+    Type: Number
+    Default: 12
+    MinValue: 1
+  MaxFileBytes:
+    Type: Number
+    Default: 262144
+    MinValue: 1024
+  MaxFilesPerTeam:
+    Type: Number
+    Default: 2000
+    MinValue: 1
+  LoginConcurrency:
+    Type: Number
+    Default: 2
+    MinValue: 0
+    Description: Reserved concurrency of the login function. 0 stops it at once.
+  UploadConcurrency:
+    Type: Number
+    Default: 10
+    MinValue: 0
+    Description: Reserved concurrency of the upload function. 0 stops it at once.
+  UrlGeneration:
+    Type: String
+    Default: g1
+    AllowedPattern: '^[a-z][a-z0-9]{0,15}$'
+    Description: Change it (g1 to g2, and so on) to replace both function URLs with new random ones.
+  BudgetUsd:
+    Type: Number
+    Default: 20
+    MinValue: 1
+    Description: Monthly cost of the account at which uploads are switched off.
+  BudgetEmail:
+    Type: String
+    Description: Who hears that the budget switched uploads off.
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub '${Bucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
+  LoginLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-login'
+      RetentionInDays: 30
+
+  UploadLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-upload'
+      RetentionInDays: 30
+
+  LoginRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-teams
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${Bucket.Arn}/config/teams.json'
+
+  UploadRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: write-uploads
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub '${Bucket.Arn}/${Folder}/*'
+
+  LoginFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-login'
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.login
+      Code: ../apps/backup-endpoint/dist
+      Role: !GetAtt LoginRole.Arn
+      MemorySize: 256
+      Timeout: 10
+      ReservedConcurrentExecutions: !Ref LoginConcurrency
+      LoggingConfig:
+        LogGroup: !Ref LoginLogs
+      Environment:
+        Variables:
+          BUCKET: !Ref Bucket
+          PEPPER: !Ref Pepper
+          TOKEN_SECRET: !Ref TokenSecret
+          ROUND_START: !Ref RoundStart
+          ROUND_END: !Ref RoundEnd
+          TOKEN_TTL_HOURS: !Ref TokenTtlHours
+
+  UploadFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-upload'
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: index.upload
+      Code: ../apps/backup-endpoint/dist
+      Role: !GetAtt UploadRole.Arn
+      MemorySize: 256
+      Timeout: 10
+      ReservedConcurrentExecutions: !Ref UploadConcurrency
+      LoggingConfig:
+        LogGroup: !Ref UploadLogs
+      Environment:
+        Variables:
+          BUCKET: !Ref Bucket
+          FOLDER: !Ref Folder
+          TOKEN_SECRET: !Ref TokenSecret
+          MAX_FILE_BYTES: !Ref MaxFileBytes
+          MAX_FILES_PER_TEAM: !Ref MaxFilesPerTeam
+
+  # The function URLs hang off an alias named after UrlGeneration: changing the
+  # parameter replaces the alias, and with it the URL, which gets a new address.
+  LoginAlias:
+    Type: AWS::Lambda::Alias
+    Properties:
+      FunctionName: !Ref LoginFunction
+      FunctionVersion: $LATEST
+      Name: !Ref UrlGeneration
+
+  UploadAlias:
+    Type: AWS::Lambda::Alias
+    Properties:
+      FunctionName: !Ref UploadFunction
+      FunctionVersion: $LATEST
+      Name: !Ref UrlGeneration
+
+  LoginUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt LoginFunction.Arn
+      Qualifier: !Ref UrlGeneration
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref PageOrigin]
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+    DependsOn: LoginAlias
+
+  UploadUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt UploadFunction.Arn
+      Qualifier: !Ref UrlGeneration
+      AuthType: NONE
+      Cors:
+        AllowOrigins: [!Ref PageOrigin]
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+    DependsOn: UploadAlias
+
+  # A public function URL needs both permissions: InvokeFunctionUrl, and
+  # InvokeFunction limited to calls that come through the URL.
+  LoginUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LoginAlias
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  LoginInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LoginAlias
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+  UploadUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref UploadAlias
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  UploadInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref UploadAlias
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+  # The automatic kill switch: the budget action attaches this to the upload role.
+  UploadsOff:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Attached by the budget action, it stops every upload of the backup round.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Action: s3:PutObject
+            Resource: '*'
+
+  BudgetActionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: budgets.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+      Policies:
+        - PolicyName: attach-uploads-off
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [iam:AttachRolePolicy, iam:DetachRolePolicy]
+                Resource: !GetAtt UploadRole.Arn
+                Condition:
+                  ArnEquals:
+                    iam:PolicyARN: !Ref UploadsOff
+
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub '${AWS::StackName}-cost'
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref BudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetEmail
+
+  BudgetAction:
+    Type: AWS::Budgets::BudgetsAction
+    Properties:
+      BudgetName: !Ref Budget
+      NotificationType: ACTUAL
+      ActionType: APPLY_IAM_POLICY
+      ActionThreshold:
+        Type: PERCENTAGE
+        Value: 100
+      ExecutionRoleArn: !GetAtt BudgetActionRole.Arn
+      ApprovalModel: AUTOMATIC
+      Definition:
+        IamActionDefinition:
+          PolicyArn: !Ref UploadsOff
+          Roles: [!Ref UploadRole]
+      Subscribers:
+        - Type: EMAIL
+          Address: !Ref BudgetEmail
+
+Outputs:
+  BucketName:
+    Value: !Ref Bucket
+  LoginUrl:
+    Description: The page's VITE_BACKUP_LOGIN_URL
+    Value: !GetAtt LoginUrl.FunctionUrl
+  UploadUrl:
+    Description: The page's VITE_BACKUP_UPLOAD_URL
+    Value: !GetAtt UploadUrl.FunctionUrl

@@ -678,6 +678,111 @@ npm run stack:ps                                          # what is running
 docker compose --env-file=.env.docker exec backend bash   # a shell in one
 ```
 
+# The backup round's endpoint
+
+If the live server fails, the round is played on the backup page: the dry run
+built for the round, served from the year's private repo. A team logs in there
+with its join code, and the page uploads its answers and moves as it plays.
+The page bundles no codes. Two Lambda functions, set up once per round from
+[`infra/backup-endpoint.yaml`](../infra/backup-endpoint.yaml), check the codes
+and take the uploads into a private bucket. Their code is
+`apps/backup-endpoint`. Rehearsals get a stack of their own, with test teams
+only.
+
+| function | answers | reserved concurrency |
+| --- | --- | --- |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside `RoundStart`–`RoundEnd`, 403 at once | 2 |
+| `<stack>-upload` | `POST {token, name, content}`; writes `<Folder>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
+
+The function URLs are public: they are in the page. A request over the reserved
+concurrency is throttled and not billed, and the login function cannot slow
+uploads down. The limits and the token lifetime are stack parameters.
+
+**What it needs.** The AWS CLI, signed in to the account, and the account's
+Lambda concurrency limit at 112 or more, since AWS keeps 100 unreserved
+(*Service Quotas* → *AWS Lambda* → *Concurrent executions*; a new account
+starts lower). Also an S3 bucket of yours for the function code, where
+`aws cloudformation package` puts it.
+
+## Setting it up
+
+1. Generate the two secrets and keep them in the organisers' password manager:
+   one for `Pepper`, one for `TokenSecret`.
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+2. Build the functions and package the template:
+
+   ```bash
+   npx turbo build --filter=backup-endpoint
+   ```
+
+   ```bash
+   aws cloudformation package --template-file infra/backup-endpoint.yaml --s3-bucket <code bucket> --output-template-file backup-endpoint.packaged.yaml
+   ```
+
+3. In the CloudFormation console, **Create stack** from
+   `backup-endpoint.packaged.yaml`, named for the round, such as
+   `durer-backup-2026`. The console keeps the secrets out of your shell history.
+   `PageOrigin` is the backup page's origin, `https://<owner>.github.io`;
+   `Folder` is where uploads go, such as `2026-online`; `RoundStart` and
+   `RoundEnd` carry a time zone, such as `2026-11-20T15:00+01:00`. Acknowledge
+   that it creates IAM roles.
+4. The stack's outputs are the bucket and the two function URLs the page is
+   built with.
+5. The teams. From the export of the team import (§ 7), with the stack's
+   `Pepper`:
+
+   ```bash
+   read -rs BACKUP_PEPPER && export BACKUP_PEPPER
+   ```
+
+   ```bash
+   npm run backup:teams -- scripts/<file>.tsv.export > scripts/<file>.tsv.backup-teams.json
+   ```
+
+   ```bash
+   aws s3 cp scripts/<file>.tsv.backup-teams.json s3://<bucket>/config/teams.json
+   ```
+
+   The file holds no codes, only their keyed hashes, but it names every team.
+   `scripts/*.tsv*` keeps it out of git and the images. Upload the real one
+   only after the rehearsal, close to the round. A login function that is
+   already running keeps the file it read: set `LoginConcurrency` to 0 and back
+   to 2 (below) after replacing it.
+
+## Stopping it
+
+- **At once, by hand:** reserved concurrency 0 refuses every call.
+
+  ```bash
+  aws lambda put-function-concurrency --function-name <stack>-upload --reserved-concurrent-executions 0
+  ```
+
+  The same with `<stack>-login`, and 10 or 2 to start them again. A stack update
+  sets them back to the stack's parameters.
+- **By the budget:** when the account's costs this month pass `BudgetUsd`, an
+  action attaches the `UploadsOff` policy to the upload role, and the
+  organiser on `BudgetEmail` hears about it. Costs are the whole account's, so
+  set `BudgetUsd` above what the account spends otherwise. To undo it, reset
+  the action in the Budgets console, or detach the policy from the role.
+
+**New addresses.** If the URLs are flooded, change `UrlGeneration` (`g1` to `g2`)
+in a stack update. Both URLs are replaced by new random ones; build and deploy
+the page again with them.
+
+**The uploads.** Each file has a `received-at` metadata entry, the time the
+function took it.
+
+```bash
+aws s3 sync s3://<bucket>/<Folder>/ uploads/
+```
+
+**Tear down.** Deleting the stack keeps the bucket and what is in it. Empty and
+delete the bucket by hand once the results are final.
+
 # Deploying the dry run for testers in the year's private repo
 
 Either use `npm run deploy` or the `dry-run-deploy` GitHub Action, there is
