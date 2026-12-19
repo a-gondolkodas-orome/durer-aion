@@ -1,14 +1,16 @@
 import { readFileSync } from 'fs';
 import { unlink } from 'node:fs/promises';
 import type { Server } from 'boardgame.io';
-import { CsvError } from 'csv-parse';
-import { parse } from 'csv-parse/sync';
+// Both from the one entry: the CommonJS build gives each entry a CsvError
+// class of its own, so one taken from `csv-parse` is not what `csv-parse/sync`
+// throws, and the bundled server is CommonJS.
+import { CsvError, parse } from 'csv-parse/sync';
 import { refuse, refuseUpload } from './api_error';
 import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
 import { TeamsRepository } from './db';
 import { OTHER_IMPORT_MAX_LENGTH, type TeamModel } from './model';
-import { namesCompetition, validateStartWindow } from 'schemas';
+import { namesCompetition, teamTableCell, validateStartWindow } from 'schemas';
 import type { CompetitionConfig, CompetitionSource, StartWindow } from 'schemas';
 
 // The importer's columns, in the order the export writes them. A file may hold
@@ -134,18 +136,29 @@ function readTable(text: string):
     }
     return { separator: SEPARATORS[0], header: [], rows: [] };
   }
-  let records: { record: string[], info: { lines: number } }[];
+  type Records = { record: string[], info: { lines: number } }[];
+  // The typings leave out what `info` makes of each record.
+  const records = (quote: boolean) =>
+    parse(text, { ...parseOptions(separator), info: true, ...quote ? {} : { quote: false } }) as unknown as Records;
+  let read: Records;
   try {
-    // The typings leave out what `info` makes of each record.
-    records = parse(text, { ...parseOptions(separator), info: true }) as unknown as typeof records;
+    read = records(true);
   } catch (e) {
     if (!(e instanceof CsvError)) throw e;
-    // The one way a file fails as a whole: a quote that opens a cell and
+    // Tab-separated text written by hand, or by an older export, quotes
+    // nothing: a cell that merely starts with a quote is the cell's own, so
+    // such a file is read as it is rather than refused whole.
+    if (separator.separator === '\t') return tableOf(separator, records(false));
+    // The one way a CSV fails as a whole: a quote that opens a cell and
     // never closes, so the cell would run to the end.
     const end = typeof e.lines === 'number' ? `, így a fájl ${e.lines}. soráig tartana` : '';
     return { refused: [`Egy idézőjellel kezdődő mező nincs lezárva${end}. Egy mezőt kezdő idézőjelet egy másiknak `
       + 'kell lezárnia; idézőjel a mezőben kettőzve írható.'] };
   }
+  return tableOf(separator, read);
+}
+
+function tableOf(separator: Separator, records: { record: string[], info: { lines: number } }[]) {
   // `info.lines` is the line a record ends on, so the next one starts after it.
   const rows = records.map(({ record }, index) => ({
     line: index === 0 ? 1 : records[index - 1].info.lines + 1,
@@ -262,7 +275,7 @@ export async function import_teams_from_file_locally(
   // (DEPLOYMENT.md § 7). So the file is the host user's own, whatever uid the
   // container runs as. Waits for the write, because the caller exits as soon as
   // this returns, and a write to a pipe is asynchronous.
-  const text = `${export_table.map(row => row.join('\t')).join('\n')}\n`;
+  const text = `${export_table.map(row => row.map(teamTableCell).join('\t')).join('\n')}\n`;
   await new Promise<void>((resolve, reject) => {
     process.stdout.write(text, error => { if (error) reject(error); else resolve(); });
   });

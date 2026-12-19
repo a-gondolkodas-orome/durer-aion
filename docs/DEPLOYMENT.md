@@ -301,7 +301,7 @@ answers `404`, though the file is in `dist/gated/strategy/`. On the local stack,
 
 Drop the team list into `scripts/` on the host — that directory is bind-mounted
 into the container — and name it. It may be tab-separated or a CSV (README §
-*Admin*), but name it `.tsv` or `.csv`: those are what `.gitignore` and
+*Admin*), named `.tsv`, `.csv` or `.txt`: those are what `.gitignore` and
 `.dockerignore` keep out of the repo and the image.
 
 ```bash

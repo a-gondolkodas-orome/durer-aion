@@ -1,16 +1,13 @@
+import { teamTableCell } from 'schemas';
 import type { TeamModelDto } from '../dto/TeamStateDto';
 
 // The importer's columns, in its order (`COLUMNS` in the backend's
 // team_import.ts), so a file written here goes back in through the import.
 const TEAM_TSV_HEADER = ['Teamname', 'Competition', 'Email', 'Other', 'ID', 'Login Code', 'Credentials', 'Opens At', 'Closes At'];
 
-// The importer splits on tabs and newlines and quotes nothing, so a cell may
-// carry neither: one in a team name would shift every column after it.
-const cell = (value: string | null | undefined) => (value ?? '').replace(/[\t\r\n]+/g, ' ');
-
 /** Rows in the importer's column order, with its header, as one file. */
 export function teamsTsv(rows: readonly (readonly (string | null | undefined)[])[]): string {
-  return [TEAM_TSV_HEADER, ...rows].map(row => row.map(cell).join('\t')).join('\n') + '\n';
+  return [TEAM_TSV_HEADER, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
 }
 
 /** A team as the admin routes serve it, in the importer's column order. Email

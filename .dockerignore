@@ -13,7 +13,7 @@
 **/.env
 **/.env.*
 
-# Real team lists are dropped into scripts/ on the host, as .tsv or .csv, and
+# Real team lists are dropped into scripts/ on the host, as .tsv, .csv or .txt, and
 # the import's `<file>.tsv.export` is redirected back beside them — the same
 # rows plus the generated join codes and credentials. docker-compose.yml bind-mounts ./scripts
 # in production too and `npm run teams:import` reads the file through that mount,
@@ -24,9 +24,13 @@
 # filepath.Match semantics, so `scripts/*.tsv` alone does not match
 # `scripts/teams.tsv.export`. The Dockerfile's leak check needs the same
 # trailing `*` for the same reason, and the two have to be changed together.
-# A .txt is left to the organiser to rename: scripts/ holds requirements.txt.
+# A team list may be called anything (README § *Admin*), so the names a
+# spreadsheet saves text under are all kept out; requirements.txt is the one
+# .txt the repo holds there.
 scripts/*.tsv*
 scripts/*.csv*
+scripts/*.txt*
+!scripts/requirements.txt
 
 # scripts/admin.py's match data and results, keyed by join code.
 scripts/admin-output
