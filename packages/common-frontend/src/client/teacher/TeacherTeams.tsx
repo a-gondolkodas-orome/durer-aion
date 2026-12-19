@@ -91,8 +91,9 @@ function TeacherImportHelp() {
   return (
     <Stack sx={{ fontSize: 14, gap: '8px', '& ul': { margin: 0, paddingLeft: '20px' }, '& li': { margin: '4px 0' } }}>
       <span>
-        Tabulátorral elválasztott .tsv fájl, az első sora a fejléc: táblázatkezelőből „tabulátorral tagolt” mentéssel
-        készül. Az oszlopok sorrendje tetszőleges, az ismeretlenek kimaradnak.
+        Táblázatkezelőből CSV-ként mentett táblázat (Excelben: „CSV UTF-8”), vagy a lenti gombbal letöltött fájl; a
+        fájl neve mindegy. A táblázatkezelő „tabulátorral tagolt” mentése helyett CSV-t válassz: abban az idézőjel a
+        mező része lenne. Az első sora a fejléc. Az oszlopok sorrendje tetszőleges, az ismeretlenek kimaradnak.
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>

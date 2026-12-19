@@ -596,6 +596,7 @@ kerítéssel
 kerítést
 kerülhessen
 kerülhetnek
+kerülhettek
 késése
 késésétől
 készíthetne
@@ -933,6 +934,8 @@ levonhatjuk
 levonjuk
 levonni
 levontak
+lezárnia
+lezárva
 lóghatnak
 lókötők
 magassága
@@ -1135,8 +1138,8 @@ megvizsgálni
 meggyújtja
 mélysége
 mélységét
+mentése
 mentésig
-mentéssel
 mennyiséget
 mérésen
 mérésre
