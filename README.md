@@ -183,7 +183,8 @@ GUID is its session cookie's value.
 
 Both take a table as a spreadsheet saves it as text, whatever the file is
 called: tab-separated, or a CSV separated by semicolons (Excel's, where the
-decimal mark is a comma, as in Hungarian) or commas; quoted as a CSV quotes; in
+decimal mark is a comma, as in Hungarian) or commas, quoted as a CSV quotes; a
+tab-separated file is read as it is, quotes and all, as the export writes it; in
 UTF-8, UTF-16 or Windows-1250 (Hungarian Excel's plain CSV). The header says
 which separator, and a workbook such as an `.xlsx` is refused with a word on
 saving it as CSV. The export is tab-separated whatever came in.

@@ -92,13 +92,15 @@ export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string }
   }
 }
 
-// Quotes as a CSV has them, in a file of any separator: a spreadsheet quotes a
-// cell holding the separator, a quote or a line break, tab-delimited text too.
-// A quote inside an unquoted cell is the cell's own. Every line ending, mixed:
-// a bare `\r` is the old Mac one, which Excel for Mac's "CSV (Macintosh)" writes.
+// A CSV quotes as a CSV does: a cell holding the separator, a quote or a line
+// break comes quoted, and a quote inside an unquoted cell is the cell's own.
+// Tab-separated text quotes nothing: every cell is read as it is written, as
+// the export writes it (`teamTableCell`). Every line ending, mixed: a bare
+// `\r` is the old Mac one, which Excel for Mac's "CSV (Macintosh)" writes.
 const LINE_ENDINGS = ['\r\n', '\n', '\r'];
 const parseOptions = (separator: Separator) => ({
   delimiter: separator.separator, relax_quotes: true, relax_column_count: true, record_delimiter: LINE_ENDINGS,
+  ...separator.separator === '\t' ? { quote: false } : {},
 });
 
 /** The header's cells as `separator` splits them, or the whole line as one
@@ -138,21 +140,15 @@ function readTable(text: string):
     }
     return { separator: SEPARATORS[0], header: [], rows: [] };
   }
-  type Records = { record: string[], info: { lines: number } }[];
-  // The typings leave out what `info` makes of each record.
-  const records = (quote: boolean) =>
-    parse(text, { ...parseOptions(separator), info: true, ...quote ? {} : { quote: false } }) as unknown as Records;
   let read: Records;
   try {
-    read = records(true);
+    // The typings leave out what `info` makes of each record.
+    read = parse(text, { ...parseOptions(separator), info: true }) as unknown as Records;
   } catch (e) {
     if (!(e instanceof CsvError)) throw e;
-    // Tab-separated text written by hand, or by an older export, quotes
-    // nothing: a cell that merely starts with a quote is the cell's own, so
-    // such a file is read as it is rather than refused whole.
-    if (separator.separator === '\t') return tableOf(separator, records(false));
     // The one way a CSV fails as a whole: a quote that opens a cell and
-    // never closes, so the cell would run to the end.
+    // never closes, so the cell would run to the end. Tab-separated text,
+    // read without quotes, cannot.
     const end = typeof e.lines === 'number' ? `, így a fájl ${e.lines}. soráig tartana` : '';
     return { refused: [`Egy idézőjellel kezdődő mező nincs lezárva${end}. Egy mezőt kezdő idézőjelet egy másiknak `
       + 'kell lezárnia; idézőjel a mezőben kettőzve írható.'] };
@@ -160,12 +156,14 @@ function readTable(text: string):
   return tableOf(separator, read);
 }
 
-function tableOf(separator: Separator, records: { record: string[], info: { lines: number } }[]) {
+type Records = { record: string[], info: { lines: number } }[];
+
+function tableOf(separator: Separator, records: Records) {
   // `info.lines` is the line a record ends on, so the next one starts after it.
   const rows = records.map(({ record }, index) => ({
     line: index === 0 ? 1 : records[index - 1].info.lines + 1,
-    // A line break or a tab inside a quoted cell would split the row it is
-    // written back to in the export, and has no place in a name anyway.
+    // A line break or a tab inside a CSV's quoted cell would split the row it
+    // is written back to in the export, and has no place in a name anyway.
     cells: record.map(cell => cell.replace(/[\t\r\n]+/g, ' ')),
   }));
   const [header, ...body] = rows;

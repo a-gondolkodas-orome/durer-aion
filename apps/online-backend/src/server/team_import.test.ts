@@ -207,19 +207,19 @@ describe('import_teams_from_file', () => {
       expect(result.logs.value[0]).toMatch(/^Egy csapat sem került be\. Egy idézőjellel kezdődő mező nincs lezárva/);
     });
 
-    // Tab-separated text written by hand quotes nothing, so a cell starting
-    // with a quote is the cell's own, not one to run to the end of the file.
-    it('reads tab-separated text whose quote is never closed as it is', async () => {
-      holds(`Teamname\tCompetition\n"Pi csapat\t${C}\nBeta\t${C}\n`);
+    // Tab-separated text quotes nothing: a team called `"Pi"` stays so, and a
+    // quote never closed is the cell's own, not one to run to the end of the file.
+    it('reads tab-separated text as it is, quotes and all', async () => {
+      holds(`Teamname\tCompetition\n"Pi"\t${C}\n"Pi csapat\t${C}\n"Az ""Egyik"""\t${C}\nBeta\t${C}\n`);
 
       const result = await import_teams_from_file(teams, 'x', registry.competitionSource);
 
-      expect(result.successful).toBe(2);
-      expect(imported()).toEqual(['"Pi csapat', 'Beta']);
+      expect(result.successful).toBe(4);
+      expect(imported()).toEqual(['"Pi"', '"Pi csapat', '"Az ""Egyik"""', 'Beta']);
     });
 
     // The join-code download is imported again to keep the codes, so its
-    // quotes must come back as they went out.
+    // names must come back as they went out.
     it('reads back the quotes its own export writes', async () => {
       const rows = [['"Pi"', C, '', '"idézet', '', '', ''], ['A "B" csapat', C, '', '', '', '', '']];
       holds([HEADER, ...rows.map(row => row.map(teamTableCell).join('\t'))].join('\n'));
