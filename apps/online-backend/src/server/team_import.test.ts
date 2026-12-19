@@ -165,6 +165,8 @@ describe('import_teams_from_file', () => {
       ['comma', `Teamname,Competition,Email\nAlpha,${C},a@b.hu\n`],
       // Excel's CSV where the decimal mark is a comma, as in Hungarian.
       ['semicolon', `Teamname;Competition;Email\r\nAlpha;${C};a@b.hu\r\n`],
+      // Excel for Mac's "CSV (Macintosh)" ends its lines in a bare carriage return.
+      ['comma, with old Mac line endings', `Teamname,Competition,Email\rAlpha,${C},a@b.hu\r`],
       ['tab, with the header in another case and order', `email\tCOMPETITION\tteamname\na@b.hu\t${C}\tAlpha\n`],
     ])('separated by %s', async (_, file) => {
       holds(file);

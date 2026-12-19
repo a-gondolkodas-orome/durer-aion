@@ -94,9 +94,11 @@ export function decodeTeamsFile(bytes: Uint8Array): string | { refused: string }
 
 // Quotes as a CSV has them, in a file of any separator: a spreadsheet quotes a
 // cell holding the separator, a quote or a line break, tab-delimited text too.
-// A quote inside an unquoted cell is the cell's own. Both line endings, mixed.
+// A quote inside an unquoted cell is the cell's own. Every line ending, mixed:
+// a bare `\r` is the old Mac one, which Excel for Mac's "CSV (Macintosh)" writes.
+const LINE_ENDINGS = ['\r\n', '\n', '\r'];
 const parseOptions = (separator: Separator) => ({
-  delimiter: separator.separator, relax_quotes: true, relax_column_count: true, record_delimiter: ['\r\n', '\n'],
+  delimiter: separator.separator, relax_quotes: true, relax_column_count: true, record_delimiter: LINE_ENDINGS,
 });
 
 /** The header's cells as `separator` splits them, or the whole line as one
@@ -125,7 +127,7 @@ interface TableRow { line: number, cells: string[] }
  *  cannot be read as a table. */
 function readTable(text: string):
   { separator: Separator, header: string[], rows: TableRow[] } | { refused: string[] } {
-  const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
+  const firstLine = text.split(/\r\n|\n|\r/, 1)[0] ?? '';
   const separator = separatorOf(firstLine);
   if (separator === undefined) {
     // A header that is one cell lacks every column, even when it names them
