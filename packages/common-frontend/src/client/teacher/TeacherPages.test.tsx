@@ -40,7 +40,7 @@ const team = (teamName: string, joinCode: string, relayMatch: TeamModelDto['rela
 const imported: TeamImportResultDto = {
   successful: 1, existing: 0, updated: 0, failed: 1,
   export_table: [['Gauss', ID, '', '', 'id-k2', 'kod-2', '', '', '']],
-  logs: { sev: ['error'], value: ['2. sor: hiányzik a csapat neve (Teamname).'] },
+  logs: { sev: ['error'], value: ['2. sor: hiányzik a név (Teamname).'] },
 };
 const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
@@ -322,7 +322,7 @@ test('imports a file through the teacher\'s route, then lists the teams again', 
   fireEvent.click(screen.getByRole('button', { name: 'Importálás indítása' }));
   expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 résztvevő importálva, 1 sor hibás.');
   expect(repo.importTeams).toHaveBeenCalledWith(file);
-  expect(screen.getByText('2. sor: hiányzik a csapat neve (Teamname).')).toBeInTheDocument();
+  expect(screen.getByText('2. sor: hiányzik a név (Teamname).')).toBeInTheDocument();
   expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Az importáltak belépőkódjainak letöltése' })).toBeInTheDocument();
 });

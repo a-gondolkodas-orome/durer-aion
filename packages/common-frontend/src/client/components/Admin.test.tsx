@@ -681,7 +681,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
     failed: 1,
     logs: {
       sev: ['warn', 'error'],
-      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a csapatnév.'],
+      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a név (Teamname).'],
     },
   }));
   const saved = savedDownloads();
@@ -689,7 +689,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
 
   await importFile();
 
-  expect(await screen.findByText('2. sor (Bravo): hiányzik a csapatnév.')).toBeInTheDocument();
+  expect(await screen.findByText('2. sor (Bravo): hiányzik a név (Teamname).')).toBeInTheDocument();
   expect(screen.getByText('Ezeket az oszlopokat nem ismerjük, kimaradnak: School')).toBeInTheDocument();
   // Nothing went in, so there is nothing to save.
   expect(screen.getByText('0 résztvevő importálva, 1 sor hibás.')).toBeInTheDocument();
@@ -832,7 +832,7 @@ test('the import tab calls a file of teams already there no failure', async () =
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   vi.spyOn(repo, 'importTeams').mockResolvedValue(importAnswer({
     existing: 2,
-    logs: { sev: ['warn'], value: ['2 csapat már szerepelt, változatlanul hagytuk: Alpha, Bravo.'] },
+    logs: { sev: ['warn'], value: ['2 résztvevő már szerepelt, változatlanul hagytuk: Alpha, Bravo.'] },
   }));
   renderAdmin();
 

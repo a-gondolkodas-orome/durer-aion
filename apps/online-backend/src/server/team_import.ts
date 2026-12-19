@@ -131,7 +131,7 @@ export function decodeTeamsFile(bytes: Uint8Array): { text: string, warning?: st
     if (broke === undefined || !broke.multibyte) return { text };
     return { text, warning: `A fájl ${lineAt(bytes, broke.offset)}. sorában olyan bájt van, amely nem UTF-8, pedig `
       + 'máshol UTF-8 ékezetes betűk vannak benne. Ezért az egészet Windows-1250-ként olvastuk, így az ékezetes '
-      + 'betűk hibásan kerülhettek be. Ellenőrizd a csapatneveket, és a fájlt egységesen UTF-8-ban mentve importáld '
+      + 'betűk hibásan kerülhettek be. Ellenőrizd a neveket, és a fájlt egységesen UTF-8-ban mentve importáld '
       + 'újra.' };
   }
 }
@@ -259,15 +259,15 @@ const NAMED_EXISTING = 10;
 // Hungarian; each is worded here by the column it is about. One the table does
 // not know is quoted as it came.
 const UNIQUE_TEXT: Record<string, string> = {
-  teamName: 'már van ilyen nevű csapat ebben a versenyben',
+  teamName: 'már van ilyen nevű résztvevő ebben a versenyben',
   // The other column of the same constraint, which postgres names too.
-  competitionId: 'már van ilyen nevű csapat ebben a versenyben',
-  teamId: 'már van ilyen ID-jú csapat',
-  joinCode: 'már van ilyen belépőkódú csapat',
-  credentials: 'már van ilyen Credentials-ű csapat',
+  competitionId: 'már van ilyen nevű résztvevő ebben a versenyben',
+  teamId: 'már van ilyen ID-jú résztvevő',
+  joinCode: 'már van ilyen belépőkódú résztvevő',
+  credentials: 'már van ilyen Credentials-ű résztvevő',
 };
 const INVALID_TEXT: Record<string, string> = {
-  teamName: 'a csapatnév túl hosszú (legfeljebb 255 karakter)',
+  teamName: 'a név (Teamname) túl hosszú (legfeljebb 255 karakter)',
   teamId: 'az ID nem érvényes UUIDv4',
   joinCode: 'a belépőkód nem 111-2222-333 alakú',
   credentials: 'a Credentials nem érvényes UUID',
@@ -320,7 +320,7 @@ export async function import_teams_from_file_locally(
     console[logs.sev[i]](logs.value[i]);
   }
   // stderr, like the row messages above: stdout is the export alone.
-  console.error(`Összesen ${successful} csapat került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
+  console.error(`Összesen ${successful} résztvevő került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
   export_table.unshift([...COLUMNS]);
   // The export goes to stdout, and the caller's shell writes it to a file
   // (DEPLOYMENT.md § 7). So the file is the host user's own, whatever uid the
@@ -367,25 +367,25 @@ export async function import_teams_from_file(
   const export_table: string[][] = [];
   const decoded = decodeTeamsFile(readFileSync(filename));
   if ('refused' in decoded) {
-    onerror(`Egy csapat sem került be. ${decoded.refused}`);
+    onerror(`Egy résztvevő sem került be. ${decoded.refused}`);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   if (decoded.warning !== undefined) onwarn(decoded.warning);
   const table = readTable(decoded.text);
   if ('refused' in table) {
     const [first, ...rest] = table.refused;
-    onerror(`Egy csapat sem került be. ${first}`);
+    onerror(`Egy résztvevő sem került be. ${first}`);
     rest.forEach(onerror);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   const { separator, header } = table;
   const read = readHeader(header);
   if ('refused' in read) {
-    onerror(`Egy csapat sem került be. ${read.refused}`);
+    onerror(`Egy résztvevő sem került be. ${read.refused}`);
     onerror(`A fájl első sora: ${header.map(cell => cell.trim()).join(', ')}`);
     onerror('Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
       + 'neve, például 20 online C, vagy az azonosítója); Email, Other, ID, Login Code, Credentials, Opens At és Closes At (elhagyható; '
-      + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a csapat '
+      + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a résztvevő '
       + 'saját indítási ablaka a versenyé helyett).');
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
@@ -446,7 +446,7 @@ export async function import_teams_from_file(
     let login_code = cell("Login Code");
     let credentials = cell("Credentials");
     if (teamname === "") {
-      onerror(`${where}: hiányzik a csapatnév.`);
+      onerror(`${where}: hiányzik a név (Teamname).`);
       ok = false;
     }
 
@@ -485,7 +485,7 @@ export async function import_teams_from_file(
         credentials !== '' && credentials !== there.credentials ? 'Credentials' : null,
       ].filter(name => name !== null);
       if (differs.length > 0) {
-        onerror(`${where}: már van ilyen nevű csapat, de más ${differs.join(', ')} értékkel.`);
+        onerror(`${where}: már van ilyen nevű résztvevő, de más ${differs.join(', ')} értékkel.`);
         failed++;
         continue;
       }
@@ -511,11 +511,11 @@ export async function import_teams_from_file(
     }
 
     if (ok && serverIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
-      onerror(`${where}: új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
+      onerror(`${where}: új résztvevőnek az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
       ok = false;
     }
     if (ok && successful >= newTeams) {
-      onerror(`${where}: legfeljebb ${newTeams} új csapat kerülhet be, ez már nem fér el.`);
+      onerror(`${where}: legfeljebb ${newTeams} új résztvevő kerülhet be, ez már nem fér el.`);
       ok = false;
     }
 
@@ -575,11 +575,11 @@ export async function import_teams_from_file(
     + (teams.length > NAMED_EXISTING ? ` és még ${teams.length - NAMED_EXISTING}` : '');
   // First, so the rows that did go wrong are not read as part of them.
   if (unchanged.length > 0) {
-    logs.value.unshift(`${unchanged.length} csapat már szerepelt, változatlanul: ${names(unchanged)}.`);
+    logs.value.unshift(`${unchanged.length} résztvevő már szerepelt, változatlanul: ${names(unchanged)}.`);
     logs.sev.unshift('warn');
   }
   if (updated.length > 0) {
-    logs.value.unshift(`${updated.length} csapat már szerepelt, a fájl szerint frissült: ${names(updated)}.`);
+    logs.value.unshift(`${updated.length} résztvevő már szerepelt, a fájl szerint frissült: ${names(updated)}.`);
     logs.sev.unshift('warn');
   }
 
