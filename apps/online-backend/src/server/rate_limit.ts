@@ -17,6 +17,13 @@ import { writeRefusal } from './api_error';
  * trying continuously for the length of a round. What bounds that is the
  * attempts, not the codes.
  *
+ * The most live codes this assumes is a teacher server's (#573): at most
+ * 2,000 teams per teacher (`TEACHER_TEAM_LIMIT`), each deleted three months
+ * after its import (`purgeExpiredTeams`, #961), so some tens of thousands. At
+ * 40,000, a client guessing at this limit without pause gets into a team about
+ * every nine days, which three months of life leaves a teacher's team little
+ * of: the expiry is what keeps that number from growing with the years.
+ *
  * The counting is `rate-limiter-flexible`'s, which is where the fiddly parts
  * live: the window, the expiry, and a burst of guesses arriving at once being
  * counted rather than all passing a check none of them had reached yet. Its

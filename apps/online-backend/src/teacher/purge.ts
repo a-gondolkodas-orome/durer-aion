@@ -1,4 +1,4 @@
-import { Op, type Transaction, type WhereOptions } from "sequelize";
+import { col, Op, where, type Transaction, type WhereOptions } from "sequelize";
 import type { TeamsRepository } from "../server/db";
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
 import { isTeacherId, openTeacherTable, TeacherModel, teacherAuthor } from "./model";
@@ -74,8 +74,7 @@ export async function purgeTeachers(
       where: { competitionId: competitions },
       transaction,
     });
-    const matchIDs = teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
-      [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+    const matchIDs = matchesOf(teamRows);
 
     const teacherIds = target === "all" ? undefined : new Set([target.teacherId]);
     const report: PurgeReport = {
@@ -90,9 +89,7 @@ export async function purgeTeachers(
     };
     if (errors.length > 0 || dryRun) return report;
 
-    // The model bgio-postgres registers over its "Games" table (match_status.ts).
-    await teams.sequelize.model("Match").destroy({ where: { id: matchIDs }, transaction });
-    await TeamModel.destroy({ where: { teamId: teamRows.map(({ teamId }) => teamId) }, transaction });
+    await destroyTeams(teams, teamRows, transaction);
     await CompetitionWindowModel.destroy({ where: { competitionId: competitions }, transaction });
     await CompetitionModel.destroy({ where: { id: competitions }, transaction });
     await ProblemModel.destroy({ where: { id: problems }, transaction });
@@ -103,6 +100,56 @@ export async function purgeTeachers(
     }
     return { ...report, purged: true };
   });
+}
+
+/** How long a teacher's team lives after its import, in months (#961). */
+export const TEACHER_TEAM_LIFETIME_MONTHS = 3;
+
+/**
+ * Deletes every teacher's teams imported over TEACHER_TEAM_LIFETIME_MONTHS
+ * before `now`, with their matches (#961), and returns how many.
+ *
+ * What it bounds is the number of join codes a guesser faces
+ * (`rate_limit.ts`). It runs on no timer, but before each teacher's import and
+ * list (`teams.ts`): import is the only way a code appears, so purging every
+ * teacher's — not only the importing one's — keeps the live codes to those
+ * imported in the lifetime before the latest import. A team can outlive its
+ * lifetime until the next import or its teacher's next list, which adds no
+ * code to that bound.
+ */
+export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Promise<number> {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - TEACHER_TEAM_LIFETIME_MONTHS);
+  return await teams.sequelize.transaction(async (transaction) => {
+    const competitions = (await CompetitionModel.findAll({
+      attributes: ["id"],
+      where: { createdBy: { [Op.startsWith]: TEACHER_AUTHOR_PREFIX } },
+      transaction,
+    })).map(({ id }) => id);
+    const teamRows = await TeamModel.findAll({
+      attributes: ["teamId", "relayMatchID", "strategyMatchID"],
+      // The attribute types leave the timestamps out (`OmitTimestamps`), so
+      // the column is named as a column.
+      where: { [Op.and]: [{ competitionId: competitions }, where(col("createdAt"), Op.lt, cutoff)] },
+      transaction,
+    });
+    await destroyTeams(teams, teamRows, transaction);
+    return teamRows.length;
+  });
+}
+
+type TeamMatches = Pick<TeamModel, "teamId" | "relayMatchID" | "strategyMatchID">;
+
+function matchesOf(teamRows: TeamMatches[]): string[] {
+  return teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
+    [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+}
+
+async function destroyTeams(teams: TeamsRepository, teamRows: TeamMatches[], transaction: Transaction) {
+  if (teamRows.length === 0) return;
+  // The model bgio-postgres registers over its "Games" table (match_status.ts).
+  await teams.sequelize.model("Match").destroy({ where: { id: matchesOf(teamRows) }, transaction });
+  await TeamModel.destroy({ where: { teamId: teamRows.map(({ teamId }) => teamId) }, transaction });
 }
 
 /** An error for each competition outside `purged` whose relay names a problem

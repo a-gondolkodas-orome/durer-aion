@@ -129,6 +129,8 @@ function TeacherImportHelp() {
       CSV vagy tabulátorral tagolt fájl, az első sora a fejléc, benne a <b>Teamname</b> oszlop, a résztvevő neve, és
       a <b>Competition</b> oszlop, a verseny azonosítója a Versenyek fülről. A többi oszlop kimarad. A hibás sorok
       kimaradnak, a többi bekerül.
+      {' '}A résztvevők az importálás után három hónappal törlődhetnek, belépőkódjukkal és eredményeikkel együtt: ami
+      kell belőlük, addig mentsd le. Utána ugyanazokkal a nevekkel újra importálhatsz résztvevőket, új belépőkóddal.
     </Typography>
   );
 }

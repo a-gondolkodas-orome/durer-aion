@@ -103,6 +103,15 @@ async function teacher(name: string, competitionId: string) {
   };
 }
 
+/** Backdates a team's import: sequelize sets `createdAt` itself and lets no
+ *  update change it. */
+async function importedMonthsAgo(teamId: string, months: number) {
+  const at = new Date();
+  at.setMonth(at.getMonth() - months);
+  await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at WHERE "teamId" = :teamId`,
+    { replacements: { at, teamId } });
+}
+
 const ANNA = "aaaaaaaaaa--anna-versenye";
 const BELA = "bbbbbbbbbb--bela-versenye";
 
@@ -189,6 +198,35 @@ describe("a teacher's teams", () => {
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code: "IMPORT_EMPTY_FILE" });
+  });
+
+  it("are deleted three months after their import, every teacher's at any teacher's import, and their names are free again", async () => {
+    const anna = await teacher("Anna", ANNA);
+    const bela = await teacher("Béla", BELA);
+    await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
+    await bela.import(["Gamma", BELA, "", ""]);
+    const [alfa] = await anna.teams();
+    const gamma = (await bela.teams())[0];
+    await importedMonthsAgo(alfa.teamId, 4);
+    await importedMonthsAgo(gamma.teamId, 4);
+
+    // Anna's import deletes Béla's expired team too.
+    const imported = await anna.import(["Alfa", ANNA, "", ""]);
+
+    expect(imported).toMatchObject({ successful: 1, existing: 0 });
+    expect(await TeamModel.findByPk(gamma.teamId)).toBeNull();
+    const after = await anna.teams();
+    expect(after.map(({ teamName }) => teamName).sort()).toEqual(["Alfa", "Béta"]);
+    expect(after.find(({ teamName }) => teamName === "Alfa")?.teamId).not.toBe(alfa.teamId);
+  });
+
+  it("are listed without the expired ones", async () => {
+    const anna = await teacher("Anna", ANNA);
+    await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
+    const alfa = (await anna.teams()).find(({ teamName }) => teamName === "Alfa");
+    await importedMonthsAgo(alfa?.teamId ?? "", 4);
+
+    expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Béta"]);
   });
 
   it("are held to the teacher's limit", async () => {

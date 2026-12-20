@@ -8,6 +8,7 @@ import type { TeamsRepository } from "../server/db";
 import { adminTeamViews } from "../server/match_status";
 import { CompetitionModel, TeamModel } from "../server/model";
 import { import_teams_from_file, refuseTeamsUpload, withUploadedTeams } from "../server/team_import";
+import { purgeExpiredTeams } from "./purge";
 import { teacherAuthorOf, type TeacherState } from "./session";
 
 /** The teams one teacher may hold across their competitions: a few schools'
@@ -21,7 +22,8 @@ export const TEACHER_TEAM_LIMIT = 2000;
 export const TEACHER_IMPORT_MAX_BYTES = 900 * 1024;
 
 /** A teacher's teams under `/teacher/teams` (#573): imported into their own
- *  competitions only, and listed. */
+ *  competitions only, and listed. Both delete every teacher's expired teams
+ *  first (`purgeExpiredTeams`), so a teacher never meets one. */
 export function configureTeacherTeams(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -36,6 +38,7 @@ export function configureTeacherTeams(
   });
 
   router.get("/teacher/teams", apiErrorBody, teacherSession, async (ctx) => {
+    await purgeExpiredTeams(teams, new Date());
     // The admin view without the match credentials, which only the team's own
     // browser needs (JSON leaves an undefined key out). The join code stays,
     // since the teacher is who hands it out.
@@ -52,6 +55,8 @@ export function configureTeacherTeams(
     formidable: { maxFileSize: TEACHER_IMPORT_MAX_BYTES, maxFieldsSize: 16 * 1024 },
     onError: refuseTeamsUpload,
   }), async (ctx) => {
+    // Before the count: an expired team frees its slot, and its name.
+    await purgeExpiredTeams(teams, new Date());
     const own = new Set(await ownCompetitionIds(teacherAuthorOf(ctx)));
     const competitionSource = {
       listCompetitions: async () =>

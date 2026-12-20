@@ -10,7 +10,7 @@ import { openContentSources, type ContentSources } from "../server/database_sour
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
 import { startTestDatabase } from "../server/test_database";
 import { openTeacherTable, TeacherModel, teacherAuthor } from "./model";
-import { purgeTeachers } from "./purge";
+import { purgeExpiredTeams, purgeTeachers } from "./purge";
 
 // The purge against PGlite (#573): it removes one teacher's rows, or every
 // teacher's and their table, and nothing of anyone else's.
@@ -165,5 +165,49 @@ describe("purgeTeachers", () => {
     expect(await database.teams.sequelize.getQueryInterface().tableExists("Teachers")).toBe(false);
     // A database without the table, as after the purge, is nothing to purge.
     expect(await purgeTeachers(database.teams, "all", { dryRun: false })).toMatchObject({ purged: true, errors: [], teachers: [] });
+  });
+});
+
+describe("purgeExpiredTeams", () => {
+  /** The moment `months` after the team's import, give or take `minutes`. */
+  async function after(teamId: string, months: number, minutes: number) {
+    const { createdAt } = await TeamModel.findByPk(teamId, { rejectOnEmpty: true });
+    const at = new Date(createdAt);
+    at.setMonth(at.getMonth() + months);
+    return new Date(at.getTime() + minutes * 60_000);
+  }
+
+  it("keeps a teacher's team just under three months old", async () => {
+    const anna = await work(ANNA, "aaaaa");
+
+    expect(await purgeExpiredTeams(database.teams, await after(anna.teamId, 3, -1))).toBe(0);
+
+    expect(await TeamModel.findByPk(anna.teamId)).not.toBeNull();
+    expect(await matchExists(anna.matchID)).toBe(true);
+  });
+
+  it("deletes every teacher's team just over three months old, with its matches, and keeps their competitions", async () => {
+    const anna = await work(ANNA, "aaaaa");
+    const bela = await work(BELA, "bbbbb");
+
+    expect(await purgeExpiredTeams(database.teams, await after(bela.teamId, 3, 1))).toBe(2);
+
+    for (const { teamId, matchID, competitionId } of [anna, bela]) {
+      expect(await TeamModel.findByPk(teamId)).toBeNull();
+      expect(await matchExists(matchID)).toBe(false);
+      expect(await CompetitionModel.findByPk(competitionId)).not.toBeNull();
+    }
+  });
+
+  it("never deletes an organisers' team", async () => {
+    const teamId = randomUUID();
+    await database.teams.insertTeam({
+      teamname: "Szervezők csapata", competitionId: ORGANISERS_COMPETITION, email: "", other: "",
+      teamId, joinCode: "444-4444-444", credentials: randomUUID(),
+    });
+
+    expect(await purgeExpiredTeams(database.teams, await after(teamId, 120, 0))).toBe(0);
+
+    expect(await TeamModel.findByPk(teamId)).not.toBeNull();
   });
 });
