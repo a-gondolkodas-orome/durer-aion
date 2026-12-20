@@ -278,6 +278,9 @@ elsewhere `/admin` is an ordinary path.
 - **The relay practice site** (`/valto/`) runs the relay game in the browser,
   also on `localWithBots`, with the `game/relay-judge` judge (`relayStrategy`) over its
   own problem sets — so a change to the judge's scoring changes this site too.
+  The player is `common-frontend`'s local relay (`localRelayClient` and
+  `LocalRelayRepository`, in `src/local-relay/`), which the site hands its sets
+  and its judge, since `common-frontend` itself does not import the judge.
 - **The strategy practice site** (`/jatekok/`) shares none of this: it runs on
   `strategy-engine`, without boardgame.io. Its own
   [`AGENTS.md`](../apps/strategy-practice/AGENTS.md) is the authority.
