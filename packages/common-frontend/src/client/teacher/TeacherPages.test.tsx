@@ -13,6 +13,33 @@ import { HeaderAccountProvider, useHeaderAccount } from '../components/header-ac
 import { I18nError } from '../utils/i18n-error';
 import { TeacherPages, type TeacherPath } from './TeacherPages';
 
+// The grid measures its container and jsdom lays nothing out, so it is a
+// table of what it was handed: a header per column, a cell per field, and
+// its toolbar. `exported` is a column's header as the CSV would hold it.
+vi.mock('@mui/x-data-grid', () => {
+  interface Column { field: string, headerName?: string, disableExport?: boolean }
+  return {
+    DataGrid: (props: {
+      'aria-label'?: string, rows: Record<string, unknown>[], columns: Column[],
+      slots?: { toolbar?: React.ComponentType<object> },
+    }) => (<>
+      {props.slots?.toolbar && <props.slots.toolbar/>}
+      <table aria-label={props['aria-label']}>
+        <thead><tr>{props.columns.map(column => (
+          <th key={column.field} data-exported={column.disableExport !== true}>{column.headerName}</th>
+        ))}</tr></thead>
+        <tbody>{props.rows.map(row => (
+          <tr key={String(row.id)}>{props.columns.map(column => (
+            <td key={column.field}>{row[column.field] == null ? '' : String(row[column.field])}</td>
+          ))}</tr>
+        ))}</tbody>
+      </table>
+    </>),
+    ExportCsv: (props: { children: React.ReactNode }) => <button type="button">{props.children}</button>,
+    Toolbar: (props: { children: React.ReactNode }) => <div>{props.children}</div>,
+  };
+});
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   Trans: () => null,
@@ -73,7 +100,9 @@ class FakeTeacherRepository implements TeacherClientRepository {
   getImageUploadSettings = vi.fn(() => Promise.resolve({ enabled: false }));
   uploadImage = vi.fn((_file: File) => Promise.reject<string>(new Error('unused')));
   getTeams = vi.fn(() => Promise.resolve<TeamModelDto[]>([
-    team('Euler', 'kod-1', { state: 'FINISHED', startAt: new Date(), endAt: new Date(), matchID: 'm1', score: 12 }),
+    team('Euler', 'kod-1', { state: 'FINISHED', startAt: new Date(), endAt: new Date(), matchID: 'm1', score: 12,
+      relayResults: [{ maxPoints: 3, points: 3, trySeconds: [40] }, { maxPoints: 9, points: 9, trySeconds: [80, 60] }] }),
+    team('Fermat', 'kod-3', { state: 'IN PROGRESS', startAt: new Date(), endAt: new Date(), matchID: 'm2' }),
   ]));
   importTeams = vi.fn((_file: File) => Promise.resolve(imported));
 }
@@ -310,8 +339,17 @@ test('lists the teacher\'s participants on their tab, with their join codes, und
   const row = within(table).getByRole('row', { name: /Euler/ });
   expect(within(row).getByText('Szakkör')).toBeInTheDocument();
   expect(within(row).getByText('kod-1')).toBeInTheDocument();
-  expect(within(row).getByText('Befejezte: 12 pont')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Mind a(z) 1 résztvevő letöltése belépőkódokkal' })).toBeInTheDocument();
+  expect(within(row).getAllByRole('cell').map(cell => cell.textContent)).toEqual(
+    ['Euler', 'Szakkör', 'kod-1', 'Befejezte', '12', '3', '9']);
+  // Still playing: no score yet.
+  expect(within(within(table).getByRole('row', { name: /Fermat/ })).getAllByRole('cell').slice(3).map(cell => cell.textContent))
+    .toEqual(['Folyamatban', '', '', '']);
+  // The CSV holds the results, and the join codes leave by their own button.
+  const headers = within(table).getAllByRole('columnheader');
+  expect(headers.map(header => header.textContent)).toEqual(['Név', 'Verseny', 'Belépőkód', 'Váltó', 'Pont', '1. feladat', '2. feladat']);
+  expect(headers.filter(header => header.dataset.exported === 'false').map(header => header.textContent)).toEqual(['Belépőkód']);
+  expect(screen.getByRole('button', { name: 'Letöltés CSV-ként' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mind a(z) 2 résztvevő letöltése belépőkódokkal' })).toBeInTheDocument();
 });
 
 test('imports a file through the teacher\'s route, then lists the teams again', async () => {
