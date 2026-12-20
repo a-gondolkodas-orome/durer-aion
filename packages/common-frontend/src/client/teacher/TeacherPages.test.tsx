@@ -121,6 +121,7 @@ test('logs in with the link\'s token, takes it off the address, and lists the te
   expect(window.location.pathname).toBe('/tanar');
   expect(screen.getByRole('button', { name: 'Fiók: Kiss Anna' })).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: 'Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
+  expect(within(table).getByRole('link', { name: 'Megtekintés: Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
   expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/tanar/competition/new');
 });
 
@@ -301,8 +302,10 @@ test('offers the header no account until a teacher is logged in, and its logout 
   expect(repo.logout).toHaveBeenCalled();
 });
 
-test('lists the teacher\'s participants with their join codes, under their competition\'s title', async () => {
+test('lists the teacher\'s participants on their tab, with their join codes, under their competition\'s title', async () => {
   renderPage();
+  fireEvent.click(await screen.findByRole('tab', { name: 'Résztvevők' }));
+  expect(window.location.search).toBe('?tab=participants');
   const table = await screen.findByRole('table', { name: 'Résztvevők' });
   const row = within(table).getByRole('row', { name: /Euler/ });
   expect(within(row).getByText('Szakkör')).toBeInTheDocument();
@@ -312,6 +315,7 @@ test('lists the teacher\'s participants with their join codes, under their compe
 });
 
 test('imports a file through the teacher\'s route, then lists the teams again', async () => {
+  window.history.replaceState(null, '', '/tanar?tab=participants');
   renderPage();
   await screen.findByRole('table', { name: 'Résztvevők' });
   const file = new File(['Teamname\tCompetition\nGauss\t' + ID + '\n'], 'csapatok.tsv');
@@ -333,4 +337,13 @@ test('offers no import before the teacher has a competition to import into', asy
   expect(await screen.findByText(/előbb készíts egy versenyt/)).toBeInTheDocument();
   expect(screen.queryByTestId('importTeamsFile')).not.toBeInTheDocument();
   expect(repo.getTeams).not.toHaveBeenCalled();
+});
+
+test('copies a competition\'s id, which the import\'s Competition column takes', async () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  renderPage();
+  const table = await screen.findByRole('table', { name: 'Versenyeim' });
+  fireEvent.click(within(table).getByRole('button', { name: `Másolás: ${ID}` }));
+  await waitFor(() => { expect(writeText).toHaveBeenCalledWith(ID); });
 });
