@@ -324,7 +324,7 @@ function generateLoginCode() {
   return `${randomDigits(3)}-${randomDigits(4)}-${randomDigits(3)}`;
 }
 export async function import_teams_from_file_locally(
-  teams: TeamsRepository, filename: string, competitionSource: CompetitionSource,
+  teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
 ) {
   const { successful, existing, updated, failed, export_table, logs } =
     await import_teams_from_file(teams, filename, competitionSource);

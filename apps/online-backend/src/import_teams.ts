@@ -5,7 +5,7 @@ import './env';
 import { argv, exit } from 'process';
 import { registry } from 'problem-bank/all';
 import { getDb } from './server/db';
-import { openContentSources } from './server/database_sources';
+import { openContentSources, organisersCompetitionSource } from './server/database_sources';
 import { import_teams_from_file_locally } from './server/team_import';
 
 // node: argv[0] vs import_teams.js: argv[1]
@@ -18,9 +18,10 @@ if (filename === undefined) {
 const { teams } = getDb();
 
 // The same sources as the server's (server.ts), so a team is imported only
-// into a competition the server would let it play.
+// into a competition the server would let it play, and, as the admin page's
+// import, only into the organisers'.
 openContentSources(teams, registry).then(async ({ competitionSource }) => {
-  await import_teams_from_file_locally(teams, filename, competitionSource);
+  await import_teams_from_file_locally(teams, filename, organisersCompetitionSource(competitionSource));
   exit(0);
 }).catch((e: unknown) => {
   console.error('team import failed', e);
