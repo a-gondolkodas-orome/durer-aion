@@ -169,18 +169,25 @@ describe("purgeTeachers", () => {
 });
 
 describe("purgeExpiredTeams", () => {
-  /** The moment `months` after the team's import, give or take `minutes`. */
-  async function after(teamId: string, months: number, minutes: number) {
-    const { createdAt } = await TeamModel.findByPk(teamId, { rejectOnEmpty: true });
-    const at = new Date(createdAt);
-    at.setMonth(at.getMonth() + months);
-    return new Date(at.getTime() + minutes * 60_000);
+  // A fixed import moment and the one three months later, in local wall-clock
+  // time as `setMonth` counts: mid-month, so no month end rolls over, and
+  // built locally, so no change of daylight saving moves either.
+  const IMPORTED = new Date(2026, 10, 15, 12, 0);
+  const THREE_MONTHS_LATER = new Date(2027, 1, 15, 12, 0);
+  const minutesFrom = (at: Date, minutes: number) => new Date(at.getTime() + minutes * 60_000);
+
+  /** Backdates a team's import to IMPORTED: sequelize sets `createdAt` itself
+   *  and lets no update change it. */
+  async function importedAtFixedMoment(teamId: string) {
+    await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at WHERE "teamId" = :teamId`,
+      { replacements: { at: IMPORTED, teamId } });
   }
 
   it("keeps a teacher's team just under three months old", async () => {
     const anna = await work(ANNA, "aaaaa");
+    await importedAtFixedMoment(anna.teamId);
 
-    expect(await purgeExpiredTeams(database.teams, await after(anna.teamId, 3, -1))).toBe(0);
+    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, -1))).toBe(0);
 
     expect(await TeamModel.findByPk(anna.teamId)).not.toBeNull();
     expect(await matchExists(anna.matchID)).toBe(true);
@@ -189,8 +196,10 @@ describe("purgeExpiredTeams", () => {
   it("deletes every teacher's team just over three months old, with its matches, and keeps their competitions", async () => {
     const anna = await work(ANNA, "aaaaa");
     const bela = await work(BELA, "bbbbb");
+    await importedAtFixedMoment(anna.teamId);
+    await importedAtFixedMoment(bela.teamId);
 
-    expect(await purgeExpiredTeams(database.teams, await after(bela.teamId, 3, 1))).toBe(2);
+    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 1))).toBe(2);
 
     for (const { teamId, matchID, competitionId } of [anna, bela]) {
       expect(await TeamModel.findByPk(teamId)).toBeNull();
@@ -205,8 +214,9 @@ describe("purgeExpiredTeams", () => {
       teamname: "Szervezők csapata", competitionId: ORGANISERS_COMPETITION, email: "", other: "",
       teamId, joinCode: "444-4444-444", credentials: randomUUID(),
     });
+    await importedAtFixedMoment(teamId);
 
-    expect(await purgeExpiredTeams(database.teams, await after(teamId, 120, 0))).toBe(0);
+    expect(await purgeExpiredTeams(database.teams, new Date(2036, 10, 15, 12, 0))).toBe(0);
 
     expect(await TeamModel.findByPk(teamId)).not.toBeNull();
   });
