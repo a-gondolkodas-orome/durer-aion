@@ -761,26 +761,28 @@ describe('import_teams_from_file', () => {
 
   // What a teacher's import is held to (#573).
   describe('with limits', () => {
-    it('refuses a new team\'s identifiers when the server is to make them, but not an existing team\'s own', async () => {
+    it('reads the name and the competition alone, leaving every other column out without a word', async () => {
       const there = TeamModel.build({
-        teamName: 'Alpha', competitionId: C, email: '', other: '', pageState: 'HOME',
+        teamName: 'Alpha', competitionId: C, email: 'alpha@example.com', other: '', pageState: 'HOME',
         teamId: TEAM_ID, joinCode: JOIN_CODE, credentials: CREDENTIALS, relayMatchID: null, strategyMatchID: null,
       });
       live = [there];
       tsv(
-        ['Alpha', C, '', '', TEAM_ID, JOIN_CODE, CREDENTIALS],
-        ['Beta', C, '', '', '', '999-9999-999', ''],
-        ['Gamma', C, '', '', '', '', ''],
+        ['Alpha', C, '', '', 'other-id', '', ''],
+        ['Beta', C, 'beta@example.com', 'megjegyzés', '', '999-9999-999', ''],
       );
 
-      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource, { serverIdentifiers: true });
+      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource,
+        { nameAndCompetitionOnly: true });
 
-      expect(result).toMatchObject({ successful: 1, existing: 1, failed: 1 });
-      expect(result.logs.value).toContain(
-        '3. sor (Beta): új résztvevőnek az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.');
-      expect(result.export_table.map(row => row[0])).toEqual(['Gamma']);
-      // Credentials, blank: the team's browser gets them at login.
-      expect(result.export_table[0][6]).toBe('');
+      expect(result).toMatchObject({ successful: 1, existing: 1, updated: 0, failed: 0 });
+      expect(result.logs.value).toEqual(['1 résztvevő már szerepelt, változatlanul: Alpha.']);
+      const [beta] = result.export_table;
+      expect(beta[0]).toBe('Beta');
+      // Email and Other, blank; the join code, the server's; Credentials,
+      // blank: the team's browser gets them at login.
+      expect([beta[2], beta[3], beta[6]]).toEqual(['', '', '']);
+      expect(beta[5]).not.toBe('999-9999-999');
     });
 
     it('adds no more new teams than it may, and refuses the rest by line', async () => {

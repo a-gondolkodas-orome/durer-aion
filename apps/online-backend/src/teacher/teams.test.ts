@@ -135,15 +135,17 @@ describe("a teacher's teams", () => {
     expect(await TeamModel.count()).toBe(0);
   });
 
-  it("are not given identifiers the teacher picked, nor do they show up in another teacher's list", async () => {
+  it("are given identifiers of the server's, whatever the file holds, and show up in no other teacher's list", async () => {
     const anna = await teacher("Anna", ANNA);
     const bela = await teacher("Béla", BELA);
     await anna.import(["Alfa", ANNA, "", ""]);
 
     const picked = await bela.import(["Béta", BELA, "", "111-2222-333"]);
 
-    expect(picked).toMatchObject({ successful: 0, failed: 1 });
-    expect(await bela.teams()).toEqual([]);
+    expect(picked).toMatchObject({ successful: 1, failed: 0 });
+    const [beta] = await bela.teams();
+    expect(beta.joinCode).not.toBe("111-2222-333");
+    expect((await bela.teams()).map(({ teamName }) => teamName)).toEqual(["Béta"]);
   });
 
   it("can be fed back as the import's export, which leaves them as they are", async () => {

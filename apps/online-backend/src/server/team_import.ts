@@ -223,12 +223,13 @@ function tableOf(separator: Separator, records: Records) {
 
 /** Where each known column is in the file, or the reason the header cannot be
  * read. A column the header does not name reads as blank. */
-function readHeader(header: string[]):
+/** The columns of `header` the import reads, of `columns`, and the ones it does not know. */
+function readHeader(header: string[], columns: readonly Column[]):
   { positions: Partial<Record<Column, number>>, unknown: string[] } | { refused: string } {
   const positions: Partial<Record<Column, number>> = {};
   const unknown: string[] = [];
   header.forEach((cell, index) => {
-    const column = COLUMNS.find(name => headerKey(name) === headerKey(cell));
+    const column = columns.find(name => headerKey(name) === headerKey(cell));
     if (column === undefined) {
       if (cell.trim() !== '') unknown.push(cell.trim());
     } else if (positions[column] !== undefined) {
@@ -334,21 +335,20 @@ export async function import_teams_from_file_locally(
 
 /** What an importer other than the organisers may not do. */
 export interface ImportLimits {
-  /** A new team's ID, Login Code and Credentials are the server's to make:
-   *  a row giving one for a team not yet imported is refused, so no one picks
-   *  another team's secrets or probes for one that is taken. A row naming a
-   *  team already there may still repeat that team's own, as an export does.
+  /** Only the Teamname and Competition columns are read, and any other is
+   *  left out without a word. A new team's ID, Login Code and Credentials are
+   *  then the server's to make, so no one picks another team's secrets or
+   *  probes for one that is taken, and a team already there is left as it is.
    *  The export's Credentials column is left blank: they are the team's own
-   *  browser's, which gets them at login, and a blank cell still re-imports
-   *  as the same team. */
-  serverIdentifiers?: boolean;
+   *  browser's, which gets them at login. */
+  nameAndCompetitionOnly?: boolean;
   /** How many new teams the file may add; the rows past it are refused. */
   newTeams?: number;
 }
 
 export async function import_teams_from_file(
   teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
-  { serverIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
+  { nameAndCompetitionOnly = false, newTeams = Infinity }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -379,17 +379,19 @@ export async function import_teams_from_file(
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   const { separator, header } = table;
-  const read = readHeader(header);
+  const read = readHeader(header, nameAndCompetitionOnly ? REQUIRED : COLUMNS);
   if ('refused' in read) {
     onerror(`Egy résztvevő sem került be. ${read.refused}`);
     onerror(`A fájl első sora: ${header.map(cell => cell.trim()).join(', ')}`);
-    onerror('Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
+    onerror(nameAndCompetitionOnly
+      ? 'Oszlopok, tetszőleges sorrendben: Teamname és Competition, a verseny azonosítója; a többi kimarad.'
+      : 'Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
       + 'neve, például 20 online C, vagy az azonosítója); Email, Other, ID, Login Code, Credentials, Opens At és Closes At (elhagyható; '
       + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a résztvevő '
       + 'saját indítási ablaka a versenyé helyett).');
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
-  if (read.unknown.length > 0) {
+  if (read.unknown.length > 0 && !nameAndCompetitionOnly) {
     onwarn(`Ezeket az oszlopokat nem ismerjük, kimaradnak: ${read.unknown.join(', ')}`);
   }
   const { positions } = read;
@@ -510,10 +512,6 @@ export async function import_teams_from_file(
       continue;
     }
 
-    if (ok && serverIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
-      onerror(`${where}: új résztvevőnek az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
-      ok = false;
-    }
     if (ok && successful >= newTeams) {
       onerror(`${where}: legfeljebb ${newTeams} új résztvevő kerülhet be, ez már nem fér el.`);
       ok = false;
@@ -556,7 +554,7 @@ export async function import_teams_from_file(
       // The id, however the row named the competition: it stays the same when
       // a competition with the same name is registered later.
       const row_to_export = [teamname, into !== null && !('refused' in into) ? into.id : competitionId, email, other,
-        teamId, login_code, serverIdentifiers ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
+        teamId, login_code, nameAndCompetitionOnly ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
       export_table.push(row_to_export);
       successful++;
     } else {

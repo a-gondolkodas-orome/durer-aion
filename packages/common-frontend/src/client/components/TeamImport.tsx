@@ -22,6 +22,9 @@ function summary(result: TeamImportResultDto): string {
 /// give each student a code of their own, and the organisers' page says the same.
 export function TeamImport(props: {
   importTeams: (file: File) => Promise<TeamImportResultDto>, onImported: () => void, children: ReactNode,
+  /** The file of the imported teams' join codes, from the export's rows; the
+   *  rows as they are by default. */
+  codesFile?: (rows: string[][]) => string,
 }) {
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
@@ -88,7 +91,7 @@ export function TeamImport(props: {
           {busy ? 'Importálás…' : 'Importálás indítása'}
         </Button>
         {codes.length > 0 && (
-          <Button variant="contained" color="primary" onClick={() => { download(joinCodesFileName(), teamsTsv(codes), TSV); }}>
+          <Button variant="contained" color="primary" onClick={() => { download(joinCodesFileName(), (props.codesFile ?? teamsTsv)(codes), TSV); }}>
             Az importáltak belépőkódjainak letöltése
           </Button>
         )}

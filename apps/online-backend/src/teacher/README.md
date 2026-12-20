@@ -40,8 +40,9 @@ it in this package's `.env`.
   uploads (docs/DEPLOYMENT.md § *Image uploads*)
 - `teams.ts` — the teacher's teams under `/teacher/teams`: the organisers'
   team import (`PUT /teacher/teams/import`), into the teacher's own
-  competitions alone, a new team's ID, join code and credentials made by the
-  server, and at most 2000 teams per teacher; the list, with join codes and
+  competitions alone, reading only the name and the competition, so a new
+  team's ID, join code and credentials are the server's, and at most 2000
+  teams per teacher; the list, with join codes and
   without the match credentials
 - `purge.ts` — removes what teachers wrote: their competitions with the
   windows set for them, the teams imported into those and their matches, their
