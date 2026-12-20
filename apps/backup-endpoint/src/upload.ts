@@ -59,7 +59,10 @@ export function makeUpload({ config, store, now, log, counts }: UploadDeps) {
       log({ event: 'upload', outcome: 'team-cap', teamId });
       return refuse(429, 'TEAM_CAP');
     }
+    // Taken before the write, so concurrent uploads cannot pass the cap together,
+    // and given back when nothing was written, so a retried failure costs nothing.
     counts.set(teamId, count + 1);
+    const release = () => { counts.set(teamId, (counts.get(teamId) ?? 1) - 1); };
 
     const receivedAt = new Date(at).toISOString();
     // No `:` in the key, which a Windows download cannot name a file with.
@@ -68,10 +71,12 @@ export function makeUpload({ config, store, now, log, counts }: UploadDeps) {
     try {
       written = await store.putNew(key, content, { 'received-at': receivedAt });
     } catch (error) {
+      release();
       log({ event: 'upload', outcome: 'store-failed', teamId, error: error instanceof Error ? error.name : 'unknown' });
       return refuse(500, 'STORE_FAILED');
     }
     if (written === 'exists') {
+      release();
       log({ event: 'upload', outcome: 'exists', teamId });
       return refuse(409, 'EXISTS');
     }

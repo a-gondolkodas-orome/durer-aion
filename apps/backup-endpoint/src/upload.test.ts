@@ -73,6 +73,16 @@ describe('upload', () => {
     expect((await upload(file({ name: 'd' }))).statusCode).toBe(429);
   });
 
+  it('counts toward the cap only the files it wrote', async () => {
+    const { upload, store } = setup();
+    vi.mocked(store.putNew).mockRejectedValueOnce(new Error('SlowDown')).mockRejectedValueOnce(new Error('SlowDown'));
+    for (const name of ['a', 'a']) expect((await upload(file({ name }))).statusCode).toBe(500);
+    expect((await upload(file({ name: 'a' }))).statusCode).toBe(201);
+    expect((await upload(file({ name: 'a' }))).statusCode).toBe(409);
+    for (const name of ['b', 'c']) expect((await upload(file({ name }))).statusCode).toBe(201);
+    expect((await upload(file({ name: 'd' }))).statusCode).toBe(429);
+  });
+
   it('never replaces a file', async () => {
     const { upload, objects } = setup();
     await upload(file());
