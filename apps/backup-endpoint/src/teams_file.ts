@@ -42,9 +42,10 @@ export function parseTeamsFile(text: string): TeamsFile {
 
 const COLUMNS = { teamName: 'Teamname', competitionId: 'Competition', teamId: 'ID', code: 'Login Code' } as const;
 
-/** teams.json from the TSV the team import writes (`<file>.tsv.export`): every
- * row needs the ID and the Login Code the import generated, and a competition
- * id rather than a name. The messages are the organisers', so Hungarian, and
+/** teams.json from the TSV `npm run teams:export` writes from the database: every
+ * row needs the team's ID, its Login Code and a competition id rather than a
+ * name. An import's `.tsv.export` reads the same, but holds only the teams that
+ * import added, so it is not what to build from. The messages are the organisers', so Hungarian, and
  * name a row by its line, never by its code. */
 export function buildTeamsFile(tsv: string, pepper: string): { file: TeamsFile, errors: string[] } {
   const lines = tsv.replace(/\r/g, '').split('\n');
@@ -68,11 +69,11 @@ export function buildTeamsFile(tsv: string, pepper: string): { file: TeamsFile, 
     const code = normaliseCode(cell('code'));
     const team = { teamId: cell('teamId'), teamName: cell('teamName'), competitionId: cell('competitionId') };
     if (code === null) {
-      errors.push(`${where}: a Login Code nem 111-2222-333 alakú. Az import .export fájlja kell, abban van a kód.`);
+      errors.push(`${where}: a Login Code nem 111-2222-333 alakú. Az npm run teams:export kimenete kell, abban van a kód.`);
     } else if (!ID.test(team.teamId)) {
-      errors.push(`${where}: az ID hiányzik vagy nem azonosító. Az import .export fájlja kell, abban van az ID.`);
+      errors.push(`${where}: az ID hiányzik vagy nem azonosító. Az npm run teams:export kimenete kell, abban van az ID.`);
     } else if (!ID.test(team.competitionId)) {
-      errors.push(`${where}: a Competition nem verseny-azonosító. Az import .export fájljában az azonosító van.`);
+      errors.push(`${where}: a Competition nem verseny-azonosító. Az npm run teams:export kimenetében az azonosító van.`);
     } else if (team.teamName === '') {
       errors.push(`${where}: a Teamname üres.`);
     } else {

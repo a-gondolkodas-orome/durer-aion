@@ -40,6 +40,7 @@
     "stack:teacher": "node scripts/teacher-stack.mjs",
     "teams:import": "docker compose --env-file=.env.docker exec -T backend ./scripts/import_teams.sh scripts/test.tsv > scripts/test.tsv.export",
     "teams:import:local": "npx turbo build --filter=online-backend && node apps/online-backend/dist/import_teams.js scripts/test.tsv > scripts/test.tsv.export",
+    "teams:export": "docker compose --env-file=.env.docker exec -T backend node apps/online-backend/dist/export_teams.js",
     "backup:teams": "node apps/backup-endpoint/src/teams_cli.ts",
     "teacher:purge": "docker compose --env-file=.env.docker exec -T backend node apps/online-backend/dist/teacher_purge.js",
     "site:build": "node scripts/assemble-site.mjs",

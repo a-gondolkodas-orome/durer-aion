@@ -730,26 +730,38 @@ starts lower). Also an S3 bucket of yours for the function code, where
    that it creates IAM roles.
 4. The stack's outputs are the bucket and the two function URLs the page is
    built with.
-5. The teams. From the export of the team import (§ 7), with the stack's
-   `Pepper`:
+5. The teams. Export them from the live database, naming every competition
+   of the round by its id (the admin page's **Versenyek** tab lists them):
+
+   ```bash
+   npm run teams:export -- <competition id> <competition id> > scripts/<round>-backup.tsv
+   ```
+
+   It prints each competition's team count, and refuses a competition with no
+   team, most likely a mistyped id; check the counts against the admin page.
+   Not an import's `.tsv.export`: that holds only the teams that import added.
+   Then, with the stack's `Pepper`:
 
    ```bash
    read -rs BACKUP_PEPPER && export BACKUP_PEPPER
    ```
 
    ```bash
-   npm run backup:teams -- scripts/<file>.tsv.export > scripts/<file>.tsv.backup-teams.json
+   npm run backup:teams -- scripts/<round>-backup.tsv > scripts/<round>-backup.tsv.json
    ```
 
    ```bash
-   aws s3 cp scripts/<file>.tsv.backup-teams.json s3://<bucket>/config/teams.json
+   aws s3 cp scripts/<round>-backup.tsv.json s3://<bucket>/config/teams.json
    ```
 
-   The file holds no codes, only their keyed hashes, but it names every team.
-   `scripts/*.tsv*` keeps it out of git and the images. Upload the real one
-   only after the rehearsal, close to the round. A login function that is
-   already running keeps the file it read: set `LoginConcurrency` to 0 and back
-   to 2 (below) after replacing it.
+   The TSV holds every join code; the JSON holds only their keyed hashes, but
+   names every team. `scripts/*.tsv*` keeps both out of git and the images.
+   Upload the real one only after the rehearsal, close to the round, and again
+   after a late registration. A login function reads the file again at most a minute after
+   it changes, with nothing else to do; log in with a test team's code to check.
+   Until a first `teams.json` is uploaded, logins answer 503 `TEAMS_UNAVAILABLE`.
+   A replacement that cannot be read leaves the functions on the file they read
+   before, and logs `reload-failed`.
 
 ## Stopping it
 
