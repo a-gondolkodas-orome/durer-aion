@@ -12,7 +12,7 @@ const MAX_BODY_BYTES = 1024;
 
 export interface LoginDeps {
   config: LoginConfig;
-  /** teams.json, read once per instance (index.ts). */
+  /** teams.json as the instance last read it (teams_cache.ts); throws while it has none. */
   loadTeams: () => Promise<TeamsFile>;
   now: () => number;
   sleep: (ms: number) => Promise<void>;
@@ -37,8 +37,19 @@ export function makeLogin({ config, loadTeams, now, sleep, log }: LoginDeps) {
     if (typeof code !== 'string') return refuse(400, 'BAD_BODY');
 
     const normalised = normaliseCode(code);
-    const team = normalised === null ? undefined
-      : (await loadTeams()).teams[codeHash(config.pepper, normalised)] as TeamsFile['teams'][string] | undefined;
+    let team: TeamsFile['teams'][string] | undefined;
+    if (normalised !== null) {
+      let teams: TeamsFile;
+      try {
+        teams = await loadTeams();
+      } catch (error) {
+        // Before teams.json is uploaded, or while the bucket cannot be read: an
+        // answer the page can read, not the function URL's bare 502.
+        log({ event: 'login', outcome: 'teams-unavailable', error: error instanceof Error ? error.name : 'unknown' });
+        return refuse(503, 'TEAMS_UNAVAILABLE');
+      }
+      team = teams.teams[codeHash(config.pepper, normalised)];
+    }
     if (team === undefined) {
       // A malformed code waits like a wrong one, so the answer's timing says nothing about its form.
       await sleep(WRONG_CODE_DELAY_MS);

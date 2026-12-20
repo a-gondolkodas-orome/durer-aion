@@ -53,6 +53,23 @@ describe('login', () => {
     }
   });
 
+  it('answers 503 while teams.json cannot be read, naming no code', async () => {
+    const { login, log, loadTeams, sleep } = setup();
+    loadTeams.mockRejectedValueOnce(Object.assign(new Error('111-2222-333'), { name: 'NoSuchKey' }));
+    const result = await login(post({ code: '111-2222-333' }));
+    expect(result.statusCode).toBe(503);
+    expect(JSON.parse(result.body)).toEqual({ error: 'TEAMS_UNAVAILABLE' });
+    expect(log).toHaveBeenCalledWith({ event: 'login', outcome: 'teams-unavailable', error: 'NoSuchKey' });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('111-2222-333');
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it('reads no teams for a malformed code', async () => {
+    const { login, loadTeams } = setup();
+    await login(post({ code: 'nonsense' }));
+    expect(loadTeams).not.toHaveBeenCalled();
+  });
+
   it('refuses what is not a POST of {code}', async () => {
     const { login } = setup();
     expect((await login(post({ code: '111-2222-333' }, 'GET'))).statusCode).toBe(405);
