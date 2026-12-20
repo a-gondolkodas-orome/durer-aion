@@ -689,12 +689,25 @@ only.
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside `RoundStart`–`RoundEnd`, 403 at once | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; outside `RoundStart`–`RoundEnd`, 403 at once | 2 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `<Folder>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
 concurrency is throttled and not billed, and the login function cannot slow
 uploads down. The limits and the token lifetime are stack parameters.
+
+**Guessing codes.** Each wrong code holds one of the login function's two
+instances for half a second, so at most about 4 guesses a second reach it,
+from everyone together: over a 4-hour round, roughly a 0.6 % chance of hitting
+some team's code for every 1,000 teams. Raising `LoginConcurrency` raises that
+in proportion. One address, or one IPv6 /64, gets `WrongCodesPerIp` wrong codes
+in 10 minutes, after which its logins are answered at once with 429 and no
+wait, so a script on one machine cannot keep both instances asleep. A school
+behind one address shares that allowance; raise it if a school's typos lock it
+out. Each instance counts in its own memory, and a new instance starts from
+nothing, so an address may get a few times the allowance; many addresses at
+once are bounded only by the concurrency above. The log names a limited address
+by a keyed hash (`source-limited`), never the address.
 
 **What it needs.** The AWS CLI, signed in to the account, and the account's
 Lambda concurrency limit at 112 or more, since AWS keeps 100 unreserved

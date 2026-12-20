@@ -1,26 +1,29 @@
 import { codeHash } from './codes.ts';
 import type { LoginConfig } from './config.ts';
 import type { UrlEvent } from './http.ts';
-import { WRONG_CODE_DELAY_MS, makeLogin } from './login.ts';
+import { WRONG_CODE_DELAY_MS, WRONG_CODE_WINDOW_MS, makeLogin } from './login.ts';
 import type { TeamsFile } from './teams_file.ts';
 import { verifyToken } from './token.ts';
 
 const config: LoginConfig = {
   bucket: 'bucket', teamsKey: 'config/teams.json', pepper: 'p'.repeat(32), tokenSecret: 's'.repeat(32),
-  roundStart: 1_000_000, roundEnd: 2_000_000, tokenTtlMs: 12 * 3600_000,
+  roundStart: 1_000_000, roundEnd: 2_000_000_000, tokenTtlMs: 12 * 3600_000, wrongCodesPerIp: 3,
 };
 const team = { teamId: 'id-1', teamName: 'Egy', competitionId: 'comp-1' };
 const teams: TeamsFile = { version: 1, teams: { [codeHash(config.pepper, '111-2222-333')]: team } };
 
-function setup(now = 1_500_000) {
+function setup(start = 1_500_000) {
+  let now = start;
   const log = vi.fn();
   const sleep = vi.fn(() => Promise.resolve());
   const loadTeams = vi.fn(() => Promise.resolve(teams));
-  return { log, sleep, loadTeams, login: makeLogin({ config, loadTeams, now: () => now, sleep, log }) };
+  const login = makeLogin({ config, loadTeams, now: () => now, sleep, log });
+  return { log, sleep, loadTeams, login, advance: (ms: number) => { now += ms; } };
 }
 
-const post = (body: unknown, method = 'POST'): UrlEvent =>
-  ({ requestContext: { http: { method } }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const post = (body: unknown, method = 'POST', sourceIp = '198.51.100.7'): UrlEvent =>
+  ({ requestContext: { http: { method, sourceIp } }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+const from = (sourceIp: string, code: string) => post({ code }, 'POST', sourceIp);
 
 describe('login', () => {
   it('answers a right code with the team and a token for it, valid for the lifetime', async () => {
@@ -45,7 +48,7 @@ describe('login', () => {
   });
 
   it('refuses at once outside the round, without reading the teams', async () => {
-    for (const now of [999_999, 2_000_001]) {
+    for (const now of [999_999, 2_000_000_001]) {
       const { login, sleep, loadTeams } = setup(now);
       expect((await login(post({ code: '111-2222-333' }))).statusCode).toBe(403);
       expect(sleep).not.toHaveBeenCalled();
@@ -93,5 +96,50 @@ describe('login', () => {
     for (const secret of ['111-2222-333', '999-9999-999', (JSON.parse(body) as { token: string }).token]) {
       expect(logged).not.toContain(secret);
     }
+  });
+
+  describe('per source', () => {
+    it('refuses a source past its wrong codes at once, right code too, until its window ends', async () => {
+      const { login, sleep, loadTeams, advance } = setup();
+      for (let i = 0; i < 3; i++) expect((await login(from('198.51.100.7', '999-9999-999'))).statusCode).toBe(401);
+      sleep.mockClear();
+      loadTeams.mockClear();
+      const refused = await login(from('198.51.100.7', '111-2222-333'));
+      expect(refused.statusCode).toBe(429);
+      expect(JSON.parse(refused.body)).toEqual({ error: 'RATE_LIMITED', retryAfter: WRONG_CODE_WINDOW_MS / 1000 });
+      expect(refused.headers['retry-after']).toBe(String(WRONG_CODE_WINDOW_MS / 1000));
+      expect(sleep).not.toHaveBeenCalled();
+      expect(loadTeams).not.toHaveBeenCalled();
+      // Another source is not held back.
+      expect((await login(from('198.51.100.8', '111-2222-333'))).statusCode).toBe(200);
+      advance(WRONG_CODE_WINDOW_MS - 1);
+      expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(429);
+      advance(1);
+      expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(200);
+    });
+
+    it('lets right codes through and counts only wrong ones', async () => {
+      const { login } = setup();
+      for (let i = 0; i < 5; i++) expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(200);
+      for (const code of ['999-9999-999', 'nonsense']) await login(from('198.51.100.7', code));
+      expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(200);
+    });
+
+    it('counts an IPv6 /64 as one source', async () => {
+      const { login } = setup();
+      for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:db8:1:2:ffff::9']) await login(from(ip, '999-9999-999'));
+      expect((await login(from('2001:db8:1:2:abcd::1', '111-2222-333'))).statusCode).toBe(429);
+      expect((await login(from('2001:db8:1:3::1', '111-2222-333'))).statusCode).toBe(200);
+    });
+
+    it('logs the source once, when it reaches the limit, by a name that is not its address', async () => {
+      const { login, log } = setup();
+      for (let i = 0; i < 5; i++) await login(from('198.51.100.7', '999-9999-999'));
+      const limited = log.mock.calls.filter(([entry]) => (entry as { outcome: string }).outcome === 'source-limited');
+      expect(limited).toEqual([[{ event: 'login', outcome: 'source-limited', source: expect.stringMatching(/^[0-9a-f]{12}$/) }]]);
+      // Past the limit, a request writes nothing.
+      expect(log).toHaveBeenCalledTimes(4);
+      expect(JSON.stringify(log.mock.calls)).not.toContain('198.51.100');
+    });
   });
 });

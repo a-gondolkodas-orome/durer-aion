@@ -13,6 +13,8 @@ export interface LoginConfig {
   roundStart: number;
   roundEnd: number;
   tokenTtlMs: number;
+  /** Wrong codes one source may send in `WRONG_CODE_WINDOW_MS` (login.ts). */
+  wrongCodesPerIp: number;
 }
 
 export interface UploadConfig {
@@ -26,6 +28,7 @@ export interface UploadConfig {
 /** The defaults #717 settled on; the stack sets them, so they can change without a build. */
 export const DEFAULTS = {
   TOKEN_TTL_HOURS: 12,
+  WRONG_CODES_PER_IP: 20,
   MAX_FILE_BYTES: 256 * 1024,
   MAX_FILES_PER_TEAM: 2000,
 };
@@ -78,6 +81,7 @@ export function readLoginConfig(env: Env): LoginConfig {
     roundStart,
     roundEnd,
     tokenTtlMs: positive(env, 'TOKEN_TTL_HOURS') * 60 * 60 * 1000,
+    wrongCodesPerIp: Math.max(1, Math.floor(positive(env, 'WRONG_CODES_PER_IP'))),
   };
 }
 

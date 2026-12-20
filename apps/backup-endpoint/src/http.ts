@@ -1,6 +1,8 @@
 /** The part of a Lambda function URL request (payload format 2.0) read here. */
 export interface UrlEvent {
-  requestContext: { http: { method: string } };
+  /** `sourceIp` is the address the connection came from, as AWS saw it: no
+   * header the caller sends changes it. */
+  requestContext: { http: { method: string, sourceIp?: string } };
   body?: string;
   isBase64Encoded?: boolean;
 }
@@ -18,8 +20,8 @@ export type Log = (entry: Record<string, string | number>) => void;
 
 export const consoleLog: Log = entry => { console.log(JSON.stringify(entry)); };
 
-export function json(statusCode: number, body: object): UrlResult {
-  return { statusCode, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) };
+export function json(statusCode: number, body: object, headers: Record<string, string> = {}): UrlResult {
+  return { statusCode, headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) };
 }
 
 /** The refusal the page reads: `error` is a fixed code, never what was sent. */
