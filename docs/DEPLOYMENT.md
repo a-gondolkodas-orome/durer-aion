@@ -747,7 +747,7 @@ starts lower). Also an S3 bucket of yours for the function code, where
    of the round by its id (the admin page's **Versenyek** tab lists them):
 
    ```bash
-   npm run teams:export -- <competition id> <competition id> > scripts/<round>-backup.tsv
+   npm run -s teams:export -- <competition id> <competition id> > scripts/<round>-backup.tsv
    ```
 
    It prints each competition's team count, and refuses a competition with no
@@ -760,8 +760,11 @@ starts lower). Also an S3 bucket of yours for the function code, where
    ```
 
    ```bash
-   npm run backup:teams -- scripts/<round>-backup.tsv > scripts/<round>-backup.tsv.json
+   npm run -s backup:teams -- scripts/<round>-backup.tsv > scripts/<round>-backup.tsv.json
    ```
+
+   `-s` keeps npm's own `> script` lines out of the redirected file, which would
+   otherwise open the TSV and the JSON and break both.
 
    ```bash
    aws s3 cp scripts/<round>-backup.tsv.json s3://<bucket>/config/teams.json
