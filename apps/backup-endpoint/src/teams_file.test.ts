@@ -50,7 +50,9 @@ describe('buildTeamsFile', () => {
 describe('parseTeamsFile', () => {
   it('refuses what is not a teams file', () => {
     for (const text of ['[]', '{"version":2,"teams":{}}', `{"version":1,"teams":{"abc":{}}}`,
-      `{"version":1,"teams":{"${'a'.repeat(64)}":{"teamId":"../x","teamName":"","competitionId":"c"}}}`]) {
+      `{"version":1,"teams":{"${'a'.repeat(64)}":{"teamId":"../x","teamName":"","competitionId":"c"}}}`,
+      `{"version":1,"teams":{"${'a'.repeat(64)}":{"teamId":"..","teamName":"","competitionId":"c"}}}`,
+      `{"version":1,"teams":{"${'a'.repeat(64)}":{"teamId":"t","teamName":"","competitionId":"."}}}`]) {
       expect(() => parseTeamsFile(text)).toThrow(/teams\.json/);
     }
   });

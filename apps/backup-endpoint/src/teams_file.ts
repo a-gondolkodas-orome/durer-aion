@@ -14,8 +14,9 @@ export interface TeamsFile {
 }
 
 // A team id and a competition id become part of an S3 key and of the scoring
-// script's folder names, so they are held to what is safe in both.
-const ID = /^[A-Za-z0-9_.-]{1,100}$/;
+// script's folder names, so they are held to what is safe in both: never all
+// dots, which a folder name would read as `.` or `..`.
+const ID = /^(?!\.+$)[A-Za-z0-9_.-]{1,100}$/;
 const HASH = /^[0-9a-f]{64}$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
