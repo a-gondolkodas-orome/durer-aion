@@ -3,6 +3,7 @@ import { validateRegistry } from 'problem-bank';
 import { inLanguage, LANGUAGES } from 'schemas';
 import { setsIn } from './menu';
 import { loadProblemSet, practiceSets, registry } from './practice-sets';
+import { setSlug } from './set-link';
 
 it('serves a valid registry', () => {
   expect(validateRegistry(registry, strategyGames)).toEqual([]);
@@ -19,6 +20,11 @@ it('lists each past round once', () => {
     ? [`${metadata.edition} ${metadata.round} ${metadata.category}`]
     : []);
   expect(new Set(keys).size).toBe(keys.length);
+});
+
+// A link names a set by its slug (set-link.ts), which must name one set only.
+it("tells each set apart by its slug", () => {
+  expect(new Set(practiceSets.map(({ id }) => setSlug(id))).size).toBe(practiceSets.length);
 });
 
 // The chooser lists a language's sets only, so a language with none would

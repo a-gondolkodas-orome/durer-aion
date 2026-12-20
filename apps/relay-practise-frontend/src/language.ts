@@ -15,13 +15,16 @@ const siteLanguage = (tag: string | null): Language | null => {
 };
 
 // Called before the first render; bundled resources make the switch
-// synchronous. Not stored: only a choice is.
-export const openInPreferredLanguage = (i18next: i18n) =>
-  i18next.changeLanguage(
-    siteLanguage(new URLSearchParams(window.location.search).get('lang'))
-      ?? siteLanguage(localStorage.getItem(storageKey))
-      ?? 'hu'
-  );
+// synchronous. Not stored: only a choice is. `held` is the languages of the
+// set a link names (set-link.ts): the selector offers a language's sets only,
+// so a link to a set not held in the preferred language opens in one it is.
+export const openInPreferredLanguage = (i18next: i18n, held?: readonly string[]) => {
+  const preferred = siteLanguage(new URLSearchParams(window.location.search).get('lang'))
+    ?? siteLanguage(localStorage.getItem(storageKey))
+    ?? 'hu';
+  const linked = held === undefined || held.includes(preferred) ? null : siteLanguage(held[0] ?? null);
+  return i18next.changeLanguage(linked ?? preferred);
+};
 
 // Also drops a `?lang=` the page opened with, which would outrank the choice
 // on the relay's reloads.
