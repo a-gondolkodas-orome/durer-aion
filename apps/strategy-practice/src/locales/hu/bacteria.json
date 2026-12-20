@@ -13,7 +13,7 @@
     "defender": "Kattints egy mezőre, amin van baktérium, hogy eltávolíts egy baktériumot onnan."
   },
   "variant": {
-    "adjacent": "Szomszédos CÉLok",
-    "scattered": "Szórt CÉLok"
+    "adjacent": "Szomszédos célok",
+    "scattered": "Szórt célok"
   }
 }

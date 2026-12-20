@@ -13,7 +13,7 @@
     "defender": "Click on a square with bacteria to remove one bacterium from it."
   },
   "variant": {
-    "adjacent": "Adjacent GOALs",
-    "scattered": "Scattered GOALs"
+    "adjacent": "Adjacent goals",
+    "scattered": "Scattered goals"
   }
 }
