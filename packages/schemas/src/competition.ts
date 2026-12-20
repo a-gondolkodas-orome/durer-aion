@@ -306,6 +306,10 @@ export interface PublicCompetition {
   advancingPoints?: number;
   finishMessage?: LocalizedLabel;
   metadata: CompetitionMetadata;
+  /// False for a competition a teacher wrote (#573), which the team's pages
+  /// greet and see off in fewer words, with nothing of a Dürer round; left
+  /// out for the organisers'. The online server's to say, from the row.
+  byOrganisers?: false;
 }
 
 /// Listed field by field rather than copied with the problems deleted, so a

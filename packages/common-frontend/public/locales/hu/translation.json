@@ -44,7 +44,8 @@
     "startOnline": "Az online fordulón a csapatoknak önállóan kell dolgozniuk, más emberektől nem kérhetnek segítséget a versenyzési időszak végéig{{until}}. A mesterséges intelligencia használata is tilos.",
     "until": " ({{end}}-ig; {{close}}-ig lehet belekezdeni)",
     "welcome": "Kedves <i>{{tname}}</i> csapat, üdvözlünk a versenyen!",
-    "welcomeOnline": "Kedves <i>{{tname}}</i> csapat, üdvözlünk az online fordulón!"
+    "welcomeOnline": "Kedves <i>{{tname}}</i> csapat, üdvözlünk az online fordulón!",
+    "welcomeTeacher": "Kedves <i>{{tname}}</i>, üdvözlünk {{competition}} versenyen!"
   },
   "error": {
     "competitionNotFound": "Nincs ilyen verseny.",

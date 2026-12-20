@@ -80,6 +80,13 @@ test('says the competition\'s own finish message, in the team\'s language', () =
   expect(screen.queryByText('chooser.finish.content')).not.toBeInTheDocument();
 });
 
+test('says nothing past the score of a teacher\'s competition, which announces no results', () => {
+  renderChooser(team({ competition: { ...relayOnly, byOrganisers: false }, relayMatch: finished }));
+
+  expect(screen.getByText('chooser.finish.title')).toBeInTheDocument();
+  expect(screen.queryByText('chooser.finish.content')).not.toBeInTheDocument();
+});
+
 test('is not finished while one of two matches is left', () => {
   renderChooser(team({ relayMatch: finished }));
 

@@ -90,6 +90,13 @@ export function configureTeamsRouter(
     return withCompetitionWindow(await competitions.getCompetition(team.competitionId), await teams.competitionWindows());
   }
 
+  // The team's view, its competition marked when a teacher wrote it (#573):
+  // a stored row's `createdBy`, null for the organisers' as for one in code.
+  async function teamView(team: TeamModel, matches: Awaited<ReturnType<typeof teamMatches>>) {
+    const row = await CompetitionModel.findByPk(team.competitionId, { attributes: ['createdBy'] });
+    return publicTeamView(team, matches, await competitionNow(team), new Date(), (row?.createdBy ?? null) === null);
+  }
+
   // Overlapping starts can both pass `allowedToStart`; the conditional write
   // picks one, and the loser's match, which no team points at, is wiped.
   async function claimStart(ctx: Server.AppCtx, team: TeamModel, gameType: GameType, matchID: string) {
@@ -509,7 +516,7 @@ export function configureTeamsRouter(
    */
   router.get<TeamState>("/team/me", requireTeam(teams), async (ctx) => {
     const team = ctx.state.team;
-    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team));
+    ctx.body = await teamView(team, await teamMatches(ctx.db, team));
   });
 
   /**
@@ -573,7 +580,7 @@ export function configureTeamsRouter(
       refuse(ctx, 403, "VIEW_NOT_ALLOWED", "Team is not allowed to view the strategy match.");
 
     team.set({ pageState: "STRATEGY" });
-    ctx.body = publicTeamView(team, matches, await competitionNow(team));
+    ctx.body = await teamView(team, matches);
   });
 
   /**
@@ -589,6 +596,6 @@ export function configureTeamsRouter(
       refuse(ctx, 403, "MATCH_IN_PROGRESS", "Not allowed, match in progress.");
 
     team.set({ pageState: "HOME" });
-    ctx.body = publicTeamView(team, matches, await competitionNow(team));
+    ctx.body = await teamView(team, matches);
   });
 }

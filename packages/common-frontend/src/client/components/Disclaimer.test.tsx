@@ -104,3 +104,15 @@ test("names the competition's category, and none for a practice set", () => {
   renderDisclaimer(null, practice);
   expect(screen.queryByText(/disclaimer\.category/)).not.toBeInTheDocument();
 });
+
+// #573: a teacher's competition is no round of the Dürer.
+test('greets a teacher\'s competition by its name, with nothing of a Dürer round', () => {
+  renderDisclaimer(null, { ...practice, advancingPoints: 5, byOrganisers: false });
+
+  expect(screen.getByText(/disclaimer\.welcomeTeacher/))
+    .toHaveTextContent('disclaimer.welcomeTeacher {"tname":"Alpha","competition":"az „Algebra”"}');
+  for (const key of [/disclaimer\.start/, 'disclaimer.progress', 'disclaimer.interface']) {
+    expect(screen.queryByText(key)).not.toBeInTheDocument();
+  }
+  expect(screen.getByRole('button', { name: 'disclaimer.continue' })).toBeInTheDocument();
+});
