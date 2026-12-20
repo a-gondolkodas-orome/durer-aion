@@ -7,11 +7,38 @@ import { ThemeProvider } from '@mui/material/styles';
 import type { CompetitionConfig, Problem } from 'schemas';
 import type { TeacherClientRepository } from '../api-repository-interface';
 import { TeacherRepoProvider } from '../client-repo-context';
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
 import { Layout } from '../components/Layout';
 import { HeaderAccountProvider, useHeaderAccount } from '../components/header-account';
 import { I18nError } from '../utils/i18n-error';
 import { TeacherPages, type TeacherPath } from './TeacherPages';
+
+// The grid measures its container and jsdom lays nothing out, so it is a
+// table of what it was handed: a header per column, a cell per field, and
+// its toolbar. `exported` is a column's header as the CSV would hold it.
+vi.mock('@mui/x-data-grid', () => {
+  interface Column { field: string, headerName?: string, disableExport?: boolean }
+  return {
+    DataGrid: (props: {
+      'aria-label'?: string, rows: Record<string, unknown>[], columns: Column[],
+      slots?: { toolbar?: React.ComponentType<object> },
+    }) => (<>
+      {props.slots?.toolbar && <props.slots.toolbar/>}
+      <table aria-label={props['aria-label']}>
+        <thead><tr>{props.columns.map(column => (
+          <th key={column.field} data-exported={column.disableExport !== true}>{column.headerName}</th>
+        ))}</tr></thead>
+        <tbody>{props.rows.map(row => (
+          <tr key={String(row.id)}>{props.columns.map(column => (
+            <td key={column.field}>{row[column.field] == null ? '' : String(row[column.field])}</td>
+          ))}</tr>
+        ))}</tbody>
+      </table>
+    </>),
+    ExportCsv: (props: { children: React.ReactNode }) => <button type="button">{props.children}</button>,
+    Toolbar: (props: { children: React.ReactNode }) => <div>{props.children}</div>,
+  };
+});
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -32,6 +59,15 @@ const competition: AdminCompetitionDto = {
   id: ID, metadata, storedIn: 'database', startWindow: null, configStartWindow: null, competition: config,
   relayProblems: [{ problem: problem(SAJAT, 'Saját kérdés?'), points: 3, storedIn: 'database', uses: [] }],
   strategyGameIds: [], startedTeams: 0,
+};
+const team = (teamName: string, joinCode: string, relayMatch: TeamModelDto['relayMatch']): TeamModelDto => ({
+  teamId: `id-${joinCode}`, teamName, joinCode, competitionId: ID, credentials: '', pageState: 'HOME',
+  relayMatch, strategyMatch: { state: 'NOT STARTED' },
+});
+const imported: TeamImportResultDto = {
+  successful: 1, existing: 0, updated: 0, failed: 1,
+  export_table: [['Gauss', ID, '', '', 'id-k2', 'kod-2', '', '', '']],
+  logs: { sev: ['error'], value: ['2. sor: hiányzik a név (Teamname).'] },
 };
 const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
@@ -63,6 +99,12 @@ class FakeTeacherRepository implements TeacherClientRepository {
   deleteProblem = vi.fn(() => Promise.reject(new Error('unused')));
   getImageUploadSettings = vi.fn(() => Promise.resolve({ enabled: false }));
   uploadImage = vi.fn((_file: File) => Promise.reject<string>(new Error('unused')));
+  getTeams = vi.fn(() => Promise.resolve<TeamModelDto[]>([
+    team('Euler', 'kod-1', { state: 'FINISHED', startAt: new Date(), endAt: new Date(), matchID: 'm1', score: 12,
+      relayResults: [{ maxPoints: 3, points: 3, trySeconds: [40] }, { maxPoints: 9, points: 9, trySeconds: [80, 60] }] }),
+    team('Fermat', 'kod-3', { state: 'IN PROGRESS', startAt: new Date(), endAt: new Date(), matchID: 'm2' }),
+  ]));
+  importTeams = vi.fn((_file: File) => Promise.resolve(imported));
 }
 
 let repo: FakeTeacherRepository;
@@ -108,6 +150,7 @@ test('logs in with the link\'s token, takes it off the address, and lists the te
   expect(window.location.pathname).toBe('/tanar');
   expect(screen.getByRole('button', { name: 'Fiók: Kiss Anna' })).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: 'Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
+  expect(within(table).getByRole('link', { name: 'Megtekintés: Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
   expect(screen.getByRole('link', { name: '+ Új verseny' })).toHaveAttribute('href', '/tanar/competition/new');
 });
 
@@ -286,4 +329,59 @@ test('offers the header no account until a teacher is logged in, and its logout 
   fireEvent.click(await screen.findByRole('button', { name: 'Fiók: Kiss Anna' }));
   await waitFor(() => { expect(assign).toHaveBeenCalledWith('/tanar'); });
   expect(repo.logout).toHaveBeenCalled();
+});
+
+test('lists the teacher\'s participants on their tab, with their join codes, under their competition\'s title', async () => {
+  renderPage();
+  fireEvent.click(await screen.findByRole('tab', { name: 'Résztvevők' }));
+  expect(window.location.search).toBe('?tab=participants');
+  const table = await screen.findByRole('table', { name: 'Résztvevők' });
+  const row = within(table).getByRole('row', { name: /Euler/ });
+  expect(within(row).getByText('Szakkör')).toBeInTheDocument();
+  expect(within(row).getByText('kod-1')).toBeInTheDocument();
+  expect(within(row).getAllByRole('cell').map(cell => cell.textContent)).toEqual(
+    ['Euler', 'Szakkör', 'kod-1', 'Befejezte', '12', '3', '9']);
+  // Still playing: no score yet.
+  expect(within(within(table).getByRole('row', { name: /Fermat/ })).getAllByRole('cell').slice(3).map(cell => cell.textContent))
+    .toEqual(['Folyamatban', '', '', '']);
+  // The CSV holds the results, and the join codes leave by their own button.
+  const headers = within(table).getAllByRole('columnheader');
+  expect(headers.map(header => header.textContent)).toEqual(['Név', 'Verseny', 'Belépőkód', 'Váltó', 'Pont', '1. feladat', '2. feladat']);
+  expect(headers.filter(header => header.dataset.exported === 'false').map(header => header.textContent)).toEqual(['Belépőkód']);
+  expect(screen.getByRole('button', { name: 'Letöltés CSV-ként' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Mind a(z) 2 résztvevő letöltése belépőkódokkal' })).toBeInTheDocument();
+});
+
+test('imports a file through the teacher\'s route, then lists the teams again', async () => {
+  window.history.replaceState(null, '', '/tanar?tab=participants');
+  renderPage();
+  await screen.findByRole('table', { name: 'Résztvevők' });
+  const file = new File(['Teamname\tCompetition\nGauss\t' + ID + '\n'], 'csapatok.tsv');
+  fireEvent.change(screen.getByTestId('importTeamsFile'), { target: { files: [file] } });
+  repo.getTeams.mockResolvedValue([
+    team('Euler', 'kod-1', { state: 'NOT STARTED' }), team('Gauss', 'kod-2', { state: 'NOT STARTED' }),
+  ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Importálás indítása' }));
+  expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 résztvevő importálva, 1 sor hibás.');
+  expect(repo.importTeams).toHaveBeenCalledWith(file);
+  expect(screen.getByText('2. sor: hiányzik a név (Teamname).')).toBeInTheDocument();
+  expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Az importáltak belépőkódjainak letöltése' })).toBeInTheDocument();
+});
+
+test('offers no import before the teacher has a competition to import into', async () => {
+  repo.getCompetitions.mockResolvedValue([]);
+  renderPage();
+  expect(await screen.findByText(/előbb készíts egy versenyt/)).toBeInTheDocument();
+  expect(screen.queryByTestId('importTeamsFile')).not.toBeInTheDocument();
+  expect(repo.getTeams).not.toHaveBeenCalled();
+});
+
+test('copies a competition\'s id, which the import\'s Competition column takes', async () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  renderPage();
+  const table = await screen.findByRole('table', { name: 'Versenyeim' });
+  fireEvent.click(within(table).getByRole('button', { name: `Másolás: ${ID}` }));
+  await waitFor(() => { expect(writeText).toHaveBeenCalledWith(ID); });
 });

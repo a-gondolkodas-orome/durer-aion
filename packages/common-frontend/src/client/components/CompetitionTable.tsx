@@ -76,6 +76,27 @@ export function CompetitionPageLink(props: { id: string, title: string }) {
   );
 }
 
+/// The text with a button that copies it, named for screen readers.
+export function CopyableText(props: { text: string }) {
+  const { enqueueSnackbar } = useSnackbar();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(props.text);
+      enqueueSnackbar(`Vágólapra másolva: ${props.text}`, { variant: 'info' });
+    } catch {
+      enqueueSnackbar('A másolás nem sikerült, jelöld ki kézzel.', { variant: 'error' });
+    }
+  };
+  return (
+    <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px' }}>
+      <span>{props.text}</span>
+      <IconButton size="small" aria-label={`Másolás: ${props.text}`} title="Másolás" onClick={() => { void copy(); }}>
+        <ContentCopy fontSize="inherit"/>
+      </IconButton>
+    </Stack>
+  );
+}
+
 /// What the admin page calls a competition: its name where it has one, else
 /// its label, else its id.
 export function competitionTitle({ id, metadata }: Pick<CompetitionSummaryDto, 'id' | 'metadata'>): string {
@@ -93,7 +114,6 @@ export function CompetitionTable(props: {
   /// How many teams each competition has, by its id.
   teamCounts: ReadonlyMap<string, number>,
 }) {
-  const { enqueueSnackbar } = useSnackbar();
   const paths = useAdminPaths();
   const [showOther, setShowOther] = useState(false);
   const [showTeachers, setShowTeachers] = useState(false);
@@ -106,25 +126,6 @@ export function CompetitionTable(props: {
     ...showOther ? organisers : organisers.filter(({ metadata }) => metadata.kind !== 'other'),
     ...showTeachers ? teachers : [],
   ];
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      enqueueSnackbar(`Vágólapra másolva: ${text}`, { variant: 'info' });
-    } catch {
-      enqueueSnackbar('A másolás nem sikerült, jelöld ki kézzel.', { variant: 'error' });
-    }
-  };
-
-  // The value with a button that copies it, named for screen readers.
-  const withCopy = (text: string) => (
-    <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px' }}>
-      <span>{text}</span>
-      <IconButton size="small" aria-label={`Másolás: ${text}`} title="Másolás" onClick={() => { void copy(text); }}>
-        <ContentCopy fontSize="inherit"/>
-      </IconButton>
-    </Stack>
-  );
-
   return (
     <Stack sx={{ gap: '10px' }}>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
@@ -154,13 +155,13 @@ export function CompetitionTable(props: {
               headerName: 'Competition',
               description: 'Ezt kell a csapat sorában a Competition oszlopba írni. Az azonosító is jó.',
               width: 230,
-              renderCell: ({ row }: { row: CompetitionRow }) => withCopy(row.importAs),
+              renderCell: ({ row }: { row: CompetitionRow }) => <CopyableText text={row.importAs}/>,
             },
             {
               field: 'id',
               headerName: 'Azonosító',
               width: 270,
-              renderCell: ({ row }: { row: CompetitionRow }) => withCopy(row.id),
+              renderCell: ({ row }: { row: CompetitionRow }) => <CopyableText text={row.id}/>,
             },
             {
               field: 'edition',

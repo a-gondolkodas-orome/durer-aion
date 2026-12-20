@@ -1,14 +1,14 @@
-import { Box, Button, Link, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Box, Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
 import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/admin-area';
 import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
 import { CompetitionPage } from '../components/CompetitionPage';
-import { competitionTitle } from '../components/CompetitionTable';
+import { CompetitionPageLink, CopyableText, competitionTitle } from '../components/CompetitionTable';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
 import { BORDER, MUTED } from '../components/adminStyles';
@@ -19,7 +19,9 @@ import { useCompetitions } from '../hooks/user-hooks';
 import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
+import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
 import { teacherSession } from './teacher-session';
+import { TeacherTeams } from './TeacherTeams';
 
 // A teacher's own pages, /tanar (#573): their competitions, made and changed
 // with the organisers' editors, which write through the teacher's routes and
@@ -105,46 +107,70 @@ function TeacherRoute(path: TeacherPath) {
   return <TeacherHome/>;
 }
 
-/// The teacher's competitions, and the button making a new one.
+const TABS = ['competitions', 'participants'] as const;
+type TeacherTab = typeof TABS[number];
+
+/// The admin page's tabs, fewer: the teacher's competitions, with the button
+/// making a new one, and their teams.
 function TeacherHome() {
   useSavedNotice();
   const errorMessage = useErrorMessage();
   const getCompetitions = useCompetitions();
   const paths = useAdminPaths();
   const { data, error } = useSWR('team/admin/competitions', getCompetitions);
+  const [tab, setTab] = useState<TeacherTab>(() => tabFromUrl(TABS));
+  if (error !== undefined) return <Typography role="alert" color="error" sx={{ padding: '10px' }}>{errorMessage(error)}</Typography>;
+  if (data === undefined) return <Loading/>;
   return (
-    <Stack sx={{ padding: '10px', gap: '16px' }} data-testid="teacherHome">
-      <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-        <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>Versenyeim</Typography>
-        <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
+    <Stack sx={{ gap: '16px' }} data-testid="teacherHome">
+      <Tabs
+        value={tab}
+        onChange={(_, value: TeacherTab) => { setTab(value); tabToUrl(TABS, value); }}
+        sx={{ borderBottom: 1, borderColor: 'divider' }}
+      >
+        <Tab label="Versenyek" {...tabProps('teacher', 'competitions')}/>
+        <Tab label="Résztvevők" {...tabProps('teacher', 'participants')}/>
+      </Tabs>
+      <Stack {...panelProps('teacher', 'competitions', tab)}>
+        <Stack sx={{ padding: '10px', gap: '16px' }}>
+          <Stack sx={{ flexDirection: 'row' }}>
+            <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
+          </Stack>
+          {data.length === 0 && <Typography sx={{ color: MUTED }}>
+            Még nincs versenyed. Az Új verseny gombbal készíthetsz egyet: a váltójába saját feladatokat írhatsz, vagy a
+            szervezőkéi közül választhatsz, amelyek a saját másolatodként kerülnek bele.
+          </Typography>}
+          {data.length > 0 &&
+            <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+              <Table size="small" aria-label="Versenyeim">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Verseny</TableCell>
+                    <TableCell>Azonosító</TableCell>
+                    <TableCell>Indítási ablak</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {[...data].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
+                    <TableRow key={each.id}>
+                      <TableCell>
+                        <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px' }}>
+                          <CompetitionPageLink id={each.id} title={competitionTitle(each)}/>
+                          <Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link>
+                        </Stack>
+                      </TableCell>
+                      <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
+                      <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Box>}
+        </Stack>
       </Stack>
-      {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
-      {data === undefined && error === undefined && <Loading/>}
-      {data !== undefined && data.length === 0 && <Typography sx={{ color: MUTED }}>
-        Még nincs versenyed. Az Új verseny gombbal készíthetsz egyet: a váltójába saját feladatokat írhatsz, vagy a
-        szervezőkéi közül választhatsz, amelyek a saját másolatodként kerülnek bele.
-      </Typography>}
-      {data !== undefined && data.length > 0 &&
-        <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
-          <Table size="small" aria-label="Versenyeim">
-            <TableHead>
-              <TableRow>
-                <TableCell>Verseny</TableCell>
-                <TableCell>Azonosító</TableCell>
-                <TableCell>Indítási ablak</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {[...data].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
-                <TableRow key={each.id}>
-                  <TableCell><Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link></TableCell>
-                  <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}>{each.id}</TableCell>
-                  <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Box>}
+      <Stack {...panelProps('teacher', 'participants', tab)}>
+        <Stack sx={{ padding: '10px' }}><TeacherTeams competitions={data}/></Stack>
+      </Stack>
     </Stack>
   );
 }

@@ -131,7 +131,7 @@ export function decodeTeamsFile(bytes: Uint8Array): { text: string, warning?: st
     if (broke === undefined || !broke.multibyte) return { text };
     return { text, warning: `A fájl ${lineAt(bytes, broke.offset)}. sorában olyan bájt van, amely nem UTF-8, pedig `
       + 'máshol UTF-8 ékezetes betűk vannak benne. Ezért az egészet Windows-1250-ként olvastuk, így az ékezetes '
-      + 'betűk hibásan kerülhettek be. Ellenőrizd a csapatneveket, és a fájlt egységesen UTF-8-ban mentve importáld '
+      + 'betűk hibásan kerülhettek be. Ellenőrizd a neveket, és a fájlt egységesen UTF-8-ban mentve importáld '
       + 'újra.' };
   }
 }
@@ -223,12 +223,13 @@ function tableOf(separator: Separator, records: Records) {
 
 /** Where each known column is in the file, or the reason the header cannot be
  * read. A column the header does not name reads as blank. */
-function readHeader(header: string[]):
+/** The columns of `header` the import reads, of `columns`, and the ones it does not know. */
+function readHeader(header: string[], columns: readonly Column[]):
   { positions: Partial<Record<Column, number>>, unknown: string[] } | { refused: string } {
   const positions: Partial<Record<Column, number>> = {};
   const unknown: string[] = [];
   header.forEach((cell, index) => {
-    const column = COLUMNS.find(name => headerKey(name) === headerKey(cell));
+    const column = columns.find(name => headerKey(name) === headerKey(cell));
     if (column === undefined) {
       if (cell.trim() !== '') unknown.push(cell.trim());
     } else if (positions[column] !== undefined) {
@@ -259,15 +260,15 @@ const NAMED_EXISTING = 10;
 // Hungarian; each is worded here by the column it is about. One the table does
 // not know is quoted as it came.
 const UNIQUE_TEXT: Record<string, string> = {
-  teamName: 'már van ilyen nevű csapat ebben a versenyben',
+  teamName: 'már van ilyen nevű résztvevő ebben a versenyben',
   // The other column of the same constraint, which postgres names too.
-  competitionId: 'már van ilyen nevű csapat ebben a versenyben',
-  teamId: 'már van ilyen ID-jú csapat',
-  joinCode: 'már van ilyen belépőkódú csapat',
-  credentials: 'már van ilyen Credentials-ű csapat',
+  competitionId: 'már van ilyen nevű résztvevő ebben a versenyben',
+  teamId: 'már van ilyen ID-jú résztvevő',
+  joinCode: 'már van ilyen belépőkódú résztvevő',
+  credentials: 'már van ilyen Credentials-ű résztvevő',
 };
 const INVALID_TEXT: Record<string, string> = {
-  teamName: 'a csapatnév túl hosszú (legfeljebb 255 karakter)',
+  teamName: 'a név (Teamname) túl hosszú (legfeljebb 255 karakter)',
   teamId: 'az ID nem érvényes UUIDv4',
   joinCode: 'a belépőkód nem 111-2222-333 alakú',
   credentials: 'a Credentials nem érvényes UUID',
@@ -308,6 +309,17 @@ function randomDigits(numDigits: number) {
   return result;
 }
 
+/** How many codes a new team is drawn before its row fails: ten digits
+ *  repeat one of the codes already there rarely, and twice running hardly
+ *  ever, but a server that keeps its teams for years holds ever more. */
+const CODE_DRAWS = 5;
+
+/** Whether the database refused a team only for its join code being another's. */
+function repeatsJoinCode(err: unknown): boolean {
+  return err instanceof ValidationError && err.errors.length > 0
+    && err.errors.every(item => item.validatorKey === 'not_unique' && item.path === 'joinCode');
+}
+
 function generateLoginCode() {
   return `${randomDigits(3)}-${randomDigits(4)}-${randomDigits(3)}`;
 }
@@ -320,7 +332,7 @@ export async function import_teams_from_file_locally(
     console[logs.sev[i]](logs.value[i]);
   }
   // stderr, like the row messages above: stdout is the export alone.
-  console.error(`Összesen ${successful} csapat került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
+  console.error(`Összesen ${successful} résztvevő került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
   export_table.unshift([...COLUMNS]);
   // The export goes to stdout, and the caller's shell writes it to a file
   // (DEPLOYMENT.md § 7). So the file is the host user's own, whatever uid the
@@ -334,21 +346,20 @@ export async function import_teams_from_file_locally(
 
 /** What an importer other than the organisers may not do. */
 export interface ImportLimits {
-  /** A new team's ID, Login Code and Credentials are the server's to make:
-   *  a row giving one for a team not yet imported is refused, so no one picks
-   *  another team's secrets or probes for one that is taken. A row naming a
-   *  team already there may still repeat that team's own, as an export does.
+  /** Only the Teamname and Competition columns are read, and any other is
+   *  left out without a word. A new team's ID, Login Code and Credentials are
+   *  then the server's to make, so no one picks another team's secrets or
+   *  probes for one that is taken, and a team already there is left as it is.
    *  The export's Credentials column is left blank: they are the team's own
-   *  browser's, which gets them at login, and a blank cell still re-imports
-   *  as the same team. */
-  serverIdentifiers?: boolean;
+   *  browser's, which gets them at login. */
+  nameAndCompetitionOnly?: boolean;
   /** How many new teams the file may add; the rows past it are refused. */
   newTeams?: number;
 }
 
 export async function import_teams_from_file(
   teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
-  { serverIdentifiers = false, newTeams = Infinity }: ImportLimits = {},
+  { nameAndCompetitionOnly = false, newTeams = Infinity }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -367,29 +378,31 @@ export async function import_teams_from_file(
   const export_table: string[][] = [];
   const decoded = decodeTeamsFile(readFileSync(filename));
   if ('refused' in decoded) {
-    onerror(`Egy csapat sem került be. ${decoded.refused}`);
+    onerror(`Egy résztvevő sem került be. ${decoded.refused}`);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   if (decoded.warning !== undefined) onwarn(decoded.warning);
   const table = readTable(decoded.text);
   if ('refused' in table) {
     const [first, ...rest] = table.refused;
-    onerror(`Egy csapat sem került be. ${first}`);
+    onerror(`Egy résztvevő sem került be. ${first}`);
     rest.forEach(onerror);
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   const { separator, header } = table;
-  const read = readHeader(header);
+  const read = readHeader(header, nameAndCompetitionOnly ? REQUIRED : COLUMNS);
   if ('refused' in read) {
-    onerror(`Egy csapat sem került be. ${read.refused}`);
+    onerror(`Egy résztvevő sem került be. ${read.refused}`);
     onerror(`A fájl első sora: ${header.map(cell => cell.trim()).join(', ')}`);
-    onerror('Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
+    onerror(nameAndCompetitionOnly
+      ? 'Oszlopok, tetszőleges sorrendben: Teamname és Competition, a verseny azonosítója; a többi kimarad.'
+      : 'Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
       + 'neve, például 20 online C, vagy az azonosítója); Email, Other, ID, Login Code, Credentials, Opens At és Closes At (elhagyható; '
-      + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a csapat '
+      + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a résztvevő '
       + 'saját indítási ablaka a versenyé helyett).');
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
-  if (read.unknown.length > 0) {
+  if (read.unknown.length > 0 && !nameAndCompetitionOnly) {
     onwarn(`Ezeket az oszlopokat nem ismerjük, kimaradnak: ${read.unknown.join(', ')}`);
   }
   const { positions } = read;
@@ -446,7 +459,7 @@ export async function import_teams_from_file(
     let login_code = cell("Login Code");
     let credentials = cell("Credentials");
     if (teamname === "") {
-      onerror(`${where}: hiányzik a csapatnév.`);
+      onerror(`${where}: hiányzik a név (Teamname).`);
       ok = false;
     }
 
@@ -485,7 +498,7 @@ export async function import_teams_from_file(
         credentials !== '' && credentials !== there.credentials ? 'Credentials' : null,
       ].filter(name => name !== null);
       if (differs.length > 0) {
-        onerror(`${where}: már van ilyen nevű csapat, de más ${differs.join(', ')} értékkel.`);
+        onerror(`${where}: már van ilyen nevű résztvevő, de más ${differs.join(', ')} értékkel.`);
         failed++;
         continue;
       }
@@ -510,12 +523,8 @@ export async function import_teams_from_file(
       continue;
     }
 
-    if (ok && serverIdentifiers && (teamId !== '' || login_code !== '' || credentials !== '')) {
-      onerror(`${where}: új csapatnak az ID-t, a Login Code-ot és a Credentials-t a szerver adja, ezeket hagyd üresen.`);
-      ok = false;
-    }
     if (ok && successful >= newTeams) {
-      onerror(`${where}: legfeljebb ${newTeams} új csapat kerülhet be, ez már nem fér el.`);
+      onerror(`${where}: legfeljebb ${newTeams} új résztvevő kerülhet be, ez már nem fér el.`);
       ok = false;
     }
 
@@ -523,7 +532,9 @@ export async function import_teams_from_file(
       teamId = randomUUID();
     }
 
-    if (login_code === "") {
+    // A code the server makes is drawn again where it repeats another team's.
+    const drawnCode = login_code === "";
+    if (drawnCode) {
       login_code = generateLoginCode();
     }
 
@@ -533,11 +544,19 @@ export async function import_teams_from_file(
 
     if (ok && into !== null && !('refused' in into)) {
       try {
-        await teams.insertTeam({
-          teamname, competitionId: into.id, email, other,
-          startWindow, teamId,
-          joinCode: login_code, credentials,
-        });
+        for (let draw = 1; ; draw++) {
+          try {
+            await teams.insertTeam({
+              teamname, competitionId: into.id, email, other,
+              startWindow, teamId,
+              joinCode: login_code, credentials,
+            });
+            break;
+          } catch (err) {
+            if (!(drawnCode && draw < CODE_DRAWS && repeatsJoinCode(err))) throw err;
+            login_code = generateLoginCode();
+          }
+        }
       } catch (err) {
         if (err instanceof ValidationError) {
           // A constraint the database refuses can come with no items at all.
@@ -556,7 +575,7 @@ export async function import_teams_from_file(
       // The id, however the row named the competition: it stays the same when
       // a competition with the same name is registered later.
       const row_to_export = [teamname, into !== null && !('refused' in into) ? into.id : competitionId, email, other,
-        teamId, login_code, serverIdentifiers ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
+        teamId, login_code, nameAndCompetitionOnly ? '' : credentials, startWindow?.opensAt ?? '', startWindow?.closesAt ?? ''];
       export_table.push(row_to_export);
       successful++;
     } else {
@@ -575,11 +594,11 @@ export async function import_teams_from_file(
     + (teams.length > NAMED_EXISTING ? ` és még ${teams.length - NAMED_EXISTING}` : '');
   // First, so the rows that did go wrong are not read as part of them.
   if (unchanged.length > 0) {
-    logs.value.unshift(`${unchanged.length} csapat már szerepelt, változatlanul: ${names(unchanged)}.`);
+    logs.value.unshift(`${unchanged.length} résztvevő már szerepelt, változatlanul: ${names(unchanged)}.`);
     logs.sev.unshift('warn');
   }
   if (updated.length > 0) {
-    logs.value.unshift(`${updated.length} csapat már szerepelt, a fájl szerint frissült: ${names(updated)}.`);
+    logs.value.unshift(`${updated.length} résztvevő már szerepelt, a fájl szerint frissült: ${names(updated)}.`);
     logs.sev.unshift('warn');
   }
 

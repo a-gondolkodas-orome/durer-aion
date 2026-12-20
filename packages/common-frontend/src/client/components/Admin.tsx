@@ -3,7 +3,7 @@ import { useAddMinutes, useAll, useCompetitions, useTeachers } from '../hooks/us
 import { Box, Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Fragment, ReactNode, useState } from 'react';
 import useSWR from 'swr';
-import { DataGrid, ExportCsv, QuickFilter, QuickFilterControl, Toolbar } from '@mui/x-data-grid';
+import { DataGrid, ExportCsv, Toolbar } from '@mui/x-data-grid';
 import { TeamModelDto } from '../dto/TeamStateDto';
 import { TEAM_DIALOG_TITLE_ID, TeamDetailDialog } from './TeamDetailDialog';
 import { ImportExport } from './ImportExport';
@@ -24,6 +24,7 @@ import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
 import { TeachersTab } from '../teacher/TeachersTab';
 import { BORDER, MUTED } from './adminStyles';
+import { panelProps as urlPanelProps, tabFromUrl, tabProps, tabToUrl } from './url-tab';
 
 declare module '@mui/x-data-grid' {
   interface ToolbarPropsOverrides {
@@ -38,9 +39,6 @@ declare module '@mui/x-data-grid' {
 function TeamsToolbar(props: { onOpenExport?: () => void }) {
   return (
     <Toolbar>
-      <QuickFilter>
-        <QuickFilterControl placeholder="Keresés (pl. csapatnév)" size="small"/>
-      </QuickFilter>
       <ExportCsv
         // allColumns so a column hidden by default is still in the file; the
         // button columns opt out with disableExport.
@@ -58,36 +56,9 @@ function TeamsToolbar(props: { onOpenExport?: () => void }) {
 // What the states mean is on MatchStatus in the `schemas` package.
 const MATCH_STATE_DESCRIPTION = 'NOT STARTED: még nem kezdte el. IN PROGRESS: fut, időt lehet hozzáadni. FINISHED: nem indíthatja újra, de a pontszáma még nőhet.';
 
-// The open tab is kept in `?tab=`, so a reload or a shared link opens the same
-// one. Anything else in it is read as the default.
 const TABS = ['teams', 'competitions', 'stats', 'import-export', 'teachers'] as const;
 type AdminTab = typeof TABS[number];
-
-function tabFromUrl(): AdminTab {
-  const tab = new URLSearchParams(window.location.search).get('tab');
-  return TABS.find(it => it === tab) ?? 'teams';
-}
-
-function tabToUrl(tab: AdminTab) {
-  const url = new URL(window.location.href);
-  if (tab === 'teams') {
-    url.searchParams.delete('tab');
-  } else {
-    url.searchParams.set('tab', tab);
-  }
-  window.history.replaceState(window.history.state, '', url);
-}
-
-// Every panel stays mounted, so the grid keeps its filter, sort and page — and
-// the import the join codes it holds — while another tab is open. Not
-// `display: none`: the DataGrid measures its parent on every resize, and a zero
-// width logs an error and lays it out for 0px.
-const panelProps = (panel: AdminTab, open: AdminTab) => ({
-  role: 'tabpanel',
-  id: `admin-panel-${panel}`,
-  'aria-labelledby': `admin-tab-${panel}`,
-  sx: panel === open ? {} : { visibility: 'hidden', height: 0, overflow: 'hidden' },
-});
+const panelProps = (panel: AdminTab, open: AdminTab) => urlPanelProps('admin', panel, open);
 
 export function Admin(props: {
   teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
@@ -114,12 +85,12 @@ function AdminTabs(props: { teamId?: string }) {
   // Null on a server without teacher accounts (#573), which has no Tanárok tab.
   const getTeachers = useTeachers();
   const { data: teachers, mutate: refetchTeachers } = useSWR('team/admin/teachers', getTeachers);
-  const [tab, setTab] = useState<AdminTab>(tabFromUrl);
+  const [tab, setTab] = useState<AdminTab>(() => tabFromUrl(TABS));
   // Until the teachers load, or on a server without them, their tab is not there to show.
   const shownTab = tab === 'teachers' && !teachers ? 'teams' : tab;
   const openTab = (next: AdminTab) => {
     setTab(next);
-    tabToUrl(next);
+    tabToUrl(TABS, next);
   };
 
   const teamFromPath = props.teamId ? data?.find(d => d.teamId === props.teamId) ?? null : null;
@@ -184,11 +155,11 @@ function AdminTabs(props: { teamId?: string }) {
         onChange={(_, value: AdminTab) => { openTab(value); }}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab label="Csapatok" value="teams" id="admin-tab-teams" aria-controls="admin-panel-teams"/>
-        <Tab label="Versenyek" value="competitions" id="admin-tab-competitions" aria-controls="admin-panel-competitions"/>
-        <Tab label="Statisztika" value="stats" id="admin-tab-stats" aria-controls="admin-panel-stats"/>
-        <Tab label="Import/export" value="import-export" id="admin-tab-import-export" aria-controls="admin-panel-import-export"/>
-        {teachers && <Tab label="Tanárok" value="teachers" id="admin-tab-teachers" aria-controls="admin-panel-teachers"/>}
+        <Tab label="Csapatok" {...tabProps('admin', 'teams')}/>
+        <Tab label="Versenyek" {...tabProps('admin', 'competitions')}/>
+        <Tab label="Statisztika" {...tabProps('admin', 'stats')}/>
+        <Tab label="Import/export" {...tabProps('admin', 'import-export')}/>
+        {teachers && <Tab label="Tanárok" {...tabProps('admin', 'teachers')}/>}
       </Tabs>
       <Stack {...panelProps('teams', shownTab)}>
         <Stack sx={{ height: "635px" }}>

@@ -43,8 +43,9 @@ export function configureTeacherTeams(
       .map(view => ({ ...view, credentials: undefined }));
   });
 
-  /** The organisers' team import, into the teacher's competitions alone: a row
-   *  naming any other is refused as one naming no competition. */
+  /** The organisers' team import, of the name and the competition alone, into
+   *  the teacher's competitions alone: a row naming any other is refused as
+   *  one naming no competition. */
   router.put("/teacher/teams/import", apiErrorBody, teacherSession, koaBody({
     multipart: true,
     // The import sends no field but the file, so a few kB of fields is plenty.
@@ -58,7 +59,7 @@ export function configureTeacherTeams(
     };
     const held = await TeamModel.count({ where: { competitionId: [...own] } });
     ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, competitionSource, {
-      serverIdentifiers: true,
+      nameAndCompetitionOnly: true,
       newTeams: Math.max(0, TEACHER_TEAM_LIMIT - held),
     }));
   });

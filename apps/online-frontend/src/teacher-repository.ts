@@ -1,8 +1,8 @@
 import urlcat from "urlcat";
 import { I18nError } from "common-frontend/core";
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, ImageUploadSettingsDto, OwnProblemDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto } from "common-frontend";
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, ImageUploadSettingsDto, OwnProblemDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto, TeamImportResultDto, TeamModelDto } from "common-frontend";
 import type { Problem } from "schemas";
-import { request } from "./client-repository";
+import { IMPORT_TIMEOUT_MS, request } from "./client-repository";
 
 /** A teacher's routes, under `/teacher` (#573): the session cookie says which
  *  teacher, and the server answers their own rows alone, in the shapes the
@@ -96,5 +96,20 @@ export class RealTeacherRepository implements TeacherClientRepository {
     const body = new FormData();
     body.append('file', file);
     return (await request(api => api.post<{ url: string }>('/teacher/images', body))).url;
+  }
+
+  // Without the match credentials, which only the team's own browser needs.
+  async getTeams(): Promise<TeamModelDto[]> {
+    return await request(api => api.get<TeamModelDto[]>('/teacher/teams'));
+  }
+
+  // Into the teacher's own competitions, with identifiers the server makes (teams.ts).
+  async importTeams(file: File): Promise<TeamImportResultDto> {
+    const body = new FormData();
+    body.append('file', file);
+    // Giving up does not stop the server, so some teams may be in.
+    // t('error.importTimedOut')
+    return await request(api => api.put<TeamImportResultDto>('/teacher/teams/import', body),
+      { timeoutMs: IMPORT_TIMEOUT_MS, timedOutKey: 'error.importTimedOut' });
   }
 }
