@@ -309,6 +309,17 @@ function randomDigits(numDigits: number) {
   return result;
 }
 
+/** How many codes a new team is drawn before its row fails: ten digits
+ *  repeat one of the codes already there rarely, and twice running hardly
+ *  ever, but a server that keeps its teams for years holds ever more. */
+const CODE_DRAWS = 5;
+
+/** Whether the database refused a team only for its join code being another's. */
+function repeatsJoinCode(err: unknown): boolean {
+  return err instanceof ValidationError && err.errors.length > 0
+    && err.errors.every(item => item.validatorKey === 'not_unique' && item.path === 'joinCode');
+}
+
 function generateLoginCode() {
   return `${randomDigits(3)}-${randomDigits(4)}-${randomDigits(3)}`;
 }
@@ -521,7 +532,9 @@ export async function import_teams_from_file(
       teamId = randomUUID();
     }
 
-    if (login_code === "") {
+    // A code the server makes is drawn again where it repeats another team's.
+    const drawnCode = login_code === "";
+    if (drawnCode) {
       login_code = generateLoginCode();
     }
 
@@ -531,11 +544,19 @@ export async function import_teams_from_file(
 
     if (ok && into !== null && !('refused' in into)) {
       try {
-        await teams.insertTeam({
-          teamname, competitionId: into.id, email, other,
-          startWindow, teamId,
-          joinCode: login_code, credentials,
-        });
+        for (let draw = 1; ; draw++) {
+          try {
+            await teams.insertTeam({
+              teamname, competitionId: into.id, email, other,
+              startWindow, teamId,
+              joinCode: login_code, credentials,
+            });
+            break;
+          } catch (err) {
+            if (!(drawnCode && draw < CODE_DRAWS && repeatsJoinCode(err))) throw err;
+            login_code = generateLoginCode();
+          }
+        }
       } catch (err) {
         if (err instanceof ValidationError) {
           // A constraint the database refuses can come with no items at all.

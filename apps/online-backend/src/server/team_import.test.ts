@@ -796,6 +796,44 @@ describe('import_teams_from_file', () => {
     });
   });
 
+  describe('a join code the server draws', () => {
+    // As postgres refuses a code another team holds.
+    const repeated = () => new UniqueConstraintError({
+      errors: [{ message: 'JoinCode already exists.', path: 'joinCode', validatorKey: 'not_unique' } as ValidationErrorItem],
+    });
+
+    it('is drawn again where it repeats another team\'s', async () => {
+      const codes: string[] = [];
+      create.mockImplementation(async (values: TeamModel) => {
+        codes.push(values.joinCode);
+        if (codes.length === 1) throw repeated();
+        return TeamModel.build(values);
+      });
+      tsv(['Alpha', C, '', '', '', '', '']);
+
+      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
+
+      expect(result).toMatchObject({ successful: 1, failed: 0 });
+      expect(codes).toHaveLength(2);
+      expect(codes[1]).not.toBe(codes[0]);
+      expect(result.export_table[0][5]).toBe(codes[1]);
+    });
+
+    it('fails its row after five draws in a row repeat, and a code the file gives is never drawn again', async () => {
+      create.mockImplementation((async () => { throw repeated(); }));
+      tsv(['Alpha', C, '', '', '', '', ''], ['Beta', C, '', '', '', '111-2222-333', '']);
+
+      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
+
+      expect(create).toHaveBeenCalledTimes(5 + 1);
+      expect(result).toMatchObject({ successful: 0, failed: 2 });
+      expect(result.logs.value).toEqual([
+        '2. sor (Alpha): már van ilyen belépőkódú résztvevő.',
+        '3. sor (Beta): már van ilyen belépőkódú résztvevő.',
+      ]);
+    });
+  });
+
   // The caller's shell redirects stdout into the export file, so nothing but
   // the export may reach it (#784).
   it('writes the export alone to stdout, header first', async () => {
