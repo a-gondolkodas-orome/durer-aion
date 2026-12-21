@@ -53,8 +53,10 @@ nothing here has.
 hostile, or one that slips through the window. Install scripts are how such a
 package usually runs its code, here inside `npm ci` in the deploy workflow and
 the Docker build. Only `fsevents` declares an install script, and it ships
-prebuilt. A new dependency that does need its script fails visibly rather
-than quietly; whether to let it run is then a decision for its own commit.
+prebuilt. A package that needs its script would install without complaint
+and break only when loaded, so `install-scripts.test.mjs` fails on any new one
+that declares a script: whether it works without it is decided in the pull
+request that adds it.
 
 The window is per version, not per package: a package that releases daily
 still resolves to its newest week-old release. The report and its `--write` sweep
