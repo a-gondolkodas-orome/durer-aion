@@ -33,6 +33,8 @@ export interface AdminPaths {
   problems: string;
   /** Where a new competition is made (`NewCompetitionPage`). */
   newCompetition: string;
+  /** Where a teacher writes a problem in no relay yet (NewProblemPage.tsx). */
+  newProblem: string;
   /** A competition's own page (CompetitionPage.tsx). */
   competition(competitionId: string): string;
   /** A competition's edit page (CompetitionEditPage.tsx). */
@@ -47,6 +49,7 @@ export function adminPaths({ base, competitionsPath, problemsPath }: AdminArea):
     competitions: competitionsPath,
     problems: problemsPath,
     newCompetition: `${base}/competition/new`,
+    newProblem: `${base}/problem/new`,
     competition,
     competitionEdit: competitionId => `${competition(competitionId)}/edit`,
     problemEdit: (problemId, competitionId) => {

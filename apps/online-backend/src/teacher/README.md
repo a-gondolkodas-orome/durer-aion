@@ -36,7 +36,8 @@ it in this package's `.env`.
   since every code is
 - `editing.ts` — the teacher's competitions, problems and images under `/teacher`:
   listed, opened, created, changed and deleted as the admin page's are, the
-  relay editor's picker, `POST /teacher/problems/own` for the copy a teacher
+  relay editor's picker, `POST /teacher/problems` for a problem in no relay
+  yet, `POST /teacher/problems/own` for the copy a teacher
   uses an organiser's problem as, and the per-teacher limits. A teacher's
   competition is a Hungarian relay of the Egyéb kind: never a Dürer round, and
   never one with a strategy game, an advancing score or a finish message

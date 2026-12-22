@@ -16,6 +16,7 @@ import { BORDER, DANGER, MUTED } from './adminStyles';
 import { slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import { ProblemContentCards } from './ProblemContentCards';
+import { ProblemNameField } from './ProblemNameField';
 import { ProblemPicker } from './ProblemPicker';
 import { ANSWER_HINT, type ContentForm } from './problem-form';
 import { type EntryErrors, type RelayEntryForm, copyEntry, entryProblemId, move, newEntry, pickedEntries } from './relay-form';
@@ -184,13 +185,14 @@ function CreatedProblemFields(props: {
         helyét: a többi {teacher ? 'feladatsor' : 'verseny'}, amely az eredetit használja, nem változik.
       </Typography>}
       <Stack sx={{ flexDirection: 'row', gap: '16px', flexWrap: 'wrap' }}>
-        <TextField label={teacher ? 'A feladat rövid neve' : 'Név az azonosítóban'} value={created.slug} sx={{ flex: '1 1 320px' }}
-          error={props.errors.slug !== undefined}
-          helperText={props.errors.slug ?? (teacher
-            ? 'Erről ismered fel később, a diákok nem látják. Ékezet nélkül, kötőjellel, például: haromszog-terulete.'
-            : `Azonosító: ${created.random}--${created.slug.trim() || '…'} (mentés után nem változik)`)}
-          slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
-          onChange={(event) => { const slugText = event.target.value; change(() => ({ slug: slugText })); }}/>
+        {teacher
+          ? <ProblemNameField value={created.slug} error={props.errors.slug !== undefined}
+            onChange={(name) => { change(() => ({ slug: name })); }}/>
+          : <TextField label="Név az azonosítóban" value={created.slug} sx={{ flex: '1 1 320px' }}
+            error={props.errors.slug !== undefined}
+            helperText={props.errors.slug ?? `Azonosító: ${created.random}--${created.slug.trim() || '…'} (mentés után nem változik)`}
+            slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
+            onChange={(event) => { const slugText = event.target.value; change(() => ({ slug: slugText })); }}/>}
         <TextField label="Válasz" value={created.problem.answer} sx={{ width: '200px' }}
           error={props.errors.answer !== undefined} helperText={props.errors.answer ?? ANSWER_HINT}
           onChange={(event) => {

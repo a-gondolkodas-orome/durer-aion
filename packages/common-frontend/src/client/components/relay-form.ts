@@ -1,6 +1,7 @@
 import type { Problem, ProblemId, RelayConfig } from 'schemas';
 import type { AdminProblemSearchResultDto } from '../dto/TeamStateDto';
 import { ENTITY_SLUG_PATTERN, randomIdPart } from 'schemas';
+import { shortSlug } from './competition-form';
 import { type ProblemForm, problemForm, problemFromForm } from './problem-form';
 
 // The relay's problems as the edit page composes them: in play order, each
@@ -66,6 +67,22 @@ export function copyEntry(entry: RelayEntryForm, problem: Problem, random = rand
     key: `új:${random}`, points: entry.points,
     created: { random, slug: problem.id.split('--').slice(1).join('--'), problem: problemForm(problem), copyOf: problem },
   };
+}
+
+/// The slug of a name with no letter or digit a slug takes.
+const NAMELESS_SLUG = 'feladat';
+
+/** A problem's name as a teacher types it, as the slug its id ends with; an
+ *  empty one stays empty, for the form to ask for. */
+export function slugOfName(name: string): string {
+  return name.trim() === '' ? '' : shortSlug(name) || NAMELESS_SLUG;
+}
+
+/** The relay with each new problem's name, typed as any text, as its slug:
+ *  what a teacher's form reads, whose name field asks for no format. */
+export function withSlugsOfNames(entries: readonly RelayEntryForm[]): RelayEntryForm[] {
+  return entries.map(entry => entry.created === undefined ? entry
+    : { ...entry, created: { ...entry.created, slug: slugOfName(entry.created.slug) } });
 }
 
 export function move<T>(entries: readonly T[], index: number, by: -1 | 1): T[] {

@@ -254,7 +254,7 @@ export async function foreignProblems(ids: string[], createdBy: string | null): 
 
 /** One line for each of `ids` the database already holds, as a problem or a
  *  competition: ids are one namespace, as in a bundle (`importBundle`). */
-async function takenInDatabase(kind: 'verseny' | 'feladat', ids: string[], transaction: Transaction): Promise<string[]> {
+export async function takenInDatabase(kind: 'verseny' | 'feladat', ids: string[], transaction: Transaction): Promise<string[]> {
   if (ids.length === 0) return [];
   const byId = { attributes: ['id'], where: { id: ids }, order: [['id', 'ASC']] as [string, string][], transaction };
   return [

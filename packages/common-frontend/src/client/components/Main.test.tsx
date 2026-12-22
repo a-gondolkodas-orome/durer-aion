@@ -293,6 +293,7 @@ test.each([
 test('a teacher\'s pages are laid out as the admin page\'s', () => {
   expect(adminPath('/tanar/competition/aqvco71pta--csomag-teljes/edit'))
     .toEqual({ competitionId: 'aqvco71pta--csomag-teljes', edit: true });
+  expect(adminPath('/tanar/problem/new')).toEqual({ newProblem: true });
 });
 
 test('a problem\'s editor takes the competition it was opened from as a query parameter', () => {

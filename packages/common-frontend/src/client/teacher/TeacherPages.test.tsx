@@ -7,7 +7,7 @@ import { ThemeProvider } from '@mui/material/styles';
 import type { CompetitionConfig, Problem } from 'schemas';
 import type { TeacherClientRepository } from '../api-repository-interface';
 import { TeacherRepoProvider } from '../client-repo-context';
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto, ProblemWriteResultDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
 import { Layout } from '../components/Layout';
 import { HeaderAccountProvider, useHeaderAccount } from '../components/header-account';
 import { I18nError } from '../utils/i18n-error';
@@ -94,6 +94,8 @@ class FakeTeacherRepository implements TeacherClientRepository {
     { problem: problem(SZERVEZOI, 'Szervezői kérdés?'), storedIn: 'code' as const, uses: [], owner: 'organisers' as const },
   ] }));
   getProblem = vi.fn((_id: string): Promise<AdminProblemDto> => Promise.reject(new Error('unused')));
+  createProblem = vi.fn((_problem: Problem, { dryRun }: { dryRun: boolean }) =>
+    Promise.resolve<ProblemWriteResultDto>({ written: !dryRun, errors: [], warnings: [], startedTeams: 0, uses: [] }));
   saveProblem = vi.fn(() => Promise.reject(new Error('unused')));
   deleteCompetition = vi.fn(() => Promise.reject(new Error('unused')));
   deleteProblem = vi.fn(() => Promise.reject(new Error('unused')));
@@ -193,11 +195,10 @@ test('links the competition\'s page within /tanar, without the organisers\' rows
   // In the relay's table and on the problem's preview.
   for (const link of screen.getAllByRole('link', { name: 'Szerkesztés: sajat' })) expect(link)
     .toHaveAttribute('href', `/tanar/problem/${SAJAT}?competition=${ID}`);
-  const settings = screen.getByRole('table', { name: 'Beállítások' });
-  for (const row of ['Tárolás', 'Nyelvek', 'Stratégiás játék', 'Továbbjutás', 'Befejező üzenet', 'Indítási ablak']) {
-    expect(within(settings).queryByText(row)).not.toBeInTheDocument();
-  }
-  expect(within(settings).getByText('Váltó')).toBeInTheDocument();
+  // The headings say what a teacher sets, and the id is there for the file import.
+  expect(screen.queryByRole('table', { name: 'Beállítások' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('columnheader', { name: 'Nyelvek' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: `Másolás: ${ID}` })).toBeInTheDocument();
 });
 
 test('turns practice on once warned where the set has participants, shows its link, and turns it off', async () => {
@@ -288,6 +289,7 @@ test('lists and searches the teacher\'s own problems on their tab', async () => 
   fireEvent.click(await screen.findByRole('tab', { name: 'Feladataim' }));
   expect(window.location.search).toBe('?tab=problems');
   const table = await screen.findByRole('table', { name: 'Feladataim' });
+  expect(screen.getByRole('link', { name: '+ Új feladat' })).toHaveAttribute('href', '/tanar/problem/new');
   expect(repo.searchProblems).toHaveBeenLastCalledWith({ q: '', owner: 'own' });
   expect(within(table).getByRole('link', { name: 'sajat' })).toHaveAttribute('href', `/tanar/problem/${SAJAT}`);
   expect(within(table).getAllByRole('link', { name: 'Szakkör' })).toHaveLength(1);
@@ -296,11 +298,66 @@ test('lists and searches the teacher\'s own problems on their tab', async () => 
   await waitFor(() => { expect(repo.searchProblems).toHaveBeenLastCalledWith({ q: 'kör', owner: 'own' }); });
 });
 
+test('names a new problem of a set by any text', async () => {
+  renderPage({ competitionId: ID, edit: true });
+  await screen.findByRole('heading', { name: 'Szakkör' });
+  fireEvent.click(screen.getByRole('button', { name: '+ Új feladat' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
+  expect(await screen.findByText('Adj nevet a feladatnak.')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('textbox', { name: 'A feladat rövid neve' }), { target: { value: 'Háromszög területe' } });
+  expect(screen.getByText(/A listákban így szerepel: haromszog-terulete$/)).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('textbox', { name: 'Válasz' }), { target: { value: '6' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
+  await waitFor(() => { expect(repo.saveCompetition).toHaveBeenCalled(); });
+  const [change] = repo.saveCompetition.mock.calls[0] ?? [];
+  expect((change as { problems: Problem[] }).problems.map(({ id }) => id)).toEqual([expect.stringMatching(/--haromszog-terulete$/)]);
+  expect(await screen.findByText('haromszog-terulete')).toBeInTheDocument();
+});
+
+const fillNewProblem = async () => {
+  fireEvent.change(await screen.findByRole('textbox', { name: 'A feladat rövid neve' }), { target: { value: 'Két kör' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Válasz' }), { target: { value: '6' } });
+  fireEvent.change(screen.getByRole('textbox', { name: /^Szöveg/ }), { target: { value: 'Mennyi?' } });
+};
+
+test('writes a problem in no set yet, asking for what it lacks', async () => {
+  vi.stubGlobal('location', { ...window.location, assign });
+  renderPage({ newProblem: true });
+  fireEvent.click(await screen.findByRole('button', { name: 'Mentés' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Írd meg a feladat szövegét.');
+  expect(screen.getByText('Adj nevet a feladatnak.')).toBeInTheDocument();
+  expect(repo.createProblem).not.toHaveBeenCalled();
+  await fillNewProblem();
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  await waitFor(() => { expect(assign).toHaveBeenCalledWith('/tanar?tab=problems&saved=1'); });
+  expect(repo.createProblem).toHaveBeenLastCalledWith(
+    { id: expect.stringMatching(/^[a-z0-9]+--ket-kor$/), answer: 6, content: { hu: { problemText: 'Mennyi?' } } }, { dryRun: false });
+});
+
+test('shows what the server says of a new problem before saving it', async () => {
+  vi.stubGlobal('location', { ...window.location, assign });
+  const said = { written: false, errors: [], warnings: [], startedTeams: 0, uses: [] };
+  renderPage({ newProblem: true });
+  await fillNewProblem();
+  repo.createProblem.mockResolvedValueOnce({ ...said, errors: ['Legfeljebb 5000 feladatod lehet.'] });
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  expect(await screen.findByText('Legfeljebb 5000 feladatod lehet.')).toBeInTheDocument();
+  await waitFor(() => { expect(screen.getByRole('button', { name: 'Mentés' })).toBeEnabled(); });
+  repo.createProblem.mockResolvedValueOnce({ ...said, warnings: ['A kép címe szokatlan.'] });
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  expect(await screen.findByText('A kép címe szokatlan.')).toBeInTheDocument();
+  expect(repo.createProblem).not.toHaveBeenCalledWith(expect.anything(), { dryRun: false });
+  await waitFor(() => { expect(screen.getByRole('button', { name: 'Mentés így is' })).toBeEnabled(); });
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés így is' }));
+  await waitFor(() => { expect(assign).toHaveBeenCalled(); });
+  expect(repo.createProblem).toHaveBeenLastCalledWith(expect.anything(), { dryRun: false });
+});
+
 test('shows a start window stored earlier, which the next save removes', async () => {
   const startWindow = { opensAt: '2026-11-20T15:00+01:00' };
   repo.getCompetition.mockResolvedValue({ ...competition, startWindow, configStartWindow: startWindow, competition: { ...config, startWindow } });
   const view = renderPage({ competitionId: ID });
-  expect(within(await screen.findByRole('table', { name: 'Beállítások' })).getByText('Indítási ablak')).toBeInTheDocument();
+  expect(await screen.findByText(/^Versenyként csak ekkor indítható: 2026/)).toBeInTheDocument();
   view.unmount();
   renderPage({ competitionId: ID, edit: true });
   expect(await screen.findByRole('note')).toHaveTextContent(/Ez a korlát a mentéssel megszűnik/);

@@ -15,7 +15,7 @@ import type { ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
-import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
+import { adminProblemView, createProblem, deleteProblem, writeProblem } from "../server/problem_edit";
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
@@ -176,6 +176,14 @@ export function configureTeacherEditing(
     const owner: ProblemOwner | undefined = ctx.query.owner === "own" || ctx.query.owner === "organisers" ? ctx.query.owner : undefined;
     ctx.body = await searchProblems({ q: text(ctx.query.q), competition, owner }, sources, teacherAuthorOf(ctx))
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
+  });
+
+  /** A new problem of the teacher's, in no relay yet, as `{ problem }`. */
+  router.post("/teacher/problems", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const createdBy = teacherAuthorOf(ctx);
+    ctx.body = await ownProblemCount(createdBy) >= TEACHER_PROBLEM_LIMIT
+      ? { ...refused([problemLimitError]), uses: [] }
+      : await createProblem(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy });
   });
 
   /** The problem the teacher uses in place of `{ copyOf }`: their own as it

@@ -121,6 +121,9 @@ export interface TeacherClientRepository extends EditorRepository {
   /** The problem the teacher uses in place of `copyOf`: their own as it is,
    *  an organisers' one as their copy of it, made now if need be. */
   ownProblem(copyOf: string): Promise<OwnProblemDto>
+  /** Creates `problem` as the teacher's, its id a fresh one, in no relay yet,
+   *  or, with `dryRun`, only says what that would do. */
+  createProblem(problem: Problem, options: { dryRun: boolean }): Promise<ProblemWriteResultDto>
   /** The teams of the teacher's own competitions, with their join codes and
    *  without their match credentials. */
   getTeams(): Promise<TeamModelDto[]>
