@@ -1,6 +1,6 @@
 import urlcat from "urlcat";
 import { I18nError } from "common-frontend/core";
-import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, ImageUploadSettingsDto, OwnProblemDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto, TeamImportResultDto, TeamModelDto } from "common-frontend";
+import type { AdminCompetitionDto, AdminProblemDto, CompetitionChangeDto, CompetitionSummaryDto, CompetitionWriteResultDto, DeleteResultDto, ImageUploadSettingsDto, OwnProblemDto, PracticeLinkDto, PracticeSetDto, ProblemSearchDto, ProblemSearchQuery, ProblemWriteResultDto, TeacherClientRepository, TeacherDto, TeamImportResultDto, TeamModelDto } from "common-frontend";
 import type { Problem } from "schemas";
 import { IMPORT_TIMEOUT_MS, request } from "./client-repository";
 
@@ -112,4 +112,24 @@ export class RealTeacherRepository implements TeacherClientRepository {
     return await request(api => api.put<TeamImportResultDto>('/teacher/teams/import', body),
       { timeoutMs: IMPORT_TIMEOUT_MS, timedOutKey: 'error.importTimedOut' });
   }
+
+  async getPracticeLink(competitionId: string): Promise<PracticeLinkDto> {
+    return await request(api => api.get<PracticeLinkDto>(practiceLinkUrl(competitionId)));
+  }
+
+  async turnPracticeOn(competitionId: string): Promise<PracticeLinkDto> {
+    return await request(api => api.put<PracticeLinkDto>(practiceLinkUrl(competitionId)));
+  }
+
+  async turnPracticeOff(competitionId: string): Promise<PracticeLinkDto> {
+    return await request(api => api.delete<PracticeLinkDto>(practiceLinkUrl(competitionId)));
+  }
+}
+
+const practiceLinkUrl = (competitionId: string) =>
+  urlcat('/teacher/competitions/:competitionId/practice-link', { competitionId });
+
+/** The set a practice link opens, which asks for no session. */
+export async function getPracticeSet(token: string): Promise<PracticeSetDto> {
+  return await request(api => api.get<PracticeSetDto>(urlcat('/teacher/practice/:token', { token })));
 }

@@ -1,5 +1,5 @@
 import type { Ctx } from "boardgame.io";
-import type { GameStateMixin, MyGameState as RelayGameState } from "game";
+import type { GameStateMixin, MyGameState as RelayGameState, RelayJudgeProblem } from "game";
 import type { CompetitionConfig, CompetitionMetadata, MatchStatus, PageState, Problem, PublicCompetition, StartWindow } from "schemas";
 import { I18nError } from "../utils/i18n-error";
 
@@ -162,6 +162,17 @@ export interface OwnProblemDto {
 export interface TeacherDto {
   id: string;
   name: string;
+}
+
+/// A teacher's competition's practice link: its token, null while practice is off.
+export interface PracticeLinkDto {
+  token: string | null;
+}
+
+/// What a practice link opens, answers included, for the browser to judge.
+export interface PracticeSetDto {
+  competition: PublicCompetition;
+  problems: RelayJudgeProblem[];
 }
 
 /// A teacher as the organisers' Tanárok tab lists one.

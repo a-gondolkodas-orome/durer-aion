@@ -1,7 +1,7 @@
 import { Box, Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
@@ -20,6 +20,8 @@ import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
+import { Notice } from './Notice';
+import { PracticeLinkCard } from './PracticeLinkCard';
 import { teacherSession } from './teacher-session';
 import { TeacherTeams } from './TeacherTeams';
 
@@ -66,16 +68,6 @@ export function TeacherPages(props: TeacherPath) {
   );
 }
 
-function Notice(props: { title: string, children: ReactNode }) {
-  return (
-    <Stack sx={{ margin: '40px auto', maxWidth: '560px', gap: '12px', padding: '24px', backgroundColor: '#fff',
-      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
-      <Typography component="h1" sx={{ fontSize: '20px', fontWeight: 600 }}>{props.title}</Typography>
-      <Typography role="status">{props.children}</Typography>
-    </Stack>
-  );
-}
-
 /// The teacher the header names, its logout ending their session as a team's
 /// does theirs; null while no teacher is logged in. Stable while the teacher
 /// is, as the header's offer asks.
@@ -102,7 +94,8 @@ function TeacherRoute(path: TeacherPath) {
   if (path.problemId !== undefined) return <ProblemEditPage competitionId={path.competitionId} problemId={path.problemId}/>;
   if (path.competitionId !== undefined) {
     return path.edit ? <CompetitionEditPage competitionId={path.competitionId}/>
-      : <CompetitionPage competitionId={path.competitionId}/>;
+      : <CompetitionPage competitionId={path.competitionId}
+        afterSettings={<PracticeLinkCard competitionId={path.competitionId}/>}/>;
   }
   return <TeacherHome/>;
 }

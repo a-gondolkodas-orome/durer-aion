@@ -12,6 +12,8 @@
     }
   },
   "include": [
-    "src"
+    "src",
+    // jest-dom's matchers, for the suites.
+    "../../packages/common-frontend/src/jest-dom.d.ts"
   ]
 }
