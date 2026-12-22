@@ -17,8 +17,8 @@ it in this package's `.env`.
 
 ## What is here
 
-- `model.ts` — the `Teachers` table, created by the module itself, and
-  `teacherAuthor`, the `createdBy` a teacher's rows carry
+- `model.ts` — the `Teachers` and `TeacherPracticeLinks` tables, created by
+  the module itself, and `teacherAuthor`, the `createdBy` a teacher's rows carry
 - `session.ts` — the link's token, its hash and the session cookie
 - `routes.ts` — the switch, the organisers' `/team/admin/teachers` routes
   (issue, rotate, revoke) and the teacher's own `/teacher` ones (login,
@@ -49,10 +49,16 @@ it in this package's `.env`.
   guesser faces (`rate_limit.ts`) with no timer to run, and the list leaves
   out the teacher's own that are expired but not yet deleted. A competition's
   delete purges first too, so no team the list leaves out refuses it
+- `practice.ts` — practice links: `/teacher/competitions/<id>/practice-link`
+  shows, turns on (`PUT`) and off (`DELETE`) the link of a competition of the
+  teacher's, and `GET /teacher/practice/<token>` serves the relay to whoever
+  has it, with no login, for the browser to judge. **It carries the
+  answers**, so practice belongs on after a set is used as a competition. A
+  link turned off, or whose teacher is revoked, opens nothing
 - `purge.ts` — removes what teachers wrote: their competitions with the
-  windows set for them, the teams imported into those and their matches, their
-  problems, and the teacher's row, or with `--all` every teacher's rows and the
-  `Teachers` table. All or nothing, and only once every teacher it removes is
+  windows set for them and their practice links, the teams imported into those
+  and their matches, their problems, and the teacher's row, or with `--all`
+  every teacher's rows and the module's tables. All or nothing, and only once every teacher it removes is
   revoked. `purge_cli.ts` runs it, as its own bundle entry,
   `dist/teacher_purge.js`, which `npm run teacher:purge` runs in the backend's
   container; `--dry-run` lists what it would remove:
@@ -72,7 +78,7 @@ The module is built to be removed whole. Nothing outside it imports it but
 `server.ts` (ESLint's `no-restricted-imports`, `eslint.config.mjs`).
 
 1. Revoke every teacher on the Tanárok tab, then remove their rows and the
-   `Teachers` table with `npm run teacher:purge -- --all`, before the code
+   module's tables with `npm run teacher:purge -- --all`, before the code
    that can run it goes.
 2. Delete this folder, its import and its two lines in `server.ts`, its
    `teacher_purge` entry in `tsdown.config.mts`, and the `teacher:purge`
@@ -87,7 +93,8 @@ The module is built to be removed whole. Nothing outside it imports it but
    `scripts/teacher-stack.mjs` and its test, the `stack:teacher` script and
    the overlay's line in `.gitignore`; `TEACHER_ACCOUNTS` in the backend's
    `.env.sample` and `turbo.json`; and DEPLOYMENT.md § *A teacher server*.
-5. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
-   `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and from
+5. Delete the `TEACHER_*`, `UNKNOWN_TEACHER_LINK` and
+   `UNKNOWN_PRACTICE_LINK` codes from `api-error.ts`, `i18n-error.ts` and
+   `swagger.yaml`, and from
    `eslint.config.mjs` the `teacher` pattern and the teacher pages' line among
    the Hungarian-only files.

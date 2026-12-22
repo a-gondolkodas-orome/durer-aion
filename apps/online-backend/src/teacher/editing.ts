@@ -19,6 +19,7 @@ import { adminProblemView, deleteProblem, writeProblem } from "../server/problem
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
+import { PracticeLinkModel } from "./model";
 import { purgeExpiredTeams } from "./purge";
 import { teacherAuthorOf, type TeacherState } from "./session";
 
@@ -157,8 +158,10 @@ export function configureTeacherEditing(
     // An imported team refuses the delete, and the teacher's list shows no
     // expired one. A dry run purges too, to answer what the delete would.
     await purgeExpiredTeams(teams, new Date());
-    ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
+    const report = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
+    if (report.deleted) await PracticeLinkModel.destroy({ where: { competitionId } });
+    ctx.body = report;
   });
 
   /** The relay editor's picker for a teacher: their problems and the

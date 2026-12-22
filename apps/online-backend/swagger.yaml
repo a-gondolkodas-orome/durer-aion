@@ -1238,6 +1238,7 @@ components:
             - COMPETITION_NOT_FOUND
             - PROBLEM_NOT_FOUND
             - UNKNOWN_TEACHER_LINK
+            - UNKNOWN_PRACTICE_LINK
             - TEACHER_NOT_FOUND
             - STALE_MATCH_ID
             - MATCH_FINISHED
