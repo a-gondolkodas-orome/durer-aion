@@ -47,8 +47,10 @@ export function PracticeLinkCard(props: { competitionId: string }) {
           módosítod a versenyt, a gyakorlás is az új feladatokkal indul.
         </Typography>
         <Typography sx={{ fontSize: '14px', color: MUTED }}>
-          Ha tartósan megőriznéd a feladatsort, kérd meg a szervezőket, hogy tegyék fel a Dürer váltógyakorló oldalára. Ott
-          is csak a linkjével nyílik meg, de nem titkos: a feladatok és a válaszok a nyilvános kódba kerülnek.
+          Szeretnéd, hogy a feladatsor később is elérhető maradjon? Írj a szervezőknek, és szívesen feltesszük
+          a <Link href="https://gyakorlo.durerinfo.hu/valto/" target="_blank" rel="noreferrer">Dürer váltógyakorló
+          oldalára</Link>. Ott is csak az nyitja meg, akinek elküldöd a linket, de a feladatok és a megoldások
+          nyilvánosan is megtalálhatók lesznek.
         </Typography>
         <Stack sx={{ flexDirection: 'row' }}>
           <Button variant="outlined" color="error" onClick={() => { setConfirmDialog(turnOff(props.competitionId)); }}>

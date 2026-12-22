@@ -1087,7 +1087,6 @@ megoldottak
 megoldottnak
 megoldva
 megosztják
-megőriznéd
 megparancsolja
 megpenészedett
 megpenészedni
@@ -1127,6 +1126,7 @@ megszorozzák
 megszorozzuk
 megszületett
 megszüntetni
+megtalálhatók
 megtalálja
 megtaláljuk
 megtalálni
@@ -1367,7 +1367,6 @@ szervezője
 szervezők
 szervezőké
 szervezőkéi
-szervezőket
 szervezőknek
 szervezőktől
 szervezőt
