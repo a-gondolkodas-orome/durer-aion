@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { strategyGameFactory, type Ctx } from 'strategy-game-factory';
+import type { StrategyGameConfig, Ctx } from 'strategy-game-factory';
 import { ARCHITECT, type Board } from '../gameplay';
 import { makeBoardClient } from '../board-client';
 import { smartBotStrategy } from './bot-strategy';
@@ -24,7 +24,7 @@ const StepDescription = ({ board, ctx }: { board: Board; ctx: Ctx }) => {
   return t('step.bandits', { day: board.day });
 };
 
-export const ArchitectAndBandits = strategyGameFactory({
+export const architectAndBanditsConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('architect-and-bandits:role.architect'), t => t('architect-and-bandits:role.bandits')],
@@ -36,4 +36,4 @@ export const ArchitectAndBandits = strategyGameFactory({
     botStrategy: smartBotStrategy,
     startBoards: [startBoard]
   }]
-});
+};

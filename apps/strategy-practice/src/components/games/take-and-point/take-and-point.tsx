@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { BoardClient } from './board-client';
 import { generateStartBoard, moves, nonEmptyIndices, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -17,7 +17,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return t('step.take');
 };
 
-export const TakeAndPoint = strategyGameFactory({
+export const takeAndPointConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('take-and-point:role.pointFirst'), t => t('take-and-point:role.takeFirst')],
@@ -38,4 +38,4 @@ export const TakeAndPoint = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

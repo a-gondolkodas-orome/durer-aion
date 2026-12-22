@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { BoardClient } from './board-client';
 import { currentWindowSize, generateStartBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -17,7 +17,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return t('step.move', { k });
 };
 
-export const MatchesOnEdges = strategyGameFactory({
+export const matchesOnEdgesConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [
@@ -41,4 +41,4 @@ export const MatchesOnEdges = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

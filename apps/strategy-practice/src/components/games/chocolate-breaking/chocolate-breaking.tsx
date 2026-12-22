@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { range } from 'lodash';
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type BoardClientProps,
@@ -152,7 +152,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const ChocolateBreaking = strategyGameFactory({
+export const chocolateBreakingConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -172,4 +172,4 @@ export const ChocolateBreaking = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type BoardClientProps,
@@ -114,7 +114,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const TriangularGridRopes = strategyGameFactory({
+export const triangularGridRopesConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -130,4 +130,4 @@ export const TriangularGridRopes = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

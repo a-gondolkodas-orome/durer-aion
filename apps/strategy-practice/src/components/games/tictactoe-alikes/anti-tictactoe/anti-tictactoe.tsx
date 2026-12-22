@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
-import { generateEmptyTicTacToeBoard } from '../gameplay';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { generateEmptyTicTacToeBoard, type Board } from '../gameplay';
 import { BoardClient } from '../board-client';
 import { moves } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -15,7 +15,7 @@ const StepDescription = () => {
   return t('antiTicTacToe.step');
 };
 
-export const AntiTicTacToe = strategyGameFactory({
+export const antiTicTacToeConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -31,4 +31,4 @@ export const AntiTicTacToe = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

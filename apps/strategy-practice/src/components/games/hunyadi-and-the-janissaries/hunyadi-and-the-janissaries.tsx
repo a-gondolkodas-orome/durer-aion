@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, type BoardClientProps, type Ctx, GameBoard, useHoverPreview
+  type StrategyGameConfig, type BoardClientProps, type Ctx, GameBoard, useHoverPreview
 } from 'strategy-game-factory';
 import { CastleSvg } from './assets/castle-svg';
 import { SoldierSvg } from './assets/soldier-svg';
@@ -115,7 +115,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="rule" />;
 };
 
-export const HunyadiAndTheJanissaries = strategyGameFactory({
+export const hunyadiAndTheJanissariesConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [
@@ -127,4 +127,4 @@ export const HunyadiAndTheJanissaries = strategyGameFactory({
   BoardClient,
   gameplay: { moves, endOfTurnMove: 'stepUp' },
   variants: [{ botStrategy: smartBotStrategy, generateStartBoard }]
-});
+};

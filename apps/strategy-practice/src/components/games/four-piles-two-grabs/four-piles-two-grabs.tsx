@@ -1,6 +1,6 @@
 import { range } from 'lodash';
 import {
-  strategyGameFactory, useMoveScopedState, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
+  type StrategyGameConfig, useMoveScopedState, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
 import { generateStartBoard, moves, type Board, type Move } from './gameplay';
@@ -133,7 +133,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const FourPilesTwoGrabs = strategyGameFactory({
+export const fourPilesTwoGrabsConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -153,4 +153,4 @@ export const FourPilesTwoGrabs = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

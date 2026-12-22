@@ -119,14 +119,9 @@ table](https://docs.google.com/spreadsheets/d/1-6u9PCtvf_gDHrs65x36pmDzFt4nZZx_I
    game's `gameList` key. The router in `src/components/app/app.tsx` picks it up
    automatically — no edit needed there.
 
-   Two shapes are in use. Most games export the component `strategyGameFactory`
-   returns, and the barrel re-exports it: `export { MyGame } from './my-game/my-game';`.
-   `remove-divisor-multiple` and `stones-remove-one-not-twice-from-left` instead
-   export a `StrategyGameConfig` object and let the barrel make the page:
-   `export const MyGame = strategyGameFactory(myGameConfig);`. Which shape everything
-   should settle on is open —
-   [#517](https://github.com/a-gondolkodas-orome/durer-aion/issues/517) — so copy
-   whichever of the two your reference game uses.
+   The game file exports a `StrategyGameConfig` object, and the barrel makes the
+   page from it: import `myGameConfig`, then
+   `export const MyGame = strategyGameFactory(myGameConfig);`.
 
 Every field, edge case and enforcement rule of the engine API lives in
 [src/components/AGENTS.md](src/components/AGENTS.md). *It is recommended to copy
@@ -137,8 +132,8 @@ and modify an existing, similar game.*
 This project uses the React frontend "framework"; the [official
 tutorial](https://react.dev/learn) is a good starting point. The common parts of
 all games (showing rules, alternating turns, buttons for choosing a role,
-restart game) are extracted to a `strategyGameFactory`, which a game hands four
-things.
+restart game) are extracted to a `strategyGameFactory`, which makes a page from a
+game's config object. That object holds four things.
 
 <details>
 
@@ -170,7 +165,7 @@ const botStrategy: BotStrategy<Board, Moves> = ({ board }) => {
   return { move: 'addNumber', args: [optimalStep] };
 };
 
-// <game>.tsx — the React side: BoardClient and the factory call
+// <game>.tsx — the React side: BoardClient and the config
 const BoardClient = ({ board, ctx, moves }: BoardClientProps<Board>) => {
   // no handler guard needed: the framework ignores dispatches that are not
   // allowed; `disabled` is for the player's benefit
@@ -192,7 +187,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const PlusOneTwo = strategyGameFactory({
+export const plusOneTwoConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -200,7 +195,10 @@ export const PlusOneTwo = strategyGameFactory({
   BoardClient,
   gameplay: { moves },
   variants: [{ botStrategy, generateStartBoard: () => 0 }]
-});
+};
+
+// games/index.ts — the page
+export const PlusOneTwo = strategyGameFactory(plusOneTwoConfig);
 ```
 </details>
 
@@ -232,7 +230,7 @@ game's namespace, see [Internationalisation](#internationalisation-i18n).
 A game folder splits along one line: `gameplay.ts` holds the `Board` type, the
 start boards, the `moves` and the legality and win-detection helpers they use,
 and never imports React — ESLint enforces that. The rest (`bot-strategy.ts`,
-`board-client.tsx`, `<game>.tsx` with the rule text and the factory call) sits
+`board-client.tsx`, `<game>.tsx` with the rule text and the config) sits
 on the React side. Which file holds what, and why the split exists, is in
 [AGENTS.md § Files in a game folder](AGENTS.md#files-in-a-game-folder).
 

@@ -1,7 +1,7 @@
 import { random } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   type BoardClientProps,
   GameBoard,
   useHoverPreview,
@@ -103,7 +103,7 @@ const StepDescription = () => {
   return t('step.two');
 };
 
-export const PileSplitter = strategyGameFactory({
+export const pileSplitterConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -123,4 +123,4 @@ export const PileSplitter = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};
