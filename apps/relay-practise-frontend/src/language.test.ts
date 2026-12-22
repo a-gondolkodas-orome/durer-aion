@@ -55,6 +55,22 @@ describe('openInPreferredLanguage', () => {
     expect(i18n.language).toBe('en');
   });
 
+  it("opens a link to a set in a language it is held in, if the preferred one is not", async () => {
+    localStorage.setItem('lang', 'en');
+    window.history.replaceState(null, '', '/valto/?set=20-online-d');
+    const i18n = await makeI18n();
+    await openInPreferredLanguage(i18n, ['hu']);
+    expect(i18n.language).toBe('hu');
+  });
+
+  it("keeps the preferred language for a link to a set held in it", async () => {
+    localStorage.setItem('lang', 'en');
+    window.history.replaceState(null, '', '/valto/?set=20-online-d');
+    const i18n = await makeI18n();
+    await openInPreferredLanguage(i18n, ['hu', 'en']);
+    expect(i18n.language).toBe('en');
+  });
+
   it('stays Hungarian in an English browser when nothing was chosen', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-GB']);
     const i18n = await open('/valto/');

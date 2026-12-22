@@ -49,6 +49,15 @@ lockfile. `npm ci` installs the lockfile as written and is unaffected; npm
 `allow-git=none` beside it refuses dependencies fetched from a git URL, which
 nothing here has.
 
+`ignore-scripts=true` covers what the cooldown misses: an older release that turns
+hostile, or one that slips through the window. Install scripts are how such a
+package usually runs its code, here inside `npm ci` in the deploy workflow and
+the Docker build. Only `fsevents` declares an install script, and it ships
+prebuilt. A package that needs its script would install without complaint
+and break only when loaded, so `install-scripts.test.mjs` fails on any new one
+that declares a script: whether it works without it is decided in the pull
+request that adds it.
+
 The window is per version, not per package: a package that releases daily
 still resolves to its newest week-old release. The report and its `--write` sweep
 read the same number from `.npmrc` and propose only what npm will install; a

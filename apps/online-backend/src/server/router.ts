@@ -22,7 +22,7 @@ import { createCompetition, deleteCompetition, startedTeams, writeCompetition } 
 import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
 import { importBundle } from './bundle_import';
-import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database_sources';
+import { competitionsStoredIn, exportBundle, organisersCompetitionSource, problemsStoredIn } from './database_sources';
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
@@ -471,7 +471,7 @@ export function configureTeamsRouter(
    * Import teams from an uploaded table (`decodeTeamsFile`), the way `npm run teams:import` does.
    */
   router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTeamsUpload }), async (ctx) => {
-    ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, competitions));
+    ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, organisersCompetitionSource(competitions)));
   })
 
   /**

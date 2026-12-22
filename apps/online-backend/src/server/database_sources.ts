@@ -37,6 +37,22 @@ export function databaseProblemSource(): ProblemSource {
   };
 }
 
+/** The competitions of `source` that are the organisers': those held in code,
+ *  and the stored ones with no other writer (#573). What the organisers' team
+ *  import accepts, so it neither puts a team into a teacher's competition nor
+ *  changes one there: a teacher's own import is the only way into theirs
+ *  (`teams.ts` beside the teacher module), which keeps their team limit. */
+export function organisersCompetitionSource(source: Pick<CompetitionSource, 'listCompetitions'>):
+  Pick<CompetitionSource, 'listCompetitions'> {
+  return {
+    async listCompetitions() {
+      const others = new Set((await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: { [Op.ne]: null } } }))
+        .map(({ id }) => id));
+      return (await source.listCompetitions()).filter(({ id }) => !others.has(id));
+    },
+  };
+}
+
 /** A `CompetitionSource` over the Competitions table, validated by the caller
  *  as every source is (`validatingCompetitionSource`). */
 export function databaseCompetitionSource(): CompetitionSource {
