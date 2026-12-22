@@ -153,7 +153,7 @@ export function CompetitionTable(props: {
             {
               field: 'importAs',
               headerName: 'Competition',
-              description: 'Ezt kell a csapat sorában a Competition oszlopba írni. Az azonosító is jó.',
+              description: 'Ezt kell a résztvevő sorában a Competition oszlopba írni. Az azonosító is jó.',
               width: 230,
               renderCell: ({ row }: { row: CompetitionRow }) => <CopyableText text={row.importAs}/>,
             },
@@ -173,7 +173,7 @@ export function CompetitionTable(props: {
             { field: 'round', headerName: 'Forduló', width: 100 },
             { field: 'category', headerName: 'Kategória', width: 90 },
             { field: 'label', headerName: 'Címke', width: 160 },
-            { field: 'teams', headerName: 'Csapatok', width: 90, type: 'number' },
+            { field: 'teams', headerName: 'Résztvevők', width: 110, type: 'number' },
             {
               field: 'storedIn',
               headerName: 'Tárolás',
@@ -184,7 +184,7 @@ export function CompetitionTable(props: {
             {
               field: 'startWindow',
               headerName: 'Indítási ablak',
-              description: 'Mikor kezdhet játékot a verseny egy csapata, ha nincs saját ablaka. '
+              description: 'Mikor kezdhet játékot a verseny egy résztvevője, ha nincs saját ablaka. '
                 + 'A verseny szerkesztőoldalán módosítható, a kódban tárolt versenyé is.',
               width: 480,
               sortable: false,

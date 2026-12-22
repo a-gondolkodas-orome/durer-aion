@@ -241,11 +241,11 @@ describe("a bundle whose ids the database holds (#822)", () => {
     expect(report.competitions.find(({ id }) => id === FULL)?.startedTeams).toBe(1);
     expect(report.problems.find(({ id }) => id === PROBLEM)?.startedTeams).toBe(1);
     expect(report.warnings).toEqual([
-      `verseny ${FULL}: 1 csapat már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal `
+      `verseny ${FULL}: 1 résztvevő már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal `
         + "mennek tovább, a változás az ezután indulókra érvényes.",
-      `feladat ${PROBLEM}: 1 csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+      `feladat ${PROBLEM}: 1 résztvevő már elindított meccset egy versenyben, amely ezt a feladatot használja: `
         + "a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.",
-      `feladat ${PROBLEM}: A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók `
+      `feladat ${PROBLEM}: A válasz változik (27 → 28): a már indult résztvevők a régi válaszra, az ezután indulók `
         + "az újra kapnak pontot.",
     ]);
     expect((await importBundle(changed)).written).toBe(true);

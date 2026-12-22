@@ -137,7 +137,7 @@ test('"Használja" lists every use, linking each other competition to its page',
 test('shows every problem as a team sees it, in each of the competition\'s languages', async () => {
   const { container } = renderPage();
 
-  await screen.findByRole('heading', { name: 'Így látja a csapat' });
+  await screen.findByRole('heading', { name: 'Így látja a résztvevő' });
   const previews = () => [1, 2].map(serial => container.querySelector(`#feladat-${serial}`)?.textContent);
   expect(previews()).toEqual([expect.stringContaining('Hány páros szám?'), expect.stringContaining('Hány kis kocka?')]);
 
@@ -197,12 +197,12 @@ describe('deleting', () => {
 
   test('stays on the page when the server refuses', async () => {
     vi.spyOn(repo, 'deleteCompetition')
-      .mockResolvedValue({ deleted: false, errors: [`verseny ${ID}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`] });
+      .mockResolvedValue({ deleted: false, errors: [`verseny ${ID}: 1 résztvevő van importálva ebbe a versenybe, így nem törölhető`] });
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'Törlés' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Törlés' }));
 
-    expect(await screen.findByText(/1 csapat van importálva/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 résztvevő van importálva/)).toBeInTheDocument();
     expect(assign).not.toHaveBeenCalled();
   });
 

@@ -445,7 +445,7 @@ export function rulesLines(competition: CompetitionConfig, teacher = false): [st
     ['Váltó', relayLine(relay)],
   ];
   return [
-    ['Nyelv', languages.length > 1 ? `${languages.join(' és ')}, a csapat választ` : languages.join('')],
+    ['Nyelv', languages.length > 1 ? `${languages.join(' és ')}, a résztvevő választ` : languages.join('')],
     ['Indítás', startText(competition.startWindow)],
     ['Váltó', relayLine(relay)],
     ['Stratégiás játék', strategy === undefined ? 'nincs' : `${strategy.gameId}, ${strategy.durationMinutes} perc`],
@@ -483,7 +483,7 @@ function ReviewStep(props: {
   return (
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
-      <Card title="Amit a csapat a szabályok oldalon lát">
+      <Card title="Amit a résztvevő a szabályok oldalon lát">
         <Box component="dl" sx={{ margin: 0 }}>
           {rulesLines(competition, teacher).map(([name, value]) => (
             <Stack key={name} sx={{ flexDirection: 'row', gap: '10px', padding: '6px 0', fontSize: '14px',

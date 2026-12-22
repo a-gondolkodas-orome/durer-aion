@@ -98,7 +98,7 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
       </Stack>
       <RelayTable data={data}/>
       <Stack sx={{ gap: '16px' }}>
-        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Így látja a csapat</Typography>
+        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Így látja a résztvevő</Typography>
         {competition.languages.length > 1 && <Tabs value={language} onChange={(_, value: Language) => { setLanguage(value); }}
           aria-label="Nyelv" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           {competition.languages.map(each => <Tab key={each} value={each} label={LANGUAGE_NAMES[each]}/>)}

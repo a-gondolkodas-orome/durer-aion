@@ -208,7 +208,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
                     {opened ? <ExpandLess fontSize="inherit"/> : <Visibility fontSize="inherit"/>}
                   </IconButton>
                 </Stack>
-                {opened && <Box role="region" aria-label={`Így látja a csapat: ${name}`}
+                {opened && <Box role="region" aria-label={`Így látja a résztvevő: ${name}`}
                   sx={{ borderTop: `1px solid ${BORDER}`, marginTop: '6px', padding: '12px 4px 4px' }}>
                   <ExerciseTask task={problemText} serial={props.serial} availablePoints={props.points}
                     pictureUrl={imageUrl ?? null} language={props.language}/>
