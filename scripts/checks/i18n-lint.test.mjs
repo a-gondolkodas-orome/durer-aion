@@ -4,7 +4,7 @@
 // in capitals, so a probe called `P` would pass everything.
 import { Linter } from 'eslint';
 import tseslint from 'typescript-eslint';
-import { i18nPlugin, i18nRules } from '../../eslint.i18n.mjs';
+import { i18nPlugin, i18nRules } from '../../eslint/eslint.i18n.mjs';
 
 const linter = new Linter();
 

@@ -4,8 +4,8 @@ import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
-import { i18nPlugin, i18nRules } from './eslint.i18n.mjs';
-import { quotesRule, stylisticPlugin, stylisticRules } from './eslint.stylistic.mjs';
+import { i18nPlugin, i18nRules } from './eslint/eslint.i18n.mjs';
+import { quotesRule, stylisticPlugin, stylisticRules } from './eslint/eslint.stylistic.mjs';
 
 const noBotMessage = 'The live client must not ship the bot: import `game` or `game/client` only.';
 
