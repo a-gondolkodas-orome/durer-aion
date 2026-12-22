@@ -89,8 +89,9 @@ The module is built to be removed whole. Nothing outside it imports it but
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
    app's `App.tsx`, `PracticeApp.tsx` with its test, its branch in `index.tsx`,
    its line in `tracking.ts` and its block in `eslint.config.mjs`, the
-   `afterSettings` of `CompetitionPage.tsx`, and the `TeacherClientRepository` and the teacher methods of
-   `AdminClientRepository` in `api-repository-interface.ts`.
+   `afterSettings` of `CompetitionPage.tsx`, the two `teacher/` exports in
+   `client/index.ts`, and the `TeacherClientRepository` and the teacher methods
+   of `AdminClientRepository` in `api-repository-interface.ts`.
 4. Delete the `/teacher/` proxy entries in `nginx.conf` and
    `apps/online-frontend/vite.config.ts`; `docker-compose.teacher.yml`,
    `scripts/teacher-stack.mjs` and its test, the `stack:teacher` script and

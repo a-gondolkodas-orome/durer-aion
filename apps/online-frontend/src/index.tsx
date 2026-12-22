@@ -8,8 +8,8 @@ import { tracker } from './tracking';
 const root = document.getElementById('root');
 if (!root) throw new Error('Root container not found');
 
-// A practice link's page is none of the app's: a chunk of its own, with the
-// relay's judge, which no team's page loads.
+// A practice link's page is none of the app's. The relay's judge is in a chunk
+// that only this page loads; the page's components come with common-frontend.
 const token = practiceToken(window.location.pathname);
 const Page = token === undefined ? App
   : React.lazy(() => import('./PracticeApp').then(({ practiceApp }) => ({ default: practiceApp(token) })));
