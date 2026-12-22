@@ -355,11 +355,14 @@ export interface ImportLimits {
   nameAndCompetitionOnly?: boolean;
   /** How many new teams the file may add; the rows past it are refused. */
   newTeams?: number;
+  /** Whether a team already there that the file names counts as used now, its
+   *  `updatedAt` moved though nothing else in it changes. */
+  touchExisting?: boolean;
 }
 
 export async function import_teams_from_file(
   teams: TeamsRepository, filename: string, competitionSource: Pick<CompetitionSource, 'listCompetitions'>,
-  { nameAndCompetitionOnly = false, newTeams = Infinity }: ImportLimits = {},
+  { nameAndCompetitionOnly = false, newTeams = Infinity, touchExisting = false }: ImportLimits = {},
 ) {
   // Read once, so every row of a file is checked against the same competitions.
   const competitions = await competitionSource.listCompetitions();
@@ -419,6 +422,7 @@ export async function import_teams_from_file(
   const live = new Map((await teams.listTeams() ?? [])
     .map(team => [liveKey(team.competitionId, team.teamName), team]));
   const unchanged: string[] = [];
+  const unchangedIds: string[] = [];
   const updated: string[] = [];
   const quotedLines: number[] = [];
   // `line` is the file's own line number, header included, as an editor shows it.
@@ -509,6 +513,7 @@ export async function import_teams_from_file(
       });
       if (Object.keys(changes).length === 0) {
         unchanged.push(teamname);
+        unchangedIds.push(there.teamId);
         continue;
       }
       try {
@@ -582,6 +587,8 @@ export async function import_teams_from_file(
       failed++;
     }
   }
+
+  if (touchExisting) await teams.touchTeams(unchangedIds);
 
   if (quotedLines.length > 0) {
     const more = quotedLines.length > NAMED_EXISTING ? ` és még ${quotedLines.length - NAMED_EXISTING}` : '';

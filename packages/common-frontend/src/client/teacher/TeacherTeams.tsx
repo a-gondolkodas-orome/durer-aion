@@ -102,6 +102,7 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
           codesFile={rows => joinCodesTsv(rows.map(joinCodesOfExport))}>
           <TeacherImportHelp/>
         </TeamImport>
+        <ExpiryNote/>
         {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
         {teams === undefined && error === undefined && <Loading/>}
         {teams !== undefined && teams.length === 0 && <Typography sx={{ color: MUTED }}>Még nincs résztvevő.</Typography>}
@@ -118,6 +119,17 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
         </>}
       </>}
     </Stack>
+  );
+}
+
+/// That a team lasts three months from its last use (#961): beside the list rather than in the
+/// import's help, since it is about what the teacher keeps, not the file.
+function ExpiryNote() {
+  return (
+    <Typography sx={{ fontSize: 14 }}>
+      <b>A résztvevők a legutóbbi importálásuk, illetve az utolsó váltójuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
+      kell belőlük, addig töltsd le. Utána ugyanazokkal a nevekkel újra importálhatod őket, új belépőkóddal.
+    </Typography>
   );
 }
 

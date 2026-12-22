@@ -19,6 +19,7 @@ import { adminProblemView, deleteProblem, writeProblem } from "../server/problem
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
+import { purgeExpiredTeams } from "./purge";
 import { teacherAuthorOf, type TeacherState } from "./session";
 
 /** How many competitions and problems, copies included, one teacher may
@@ -153,6 +154,9 @@ export function configureTeacherEditing(
 
   router.delete("/teacher/competitions/:competitionId", apiErrorBody, teacherSession, async (ctx) => {
     const { competitionId } = ctx.params;
+    // An imported team refuses the delete, and the teacher's list shows no
+    // expired one. A dry run purges too, to answer what the delete would.
+    await purgeExpiredTeams(teams, new Date());
     ctx.body = await deleteCompetition(teams, competitionId, sources, { dryRun: readDryRun(ctx), createdBy: teacherAuthorOf(ctx) })
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competitionId}.`);
   });
