@@ -42,6 +42,7 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   // client or a Tanárok tab left open across another organiser's change meets.
   TEACHER_INVALID_BODY: t("error.unexpected"),
   UNKNOWN_TEACHER_LINK: t("error.unexpected"),
+  UNKNOWN_PRACTICE_LINK: t("error.unexpected"),
   TEACHER_NOT_FOUND: t("error.unexpected"),
   TEACHER_REVOKED: t("error.unexpected"),
   NOT_LOGGED_IN: t("error.notLoggedIn"),

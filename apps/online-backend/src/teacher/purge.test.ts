@@ -9,7 +9,7 @@ import { importBundle } from "../server/bundle_import";
 import { openContentSources, type ContentSources } from "../server/database_sources";
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
 import { startTestDatabase } from "../server/test_database";
-import { openTeacherTable, TeacherModel, teacherAuthor } from "./model";
+import { openTeacherTables, PracticeLinkModel, TeacherModel, teacherAuthor } from "./model";
 import { purgeExpiredTeams, purgeTeachers, teacherTeamCutoff } from "./purge";
 
 // The purge against PGlite (#573): it removes one teacher's rows, or every
@@ -37,8 +37,8 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  // An `all` purge drops the table; this puts it back.
-  await openTeacherTable(database.teams.sequelize);
+  // An `all` purge drops the tables; this puts them back.
+  await openTeacherTables(database.teams.sequelize);
   await database.reset();
   expect((await importBundle(database.teams, sample, sources)).written).toBe(true);
   await teacher(ANNA, "Kovács Anna");
@@ -50,7 +50,7 @@ async function teacher(id: string, name: string, revoked = true) {
 }
 
 /** A teacher's problem and a competition of theirs whose relay names it, a
- *  window set for it and a team that started its relay. */
+ *  window and a practice link set for it and a team that started its relay. */
 async function work(teacherId: string, slug: string) {
   const createdBy = teacherAuthor(teacherId);
   const organisers = await CompetitionModel.findByPk(ORGANISERS_COMPETITION, { rejectOnEmpty: true });
@@ -61,6 +61,7 @@ async function work(teacherId: string, slug: string) {
   const body: Omit<CompetitionConfig, "id"> = { ...organisers.body, relay: { ...relayOf(organisers), problems: [{ problemId, points: 3 }] } };
   await CompetitionModel.create({ id: competitionId, body, createdBy });
   await CompetitionWindowModel.create({ competitionId, opensAt: "2026-12-01T10:00:00+01:00", closesAt: null });
+  await PracticeLinkModel.create({ competitionId, token: `token-${slug}` });
   const matchID = `match-${slug}`;
   await database.db.createMatch(matchID, { initialState: {} as never, metadata: { gameName: "relay", players: {} } as never });
   const teamId = randomUUID();
@@ -107,6 +108,7 @@ describe("purgeTeachers", () => {
     expect(await ProblemModel.findByPk(ORGANISERS_PROBLEM)).not.toBeNull();
     expect(await CompetitionWindowModel.findByPk(anna.competitionId)).toBeNull();
     expect(await CompetitionWindowModel.findByPk(bela.competitionId)).not.toBeNull();
+    expect((await PracticeLinkModel.findAll()).map(({ competitionId }) => competitionId)).toEqual([bela.competitionId]);
     expect(await TeamModel.findByPk(anna.teamId)).toBeNull();
     expect(await TeamModel.findByPk(bela.teamId)).not.toBeNull();
     expect(await matchExists(anna.matchID)).toBe(false);
@@ -150,7 +152,7 @@ describe("purgeTeachers", () => {
     expect(await ProblemModel.findByPk(anna.problemId)).not.toBeNull();
   });
 
-  it("with all, removes every teacher's rows and drops their table", async () => {
+  it("with all, removes every teacher's rows and drops the module's tables", async () => {
     await work(ANNA, "aaaaa");
     await work(BELA, "bbbbb");
     const organisersBefore = (await CompetitionModel.findAll({ where: { createdBy: null } })).length;
@@ -163,6 +165,7 @@ describe("purgeTeachers", () => {
     expect(await CompetitionModel.count()).toBe(organisersBefore);
     expect(await ProblemModel.count({ where: { createdBy: { [Op.ne]: null } } })).toBe(0);
     expect(await database.teams.sequelize.getQueryInterface().tableExists("Teachers")).toBe(false);
+    expect(await database.teams.sequelize.getQueryInterface().tableExists("TeacherPracticeLinks")).toBe(false);
     // A database without the table, as after the purge, is nothing to purge.
     expect(await purgeTeachers(database.teams, "all", { dryRun: false })).toMatchObject({ purged: true, errors: [], teachers: [] });
   });

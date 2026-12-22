@@ -1,7 +1,7 @@
 import { col, Op, where, type Transaction, type WhereOptions } from "sequelize";
 import type { TeamsRepository } from "../server/db";
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
-import { isTeacherId, openTeacherTable, TeacherModel, teacherAuthor } from "./model";
+import { isTeacherId, openTeacherTables, PracticeLinkModel, TeacherModel, teacherAuthor } from "./model";
 
 /** What `purgeTeachers` removed, or with `dryRun` would remove. */
 export interface PurgeReport {
@@ -20,16 +20,16 @@ export interface PurgeReport {
   imageFolders: string[];
 }
 
-/** One teacher, by id, or every teacher and the `Teachers` table with them. */
+/** One teacher, by id, or every teacher and the module's tables with them. */
 export type PurgeTarget = { teacherId: string } | "all";
 
 const TEACHER_AUTHOR_PREFIX = teacherAuthor("");
 
 /**
  * Removes what teachers wrote (#573): their competitions with the windows set
- * for them, the teams imported into those and the teams' matches, and their
- * problems; then the teacher's row, or, for `all`, the whole `Teachers`
- * table, which is the last step of deleting the module (README.md beside
+ * for them and their practice links, the teams imported into those and the
+ * teams' matches, and their problems; then the teacher's row, or, for `all`,
+ * the module's own tables whole, which is the last step of deleting the module (README.md beside
  * this file). The one operation that crosses ownership (`mayChange`).
  *
  * All of it or nothing, in one transaction. It refuses while a teacher it
@@ -46,7 +46,7 @@ export async function purgeTeachers(
   // Only an `all` purge meets a database with no table: one whose server never
   // had teacher accounts, which still may hold nothing of theirs.
   const hasTable = target !== "all" || await queryInterface.tableExists("Teachers");
-  if (hasTable) await openTeacherTable(teams.sequelize);
+  if (hasTable) await openTeacherTables(teams.sequelize);
 
   return await teams.sequelize.transaction(async (transaction) => {
     const teacherRows = !hasTable || (target !== "all" && !isTeacherId(target.teacherId)) ? [] : await TeacherModel.findAll({
@@ -91,10 +91,14 @@ export async function purgeTeachers(
 
     await destroyTeams(teams, teamRows, transaction);
     await CompetitionWindowModel.destroy({ where: { competitionId: competitions }, transaction });
+    if (hasTable) await PracticeLinkModel.destroy({ where: { competitionId: competitions }, transaction });
     await CompetitionModel.destroy({ where: { id: competitions }, transaction });
     await ProblemModel.destroy({ where: { id: problems }, transaction });
     if (target === "all") {
-      if (hasTable) await queryInterface.dropTable("Teachers", { transaction });
+      if (hasTable) {
+        await queryInterface.dropTable("TeacherPracticeLinks", { transaction });
+        await queryInterface.dropTable("Teachers", { transaction });
+      }
     } else {
       await TeacherModel.destroy({ where: { id: target.teacherId }, transaction });
     }

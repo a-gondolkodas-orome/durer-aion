@@ -26,11 +26,33 @@ const teacherAttributes: ModelAttributes<TeacherModel, InferAttributes<TeacherMo
   revokedAt: { type: DataTypes.DATE, allowNull: true, defaultValue: null },
 };
 
-/** Defines the table on the server's connection and creates it if it is
- *  missing. Apart from `TeamsRepository`, so the core knows nothing of it. */
-export async function openTeacherTable(sequelize: Sequelize): Promise<void> {
+/** The link a teacher's competition is practised by (`practice.ts`): one row
+ *  per competition with practice on, none for the rest. */
+export class PracticeLinkModel extends Model<
+  InferAttributes<PracticeLinkModel, OmitTimestamps>,
+  InferCreationAttributes<PracticeLinkModel, OmitTimestamps>
+> {
+  declare competitionId: string;
+  /** As it stands in the link, unlike a teacher's: the teacher's page shows
+   *  the link again, and it opens nothing but the practice. */
+  declare token: string;
+
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
+}
+
+const practiceLinkAttributes: ModelAttributes<PracticeLinkModel, InferAttributes<PracticeLinkModel, OmitTimestamps>> = {
+  competitionId: { type: DataTypes.STRING, primaryKey: true },
+  token: { type: DataTypes.STRING, allowNull: false, unique: true },
+};
+
+/** Defines the module's tables on the server's connection and creates those
+ *  missing. Apart from `TeamsRepository`, so the core knows nothing of them. */
+export async function openTeacherTables(sequelize: Sequelize): Promise<void> {
   TeacherModel.init(teacherAttributes, { sequelize, tableName: "Teachers" });
+  PracticeLinkModel.init(practiceLinkAttributes, { sequelize, tableName: "TeacherPracticeLinks" });
   await TeacherModel.sync();
+  await PracticeLinkModel.sync();
 }
 
 /** Whether `id` has the shape of `Teachers.id`. Postgres refuses to compare a
@@ -48,7 +70,12 @@ export function teacherAuthor(teacherId: string): string {
 /** The name the organisers' page of a competition gives a teacher's
  *  `createdBy`, the core's `AuthorName`; undefined for any other. */
 export async function teacherAuthorName(createdBy: string): Promise<string | undefined> {
-  if (!createdBy.startsWith("teacher:")) return undefined;
-  const teacher = await TeacherModel.findByPk(createdBy.slice("teacher:".length), { attributes: ["name"] });
+  const teacher = await teacherOfAuthor(createdBy);
   return teacher === null ? undefined : `${teacher.name} (tanár)`;
+}
+
+/** The teacher a `createdBy` names, or null for anyone else's. */
+export async function teacherOfAuthor(createdBy: string | null): Promise<TeacherModel | null> {
+  const prefix = teacherAuthor("");
+  return createdBy?.startsWith(prefix) ? await TeacherModel.findByPk(createdBy.slice(prefix.length)) : null;
 }
