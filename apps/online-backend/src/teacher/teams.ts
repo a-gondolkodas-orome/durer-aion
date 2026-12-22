@@ -2,13 +2,14 @@ import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import type { DefaultState } from "koa";
 import koaBody from "koa-body";
+import { col, Op, where } from "sequelize";
 import { apiErrorBody } from "../server/api_error";
 import type { ContentSources } from "../server/database_sources";
 import type { TeamsRepository } from "../server/db";
 import { adminTeamViews } from "../server/match_status";
 import { CompetitionModel, TeamModel } from "../server/model";
 import { import_teams_from_file, refuseTeamsUpload, withUploadedTeams } from "../server/team_import";
-import { purgeExpiredTeams } from "./purge";
+import { purgeExpiredTeams, teacherTeamCutoff } from "./purge";
 import { teacherAuthorOf, type TeacherState } from "./session";
 
 /** The teams one teacher may hold across their competitions: a few schools'
@@ -22,8 +23,9 @@ export const TEACHER_TEAM_LIMIT = 2000;
 export const TEACHER_IMPORT_MAX_BYTES = 900 * 1024;
 
 /** A teacher's teams under `/teacher/teams` (#573): imported into their own
- *  competitions only, and listed. Both delete every teacher's expired teams
- *  first (`purgeExpiredTeams`), so a teacher never meets one. */
+ *  competitions only, and listed. The import first deletes every teacher's
+ *  expired teams (`purgeExpiredTeams`); the list leaves out the teacher's own
+ *  that are expired but not yet deleted, so a teacher never meets one. */
 export function configureTeacherTeams(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -32,17 +34,20 @@ export function configureTeacherTeams(
 ) {
   const ownCompetitionIds = async (createdBy: string) =>
     (await CompetitionModel.findAll({ attributes: ["id"], where: { createdBy } })).map(({ id }) => id);
-  const ownTeams = async (createdBy: string) => await TeamModel.findAll({
-    where: { competitionId: await ownCompetitionIds(createdBy) },
+  const ownLiveTeams = async (createdBy: string, now: Date) => await TeamModel.findAll({
+    // A timestamp, so named as a column (`OmitTimestamps`).
+    where: { [Op.and]: [
+      { competitionId: await ownCompetitionIds(createdBy) },
+      where(col("createdAt"), Op.gte, teacherTeamCutoff(now)),
+    ] },
     order: [["competitionId", "ASC"], ["teamName", "ASC"]],
   });
 
   router.get("/teacher/teams", apiErrorBody, teacherSession, async (ctx) => {
-    await purgeExpiredTeams(teams, new Date());
     // The admin view without the match credentials, which only the team's own
     // browser needs (JSON leaves an undefined key out). The join code stays,
     // since the teacher is who hands it out.
-    ctx.body = (await adminTeamViews(ctx.db, await ownTeams(teacherAuthorOf(ctx))))
+    ctx.body = (await adminTeamViews(ctx.db, await ownLiveTeams(teacherAuthorOf(ctx), new Date())))
       .map(view => ({ ...view, credentials: undefined }));
   });
 

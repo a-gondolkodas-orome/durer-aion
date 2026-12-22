@@ -105,21 +105,27 @@ export async function purgeTeachers(
 /** How long a teacher's team lives after its import, in months (#961). */
 export const TEACHER_TEAM_LIFETIME_MONTHS = 3;
 
+/** The import time before which a teacher's team has expired at `now`. */
+export function teacherTeamCutoff(now: Date): Date {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - TEACHER_TEAM_LIFETIME_MONTHS);
+  return cutoff;
+}
+
 /**
  * Deletes every teacher's teams imported over TEACHER_TEAM_LIFETIME_MONTHS
  * before `now`, with their matches (#961), and returns how many.
  *
  * What it bounds is the number of join codes a guesser faces
- * (`rate_limit.ts`). It runs on no timer, but before each teacher's import and
- * list (`teams.ts`): import is the only way a code appears, so purging every
+ * (`rate_limit.ts`). It runs on no timer, but before each teacher's import
+ * (`teams.ts`): import is the only way a code appears, so purging every
  * teacher's — not only the importing one's — keeps the live codes to those
- * imported in the lifetime before the latest import. A team can outlive its
- * lifetime until the next import or its teacher's next list, which adds no
- * code to that bound.
+ * imported in the lifetime before the latest import. An expired team stays
+ * until the next import, which adds no code to that bound; the teacher's list
+ * leaves it out meanwhile.
  */
 export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Promise<number> {
-  const cutoff = new Date(now);
-  cutoff.setMonth(cutoff.getMonth() - TEACHER_TEAM_LIFETIME_MONTHS);
+  const cutoff = teacherTeamCutoff(now);
   return await teams.sequelize.transaction(async (transaction) => {
     const competitions = (await CompetitionModel.findAll({
       attributes: ["id"],
@@ -128,8 +134,7 @@ export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Prom
     })).map(({ id }) => id);
     const teamRows = await TeamModel.findAll({
       attributes: ["teamId", "relayMatchID", "strategyMatchID"],
-      // The attribute types leave the timestamps out (`OmitTimestamps`), so
-      // the column is named as a column.
+      // A timestamp, so named as a column (`OmitTimestamps`).
       where: { [Op.and]: [{ competitionId: competitions }, where(col("createdAt"), Op.lt, cutoff)] },
       transaction,
     });

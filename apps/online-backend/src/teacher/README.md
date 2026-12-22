@@ -44,9 +44,10 @@ it in this package's `.env`.
   team's ID, join code and credentials are the server's, and at most 2000
   teams per teacher; the list, with join codes and
   without the match credentials. A team lives three months after its import
-  (#961): both routes first delete every teacher's older teams, with their
+  (#961): the import first deletes every teacher's older teams, with their
   matches (`purgeExpiredTeams` in `purge.ts`), which caps the join codes a
-  guesser faces (`rate_limit.ts`) with no timer to run
+  guesser faces (`rate_limit.ts`) with no timer to run, and the list leaves
+  out the teacher's own that are older but not yet deleted
 - `purge.ts` — removes what teachers wrote: their competitions with the
   windows set for them, the teams imported into those and their matches, their
   problems, and the teacher's row, or with `--all` every teacher's rows and the

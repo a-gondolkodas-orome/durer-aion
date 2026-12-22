@@ -220,13 +220,14 @@ describe("a teacher's teams", () => {
     expect(after.find(({ teamName }) => teamName === "Alfa")?.teamId).not.toBe(alfa.teamId);
   });
 
-  it("are listed without the expired ones", async () => {
+  it("are listed without the expired ones, which the list leaves for the next import to delete", async () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
     const alfa = (await anna.teams()).find(({ teamName }) => teamName === "Alfa");
     await importedMonthsAgo(alfa?.teamId ?? "", 4);
 
     expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Béta"]);
+    expect(await TeamModel.findByPk(alfa?.teamId ?? "")).not.toBeNull();
   });
 
   it("are held to the teacher's limit", async () => {
