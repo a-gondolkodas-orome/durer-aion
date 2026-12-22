@@ -71,7 +71,7 @@ None needs a backend or a database; they keep their state in localStorage.
 | --- | --- | --- |
 | strategy practice, `/jatekok/` | `npm run dev:strategy-practice` | on port 8012; the others are on 5173. [Its own docs](../apps/strategy-practice/README.md) |
 | relay practice, `/valto/` | `npm run dev:relay-practice` | |
-| the dry run, `/proba-verseny/` | `npm run dev:offline` | plays against the bot in the browser. With `VITE_S3_*` set, as in a competition year, it uploads every strategy move |
+| the dry run, `/proba-verseny/` | `npm run dev:offline` | plays against the bot in the browser. With `VITE_BACKUP_*` set it is the backup round's page ([`DEPLOYMENT.md`](DEPLOYMENT.md#the-backup-rounds-endpoint)) |
 | the reference dry run, `/minta-verseny/` | `VITE_DRY_RUN_ROUND=reference npm run dev:offline` | the same app over the reference competitions, for developers; log in with `900-0000-000` (full round), `901-` and `902-` (strategy only) or `903-` (relay only) |
 
 A push to `main` publishes all of them, with a home page, to gyakorlo.durerinfo.hu. **There is
@@ -180,7 +180,7 @@ has gained since. `stack:up` and the `dev:*` scripts run it first, except
 | --- | --- |
 | `.env.docker` | the docker stack: bot and admin credentials, the postgres password |
 | `apps/online-backend/.env` | `npm run dev:server`, for the same settings and `DATABASE_URL`, which `teams:import:local` reads too |
-| `apps/offline-frontend/.env` | the dry run: the S3 bucket its play data goes to |
+| `apps/offline-frontend/.env` | the dry run: the backup endpoint's addresses, empty except for the backup page |
 
 Optional, and commented out in the samples:
 

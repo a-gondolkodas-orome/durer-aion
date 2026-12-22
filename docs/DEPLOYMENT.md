@@ -712,7 +712,14 @@ off, so set it above what the account spends otherwise. The command says which a
 region it is about to use, and waits for a yes. It prints the two function URLs, which the
 backup page is built with. It makes the two secrets itself, and only the stack holds them.
 
-Run it again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
+**Build the page with them**: in the year's private repo, set the two addresses as repository
+variables (*Settings* → *Secrets and variables* → *Actions* → *Variables*),
+`VITE_BACKUP_LOGIN_URL` and `VITE_BACKUP_UPLOAD_URL`, and run the `dry-run-deploy` workflow.
+From a checkout, put them in `apps/offline-frontend/.env` before `npm run deploy`. From then
+on the testers' site is the backup page: it takes only codes given by `backup:teams`, and
+the build fails if any join code is in it.
+
+Run `backup:setup` again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
 is retiring is the usual reason. An argument left out keeps its value.
 
 ## Before each round
@@ -768,6 +775,11 @@ uploads down. The limits and the token lifetime are stack parameters.
 
 A login function reads a replaced `teams.json` within a minute. One it cannot read leaves it
 on the file it read before, and logs `reload-failed`.
+
+The page keeps what it could not upload, over a reload or a logout too, and retries until it
+gets through, telling the team after a few seconds. A file whose answer was lost can arrive
+twice, with the same name after the time. Of strategy steps waiting together only the last
+goes up, since its log holds the others.
 
 **Guessing codes.** Each wrong code holds one of the login function's two
 instances for half a second, so at most about 4 guesses a second reach it,

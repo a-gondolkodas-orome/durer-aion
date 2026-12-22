@@ -1,6 +1,7 @@
 import { ClientRepository, I18nError, TeamModelDto, clearStoredSession, lastActiveStorageKey, relayPointsStorageKey, strategyPointsStorageKey, teamStateStorageKey } from "common-frontend/core";
 import { dryRunCompetition, dryRunTeams } from "./rehearsed-round";
 import type { RelayEndReport } from "game";
+import { backupLogin, servesBackup, type BackupLogin } from "./backup-endpoint";
 import { sendDataLogin, sendGameData } from "./sendData";
 import { handleGameReport } from "./game-report";
 import { readStoredStrategyResults, readStoredRelayResults, readStoredTeamState } from "./stored-team-state";
@@ -124,42 +125,47 @@ export class OfflineClientRepository implements ClientRepository {
     handleGameReport(report);
   }
 
-  joinWithCode(joinCode: string): Promise<void> {
-    const i = dryRunTeams.findIndex(e => e.join_code === joinCode);
-    const pageState = readStoredTeamState()?.pageState ?? "DISCLAIMER";
-
-    // teamData.test.ts holds every test team's competition to the round.
-    const competition = i > -1 ? dryRunCompetition(dryRunTeams[i].competitionId) : undefined;
-    if (competition !== undefined) {
-      const teamState: TeamModelDto = {
-        teamId: "1",
-        joinCode: joinCode,
-        teamName: dryRunTeams[i].teamname,
-        competition,
-        credentials: "credentials",
-        email: "asd@asd.asd",
-        pageState: pageState,
-        relayMatch: {
-          state: 'NOT STARTED',
-        },
-        strategyMatch: {
-          state: 'NOT STARTED',
-        },
-      }
-
-      sendDataLogin(teamState);
-      localStorage.setItem(teamStateStorageKey(),
-        JSON.stringify(teamState)
-      );
-      localStorage.setItem(lastActiveStorageKey(), String(Date.now()));
-      return Promise.resolve();
+  async joinWithCode(joinCode: string): Promise<void> {
+    const { teamId, teamName, competitionId, token } = servesBackup() ? await backupLogin(joinCode) : testTeam(joinCode);
+    // teamData.test.ts holds every test team's competition to the round, and
+    // `npm run backup:teams` a backup round's teams.
+    const competition = dryRunCompetition(competitionId);
+    if (competition === undefined) {
+      throw new I18nError('error.competitionNotFound');
+    }
+    const teamState: TeamModelDto = {
+      teamId,
+      joinCode,
+      teamName,
+      competition,
+      credentials: token,
+      email: "asd@asd.asd",
+      pageState: readStoredTeamState()?.pageState ?? "DISCLAIMER",
+      relayMatch: {
+        state: 'NOT STARTED',
+      },
+      strategyMatch: {
+        state: 'NOT STARTED',
+      },
     }
 
-    throw new I18nError('login.error.wrongid');
+    sendDataLogin(teamState);
+    localStorage.setItem(teamStateStorageKey(),
+      JSON.stringify(teamState)
+    );
+    localStorage.setItem(lastActiveStorageKey(), String(Date.now()));
   }
 
 }
 
+
+function testTeam(joinCode: string): BackupLogin {
+  const team = dryRunTeams.find(({ join_code }) => join_code === joinCode);
+  if (team === undefined) {
+    throw new I18nError('login.error.wrongid');
+  }
+  return { teamId: "1", teamName: team.teamname, competitionId: team.competitionId, token: "credentials" };
+}
 
 const getTeamStateFromLocal = (): TeamModelDto => {
   const teamState = readStoredTeamState();

@@ -94,7 +94,8 @@
     "warning": {
       "connectionLost": "Connection to the server lost. You can't make a move or submit an answer until it's back.",
       "timeNotMatch": "Your computer's clock differs from the server's. The remaining time shown counts by the server's clock, so you can rely on it, but not on the computer's own clock.",
-      "timeNotReal": "The clock is for informational purposes only. You will see a different time on other devices and browsers, but we will still only consider answers received on time."
+      "timeNotReal": "The clock is for informational purposes only. You will see a different time on other devices and browsers, but we will still only consider answers received on time.",
+      "uploadsWaiting": "Some of your results haven't reached us yet, and we keep retrying. Carry on playing, but don't close this page!"
     },
     "confirmNeeded": "Confirmation needed"
   },
@@ -118,7 +119,10 @@
     "error": {
       "empty": "You didn't give any code!",
       "wrongid": "Incorrect log-in code.",
-      "tooManyAttempts": "Too many failed attempts, wait a minute!"
+      "tooManyAttempts": "Too many failed attempts, wait a minute!",
+      "roundClosed": "You can't log in now: the round hasn't started yet, or it's over.",
+      "rateLimited": "Too many incorrect codes came from this network. Try again in {{minutes}} minutes!",
+      "unreachable": "Couldn't reach the server. Check your internet connection and try again!"
     },
     "fallback": "If you can't find the email, write to us at the verseny (at) durerinfo (dot) hu email address.",
     "greeting": "Dear Competitor!",

@@ -92,7 +92,8 @@
     "warning": {
       "connectionLost": "Megszakadt a kapcsolat a szerverrel. Amíg helyre nem áll, nem tudtok lépni vagy választ beküldeni.",
       "timeNotMatch": "A számítógép órája eltér a szerver órájától. A kijelzett hátralevő idő a szerver órája szerint számol, ezért arra hagyatkozhattok, a számítógép saját órájára viszont nem.",
-      "timeNotReal": "Az óra csak tájékoztató jellegű. Más eszközökön és böngészőkben más időt fogtok látni, de így is csak az időben beérkezett válaszokat fogjuk figyelembe venni."
+      "timeNotReal": "Az óra csak tájékoztató jellegű. Más eszközökön és böngészőkben más időt fogtok látni, de így is csak az időben beérkezett válaszokat fogjuk figyelembe venni.",
+      "uploadsWaiting": "Az eredményeitek egy része még nem jutott el hozzánk, de folyamatosan próbálkozunk. Játsszatok tovább, de ne zárjátok be ezt az oldalt!"
     },
     "confirmNeeded": "Megerősítés szükséges"
   },
@@ -116,7 +117,10 @@
     "error": {
       "empty": "Nem adtál meg kódot!",
       "wrongid": "Rossz belépési kód!",
-      "tooManyAttempts": "Túl sok hibás próbálkozás, várj egy percet!"
+      "tooManyAttempts": "Túl sok hibás próbálkozás, várj egy percet!",
+      "roundClosed": "A belépés most nem lehetséges: a forduló még nem kezdődött el, vagy már véget ért.",
+      "rateLimited": "Erről a hálózatról túl sok hibás kód érkezett. Próbáljátok újra {{minutes}} perc múlva!",
+      "unreachable": "Nem sikerült elérni a szervert. Ellenőrizzétek az internetkapcsolatot, és próbáljátok újra!"
     },
     "fallback": "Ha nem találjátok az emailt, akkor írjatok nekünk a verseny [K] durerinfo [P] hu email címre.",
     "greeting": "Kedves Versenyző!",

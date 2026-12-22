@@ -43,6 +43,10 @@ jobs:
           # The vite configs read HEAD when this is unset. Setting it keeps the banner exact even
           # if a build ever comes from a turbo cache rather than from these sources.
           VITE_GIT_COMMIT_HASH: ${{ github.sha }}
+          # The repository's variables: set, this publishes the backup round's page rather than
+          # the testers' dry run (docs/DEPLOYMENT.md, "The backup round's endpoint").
+          VITE_BACKUP_LOGIN_URL: ${{ vars.VITE_BACKUP_LOGIN_URL }}
+          VITE_BACKUP_UPLOAD_URL: ${{ vars.VITE_BACKUP_UPLOAD_URL }}
           # gh-pages publishes from a clone it makes itself, which inherits none of the credentials
           # actions/checkout leaves in this checkout's config — so this job's token has to reach git
           # a second time. Without it the clone of a private repo fails before anything is pushed.

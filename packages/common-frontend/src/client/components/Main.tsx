@@ -59,7 +59,8 @@ export function adminPath(pathname: string, search = ''):
   return first ? { teamId: first } : {};
 }
 
-export function Main(props: { gitCommitHash: string }) {
+/// `children` is an app's own addition, inside the page's theme and snackbar provider.
+export function Main(props: { gitCommitHash: string, children?: React.ReactNode }) {
   const teamState = useTeamState();
   // Only the online app provides an admin repository, and a teacher one;
   // elsewhere `/admin` and `/tanar` are just paths, and the team's own pages
@@ -163,6 +164,7 @@ export function Main(props: { gitCommitHash: string }) {
           a team mid-round has the clock to read, not this */}
       <SiteFooter gitCommitHash={props.gitCommitHash} trackingNote={!admin && teamState === null}/>
       </HeaderAccountProvider></EndRoundProvider>
+      {props.children}
     </Layout>
   );
 }
