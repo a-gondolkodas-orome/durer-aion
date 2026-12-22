@@ -9,6 +9,7 @@ import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/ad
 import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
 import { CompetitionPage } from '../components/CompetitionPage';
 import { CompetitionPageLink, CopyableText, competitionTitle } from '../components/CompetitionTable';
+import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
 import { BORDER, MUTED } from '../components/adminStyles';
@@ -22,6 +23,8 @@ import { windowText } from '../utils/window-time';
 import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
 import { Notice } from './Notice';
 import { PracticeLinkCard } from './PracticeLinkCard';
+import { PracticeLinkCell } from './PracticeLinkCell';
+import { usePracticeSwitch } from './practice-switch';
 import { teacherSession } from './teacher-session';
 import { TeacherTeams } from './TeacherTeams';
 
@@ -110,12 +113,16 @@ function TeacherHome() {
   const errorMessage = useErrorMessage();
   const getCompetitions = useCompetitions();
   const paths = useAdminPaths();
-  const { data, error } = useSWR('team/admin/competitions', getCompetitions);
+  const { data, error, mutate } = useSWR('team/admin/competitions', getCompetitions);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogInterface | null>(null);
+  const { turnOn } = usePracticeSwitch((id, { token }) =>
+    mutate(list => list?.map(each => each.id === id ? { ...each, practiceToken: token } : each), { revalidate: false }));
   const [tab, setTab] = useState<TeacherTab>(() => tabFromUrl(TABS));
   if (error !== undefined) return <Typography role="alert" color="error" sx={{ padding: '10px' }}>{errorMessage(error)}</Typography>;
   if (data === undefined) return <Loading/>;
   return (
     <Stack sx={{ gap: '16px' }} data-testid="teacherHome">
+      <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <Tabs
         value={tab}
         onChange={(_, value: TeacherTab) => { setTab(value); tabToUrl(TABS, value); }}
@@ -141,6 +148,7 @@ function TeacherHome() {
                     <TableCell>Verseny</TableCell>
                     <TableCell>Azonosító</TableCell>
                     <TableCell>Indítási ablak</TableCell>
+                    <TableCell>Gyakorlás</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -154,6 +162,10 @@ function TeacherHome() {
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
                       <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
+                      <TableCell>
+                        <PracticeLinkCell name={competitionTitle(each)} token={each.practiceToken ?? null}
+                          onTurnOn={() => { setConfirmDialog(turnOn(each.id, competitionTitle(each))); }}/>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

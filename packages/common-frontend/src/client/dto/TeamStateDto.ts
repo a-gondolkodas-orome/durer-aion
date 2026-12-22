@@ -53,6 +53,9 @@ export interface CompetitionSummaryDto {
   /// Whether the organisers wrote it, not a teacher (#573): on the admin
   /// list alone.
   byOrganisers?: boolean;
+  /// The token of its practice link, null while practice is off (#573): on a
+  /// teacher's list alone.
+  practiceToken?: string | null;
   /// The start window in force: the one set on the admin page, else the one
   /// the competition's config gives; null for any time.
   startWindow?: StartWindow | null;

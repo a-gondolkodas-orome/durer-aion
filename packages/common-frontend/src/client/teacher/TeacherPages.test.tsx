@@ -211,6 +211,22 @@ test('turns practice on once warned, shows its link, and turns it off', async ()
   expect(screen.queryByRole('link', { name: url })).not.toBeInTheDocument();
 });
 
+test('turns practice on from the list, which then opens and copies the link', async () => {
+  const writeText = vi.fn((_text: string) => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  renderPage();
+  fireEvent.click(await screen.findByRole('button', { name: 'Gyakorlás bekapcsolása: Szakkör' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent(/Szakkör.*csak a verseny után kapcsold be/);
+  fireEvent.click(screen.getByRole('button', { name: 'Bekapcsolás' }));
+  const url = `${window.location.origin}/gyakorlo/gyakorlo-token`;
+  // The closing dialog hides the page behind it from the accessibility tree until it is gone.
+  expect(await screen.findByRole('link', { name: 'A gyakorlás megnyitása: Szakkör' })).toHaveAttribute('href', url);
+  expect(repo.turnPracticeOn).toHaveBeenCalledExactlyOnceWith(ID);
+  fireEvent.click(screen.getByRole('button', { name: 'A gyakorlás linkjének másolása: Szakkör' }));
+  expect(writeText).toHaveBeenCalledWith(url);
+  expect(await screen.findByText('A link a vágólapra került.')).toBeInTheDocument();
+});
+
 test('picks among the teacher\'s problems and the organisers\', an organisers\' one joining as the teacher\'s copy', async () => {
   renderPage({ competitionId: ID, edit: true });
   await screen.findByRole('heading', { name: 'Szakkör' });
