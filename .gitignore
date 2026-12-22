@@ -50,8 +50,6 @@ __pycache__
 # Per-machine compose overrides, e.g. the TLS one in docs/DEPLOYMENT.md § 8: they name
 # that host's certificate and belong to no other.
 /docker-compose.*.yml
-!/docker-compose.dev.yml
-!/docker-compose.teacher.yml
 
 # The TLS snippet docs/DEPLOYMENT.md § 8 mounts into nginx: same, one host's certificate.
 /nginx-tls.conf

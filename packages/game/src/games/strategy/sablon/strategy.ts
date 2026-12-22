@@ -18,7 +18,7 @@ export function wins(pile: number): boolean {
 
 // The same outcomes by the pile's remainder mod 7, which they repeat with; the
 // suite checks it against `wins`. A real bot needs no table here. This one is
-// the marker README § Creating a new game greps the live client's bundle for:
+// the marker docs/GAMES.md greps the live client's bundle for:
 // a key no other file has, which shows up there only if a bot leaked into it.
 export const OUTCOME_BY_REMAINDER: Readonly<Record<string, boolean>> = {
   'sablon-maradek-0': false,

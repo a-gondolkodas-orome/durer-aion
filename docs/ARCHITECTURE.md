@@ -3,8 +3,8 @@
 The map of the competition round at runtime: what happens between a team typing
 its join code and the organisers pulling the scores. It names the file that owns
 each step and stops there — the reasons are in those files' comments, and the
-rules for changing them are in [`AGENTS.md`](../AGENTS.md) and
-[`README.md`](../README.md). The practice sites and the dry run reuse parts of
+rules for changing them are in [`AGENTS.md`](../AGENTS.md) and, for a game,
+[`GAMES.md`](GAMES.md). The practice sites and the dry run reuse parts of
 this; [the last section](#the-same-games-elsewhere) says which.
 
 ## Two players, one of them the server
@@ -219,7 +219,7 @@ phase, and the first one ends the match: a late concession loses nothing and a
 late choice starts no game, since the game the time ran out in has no result.
 The bot's answer is still played, and in the `play` phase the end of its turn
 ends the match too. What a game folder
-provides is [`README.md`](../README.md) § *Creating a new game*.
+provides is [`GAMES.md`](GAMES.md).
 
 **A relay match** is `RelayWrapper` (`packages/game/src/games/relay/game.ts`).
 It is not wrapped, and has its own clock (60 minutes). The team starts it, and
@@ -259,7 +259,7 @@ drawn by `Admin.tsx`:
   notes.
 
 After the round, `scripts/admin.py` pulls every match through these routes and
-writes the results ([`README.md`](../README.md) § *Admin*).
+writes the results ([`ADMIN.md`](ADMIN.md) § *The scoring pull*).
 
 ## The same games elsewhere
 

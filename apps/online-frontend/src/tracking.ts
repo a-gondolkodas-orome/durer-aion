@@ -1,5 +1,5 @@
 /*
-What the competition reports to umami (README § Usage tracking). Every call
+What the competition reports to umami (docs/ADMIN.md § Usage tracking). Every call
 here is a no-op while `window.umami` is absent: the tracker has not loaded, or
 could not. Under Do Not Track, or on any domain but the competition's, the
 tracker drops the call itself.

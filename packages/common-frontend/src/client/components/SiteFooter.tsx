@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Box } from '@mui/material';
 
 // The build's commit, shortened as `git log --oneline` shows it, and — where
-// the page reports to umami — one sentence saying so (README § Usage tracking).
+// the page reports to umami — one sentence saying so (docs/ADMIN.md § Usage tracking).
 // One line with a separator where it fits; on a phone, where it would wrap and
 // leave the separator dangling, two lines without one.
 export function SiteFooter(props: { gitCommitHash: string, trackingNote: boolean }) {

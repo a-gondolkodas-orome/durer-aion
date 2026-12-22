@@ -3,13 +3,26 @@
 Real-time multiplayer framework for online math competitions with interactive
 games, built on boardgame.io.
 
-[`README.md`](README.md) is the authority on running things, operations and
-deployment, [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) on dependency updates,
-[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) on how the live round runs — a
-team's way from login to score, and how the server-side bot gets its turn;
-[`CONTRIBUTING.md`](CONTRIBUTING.md) is the human front door and carries the
-commit and pull request rules. This file is the map and the rules an agent must
-not get wrong.
+[`README.md`](README.md) is the entry page, for people: what this is, how to start
+it, where to read on. **Keep it short** — detail goes in the doc that owns it, and
+the README gains at most a link:
+
+- [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — running the apps locally, the checks,
+  the env files
+- [`docs/ADMIN.md`](docs/ADMIN.md) — the admin page, importing teams, start windows, the
+  scoring pull, usage tracking
+- [`docs/COMPETITIONS.md`](docs/COMPETITIONS.md) — adding a competition or a relay, moving
+  one between the database and code, competition secrecy
+- [`docs/GAMES.md`](docs/GAMES.md) — creating a game for the live competition
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the live round runs: a team's way
+  from login to score, and how the server-side bot gets its turn
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — the competition server
+- [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) — dependency updates
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — the human front door; carries the commit and
+  pull request rules
+- [`CHANGELOG.md`](CHANGELOG.md) — the notable changes, about a month at a time
+
+This file is the map and the rules an agent must not get wrong.
 
 ## Project Structure
 
@@ -71,9 +84,9 @@ four-year downgrade of it. Don't build toward replacing boardgame.io either (#27
 
 ## Development Commands
 
-[`README.md`](README.md) is the authority — *Getting Started* for the stack in
-four commands and the reloading setup without docker, *The checks CI runs* for
-the eight gates. `npm run check` is the six that need no docker or browser, cheapest first,
+[`README.md`](README.md) has the stack in four commands;
+[`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) is the authority on the rest — the
+reloading setup without docker, and *The checks CI runs* for the eight gates. `npm run check` is the six that need no docker or browser, cheapest first,
 and is what to run before pushing. All of it covers `apps/strategy-practice`
 too; `npm test --workspace=strategy-practice` is that app's suite alone. Every
 long docker invocation lives in a root npm script rather than in prose, so it is
@@ -83,7 +96,7 @@ written down once.
 
 For a game on the *strategy practice* site, the `new-game` skill,
 `apps/strategy-practice/.claude/skills/new-game/`, is the route. For the *live competition*
-(boardgame.io), [`README.md`](README.md) § *Creating a new game* is the recipe:
+(boardgame.io), [`docs/GAMES.md`](docs/GAMES.md) is the recipe:
 one self-contained folder under `packages/game/src/games/strategy/<game-name>/`
 holding `game.ts`, `strategy.ts`, `board.tsx`, `main.tsx` and `client.tsx`,
 registered in the three registries beside it — one per package entry. Three rules
@@ -108,10 +121,10 @@ wrong:
 
 **A board is played from the keyboard too** (#709): the arrows choose, Enter
 moves. Every move is a `<button>`, and the reference boards show the shared
-`useBoardKeys` hook that does the rest; README § *Creating a new game* says how.
+`useBoardKeys` hook that does the rest; `docs/GAMES.md` says how.
 Consider also showing the bot's last move (#714) — a recommendation, not a
 rule, since a game that takes things away has no obvious way to; the same
-section says what the reference boards do.
+doc says what the reference boards do.
 
 **The rules and the bot are typechecked twice**, because the server reads the
 game package's source under its own `lib` and without the DOM. A `document` in
@@ -121,7 +134,7 @@ server's, naming the game package; a board may use whatever the browser gives it
 ## Environment, deployment, secrecy
 
 `npm run setup` seeds the three gitignored `.env` files from their committed
-samples; [`README.md`](README.md) § *Configuration you may want to change* is the
+samples; [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) § *Configuration you may want to change* is the
 table of what reads which. The real competition, `verseny.durerinfo.hu`, runs on
 nginx + docker compose (`npm run stack:prod`), not GitHub Pages —
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) is the walkthrough.
@@ -134,7 +147,7 @@ guarded in opposite directions and `workflow-safety.test.mjs` pins both.
 
 **Nothing about an unreleased game may appear in a public commit.** A new
 competition's game is developed and deployed from the year's private synced repo
-until the competition is over; [`README.md`](README.md) § *Competition secrecy*
+until the competition is over; [`docs/COMPETITIONS.md`](docs/COMPETITIONS.md) § *Competition secrecy*
 is the authority, and says how that repo is set up.
 
 ## Key Conventions

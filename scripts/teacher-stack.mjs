@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { repoNameFromRemote } from './deploy-dry-run.mjs';
 
 const PUBLIC_REPO = 'a-gondolkodas-orome/durer-aion';
-export const TEACHER_OVERLAY = 'docker-compose.teacher.yml';
+export const TEACHER_OVERLAY = 'docker/docker-compose.teacher.yml';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENV_FILE = '.env.docker';

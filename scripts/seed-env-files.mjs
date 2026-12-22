@@ -74,7 +74,7 @@ export function main() {
 
   if (seeded.length > 0) {
     console.log(`Seeded ${seeded.length} env file(s) with the sample values. They are enough to run
-the stack locally; see "Configuration you may want to change" in README.md for
+the stack locally; see "Configuration you may want to change" in docs/DEVELOPMENT.md for
 the ones worth editing.`);
   }
 }

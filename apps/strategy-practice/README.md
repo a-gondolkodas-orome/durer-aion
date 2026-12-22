@@ -269,7 +269,7 @@ recommended i18n Ally VS Code extension shows the two languages side by side.
 A game's rule and step description are small components calling
 `useTranslation('shark-chase')`; `dominoes-on-chessboard` and `shark-chase` are
 the examples. Keys and namespaces are literals, so that i18n Ally and
-`npm run i18n:check` can follow them; the root [README](../../README.md#the-checks-ci-runs)
+`npm run i18n:check` can follow them; [`docs/DEVELOPMENT.md`](../../docs/DEVELOPMENT.md#the-checks-ci-runs)
 says what the check needs. `{{size, numberAdjective}}` adds the Hungarian
 suffix: *6 × 6-os*. A variant or role label is a function of `t`, so its key
 stays a literal: `t => t('shark-chase:role.shark')`; most variants use the

@@ -42,7 +42,7 @@ describe('composeFilesFor', () => {
 describe('the compose files', () => {
   it('turn the teacher accounts on only in the teacher overlay', () => {
     expect(readFileSync(`${repoRoot}${TEACHER_OVERLAY}`, 'utf8')).toMatch(/^\s+- TEACHER_ACCOUNTS=on$/m);
-    for (const file of ['docker-compose.yml', 'docker-compose.dev.yml', '.env.docker.sample']) {
+    for (const file of ['docker-compose.yml', 'docker/docker-compose.dev.yml', '.env.docker.sample']) {
       expect(readFileSync(`${repoRoot}${file}`, 'utf8'), file).not.toMatch(/TEACHER_ACCOUNTS/);
     }
   });
