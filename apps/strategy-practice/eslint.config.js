@@ -5,8 +5,8 @@ import reactPlugin from '@eslint-react/eslint-plugin';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tsParser from '@typescript-eslint/parser';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
-import { i18nPlugin, i18nRules } from '../../eslint.i18n.mjs';
-import { quotesRule, stylisticPlugin, stylisticRules, stylisticRulesOff } from '../../eslint.stylistic.mjs';
+import { i18nPlugin, i18nRules } from '../../eslint/eslint.i18n.mjs';
+import { quotesRule, stylisticPlugin, stylisticRules, stylisticRulesOff } from '../../eslint/eslint.stylistic.mjs';
 
 // The house spelling: rules that say the same thing about any file, whatever it
 // holds. Shared rather than repeated — the TypeScript under src/ and this app's
