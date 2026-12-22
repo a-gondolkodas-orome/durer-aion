@@ -81,6 +81,7 @@
     }
   },
   "workspaces": [
+    "apps/backup-endpoint",
     "apps/offline-frontend",
     "apps/online-backend",
     "apps/online-frontend",
