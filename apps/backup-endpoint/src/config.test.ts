@@ -1,6 +1,23 @@
-import { readUploadConfig } from './config.ts';
+import { DEFAULTS, readLoginConfig, readUploadConfig } from './config.ts';
 
+const login = {
+  BUCKET: 'bucket', PEPPER: 'p'.repeat(32), TOKEN_SECRET: 's'.repeat(32),
+};
 const upload = { BUCKET: 'bucket', TOKEN_SECRET: 's'.repeat(32) };
+
+describe('readLoginConfig', () => {
+  it('reads the 12 h token lifetime by default', () => {
+    const config = readLoginConfig(login);
+    expect(config.tokenTtlMs).toBe(DEFAULTS.TOKEN_TTL_HOURS * 3600_000);
+    expect(DEFAULTS.TOKEN_TTL_HOURS).toBe(12);
+    expect(config.teamsKey).toBe('config/teams.json');
+  });
+
+  it('refuses a short secret without echoing it', () => {
+    expect(() => readLoginConfig({ ...login, PEPPER: 'short-pepper' })).toThrow(/^PEPPER must be at least 32/);
+    expect(() => readLoginConfig({ ...login, PEPPER: 'short-pepper' })).not.toThrow(/short-pepper/);
+  });
+});
 
 describe('readUploadConfig', () => {
   it('takes the limits #717 settled on by default', () => {
@@ -8,8 +25,7 @@ describe('readUploadConfig', () => {
     expect(readUploadConfig({ ...upload, MAX_FILE_BYTES: '1000' }).maxFileBytes).toBe(1000);
   });
 
-  it('refuses a short secret without echoing it', () => {
-    expect(() => readUploadConfig({ ...upload, TOKEN_SECRET: 'short-secret' })).toThrow(/^TOKEN_SECRET must be at least 32/);
-    expect(() => readUploadConfig({ ...upload, TOKEN_SECRET: 'short-secret' })).not.toThrow(/short-secret/);
+  it('needs no pepper', () => {
+    expect(() => readUploadConfig(upload)).not.toThrow();
   });
 });

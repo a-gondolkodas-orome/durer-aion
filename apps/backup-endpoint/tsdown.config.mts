@@ -1,6 +1,8 @@
 import { defineConfig } from 'tsdown'
 
-// This whole folder is what gets zipped for Lambda, so nothing else may be built into it.
+// One bundle for both functions: `<stack>-login` runs `index.login` and
+// `<stack>-upload` runs `index.upload`. This whole folder is what gets zipped,
+// so nothing else may be built into it.
 // The AWS SDK is bundled rather than taken from the Lambda runtime, so what runs
 // is the version the suites ran against.
 export default defineConfig({
