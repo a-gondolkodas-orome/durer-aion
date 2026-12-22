@@ -187,7 +187,7 @@ export_results_tsv(team_states_dict, relay_states, strategy_states)
 def export_bundle():
   """
     Saves every competition and problem the database holds, so that they can
-    go back into code after the database is wiped (README § In the database,
+    go back into code after the database is wiped (docs/COMPETITIONS.md § In the database,
     and back into code). All of them, whatever DURER_COMPETITIONS names: two
     bundles that share a stored problem would clash on import.
   """

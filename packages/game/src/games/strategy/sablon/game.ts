@@ -4,7 +4,7 @@ import { PHASE } from '../../../common/gamewrapper';
 import { currentPlayer, JUDGE_PLAYER, recordWinner } from '../../../common/types';
 import type { GameStateMixin, GameType } from '../../../common/types';
 
-// The reference template (README § Creating a new game): the least a game
+// The reference template (docs/GAMES.md): the least a game
 // needs. One pile; a turn takes 1, 3 or 4 tokens from it; whoever takes the
 // last token wins. The bot draws each game's pile at random.
 
