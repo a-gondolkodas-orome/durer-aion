@@ -239,21 +239,33 @@ const listedIds: readonly CompetitionId[] = [
   "wkr6zml6mu--20-online-e",
 ];
 
-// Each listed competition with a relay, the only kind this site can play.
+// The sets reached only by their link, `/valto/?set=<slug>` (set-link.ts): a
+// teacher's, reviewed by an organiser (docs/COMPETITIONS.md § *A teacher's set,
+// by its link*). Unlisted, not private: the site ships the problems and the
+// answers of these as it does the listed ones'.
+const unlistedIds: readonly CompetitionId[] = [];
+
+// A competition with a relay, the only kind this site can play.
 type PracticeSet = CompetitionConfig & { relay: RelayConfig };
 
 const hasRelay = (competition: CompetitionConfig): competition is PracticeSet => competition.relay !== undefined;
 
-export const practiceSets: readonly PracticeSet[] = listedIds.map(id => {
+const setsOf = (ids: readonly CompetitionId[]): PracticeSet[] => ids.map(id => {
   const competition = registry.competitions.get(id);
   if (competition === undefined || !hasRelay(competition)) {
-    throw new Error(`The practice site lists ${id}, which is not a competition with a relay`);
+    throw new Error(`The practice site serves ${id}, which is not a competition with a relay`);
   }
   return competition;
 });
 
+// What the selector offers everyone.
+export const practiceSets: readonly PracticeSet[] = setsOf(listedIds);
+
+// What the site can play: the listed sets and the unlisted ones.
+export const servedSets: readonly PracticeSet[] = [...practiceSets, ...setsOf(unlistedIds)];
+
 export const findPracticeSet = (id: string): PracticeSet | undefined =>
-  practiceSets.find(competition => competition.id === id);
+  servedSets.find(competition => competition.id === id);
 
 // The practice set's relay as the bot serves it: in each of the set's
 // languages, as the live round's judge serves one, so the board follows a

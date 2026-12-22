@@ -88,6 +88,25 @@ database's copy, and export again.
 5. **The database need not be wiped** before the deploy, but its copy is served until it
    is. If a problem was fixed on the admin page after the export, carry the fix into the bank.
 
+### A teacher's set, by its link
+
+A set a teacher made on the teacher server can join the relay practice site unlisted: it
+opens at `/valto/?set=<slug>`, the end of its id after `--`, and no selector offers it. It
+is **unlisted, not private**: its problems and answers are in this public repo and in the
+site's code. It outlives the teacher server, and later edits there do not reach it.
+
+1. **Ask the teacher**, telling them the above, and read the set through: no personal data,
+   nothing that may not be published, no competition still to be held with it.
+2. **Download it** on the admin page, from the competition's own page: *Feladatsor
+   letöltése*. The export of the whole database leaves teachers' competitions out.
+3. **Make the bank** as in step 2 above, with that file. The teacher's images are named in
+   `sets/<bank-name>/`, since their own folder goes when their account is purged.
+   Copy each there in the bucket, as the script lists them.
+4. **Register it** in `practice-sets.ts` alone, its id in `unlistedIds`, not in `all.ts`: no
+   live round serves it. Two sets' slugs may not be the same; before the first deploy, a
+   clashing id can be changed in the bank. Then run `npm run check`.
+5. **Send the teacher the link** once it is deployed, and the images show.
+
 ### Into the dry run
 
 The dry run has no server, so it can only serve a bank built into it. Do this to rehearse

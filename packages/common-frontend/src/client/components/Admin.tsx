@@ -22,6 +22,7 @@ import { MAX_ADDED_MINUTES } from 'schemas';
 import { alpha } from '@mui/system'
 import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
+import { PracticeSetExport } from '../teacher/PracticeSetExport';
 import { TeachersTab } from '../teacher/TeachersTab';
 import { BORDER, MUTED } from './adminStyles';
 import { panelProps as urlPanelProps, tabFromUrl, tabProps, tabToUrl } from './url-tab';
@@ -67,7 +68,8 @@ export function Admin(props: {
   if (props.problemId !== undefined) return <ProblemEditPage competitionId={props.competitionId} problemId={props.problemId}/>;
   if (props.competitionId === undefined) return <AdminTabs teamId={props.teamId}/>;
   return props.edit ? <CompetitionEditPage competitionId={props.competitionId}/>
-    : <CompetitionPage competitionId={props.competitionId}/>;
+    : <CompetitionPage competitionId={props.competitionId}
+      afterSettings={<PracticeSetExport competitionId={props.competitionId}/>}/>;
 }
 
 function AdminTabs(props: { teamId?: string }) {

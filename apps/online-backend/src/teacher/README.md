@@ -6,7 +6,8 @@ decisions are on #573; this folder is the backend of it, and
 `packages/common-frontend/src/client/teacher/` the pages: the teacher's own at
 `/tanar`, which reuse the admin page's editors (`admin-area.ts`), the
 organisers' Tanárok tab, and the page a practice link opens,
-`/gyakorlo/<token>`.
+`/gyakorlo/<token>`. An organiser takes a teacher's set to the relay practice site
+by docs/COMPETITIONS.md § *A teacher's set, by its link*.
 
 **Only a server built from the public repo's `main` turns this on**, with
 `TEACHER_ACCOUNTS=on`. Everything in that build's code is already public, so
@@ -85,7 +86,7 @@ The module is built to be removed whole. Nothing outside it imports it but
    `teacher_purge` entry in `tsdown.config.mts`, and the `teacher:purge`
    scripts in the root's and the backend's `package.json`.
 3. Delete the frontend's side: the `teacher/` folder beside `components/` in
-   `packages/common-frontend`, its two lines in `Admin.tsx` and its lazy
+   `packages/common-frontend`, its three lines in `Admin.tsx` and its lazy
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
    app's `App.tsx`, `PracticeApp.tsx` with its test, its branch in `index.tsx`,
    its line in `tracking.ts` and its block in `eslint.config.mjs`, the

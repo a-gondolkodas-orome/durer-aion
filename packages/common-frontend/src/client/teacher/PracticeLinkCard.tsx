@@ -46,6 +46,10 @@ export function PracticeLinkCard(props: { competitionId: string }) {
           Küldd el a linket a diákjaidnak. Az eredményüket csak ők látják, a Résztvevők között nem jelenik meg. Ha
           módosítod a versenyt, a gyakorlás is az új feladatokkal indul.
         </Typography>
+        <Typography sx={{ fontSize: '14px', color: MUTED }}>
+          Ha tartósan megőriznéd a feladatsort, kérd meg a szervezőket, hogy tegyék fel a Dürer váltógyakorló oldalára. Ott
+          is csak a linkjével nyílik meg, de nem titkos: a feladatok és a válaszok a nyilvános kódba kerülnek.
+        </Typography>
         <Stack sx={{ flexDirection: 'row' }}>
           <Button variant="outlined" color="error" onClick={() => { setConfirmDialog(turnOff(props.competitionId)); }}>
             Gyakorlás kikapcsolása

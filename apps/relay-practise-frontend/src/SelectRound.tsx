@@ -24,18 +24,20 @@ export default function SelectRelayRound() {
   const startRelay = useStartRelay();
 
   const language = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'hu';
-  const offered = setsIn(practiceSets, language);
 
-  // The set a link names (set-link.ts), read once: chosen if this language
-  // offers it, which index.tsx sees to for a link the page opened with.
+  // The set a link names (set-link.ts), read once: chosen if it is held in
+  // this language, which index.tsx sees to for a link the page opened with.
   const [link] = useState(() => {
     const named = setInAddress();
     const found = named === null ? undefined : linkedSet(named);
     return {
       unknown: named !== null && found === undefined,
-      set: offered.find(({ id }) => id === found?.id),
+      set: found === undefined ? undefined : setsIn([found], language).at(0),
     };
   });
+  // An unlisted set is offered to whoever opened its link, and to no one else.
+  const offered = setsIn(practiceSets, language);
+  if (link.set !== undefined && !offered.includes(link.set)) offered.push(link.set);
   const linkedRound = link.set?.metadata.kind === 'competition' ? link.set.metadata : undefined;
 
   // `year` and `other` hold a competition id: the past round picked by its
