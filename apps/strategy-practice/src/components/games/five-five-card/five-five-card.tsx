@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { CARDS, startBoard, moves, type Board } from './gameplay';
@@ -51,7 +51,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const FiveFiveCard = strategyGameFactory({
+export const fiveFiveCardConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -67,4 +67,4 @@ export const FiveFiveCard = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

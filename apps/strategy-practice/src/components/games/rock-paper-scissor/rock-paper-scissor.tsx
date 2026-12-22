@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { strategyGameFactory, type BoardClientProps, type Ctx, GameBoard } from 'strategy-game-factory';
+import { type StrategyGameConfig, type BoardClientProps, type Ctx, GameBoard } from 'strategy-game-factory';
 import { smartBotStrategy } from './bot-strategy';
 import { RockSvg } from './symbols/rock-svg';
 import { PaperSvg } from './symbols/paper-svg';
@@ -56,7 +56,7 @@ const StepDescription = ({ ctx }: { ctx: Ctx }) => {
   return ctx.currentPlayer === 0 ? t('step.fromSecond') : t('step.fromFirst');
 };
 
-export const RockPaperScissor = strategyGameFactory({
+export const rockPaperScissorConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -66,4 +66,4 @@ export const RockPaperScissor = strategyGameFactory({
   variants: [
     { botStrategy: smartBotStrategy, startBoards: [startBoard] }
   ]
-});
+};

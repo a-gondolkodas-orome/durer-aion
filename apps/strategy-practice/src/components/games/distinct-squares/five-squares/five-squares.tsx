@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { range } from 'lodash';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, type Ctx, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, type Ctx, GameBoard
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { generateStartBoard, moves, type Board, type TurnState } from './gameplay';
@@ -50,7 +50,7 @@ const StepDescription = ({ ctx }: { ctx: Ctx<TurnState> }) => {
   return t('step.fiveSquares.single');
 };
 
-export const FiveSquares = strategyGameFactory({
+export const fiveSquaresConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -61,4 +61,4 @@ export const FiveSquares = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

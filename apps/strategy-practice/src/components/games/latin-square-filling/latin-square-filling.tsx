@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, useMoveScopedState, type BoardClientProps, type Ctx, GameBoard,
+  type StrategyGameConfig, useMoveScopedState, type BoardClientProps, type Ctx, GameBoard,
   testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
@@ -100,7 +100,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="rule" />;
 };
 
-export const LatinSquareFilling = strategyGameFactory({
+export const latinSquareFillingConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -120,4 +120,4 @@ export const LatinSquareFilling = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

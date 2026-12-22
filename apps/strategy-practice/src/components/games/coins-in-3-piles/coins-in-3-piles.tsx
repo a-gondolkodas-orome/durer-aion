@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
 import {
   generateArbitraryStartBoard, startBoardOfCategoryA, generateTestStartBoard, moves,
-  type TurnState
+  type TurnState, type Board
 } from './gameplay';
 
 const StepDescription = ({ turnState }: { turnState: TurnState | null }) => {
@@ -17,7 +17,7 @@ const Rule = ({ fixed = false }: { fixed?: boolean }) => {
   return fixed ? t('rule.fixed') : t('rule.any');
 };
 
-export const CoinsIn3Piles = strategyGameFactory({
+export const coinsIn3PilesConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx: { turnState } }) => <StepDescription turnState={turnState} />
@@ -46,4 +46,4 @@ export const CoinsIn3Piles = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

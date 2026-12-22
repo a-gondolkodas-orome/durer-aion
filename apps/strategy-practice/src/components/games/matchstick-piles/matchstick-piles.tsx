@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { range, random } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, type BoardClientProps, GameBoard, useHoverPreview, testVariantLabel, fullVariantLabel
+  type StrategyGameConfig, type BoardClientProps, GameBoard, useHoverPreview, testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { generateStartBoard, moves, type Board } from './gameplay';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
@@ -117,7 +117,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const MatchstickPiles = strategyGameFactory({
+export const matchstickPilesConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -137,4 +137,4 @@ export const MatchstickPiles = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

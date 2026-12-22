@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { generateStartBoard, maxStart, moves, type Board } from './gameplay';
@@ -40,7 +40,7 @@ const StepDescription = () => {
   return t('primelyToZero.step');
 };
 
-export const PrimelyToZero = strategyGameFactory({
+export const primelyToZeroConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -51,4 +51,4 @@ export const PrimelyToZero = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

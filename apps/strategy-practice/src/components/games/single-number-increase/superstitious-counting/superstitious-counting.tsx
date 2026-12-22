@@ -1,7 +1,7 @@
 import { range } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { generateStartBoard, generateTestStartBoard, moves, type Board } from './gameplay';
@@ -55,7 +55,7 @@ const StepDescription = () => {
   return t('superstitiousCounting.step');
 };
 
-export const SuperstitiousCounting = strategyGameFactory({
+export const superstitiousCountingConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -70,4 +70,4 @@ export const SuperstitiousCounting = strategyGameFactory({
     },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

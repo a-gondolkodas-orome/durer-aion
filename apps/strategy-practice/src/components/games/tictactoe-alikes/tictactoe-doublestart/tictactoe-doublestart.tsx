@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { generateEmptyTicTacToeBoard } from '../gameplay';
 import { BoardClient } from '../board-client';
@@ -15,7 +15,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="ticTacToeDoubleStart.rule" />;
 };
 
-export const TicTacToeDoubleStart = strategyGameFactory({
+export const ticTacToeDoubleStartConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board }) => <StepDescription board={board} />
@@ -31,4 +31,4 @@ export const TicTacToeDoubleStart = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};
