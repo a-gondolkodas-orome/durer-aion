@@ -658,6 +658,9 @@ instead (docs/ARCHITECTURE.md). `npm run stack:logs` has a line ending `the matc
 bot` with the match id and what failed. Reset the team's strategy match from its detail dialog
 on the admin page: it starts a fresh match, and adding minutes does not help.
 
+**Where errors go.** Nothing reports them to a service: the backend's are in its log
+(`npm run stack:logs`), a frontend's stay in the visitor's console.
+
 ### Restarting the backend
 
 During a competition, only as a last resort because the clock keeps running

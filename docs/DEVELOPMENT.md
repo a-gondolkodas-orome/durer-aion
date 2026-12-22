@@ -1,317 +1,204 @@
 # Developing
 
-## The docker stack
+The [README](../README.md#getting-started) has the commands that get you started. This is
+what to know after that.
 
-Coming back to a checkout you already have — switching to a branch to review it,
-say — is `npm run stack:up` on its own, preceded by `npm ci` when that branch
-changed `package-lock.json`. No script installs for you. Every `dev:*` script and
-`stack:up` seed the env files first, which is silent when there is nothing to do.
+You need the Node version in [`.nvmrc`](../.nvmrc); another 24.x will most likely work, but
+CI runs exactly this one. Docker should work without `sudo`
+([how](DEPLOYMENT.md#1-install-docker)). Never use `sudo npm run …`: it leaves root-owned
+files in `node_modules`.
 
-`stack:up` returns once the containers are actually up and fails if they are
-not, and it runs in the background. `npm run stack:logs` follows all three
-containers (Ctrl-C stops watching, not the stack); `npm run stack:down` stops
+After switching to another branch, run `npm ci` if it changed `package-lock.json`. No script
+installs for you.
 
-**Only one of the two flows at a time.** The stack's postgres and
-`npm run db:up` both bind 5432, so `stack:up` fails while the other one holds
-it. Stop the one you are not using first.
+## Which setup to use
 
-<details><summary>In the dev container, and moving the port</summary>
+| you are changing | use |
+| --- | --- |
+| a practice site or the dry run | its own `dev:*` script ([*The other sites*](#the-other-sites)) |
+| game logic, a board, a backend route | [without docker](#without-docker): everything reloads as you edit |
+| nginx, routing, the socket transport, the session cookie, the built bundle, the admin pages | [the docker stack](#the-docker-stack), the only one with nginx |
 
-Everything above works unchanged: the inner dockerd publishes port 80 on the
-container's own interfaces, VS Code forwards it, and `http://localhost` is the
-address. In a Codespace take the address from VS Code's **Ports** panel instead
-— it is a rewritten `*.app.github.dev` URL. A port appears there only once
-something binds it, so an empty panel means the stack is not running.
+Only one of the last two runs at a time, since the postgres of each binds port 5432.
 
-If something already holds port 80, `WEB_PORT=8080 npm run stack:up` moves the
-stack; read `8080` for `80` in everything above.
-</details>
+### Without docker
 
-<details><summary>When a URL shows nothing</summary>
-
-`npm run stack:ps` says which services are up, `npm run stack:logs` why one is
-not. If `stack:up` itself fails with `network <id> does not exist`, that is
-docker's own state — usually its daemon restarted while an earlier stack was
-still around. `npm run stack:down` and retry; if it repeats, restart docker. The
-`postgresdb` volume survives all of that, so imported teams do not need loading
-again.
-</details>
-
-<details><summary>Editing code with the stack up</summary>
-
-The backend reloads itself: `stack:up` adds the `docker-compose.dev.yml`
-overlay, which mounts the backend and shared package sources and runs
-`npm run dev:server` in the container. `npm run stack:logs` is where you see it
-reload, and where a crash on your edit shows up. Routing changes and Koa hooks
-are the exception, and a new backend dependency needs the image rebuilt —
-`stack:up` again.
-
-nginx serves the frontend from `apps/online-frontend/dist` on the host, so a
-frontend change needs `npx turbo build --filter=online-frontend` and a page
-reload — the same build `stack:up` runs, and the only one the stack reads. The
-docker-less route below reloads it for you.
-
-`stack:up` deliberately builds no further than that: the offline dry run, the
-two practice sites and the backend's host-side bundle are not what the
-containers serve, and building them here only made `stack:up` an accidental
-whole-repo check. `npm run build` is still that check, and CI's `build` job is
-where it is enforced.
-</details>
-
-## Running it without docker (except the database)
-
-Everything reloads, including the frontend. Three terminals, then the import
-once, then `http://localhost:5173`:
+Only the database is in a container. Three terminals:
 
 ```bash
-npm run db:up       # postgres in a throwaway container
+npm run db:up       # postgres; stopping it discards the data
 npm run dev:server  # backend on :8000
 npm run dev:online  # frontend on :5173
-npm run teams:import:local
 ```
 
-Vite proxies the backend's routes and the socket to `:8000`
-(`apps/online-frontend/vite.config.ts` carries the same map as
-`apps/online-frontend/nginx/nginx.conf`), so the page talks to one origin as it
-does behind nginx — the session cookie needs that. It is still Vite standing in
-for nginx, so anything touching routing, the socket transport or the built
-assets wants a `stack:up` run before you believe it.
+Then, once, `npm run teams:import:local`, and open `http://localhost:5173`. Vite proxies the
+backend's routes in nginx's place; `apps/online-frontend/vite.config.ts` and `nginx.conf`
+carry the same map.
 
-`db:up` keeps its data inside the throwaway container, so stopping it discards
-everything. The docker stack keeps postgres in a named volume:
-`npm run stack:down` preserves it, `npm run stack:down -- --volumes` wipes it.
+### The docker stack
 
-### Which of the two a review needs
+`npm run stack:up` starts nginx, the backend and postgres in the background, and fails if
+they do not come up.
 
-Reaching for `stack:up` out of habit pays for an image build on changes that
-never touch the image. This route is enough for game logic, the boards and
-any backend route the vite proxy carries — and it reloads while you are still
-reading the diff. Take `stack:up` when the change is one Vite cannot stand in
-for: nginx and its routing, the socket transport, the session cookie's `Secure`
-flag, the built bundle itself, or the admin pages, whose behaviour behind the
-proxy nobody has walked ([`ADMIN.md`](ADMIN.md) § *The admin pages*). When in doubt the
-paragraph above is the rule — Vite is standing in for nginx, so anything about
-nginx wants the stack.
+- **The backend reloads** as you edit it or the packages. Run `stack:up` again after
+  changing routes, Koa hooks or the backend's dependencies.
+- **The frontend does not.** Run `npx turbo build --filter=online-frontend`, then reload the page.
+- **The data survives** `npm run stack:down`; `npm run stack:down -- --volumes` wipes it.
+- **The database**: `npm run stack:psql`, or any client on `localhost:5432`, user `postgres`,
+  password `POSTGRESQL_PASSWORD` from `.env.docker`. Table names are capitalised, so quote
+  them: `select * from "Teams";`
+- **The test teams** and their join codes are in [`ADMIN.md`](ADMIN.md#start-windows).
 
-## Running the production stack
+When something is wrong:
 
-```bash
-npm run stack:prod
-```
+- `npm run stack:ps` says which services are up, and `npm run stack:logs` why one is not.
+- Port 80 is taken: `WEB_PORT=8080 npm run stack:up`.
+- `network <id> does not exist`: `npm run stack:down` and retry, then restart docker.
+- In a Codespace, take the address from VS Code's **Ports** panel.
 
-What a deployed instance runs (see [`docs/DEPLOYMENT.md`](DEPLOYMENT.md)): the same
-compose file without the dev overlay, so the container runs the server compiled
-into the image instead of a watcher, code changes need the command again, and
-postgres is reachable only from the `backend` container. Detached like
-`stack:up`. Worth a run before a competition, and before merging anything that
-touches the `Dockerfile`, nginx or the routes.
+### The production stack
+
+`npm run stack:prod` runs what a deployed instance runs: the server compiled into the image,
+no reloading, and postgres closed to the host. Try it before a competition, and before
+merging a change to the `Dockerfile`, nginx or the routes. It does not create the env files;
+`npm run setup` does. [`DEPLOYMENT.md`](DEPLOYMENT.md) is the walkthrough for a real server.
 
 ## The other sites
 
-Each runs with no backend and no database, and each persists to localStorage.
+None needs a backend or a database; they keep their state in localStorage.
 
-| what | run it | notes |
+| site | run it | notes |
 | --- | --- | --- |
-| the offline dry run (`/proba-verseny/`) | `npm run dev:offline` | the rehearsal of the competition round, against the in-browser bot. With `VITE_S3_*` set — the competition-year build, not this one — every strategy move also uploads a `_stratstep_` file, and its `log` is the entries the live round's admin dump serves |
-| the reference competitions' dry run (`/minta-verseny/`) | `VITE_DRY_RUN_ROUND=reference npm run dev:offline` | the same app over `reference.ts` in place of the rehearsed round, logging in with `900-0000-000` to `903-0000-000`: the full round, the two strategy-only competitions and the relay-only one. Unlinked from the home page, being for developers |
-| the relay practice site (`/valto/`) | `npm run dev:relay-practice` | #224 replaced the frozen 2023 build |
-| the strategy practice site (`/jatekok/`) | `npm run dev:strategy-practice` | on port 8012, not 5173 |
+| strategy practice, `/jatekok/` | `npm run dev:strategy-practice` | on port 8012; the others are on 5173. [Its own docs](../apps/strategy-practice/README.md) |
+| relay practice, `/valto/` | `npm run dev:relay-practice` | |
+| the dry run, `/proba-verseny/` | `npm run dev:offline` | plays against the bot in the browser. With `VITE_S3_*` set, as in a competition year, it uploads every strategy move |
+| the reference dry run, `/minta-verseny/` | `VITE_DRY_RUN_ROUND=reference npm run dev:offline` | the same app over the reference competitions, for developers; log in with `900-0000-000` (full round), `901-` and `902-` (strategy only) or `903-` (relay only) |
 
-The Pages site assembles all three plus a home page:
+A push to `main` publishes all of them, with a home page, to gyakorlo.durerinfo.hu. **There is
+no staging step**, so before merging a change to one of these apps, build and look at the same
+artifact:
 
 ```bash
-npm run site:build   # home + /jatekok/ + /proba-verseny/ + /minta-verseny/ + /valto/ into site/
+npm run site:build   # into site/
 npm run site:serve   # on http://localhost:4321
 npm run site:smoke   # opens each app in Chromium and fails on what does not load
 ```
 
-`site:build` is the same script `.github/workflows/pages-deploy.yml` runs, base
-paths and the CNAME assertion included, so this is the artifact a push to `main`
-would publish. Worth a look before merging anything that touches an app on the
-site, because the workflow going green *is* the cutover — there is no staging
-step between it and gyakorlo.durerinfo.hu. What it cannot reproduce is the
-upload itself and GitHub's serving behaviour around 404s. To match CI's clean
-tree and Node as well, run it under
-`docker run -v "$PWD":/w -w /w node:$(cat .nvmrc) npm run site:build`.
+It cannot show how GitHub Pages serves a 404. To match CI's clean Node as well:
 
-<details><summary>The strategy practice site is a workspace, but not like the others</summary>
-
-`apps/strategy-practice` was merged in from the durer-jatekok repository with
-its history, and renamed from `apps/practice` when the relay practice app
-arrived (pre-rename history: `git log -- apps/practice`). Its vite config binds
-all interfaces and pins port 8012, so it forwards out of the dev container with
-no extra setup and does not collide with the 5173 the other frontends share.
-
-`npm ci`, `npm run lint`, `npm run build`, `npm run typecheck` and `npm test` at
-the root cover it — the lint as one more workspace turbo runs eslint in, under its
-own config, the tests through its own vite config, which the root
-`vitest.config.mts` lists as a second project;
-[`apps/strategy-practice/AGENTS.md`](../apps/strategy-practice/AGENTS.md) § *How
-this app sits in the monorepo* has the why. Its suite alone is
-`npm test --workspace=strategy-practice`, from anywhere.
-
-**Do not run `npm ci` from `apps/strategy-practice`.** There is one lockfile, at
-the root; from a workspace directory npm installs that workspace's subtree and
-leaves the root's own dependencies unmet, while exiting 0.
-[`apps/strategy-practice/AGENTS.md`](../apps/strategy-practice/AGENTS.md) is the
-authority on everything under that directory.
-</details>
+```bash
+docker run -v "$PWD":/w -w /w node:$(cat .nvmrc) npm run site:build
+```
 
 ## The checks CI runs
 
-```bash
-npm run lint          # also the formatter — `npm run lint:fix` applies it
-npm run typecheck
-npm test
-npm run build
-npm run i18n:check
-npm run spell-check
-npm run stack:build   # needs docker; the other six do not
-npm run site:build && npm run site:smoke   # needs Playwright's Chromium
-```
+`npm run check` runs the first six, cheapest first, in two or three minutes.
 
-`npm run check` runs the six that need no docker or browser, in one command and cheapest
-first, so a misspelt word costs seconds rather than the two or three minutes the
-whole set takes. It is what to run before pushing; `stack:build` is separate because it
-needs docker, and the site smoke test because it needs a browser and a full site
-build.
+| command | what it checks |
+| --- | --- |
+| `npm run i18n:check` | [translations](#translations) |
+| `npm run spell-check` | [spelling](#spelling), English and Hungarian |
+| `npm run build` | |
+| `npm test` | |
+| `npm run typecheck` | |
+| `npm run lint` | code and [formatting](#formatting); `npm run lint:fix` fixes most of it |
+| `npm run stack:build` | the docker images; needs docker |
+| `npm run site:build && npm run site:smoke` | the Pages site; needs Playwright's Chromium |
 
-<details><summary>Why formatting is ESLint's, and what it deliberately leaves alone</summary>
+For one workspace, `npm run lint --workspace=<name>`. It reads the other packages' types from
+their `dist`, which the root `npm run lint` builds first.
 
-Every workspace carries `lint` and `lint:fix`, which is what turbo runs; to lint
-one while you work in it, `npm run lint --workspace=<name>` is that one process,
-and `npx eslint .` from its directory is the same subtree under whichever config
-governs it. Neither builds anything: they read the other packages' types from
-whatever their `dist` holds, which `npm run lint` builds first. `eslint.stylistic.mjs` holds the character-level rules both configs import —
-spacing, blank lines, final newlines — while the rules that decide where a line
-*breaks* stay per-workspace. `npm run lint:fix` applies them, and
-`.vscode/settings.json` runs the same fixes on save. They are `@stylistic` rules
-because eslint core's formatting rules are deprecated and frozen. The shared set
-excludes anything that moves code between lines: layout here is often
-deliberate, and a formatter that re-prints from the AST cannot tell a grid from
-an accident. `.editorconfig` covers indentation for new code, and quote style is
-enforced only where the code already agrees on one — that module says which, and
-why the rest is left alone.
-</details>
+### Formatting
 
-<details><summary>What the i18n check covers, and how to keep a key in its sight</summary>
+ESLint is the formatter, not prettier. `.vscode/settings.json` applies the fixes on save.
+The shared rules, in `eslint.stylistic.mjs`, never move code between lines, since layout here
+is often deliberate; that file says which rules are in and why.
 
-`npm run i18n:check` compares English against Hungarian in
-`packages/common-frontend/public/locales` and `apps/strategy-practice/src/locales`,
-and reads the code for keys nobody uses or nobody defines. Text typed straight
-into JSX — between tags, in a `{…}` child, or in a label, title, placeholder or
-alt — is caught by `npm run lint` instead (`eslint.i18n.mjs`); each config says
-what it leaves out, among them the admin page, which is Hungarian on purpose.
+### Translations
 
-- **Lint does not see** an attribute on an SVG element or `<a>` — the
-  screen-reader labels on a board's cells; JSX passed through an attribute other
-  than a label (`fallback={<p>…</p>}`); a label inside a props object
-  (`inputProps={{ 'aria-label': … }}`); or anything inside a variable named in
-  capitals, which the plugin takes for a constant. A review is what catches
-  those.
+`npm run i18n:check` compares the English and Hungarian files in
+`packages/common-frontend/public/locales` and `apps/strategy-practice/src/locales`, and looks
+for keys that are unused or undefined. So that it can follow them:
 
-- **Keys are literals** at `t('…')` or `i18nKey="…"`, in a
-  `useTranslation('<namespace>')` scope or written `namespace:key`.
-- **A key picked at run time** is named in a comment, which counts as a use:
+- **Write keys as literals**, in `t('…')` or `i18nKey="…"`, either in a
+  `useTranslation('<namespace>')` scope or as `namespace:key`.
+- **Name a key picked at run time in a comment**, which counts as a use:
   ```tsx
   // t('disclaimer.interfaceDescriptionOfflineMode'), t('disclaimer.interfaceDescription')
   <Trans i18nKey={isOffline ? 'disclaimer.interfaceDescriptionOfflineMode' : 'disclaimer.interfaceDescription'} />
   ```
-  The strategy practice `catalog` (game names by `gameList.ts` key) is left out of
-  the unused check instead; `gameList.test.ts` covers it.
-- **Both languages carry the same placeholders and tags.** A word that differs by
-  language is two keys: `cond ? t('times.twice') : t('times.once')`.
-- **Tags with attributes** go through `components`:
+- **Keep the same placeholders and tags in both languages.** A word that differs by language
+  is two keys: `cond ? t('times.twice') : t('times.once')`.
+- **Pass tags with attributes through `components`:**
   ```tsx
   <Trans t={t} i18nKey="intro" components={{ durerinfo: <a href="https://durerinfo.hu" /> }} />
   // "intro": "… a <durerinfo>Dürer Versenyen</durerinfo> szerepeltek."
   ```
-  Bare `<br/>`, `<strong>`, `<i>`, `<p>` need none; strategy practice adds `<b>`,
-  `<em>`, `<code>`. Text with a literal `<` uses `t()`, not `<Trans>`.
-- **English plurals** are `key_one` / `key_other` with `count`; Hungarian keeps
-  the bare `key`. The check does not see these forms: a missing or misnamed
-  plural form, or a wrong placeholder in one, passes.
-- **A new locale folder** goes in three places: `i18n:check` and `spell-check` in
-  `package.json`, `i18n-ally.localesPaths` in `.vscode/settings.json`.
+  Bare `<br/>`, `<strong>`, `<i>` and `<p>` need none, nor `<b>`, `<em>` and `<code>` in
+  strategy practice. Text with a literal `<` uses `t()`, not `<Trans>`.
+- **Add a new locale folder in three places:** `i18n:check` and `spell-check` in
+  `package.json`, and `i18n-ally.localesPaths` in `.vscode/settings.json`.
 
-</details>
+Text typed straight into JSX is caught by `npm run lint` (`eslint.i18n.mjs`). The admin page
+is exempt, being Hungarian on purpose.
 
-<details><summary>What the spell check covers, and where its vocabulary lives</summary>
+**What only a review catches:**
 
-`npm run spell-check` checks English and Hungarian alike (via
-`@cspell/dict-hu-hu`, with both British and American spellings accepted), past
-competition problem text included — the same config the VS Code Code Spell
-Checker extension reads. It covers every source file in the repository —
-TypeScript, `.js`/`.mjs`/`.cjs`, Python and markdown — along with the
-translation JSONs, the files under dot directories included: hence the three
-globs in the script over one shared extension list, since `**/*` alone skips
-`.github/` and friends. The data files are ignored outright in `cspell.json`:
-`teamData.ts` for its arbitrary team names and `scripts/test.tsv` for the same
-reason.
+- a missing or wrong English plural form (`key_one` / `key_other` with `count`; Hungarian
+  keeps the bare `key`);
+- hard-coded text in an attribute of an SVG element or `<a>`, such as a board cell's
+  screen-reader label; in JSX passed through an attribute other than a label
+  (`fallback={<p>…</p>}`); in a props object (`inputProps={{ 'aria-label': … }}`); or in a
+  variable named in capitals;
+- an unused key in strategy practice's `catalog`, though `gameList.test.ts` covers that file.
 
-Vocabulary the dictionaries lack lives in three places: technical identifiers in
-`cspell.json`'s `words` list; the competition's own coinages and proper nouns in
-`cspell/hungarian-words.txt` (hand-curated, small); and the everyday agglutinated forms
-`@cspell/dict-hu-hu` misses in `cspell/hungarian-hunspell-words.txt`, which no one
-maintains by hand — `npm run spell-check:hu-triage` regenerates it from the same
-globs, validating every word against real hunspell (needs
-`sudo apt-get update && sudo apt-get install -y hunspell hunspell-hu`; the
-update is not optional in a fresh container, a cloud session's included, which
-has no package lists) and printing whatever hunspell rejects for a
-human to fix or bless.
-</details>
+### Spelling
+
+The check reads all source, docs and translations, past problem texts included. The VS Code
+Code Spell Checker extension uses the same config. A correct word it does not know goes in:
+
+| kind of word | where |
+| --- | --- |
+| technical identifier | `words` in `cspell.json` |
+| the competition's own coinage, a proper noun | `cspell/hungarian-words.txt` |
+| everyday Hungarian, in an inflected form | run `npm run spell-check:hu-triage`, which regenerates `cspell/hungarian-hunspell-words.txt` and prints what hunspell rejects |
+
+The last needs hunspell:
+
+```bash
+sudo apt-get update && sudo apt-get install -y hunspell hunspell-hu
+```
 
 ## Configuration you may want to change
 
-`npm run setup` creates each of these from its committed `*.sample` twin, and
-never overwrites one that already exists. The sample values run the stack locally
-and are meaningless anywhere else. Whatever reads one takes the change at start:
-vite does not pick up `.env` edits, and the docker stack reads `.env.docker` at
-`up`.
+`npm run setup` creates each of these from its committed `*.sample` twin, with values that
+only suit a local run. It never overwrites a file you have, but names any setting the sample
+has gained since. `stack:up` and the `dev:*` scripts run it first, except
+`dev:strategy-practice`, which needs none. Restart whatever reads a file after changing it.
 
 | file | what reads it |
 | --- | --- |
-| `.env.docker` | the docker stack — bot and admin credentials, the postgres password |
-| `apps/online-backend/.env` | the same settings for `npm run dev:server`, plus `DATABASE_URL` — which is all `teams:import:local` reads |
-| `apps/offline-frontend/.env` | the S3 bucket the dry run's play data goes to |
+| `.env.docker` | the docker stack: bot and admin credentials, the postgres password |
+| `apps/online-backend/.env` | `npm run dev:server`, for the same settings and `DATABASE_URL`, which `teams:import:local` reads too |
+| `apps/offline-frontend/.env` | the dry run: the S3 bucket its play data goes to |
 
-Both backend samples also list, commented out, the problem editor's image
-upload ([`docs/DEPLOYMENT.md`](DEPLOYMENT.md#image-uploads)); unset, the
-editor takes image URLs only. The backend's sample lists `TEACHER_ACCOUNTS` the same
-way, for a developer: `on` turns on teachers' own competitions and their pages
-at `/tanar`
-([`apps/online-backend/src/teacher/README.md`](../apps/online-backend/src/teacher/README.md)).
-No docker stack reads it from `.env.docker`; only `npm run stack:teacher` turns
-it on, for a teacher server built from the public repo's `main`
-([`docs/DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)).
+Optional, and commented out in the samples:
 
-The backend also reads `BOT_FAILURE`, which no sample sets: unset, the server
-plays a random legal move for a bot whose strategy fails, and `stall` makes it
-wait instead, for a test drive (docs/ARCHITECTURE.md says why).
+- the problem editor's image upload ([`DEPLOYMENT.md`](DEPLOYMENT.md#image-uploads));
+- `TEACHER_ACCOUNTS=on`, in the backend's file only: teachers' own competitions, at `/tanar`
+  ([its README](../apps/online-backend/src/teacher/README.md)). No docker stack reads it from
+  `.env.docker`; a teacher server is `npm run stack:teacher`
+  ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)).
 
-Because setup never overwrites, a file you already have goes stale when its
-sample gains a setting — so setup, and each `dev:*` script that runs it first,
-names any setting the sample has that yours lacks.
+`BOT_FAILURE=stall`, in no sample, makes a match wait when the bot's strategy fails, instead
+of playing a random legal move for it ([`ARCHITECTURE.md`](ARCHITECTURE.md#how-the-bot-gets-its-turn)).
 
-<details><summary>Why it compares key names only, and what is not in the table</summary>
-
-Your credentials and `DATABASE_URL` are *meant* to differ from the sample, so a
-value diff would be noise on every run, and a check that never reads a value
-cannot print one.
-
-The accent colour and the interface language are deliberately not env vars: every
-build of an app uses the same two values, so they are constants at the top of its
-`src/App.tsx`. As env vars they were a gitignored copy of the sample, and a change
-to the sample reached only whoever happened to delete their `.env` and re-run
-`npm run setup` (#443).
-</details>
+The accent colour and the interface language are constants at the top of each app's
+`src/App.tsx`, not settings.
 
 ## Debugging
 
-`npm run dev:server` starts the backend with `--inspect`, so with it running the
-`Attach to Backend` configuration in `.vscode/launch.json` attaches on port 9229
-and breakpoints in `apps/online-backend/src` hold — it restarts the attachment
-when tsdown rebuilds. The frontend is debugged in the browser's devtools, where
-Vite's source maps show the original files. The `Debug Frontend` launch
-configuration predates Vite (port 3000, webpack source-map paths) and does not
-work until someone updates it.
+- **Backend:** with `npm run dev:server` running, VS Code's `Attach to Backend` configuration
+  attaches on port 9229, and stays attached across rebuilds.
+- **Frontend:** use the browser's devtools; source maps show the original files. The
+  `Debug Frontend` launch configuration predates Vite and does not work.

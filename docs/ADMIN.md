@@ -1,115 +1,116 @@
 # Running a round from the admin page
 
-## The admin pages
+The admin pages are at `/admin` (`http://localhost/admin` on the local stack), user `admin`,
+password `ADMIN_CREDENTIALS` from `.env.docker`. They are in Hungarian.
 
-The admin pages are at `http://localhost/admin`, user `admin`, password from
-`.env.docker`; `/admin/<teamId>` opens one team directly, and
-`/admin/competition/<competitionId>` one competition, with its relay's problems and
-answers, linked from the **Versenyek** tab. Each problem there opens its editor,
-whose fix reaches every relay using the problem, for the matches started after
-it. Once a team of any of those competitions has started, the answer no longer
-changes, and a problem held in code only with a deploy. A database
-competition's edit page composes its relay: problems added, removed, reordered
-and re-pointed, until a team of it starts. A new problem, or a **Másolat** of a
-shared one, which replaces it in that relay only, is written with the
-competition on its save, under an id from the same generator as
-`npm run new-id`. **+ Meglévő feladat** picks problems the database already
-holds, by id or slug or by a competition using them: they join by id, so a fix
-to one reaches every relay that picked it. **+ Új verseny** on the
-**Versenyek** tab opens the same page with an empty draft, at
-`/admin/competition/new`: while its slug field is empty, the id's slug follows
-the edition, round and category, or an `other` one's címke; the save fixes it. The tab shows competitions of the
-`other` kind, practice sets and the like, only once **Egyéb versenyek
-mutatása** is ticked.
+| page | what it is |
+| --- | --- |
+| `/admin` | the teams, the **Versenyek** tab (competitions) and the **Import/export** tab |
+| `/admin/<teamId>` | one team |
+| `/admin/competition/<competitionId>` | one competition, with its relay's problems and answers |
+| `/admin/competition/new` | a new competition |
 
-Whether the browser's password prompt appears for the admin pages' XHRs under
-the `dev:online` proxy has not been walked, so check them against `stack:up`.
+## Competitions and problems
+
+**+ Új verseny** on the **Versenyek** tab opens an empty draft. The id's slug follows the
+edition, round and category while its field is empty, and saving fixes it. Practice sets and
+others of the `other` kind are listed only with **Egyéb versenyek mutatása** ticked.
+
+A competition held in the database can have its relay's problems added, removed, reordered
+and re-pointed on its edit page, until one of its teams starts. There are three ways to add
+a problem:
+
+- **a new one**, written with the competition when it is saved;
+- **+ Meglévő feladat** picks one the database already holds, by reference: a later fix to
+  it reaches every relay that uses it;
+- **Másolat** replaces a shared problem with a copy, in this relay only.
+
+Each problem on a competition's page opens its editor. A fix reaches every relay using the
+problem, in matches started after it. The answer can no longer change once a team of any of
+those competitions has started. A problem held in code changes only with a deploy.
+
+[`COMPETITIONS.md`](COMPETITIONS.md) covers competitions held in code, and moving them
+between servers.
 
 ## Importing teams
 
-Team import has two paths: `npm run teams:import`, which runs
-`scripts/import_teams.sh` inside the container and redirects the export it
-prints to `scripts/test.tsv.export`, and the admin page's
-**Import/export** tab, which uploads the file to `PUT /team/admin/import`. The
-same tab downloads every team with its join code, in the import's own format,
-whenever the codes are to be mailed out: the one download on the admin page that
-carries a login secret. The team list's CSV leaves out the ID too, since a team's
-GUID is its session cookie's value.
+Upload the list on the **Import/export** tab, or run the import on the server
+([`DEPLOYMENT.md`](DEPLOYMENT.md#7-import-the-teams)); `npm run teams:import` loads the test
+teams into the local stack, and writes them with their codes to `scripts/test.tsv.export`. One file can hold every competition of a round.
 
-Both take a table as text, whatever the file is called: a CSV separated by
-semicolons (Excel's, where the decimal mark is a comma, as in Hungarian) or
-commas, quoted as a CSV quotes, or tab-separated text; in UTF-8, UTF-16 or
-Windows-1250 (Hungarian Excel's plain CSV). The header says which separator, and
-a workbook such as an `.xlsx` is refused with a word on saving it as CSV. The
-export is tab-separated whatever came in. A file mixing UTF-8 with another
-encoding, such as two lists joined, is read as Windows-1250, garbling its UTF-8
-accents, with a warning naming the line where it stops being UTF-8.
+The first line is a header; columns come in any order, and unknown ones are ignored.
 
-A tab-separated file is read as it is, quotes and all, so that the export comes
-back unchanged — a team called `"Pi"` stays so. A spreadsheet's tab-delimited
-save, Excel's "Unicode text" included, quotes a cell holding a comma, a quote or
-a line break, and those quotes would then be read as part of the cell: a
-spreadsheet's list goes in as CSV. A tab-separated cell that looks quoted that
-way is imported as it is and named, by line, in a warning.
+| column | required | what it holds |
+| --- | --- | --- |
+| `Teamname` | yes | unique within its competition |
+| `Competition` | yes | a name such as `20 online C`, or the competition's id; the **Versenyek** tab lists what to write |
+| `Email` | | |
+| `Opens At`, `Closes At` | | the team's own [start window](#start-windows) |
+| `Other` | | notes; the admin page's resets write here too |
+| `ID`, `Login Code`, `Credentials` | | generated when left out |
 
-Both read the columns by their header, in any order and any case:
-`Teamname` and `Competition` are required, `Email`, `Other`, `ID`, `Login Code`,
-`Credentials`, `Opens At` and `Closes At` may be left out, and a column the import
-does not know is ignored. A file whose first line is not such a header is refused
-whole.
+A file without a proper header is refused whole. A row with an unknown competition fails on
+its own, and the rest go in.
 
-`Competition` is the competition the row's team enters, by edition, round and
-category (`20 online C`; `20. internetes C` works too) or by its id, so one file
-holds a whole round's registrations, the online round's C, D and E competitions
-at once. The tab's table of competitions, newest first, gives what to write for
-each, and the export writes the id. A row naming no competition, or one the
-registry lacks, fails on its own and the rest go in. A team name is unique
-within its competition only, and a team plays the matches its competition has.
+**Importing again.** A row whose team is already in its competition updates that team, so
+the same list can be corrected or extended and imported again:
 
-A row naming a team that is already in its competition is that team: re-running
-a grown list adds the late teams, and re-running a corrected one fixes a bad
-import, since the file's `Email`, `Opens At` and `Closes At` win, a blank cell
-clearing them. A file without a column leaves its field as it is; the two window
-columns are one window, so a file with either sets both. `Other` is never
-overwritten, as the admin page's
-resets note the replaced match there, and a row whose `ID`, `Login Code` or
-`Credentials` is not that team's fails.
+- `Email`, `Opens At` and `Closes At` are overwritten, and **a blank cell clears them**.
+- A column the file leaves out is left as it is; the two window columns count as one.
+- `Other` is never overwritten.
+- A row whose `ID`, `Login Code` or `Credentials` is not that team's fails.
+
+**File format.** From a spreadsheet, **save as CSV**. An `.xlsx` is refused, and a
+spreadsheet's tab-delimited save ("Unicode text") puts quotes around some cells that would
+become part of the text; the import warns of those by line.
+
+- CSV may be separated by semicolons or commas. Tab-separated text is read as it is, quotes
+  included, which is how an export comes back unchanged.
+- UTF-8, UTF-16 and Windows-1250 (Hungarian Excel's plain CSV) all work. Do not join files
+  of different encodings: accents get garbled, with a warning naming the line.
+
+**Exporting.** The same tab downloads every team with its join code, in the import's format,
+tab-separated. This is the one download with login secrets in it: the codes, and the `ID`s, since a team's
+ID is its session cookie's value. The team list's own CSV has neither.
 
 ## Start windows
 
-`Opens At` and `Closes At` give a team a start window of its own, in place of its
-competition's: ISO 8601 with an offset, such as `2026-11-20T15:00+01:00`, with
-`Closes At` optional. A testing code gets a wide one, such as 2001 to 2099, and
-a team writing the round late gets its own day. The window decides only when a
-match may start: a match started inside it runs its full time.
-The teams of `scripts/test.tsv` take the reference competitions in turn
-(`reference.ts`): `000` the full round, `001` and
-`002` the two strategy-only ones and `003` the relay-only one, and so on. Those
-logging in with `006-0000-000`, `007-0000-000` and `008-0000-000` have a window
-that has not opened yet, one that has closed, and one that is open, in that
-order; the rest have none, so `000` to `003` can start at any time.
+A start window says when a team may *start* a match; a match started inside it runs its
+full time. It is judged by the server's clock.
 
-A competition's own window, which every team without one of its own follows, is
-the `startWindow` of its config, set on the competition's edit page, which the
-**Versenyek** tab's window column links to. A competition in
-`packages/problem-bank/banks/` keeps its config in code, so the page stores the
-window it sets apart, in place of the config's; giving it the config's window
-back takes that away. Neither the team's window nor the competition's means any time. The
-server decides a start by its own clock, and the team's page reads the window by
-the server's clock too, not the browser's.
+1. The **team's own** window wins: `Opens At` and `Closes At` in the import, in ISO 8601
+   with an offset, such as `2026-11-20T15:00+01:00`. `Closes At` is optional.
+2. Otherwise the **competition's**, set on its edit page, which the window column of the
+   **Versenyek** tab links to. For a competition held in code, the page stores a window that
+   replaces the code's; setting the code's window again removes it.
+3. With **neither, a team can start at any time.**
+
+Give a testing code a wide window, such as 2001 to 2099, and a team writing the round late
+its own day.
+
+The test teams in `scripts/test.tsv` cover the cases:
+
+| join code | competition (`reference.ts`) | start window |
+| --- | --- | --- |
+| `000-0000-000` | full round | none |
+| `001-0000-000`, `002-0000-000` | strategy game only | none |
+| `003-0000-000` | relay only | none |
+| `006-0000-000` | strategy game only | not open yet |
+| `007-0000-000` | relay only | closed |
+| `008-0000-000` | full round | open |
 
 ## The scoring pull
 
-`scripts/admin.py` is the post-competition scoring pull. Run it on your own
-machine, from a checkout, against the production site, not on the competition
-server: it needs Python packages the server has no reason to carry.
+After the competition, `scripts/admin.py` downloads the results. Run it on your own machine,
+from a checkout, against the production site; it needs Python packages the server does not
+carry. It asks for the admin password.
 
 On macOS or Linux:
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r scripts/requirements.txt
-DURER_BASE_URL=https://verseny.durerinfo.hu .venv/bin/python scripts/admin.py   # prompts for the password
+DURER_BASE_URL=https://verseny.durerinfo.hu .venv/bin/python scripts/admin.py
 ```
 
 On Windows, in PowerShell:
@@ -120,46 +121,44 @@ py -m venv .venv
 $env:DURER_BASE_URL = 'https://verseny.durerinfo.hu'; .venv\Scripts\python scripts\admin.py
 ```
 
-It writes the match data (`match_data_*.json`), the results, one file per
-competition (`durer-results-<year>-<competition id>.tsv`), and the bundle of
-everything the database holds (`durer-competitions-<UTC date and time>.json`,
-[`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into code*), to
-`scripts/admin-output/`, wherever it is run from.
+It writes to `scripts/admin-output/`:
 
-- `DURER_ADMIN_PASSWORD` — the backend's `ADMIN_CREDENTIALS`; the script holds
-  no credential of its own. Unset it prompts, and with no terminal to prompt on
-  it stops rather than sending an unauthenticated request.
-- `DURER_BASE_URL` — defaults to `http://localhost:8000`, right against
-  `dev:server`, for trying the script on local data. Against the docker stack it
-  must be `http://localhost`: port 8000 is not published, nginx proxies `/team`
-  and `/game`.
-- `DURER_COMPETITIONS` — the competitions to export, their ids separated by
-  commas, as the admin page's **Versenyek** tab lists them; unset, every
-  competition. An id the server does not have stops the script before it
-  downloads anything. The bundle holds the whole database whatever it names.
+| file | what it is |
+| --- | --- |
+| `durer-results-<year>-<competition id>.tsv` | the results, one file per competition |
+| `match_data_*.json` | the match data |
+| `durer-competitions-<UTC date and time>.json` | every competition and problem in the database ([`COMPETITIONS.md`](COMPETITIONS.md#exporting)) |
+
+| variable | what it sets |
+| --- | --- |
+| `DURER_BASE_URL` | the server; by default `http://localhost:8000`, right for `dev:server`. For the docker stack it is `http://localhost` |
+| `DURER_ADMIN_PASSWORD` | the password, instead of the prompt |
+| `DURER_COMPETITIONS` | the ids of the competitions whose results to export, separated by commas; by default all |
 
 ## Usage tracking
 
-The home page, `/jatekok/` and `/valto/` report visits to one website on the
-self-hosted [umami](https://umami.durerinfo.hu), told apart by path. Each page
-carries its own copy of the tracker tag.
+Visits are counted by the self-hosted [umami](https://umami.durerinfo.hu). Nothing in it
+names a team, and every tracked site says so: the practice sites in the footer, the
+competition on its login page.
 
-Every tracked page says so in one line in its footer, beside the build's short
-commit hash; the competition and the dry run say it on the login page only.
+**The home page, `/jatekok/` and `/valto/`** report to one website, told apart by path. Each
+page carries its own copy of the tracker tag, which also records, under Sessions →
+Properties:
 
-Umami records the device's *screen* by itself (Overview → Environment → More →
-Screen). The tag's `onload` adds what layout work needs and the screen does not
-say, as session data under Sessions → Properties: `viewport`, the browser
-window in CSS pixels; `pixelRatio`, which browser zoom and the system's display
-scaling both move; and `pointer`, `coarse` for a touch screen. A session keeps
-the values its latest page load sent.
+- `viewport`: the browser window in CSS pixels. The device's screen is under Overview →
+  Environment → More → Screen.
+- `pixelRatio`: moved by both browser zoom and the system's display scaling.
+- `pointer`: `coarse` for a touch screen.
 
-The competition, `verseny.durerinfo.hu`, reports to a website of its own, from
-`apps/online-frontend/src/tracking.ts` rather than a tag: a pageview per load,
-never from an admin page, the same session data plus the team's `language` and
-its competition's `category` and `year` (none for a practice set), and the events `login`, `relay-started`,
-`relay-finished`, `strategy-started` and `strategy-finished`, the last two with
-`points`. Starts and ends are sent only by the browser that started the match,
-so each counts once per team. `connection-lost` (the board's alert showed) and
-`crash` (the error screen showed, with the error's message) carry the team's
-`page`. Nothing names a team.
+**The competition** reports to a website of its own, from `tracking.ts` in
+`apps/online-frontend`, and never from an admin page. Beside the properties above it records
+the team's `language` and its competition's `category` and `year`, and these events:
+
+| event | carries |
+| --- | --- |
+| `login`, `relay-started`, `strategy-started` | |
+| `relay-finished`, `strategy-finished` | `points` |
+| `connection-lost`: the board's alert showed | `page` |
+| `crash`: the error screen showed | `page`, the error's message |
+
+Only the browser that started a match reports its start and end, so each counts once per team.
