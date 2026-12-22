@@ -206,6 +206,7 @@ elárulja
 Eláruljuk
 elárulta
 elárulták
+ELBÍRÁLNI
 elbújt
 elcsente
 elcserélni

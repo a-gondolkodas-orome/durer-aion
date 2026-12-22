@@ -16,6 +16,8 @@ import { readUpload, scoreRelay, scoreStrategy, type Upload } from './scoring.ts
 
 const print = (line: string) => { console.error(line); };
 
+const section = (title: string, lines: readonly string[]) => lines.length === 0 ? [] : [title, ...lines.map(line => `  - ${line}`), ''];
+
 /** A team's uploads in the order they arrived, which their names sort by. */
 function teamUploads(folder: string): { uploads: Upload[], unread: number } {
   const read = readdirSync(folder).toSorted().map(name => readUpload(name, readFileSync(join(folder, name), 'utf8')));
@@ -53,6 +55,7 @@ async function main() {
   aws(['s3', 'sync', `s3://${stack.bucket}/uploads/${round}/`, downloaded, '--only-show-errors']);
 
   const results = new Map<string, TeamResult[]>();
+  const evaluate: string[] = [];
   const warnings: string[] = [];
   for (const teamId of readdirSync(downloaded)) {
     const team = teams.get(teamId);
@@ -69,6 +72,7 @@ async function main() {
     const strategy = strategyConfig && scoreStrategy(uploads, strategyConfig.durationMinutes, window);
     if (unread > 0) warnings.push(`${teamName} (${teamId}): ${unread} fájlja nem a versenyoldalé`);
     for (const [label, score] of [['váltó', relay], ['stratégiás játék', strategy]] as const) {
+      if (score?.evaluate !== undefined) evaluate.push(`${teamName} (${teamId}), ${label}: ${score.evaluate}`);
       for (const warning of score?.warnings ?? []) warnings.push(`${teamName} (${teamId}), ${label}: ${warning}`);
     }
     // Logged in and started nothing: no row, as in the live results.
@@ -83,8 +87,12 @@ async function main() {
     print(`${path}: ${rows.length} csapat`);
   }
   if (results.size === 0) print('Ebben a fordulóban még senki sem játszott.');
-  writeFileSync(join(output, 'warnings.txt'), warnings.map(line => `${line}\n`).join(''), { mode: 0o600 });
-  if (warnings.length > 0) print(`\nNézd át (${join(output, 'warnings.txt')}):\n${warnings.map(line => `  - ${line}`).join('\n')}`);
+  const report = [
+    ...section('EGYENKÉNT KELL ELBÍRÁLNI: ezek a csapatok több mérkőzést játszottak. Lehet, hogy elromlott a gépük, de az is, hogy a feladatok ismeretében kezdték újra.', evaluate),
+    ...section('Nézd át:', warnings),
+  ].join('\n');
+  writeFileSync(join(output, 'warnings.txt'), report, { mode: 0o600 });
+  if (report !== '') print(`\n${join(output, 'warnings.txt')}:\n${report}`);
 }
 
 run(main);

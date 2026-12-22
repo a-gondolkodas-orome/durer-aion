@@ -813,12 +813,15 @@ The relay is judged again from the team's answers. The strategy score is counted
 won and lost games the page reported: their moves are in the last `stratstep` file, for
 settling a dispute, and nothing checks them.
 
-The page runs in the team's browser, so **read the warnings**. The points beside each are
-only a proposal:
+**Evaluate every team with more than one match yourself.** They head `warnings.txt`, each match
+with its start, last step and points, a relay's for each problem too. A team can start again on another computer or after
+logging out, and then knows the problems. The results hold the first match started while the
+team could log in: right for a team that started over, too strict for one whose computer
+died, which usually shows as a short first match. Change the results by hand where another
+should count.
 
-- **more than one match**: a team can start again, on another computer or after logging out.
-  The best one started while the team could log in counts, and the warning lists each with its
-  start and points. A team that starts again knows the problems, so look at why it did
+The page runs in the team's browser, so read the other warnings too:
+
 - **an answer that arrived well after the time**: the network was down, or the computer's
   clock was changed
 - **a page that showed another score** than its answers are worth

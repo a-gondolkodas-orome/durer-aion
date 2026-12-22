@@ -48,6 +48,8 @@ const LATE_MS = LATE_MOVE_GRACE_MS + 60_000;
 export interface MatchScore {
   points: number;
   warnings: string[];
+  /** Why an organiser has to decide this score: the team played more than one match. */
+  evaluate?: string;
 }
 export interface RelayScore extends MatchScore {
   /** Of each problem done with, as the live state's `previousPoints`. */
@@ -100,18 +102,24 @@ function lateness(startAt: number, receivedAt: number, durationMinutes: number):
 
 const clock = new Intl.DateTimeFormat('hu', { timeZone: 'Europe/Budapest', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-/** The best of a team's matches started while it could log in: a team whose
- * computer died starts again on another. Every match is reported, since a team
- * that starts again also knows the problems. */
-function pickBest<T extends MatchScore>(matches: readonly { startAt: number, score: T }[], starts: number, window: LoginWindow | undefined, none: T): T {
-  const counted = matches.filter(({ startAt }) => window === undefined || isOpen(window, startAt));
-  const best = counted.reduce<T | undefined>((top, { score }) => top === undefined || score.points > top.points ? score : top, undefined);
-  const { warnings, ...result } = best ?? none;
-  const listed = matches.map(match => `${clock.format(match.startAt)}: ${match.score.points} pont${counted.includes(match) ? '' : ' (a belépési időn kívül, nem számít)'}`);
-  const own = matches.length > 1 ? [`${matches.length} mérkőzést játszott, a legjobb számít. Kezdés és pont: ${listed.join('; ')}`]
-    : counted.length === 0 ? [`a mérkőzése nem számít. Kezdés és pont: ${listed.join('; ')}`]
-      : starts > 1 ? [`${starts}-szer kezdte el, de csak egyszer játszott`] : [];
-  return { ...result, warnings: [...warnings, ...own] } as T;
+interface PlayedMatch<T> {
+  files: Upload[];
+  startAt: number;
+  score: T;
+}
+
+/** The first of a team's matches started while it could log in, as the live
+ * round has one of each. A team that played more is for the organisers to
+ * evaluate: its computer may have died, or it may have started again knowing
+ * the problems. */
+function pickFirst<T extends MatchScore & Partial<RelayScore>>(matches: readonly PlayedMatch<T>[], starts: number, window: LoginWindow | undefined, none: T): T {
+  const inWindow = ({ startAt }: PlayedMatch<T>) => window === undefined || isOpen(window, startAt);
+  const score = matches.find(inWindow)?.score ?? none;
+  const listed = matches.map(match => `${clock.format(match.startAt)} – ${clock.format(match.files[match.files.length - 1].receivedAt)}: `
+    + `${match.score.points} pont${match.score.problemPoints ? ` [${match.score.problemPoints.join(', ')}]` : ''}${inWindow(match) ? '' : ' (a belépési időn kívül kezdte, nem számít)'}`).join('; ');
+  if (matches.length > 1) return { ...score, evaluate: `${matches.length} mérkőzést játszott, most az első számít. Kezdés – utolsó lépés: ${listed}` };
+  if (!matches.some(inWindow)) return { ...score, warnings: [`a mérkőzése nem számít: ${listed}`] };
+  return starts > 1 ? { ...score, warnings: [...score.warnings, `${starts}-szer kezdte el, de csak egyszer játszott`] } : score;
 }
 
 function relayMatch(match: Upload[], end: Upload | undefined, startAt: number, problems: Problem[], durationMinutes: number): RelayScore {
@@ -146,9 +154,9 @@ export function scoreRelay(uploads: readonly Upload[], problems: Problem[], dura
     const next = matches.at(i + 1)?.[0].sentAt ?? Infinity;
     const end = uploads.find(({ kind, sentAt }) => kind === 'relayend' && sentAt >= match[match.length - 1].sentAt && sentAt < next);
     const startAt = startedAt(starts, match);
-    return { startAt, score: relayMatch(match, end, startAt, problems, durationMinutes) };
+    return { files: match, startAt, score: relayMatch(match, end, startAt, problems, durationMinutes) };
   });
-  return pickBest(scores, starts.length, window, none);
+  return pickFirst(scores, starts.length, window, none);
 }
 
 /** The points for a match's live games in order, as `recordWinner` counts them. */
@@ -176,7 +184,7 @@ export function scoreStrategy(uploads: readonly Upload[], durationMinutes: numbe
     const warnings = points === 0 ? [] : lateness(startAt, fullest.receivedAt, durationMinutes);
     const shown = Math.max(...match.map(upload => Number(stateOf(upload).points) || 0));
     if (shown !== points) warnings.push(`a csapat oldala ${shown} pontot mutatott, a játszmái ${points} pontot érnek`);
-    return { startAt, score: { points, warnings } };
+    return { files: match, startAt, score: { points, warnings } };
   });
-  return pickBest(scores, starts.length, window, none);
+  return pickFirst(scores, starts.length, window, none);
 }
