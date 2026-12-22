@@ -1,7 +1,7 @@
-import type { BoardClientProps, StrategyGameConfig } from 'strategy-engine';
 import { Trans, useTranslation } from 'react-i18next';
-import { GameBoard, useHoverPreview } from 'strategy-engine/react';
-import { testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import {
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
+} from 'strategy-game-factory';
 import { range } from 'lodash';
 import { fullStartBoards, testStartBoards, moves, type Board } from './gameplay';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
