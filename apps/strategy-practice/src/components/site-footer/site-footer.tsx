@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 // The tracking note and the build's commit, as the competition's login page and
-// the relay practice site show them (README § Usage tracking, at the repo root).
+// the relay practice site show them (docs/ADMIN.md § Usage tracking, at the repo root).
 // One line where it fits, two without the separator on a phone.
 export const SiteFooter = () => {
   const { t } = useTranslation('footer');

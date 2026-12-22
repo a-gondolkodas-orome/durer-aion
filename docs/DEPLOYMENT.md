@@ -245,7 +245,7 @@ then gets a random legal move played for it, noted in the match log. Add `BOT_FA
 on a test drive, so the failure stalls the match where a tester sees it.
 
 The other files `npm run setup` creates are frontend build settings; the samples are fine.
-[`README.md`](../README.md), under *Configuration you may want to change*, says what reads
+[`DEVELOPMENT.md`](DEVELOPMENT.md), under *Configuration you may want to change*, says what reads
 which.
 
 > **Test drive:** throwaway values are fine, but still change all three credentials off the
@@ -300,8 +300,8 @@ answers `404`, though the file is in `dist/gated/strategy/`. On the local stack,
 ## 7. Import the teams
 
 Drop the team list into `scripts/` on the host — that directory is bind-mounted
-into the container — and name it. It may be tab-separated or a CSV (README §
-*Admin*), named `.tsv`, `.csv` or `.txt`: those are what `.gitignore` and
+into the container — and name it. It may be tab-separated or a CSV ([`ADMIN.md`](ADMIN.md)
+§ *Importing teams*), named `.tsv`, `.csv` or `.txt`: those are what `.gitignore` and
 `.dockerignore` keep out of the repo and the image.
 
 ```bash
@@ -326,7 +326,7 @@ it has none: without one, a team can start at any time. A competition held in
 code keeps its config there, and its window alone can be changed. Give a testing code a wide window of its own, such as 2001
 to 2099, in the TSV's `Opens At` and `Closes At` columns, so it can play before
 and after the round; a team writing the round late gets its own day the same
-way. README § *Admin* says how the windows combine.
+way. [`ADMIN.md`](ADMIN.md) § *Start windows* says how the windows combine.
 
 Teams cannot be deleted. A bad import is undone by dropping the volume
 (`npm run stack:down -- --volumes`) and importing again. Once join codes have gone
@@ -685,7 +685,7 @@ no automatic deploy partly because the site's only protection is that its `githu
 URL is unguessable.
 
 It serves the round its build names in `rehearsed-round.ts`. A round made on
-the admin page gets there as a bank: README § *In the database, and back into
+the admin page gets there as a bank: [`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into
 code*, *Into the dry run*.
 
 ---

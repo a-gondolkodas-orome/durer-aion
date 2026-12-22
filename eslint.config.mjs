@@ -178,8 +178,8 @@ export default defineConfig(
   },
   // No hard-coded text between JSX tags — see eslint.i18n.mjs. Three things are left
   // out. The admin page's components, which are for the organisers and Hungarian
-  // on purpose (#698), and the teacher pages', which reuse them (#573). A live game's folder, which README.md
-  // § Creating a new game lets hold one language only: its rules text, and the
+  // on purpose (#698), and the teacher pages', which reuse them (#573). A live game's folder, which
+  // docs/GAMES.md lets hold one language only: its rules text, and the
   // board and status line that go with them. And the suites, whose markup is a
   // stand-in, never shown to anyone.
   {
@@ -393,7 +393,7 @@ export default defineConfig(
       // bundles, plus a copy of pages/. Gitignored, but eslint has its own ignore list
       // and would otherwise lint minified output the moment anyone previews the site.
       'site/**',
-      // The Python environment README.md's admin script setup creates. Gitignored, so CI never
+      // The Python environment docs/ADMIN.md's admin script setup creates. Gitignored, so CI never
       // has one, but a local run would lint the JavaScript its packages vendor.
       '.venv/**',
     ],

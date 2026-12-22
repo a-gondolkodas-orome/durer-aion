@@ -1,5 +1,5 @@
 # TeX for turning relay figures drawn in TikZ into SVG, kept out of the project:
-# only `npm run figure:svg` builds and runs it. README, under that command, says
+# only `npm run figure:svg` builds and runs it. docs/COMPETITIONS.md § Figures says
 # how to use it, and tikz-to-svg.sh how it works.
 #
 # On the major alone, like the devcontainers: a tool, not a deployment, so

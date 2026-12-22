@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Mirrors one pushed `sync-*` branch of the public repository into the year's PRIVATE repo — the
-// mechanism behind README.md § Competition secrecy, which also says how to set it up.
+// mechanism behind docs/COMPETITIONS.md § Competition secrecy, which also says how to set it up.
 // .github/workflows/sync.yml is the trigger; this is the whole of what it does.
 //
 // It lives here rather than as inline shell in that workflow for the reason
