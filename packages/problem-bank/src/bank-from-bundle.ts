@@ -114,7 +114,7 @@ export function writeBank(bundlePath: string, name: string, ids: readonly Compet
       ...moves.map(({ from, to }) => `  ${from}\n    -> ${to}`),
     ] : [],
     '',
-    'Register it in packages/problem-bank/all.ts, which the live round serves:',
+    'Register it in packages/problem-bank/all.ts, which the live round serves, unless it is a teacher\'s set:',
     `  import * as ${as} from './banks/${name}';`,
     `  ${as},  (in the banks list)`,
     '',
