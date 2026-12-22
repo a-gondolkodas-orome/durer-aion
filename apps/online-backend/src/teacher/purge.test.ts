@@ -49,6 +49,9 @@ async function teacher(id: string, name: string, revoked = true) {
   await TeacherModel.create({ id, name, tokenHash: `hash-${id}`, revokedAt: revoked ? new Date() : null });
 }
 
+/** As much of a relay's state as tells whether it is in progress. */
+const relayEndingAt = (end: Date) => ({ G: { end: end.toISOString() }, ctx: {}, _stateID: 0 });
+
 /** A teacher's problem and a competition of theirs whose relay names it, a
  *  window set for it and a team that started its relay. */
 async function work(teacherId: string, slug: string) {
@@ -62,7 +65,7 @@ async function work(teacherId: string, slug: string) {
   await CompetitionModel.create({ id: competitionId, body, createdBy });
   await CompetitionWindowModel.create({ competitionId, opensAt: "2026-12-01T10:00:00+01:00", closesAt: null });
   const matchID = `match-${slug}`;
-  await database.db.createMatch(matchID, { initialState: {} as never, metadata: { gameName: "relay", players: {} } as never });
+  await database.db.createMatch(matchID, { initialState: relayEndingAt(new Date(2026, 10, 15, 13, 0)) as never, metadata: { gameName: "relay", players: {} } as never });
   const teamId = randomUUID();
   const digit = slug[0] === "a" ? "1" : slug[0] === "b" ? "2" : "3";
   await database.teams.insertTeam({
@@ -206,6 +209,23 @@ describe("purgeExpiredTeams", () => {
       expect(await matchExists(matchID)).toBe(false);
       expect(await CompetitionModel.findByPk(competitionId)).not.toBeNull();
     }
+  });
+
+  it("keeps an expired team while its match is in progress, and deletes it once the match is over", async () => {
+    const anna = await work(ANNA, "aaaaa");
+    const bela = await work(BELA, "bbbbb");
+    await importedAtFixedMoment(anna.teamId);
+    await importedAtFixedMoment(bela.teamId);
+    await database.db.setState(anna.matchID, { ...relayEndingAt(minutesFrom(THREE_MONTHS_LATER, 30)), _stateID: 1 } as never);
+
+    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 1))).toBe(1);
+    expect(await TeamModel.findByPk(anna.teamId)).not.toBeNull();
+    expect(await matchExists(anna.matchID)).toBe(true);
+    expect(await TeamModel.findByPk(bela.teamId)).toBeNull();
+
+    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 31))).toBe(1);
+    expect(await TeamModel.findByPk(anna.teamId)).toBeNull();
+    expect(await matchExists(anna.matchID)).toBe(false);
   });
 
   it("never deletes an organisers' team", async () => {

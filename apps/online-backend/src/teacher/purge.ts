@@ -1,5 +1,7 @@
+import type { State } from "boardgame.io";
 import { col, Op, where, type Transaction, type WhereOptions } from "sequelize";
 import type { TeamsRepository } from "../server/db";
+import { isInProgress } from "../server/match_status";
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
 import { isTeacherId, openTeacherTable, TeacherModel, teacherAuthor } from "./model";
 
@@ -114,7 +116,9 @@ export function teacherTeamCutoff(now: Date): Date {
 
 /**
  * Deletes every teacher's teams imported over TEACHER_TEAM_LIFETIME_MONTHS
- * before `now`, with their matches (#961), and returns how many.
+ * before `now`, with their matches (#961), and returns how many. A team with a
+ * match in progress is kept, for a later purge to take: another teacher's
+ * import must not end a round being played.
  *
  * What it bounds is the number of join codes a guesser faces
  * (`rate_limit.ts`). It runs on no timer, but before each teacher's import
@@ -122,7 +126,8 @@ export function teacherTeamCutoff(now: Date): Date {
  * teacher's — not only the importing one's — keeps the live codes to those
  * imported in the lifetime before the latest import. An expired team stays
  * until the next import, which adds no code to that bound; the teacher's list
- * leaves it out meanwhile.
+ * leaves it out meanwhile. A teacher's competition delete runs it too
+ * (`editing.ts`), since a team the list leaves out must not refuse one.
  */
 export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Promise<number> {
   const cutoff = teacherTeamCutoff(now);
@@ -132,12 +137,14 @@ export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Prom
       where: { createdBy: { [Op.startsWith]: TEACHER_AUTHOR_PREFIX } },
       transaction,
     })).map(({ id }) => id);
-    const teamRows = await TeamModel.findAll({
+    const expired = await TeamModel.findAll({
       attributes: ["teamId", "relayMatchID", "strategyMatchID"],
       // A timestamp, so named as a column (`OmitTimestamps`).
       where: { [Op.and]: [{ competitionId: competitions }, where(col("createdAt"), Op.lt, cutoff)] },
       transaction,
     });
+    const playing = await matchesInProgress(teams, matchesOf(expired), now, transaction);
+    const teamRows = expired.filter(team => !matchesOf([team]).some(id => playing.has(id)));
     await destroyTeams(teams, teamRows, transaction);
     return teamRows.length;
   });
@@ -145,9 +152,20 @@ export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Prom
 
 type TeamMatches = Pick<TeamModel, "teamId" | "relayMatchID" | "strategyMatchID">;
 
-function matchesOf(teamRows: TeamMatches[]): string[] {
+/** The ids of the matches the teams have started. */
+export function matchesOf(teamRows: TeamMatches[]): string[] {
   return teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
     [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+}
+
+/** Those of `matchIDs` still being played at `now`. */
+async function matchesInProgress(teams: TeamsRepository, matchIDs: string[], now: Date, transaction: Transaction): Promise<Set<string>> {
+  if (matchIDs.length === 0) return new Set();
+  // The model bgio-postgres registers over its "Games" table (match_status.ts).
+  const rows = await teams.sequelize.model("Match").findAll({
+    attributes: ["id", "state"], where: { id: matchIDs }, raw: true, transaction,
+  }) as unknown as { id: string; state: Pick<State, "G" | "ctx"> | null }[];
+  return new Set(rows.filter(({ state }) => state !== null && isInProgress(state, now)).map(({ id }) => id));
 }
 
 async function destroyTeams(teams: TeamsRepository, teamRows: TeamMatches[], transaction: Transaction) {

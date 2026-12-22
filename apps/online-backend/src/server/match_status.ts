@@ -13,6 +13,13 @@ export interface TeamMatches {
   strategyMatch: MatchStatus;
 }
 
+type MatchState = Pick<State, "G" | "ctx">;
+
+/** Whether the match is still being played: neither over nor out of time. */
+export function isInProgress({ G, ctx }: MatchState, now: Date): boolean {
+  return ctx.gameover === undefined && now.getTime() <= new Date((G as GameStateMixin).end).getTime();
+}
+
 /**
  * A match's status, read off its game state: the one place it is decided.
  *
@@ -26,13 +33,13 @@ export interface TeamMatches {
 export function deriveMatchStatus(
   gameType: GameType,
   matchID: string,
-  { G, ctx }: Pick<State, "G" | "ctx">,
+  { G, ctx }: MatchState,
   now: Date,
 ): InProgressMatchStatus | FinishedMatchStatus {
   const timer = G as GameStateMixin;
   const startAt = new Date(timer.start);
   const endAt = new Date(timer.end);
-  if (ctx.gameover === undefined && now.getTime() <= endAt.getTime())
+  if (isInProgress({ G, ctx }, now))
     return { state: "IN PROGRESS", matchID, startAt, endAt };
 
   // A match that ran out of time has no `finishedAt`: it ended at `end`.
@@ -45,7 +52,6 @@ export function deriveMatchStatus(
 }
 
 type Storage = StorageAPI.Async | StorageAPI.Sync;
-type MatchState = Pick<State, "G" | "ctx">;
 
 /**
  * The game state of each listed match that storage has, by id.

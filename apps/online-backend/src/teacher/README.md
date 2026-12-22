@@ -47,7 +47,9 @@ it in this package's `.env`.
   (#961): the import first deletes every teacher's older teams, with their
   matches (`purgeExpiredTeams` in `purge.ts`), which caps the join codes a
   guesser faces (`rate_limit.ts`) with no timer to run, and the list leaves
-  out the teacher's own that are older but not yet deleted
+  out the teacher's own that are older but not yet deleted. A competition's
+  delete purges first too, so no team the list leaves out refuses it. A team
+  with a match in progress is kept and listed until the match ends
 - `purge.ts` — removes what teachers wrote: their competitions with the
   windows set for them, the teams imported into those and their matches, their
   problems, and the teacher's row, or with `--all` every teacher's rows and the

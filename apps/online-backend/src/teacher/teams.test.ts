@@ -230,6 +230,36 @@ describe("a teacher's teams", () => {
     expect(await TeamModel.findByPk(alfa?.teamId ?? "")).not.toBeNull();
   });
 
+  it("do not keep their competition from being deleted once expired, though a live one does", async () => {
+    const anna = await teacher("Anna", ANNA);
+    await anna.import(["Alfa", ANNA, "", ""]);
+    const [alfa] = await anna.teams();
+    const deleteCompetition = async () => await (await anna.request("DELETE", `/teacher/competitions/${ANNA}`)).json();
+
+    expect(await deleteCompetition()).toMatchObject({ deleted: false });
+
+    await importedMonthsAgo(alfa.teamId, 4);
+    expect(await deleteCompetition()).toEqual({ deleted: true, errors: [] });
+    expect(await TeamModel.findByPk(alfa.teamId)).toBeNull();
+  });
+
+  it("are listed and kept past their expiry while their match is in progress", async () => {
+    const anna = await teacher("Anna", ANNA);
+    await anna.import(["Alfa", ANNA, "", ""]);
+    const [alfa] = await anna.teams();
+    await importedMonthsAgo(alfa.teamId, 4);
+    const now = Date.now();
+    await database.db.createMatch("match-alfa", {
+      initialState: { G: { start: new Date(now).toISOString(), end: new Date(now + 3_600_000).toISOString() }, ctx: {} } as never,
+      metadata: { gameName: "relay", players: {} } as never,
+    });
+    await TeamModel.update({ relayMatchID: "match-alfa" }, { where: { teamId: alfa.teamId } });
+
+    await anna.import(["Béta", ANNA, "", ""]);
+
+    expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Alfa", "Béta"]);
+  });
+
   it("are held to the teacher's limit", async () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""]);
