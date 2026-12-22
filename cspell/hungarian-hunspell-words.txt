@@ -313,6 +313,7 @@ eltolásokat
 eltolódva
 eltoltjára
 eltotyogott
+eltűnnek
 eltünteti
 elültetése
 elültetésük
@@ -537,6 +538,8 @@ hússzorosánál
 húzhatod
 húzhatunk
 importálása
+importálásuk
+importálhatod
 importálhatsz
 indítása
 indíthatja

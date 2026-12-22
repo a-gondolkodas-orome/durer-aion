@@ -102,6 +102,7 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
           codesFile={rows => joinCodesTsv(rows.map(joinCodesOfExport))}>
           <TeacherImportHelp/>
         </TeamImport>
+        <ExpiryNote/>
         {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
         {teams === undefined && error === undefined && <Loading/>}
         {teams !== undefined && teams.length === 0 && <Typography sx={{ color: MUTED }}>Még nincs résztvevő.</Typography>}
@@ -121,6 +122,17 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
   );
 }
 
+/// That a team lasts three months (#961): beside the list rather than in the
+/// import's help, since it is about what the teacher keeps, not the file.
+function ExpiryNote() {
+  return (
+    <Typography sx={{ fontSize: 14 }}>
+      <b>A résztvevők az importálásuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
+      kell belőlük, addig töltsd le. Utána ugyanazokkal a nevekkel újra importálhatod őket, új belépőkóddal.
+    </Typography>
+  );
+}
+
 /// What a teacher's import takes: the name and the competition, by its id
 /// alone, since a teacher's has no edition or round to name it by (teams.ts).
 function TeacherImportHelp() {
@@ -129,8 +141,6 @@ function TeacherImportHelp() {
       CSV vagy tabulátorral tagolt fájl, az első sora a fejléc, benne a <b>Teamname</b> oszlop, a résztvevő neve, és
       a <b>Competition</b> oszlop, a verseny azonosítója a Versenyek fülről. A többi oszlop kimarad. A hibás sorok
       kimaradnak, a többi bekerül.
-      {' '}A résztvevők az importálás után három hónappal törlődhetnek, belépőkódjukkal és eredményeikkel együtt: ami
-      kell belőlük, addig mentsd le. Utána ugyanazokkal a nevekkel újra importálhatsz résztvevőket, új belépőkóddal.
     </Typography>
   );
 }
