@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameProvider, ClientRepoProvider, ErrorBoundary, Header, Layout, LoginLayout, Relay, SiteFooter, useTeamState, LoadTeamState } from 'common-frontend';
-import { OfflineClientRepository } from './client-repository';
+import { clientRepository } from './client-repository';
 import { ThemeProvider } from '@mui/material/styles';
 import { Container } from "@mui/material";
 import { LoginToRelay } from './LoginToRelay';
@@ -28,7 +28,6 @@ const theme = {
 // and a lazy component or repository created in its body would get a new
 // identity each time — remounting the whole game client after every answer.
 const RelayClient = React.lazy(() => import('./ReactClient').then(module => ({ default: module.RelayClient })));
-const clientRepository = new OfflineClientRepository();
 
 function App() {
   // There is no real login here: the round selector stores the chosen test as

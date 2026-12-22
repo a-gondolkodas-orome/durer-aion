@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { relayPointsStorageKey } from "common-frontend/core";
+import { clientRepository } from "./client-repository";
 
-import { OfflineClientRepository } from "./client-repository";
-import { handleGameReport } from "./game-report";
-import { practiceSets } from "./practice-sets";
+// Edition 11's final, category C+: a listed set, which the events name by its parts.
+const CP11 = "ggzlsmnq3h--11-final-c-plus";
 
 let track: ReturnType<typeof vi.fn>;
 
@@ -17,15 +16,13 @@ afterEach(() => {
   delete window.umami;
 });
 
-// handleGameReport counts a finish only for a round's first end report, read
-// off whether a score is stored, so a round starts with none.
-test("a round started over an earlier round's score counts its own finish", async () => {
-  localStorage.setItem(relayPointsStorageKey(), "12");
-  const repo = new OfflineClientRepository();
-  await repo.joinWithCode(practiceSets[0].id);
-  await repo.startRelay();
+test("counts a round's start and finish in umami, naming the round by its parts", async () => {
+  await clientRepository.joinWithCode(CP11);
+  await clientRepository.startRelay();
+  clientRepository.handleGameReport({ component: "relay", phase: "end", G: { points: 17 } });
 
-  handleGameReport({ component: "relay", phase: "end", G: { points: 5 } });
-
-  expect(track).toHaveBeenCalledWith("relay-finished", expect.objectContaining({ points: 5 }));
+  expect(track.mock.calls).toStrictEqual([
+    ["relay-started", { year: "11", round: "final", category: "C+" }],
+    ["relay-finished", { year: "11", round: "final", category: "C+", points: 17 }],
+  ]);
 });
