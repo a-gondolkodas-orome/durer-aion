@@ -123,7 +123,7 @@
     "loginButton": "Belépés",
     "loginInstruction": "Belépéshez nézd meg az emailjeidet, és üsd be az ott található kódot ide:",
     "relayPractise": "Váltóversenyek gyakorlása",
-    "relayPractiseDescription": "Ki tudjátok próbálni a korábbi évek váltó típusú versenyfeladatait. Válaszd ki a megfelelő feladatsort (év és kategória szerint), amelynek kitöltésére 60 perced lesz.",
+    "relayPractiseDescription": "Itt váltó típusú feladatsorokat próbálhattok ki, például a korábbi évek versenyeiről. Válasszatok egy feladatsort! Az idő a Tovább gomb megnyomásakor indul.",
     "competitionType": {
       "local": "{{num}}. helyi {{category}}",
       "final": "{{num}}. döntő {{category}}",

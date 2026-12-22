@@ -1076,6 +1076,7 @@ megnöveljük
 megnövelni
 Megnyert
 megnyerte
+megnyomásakor
 megoldani
 megoldjátok
 megoldóak
@@ -1301,6 +1302,7 @@ pontszerűnek
 pozitívat
 Prímesen
 Próbálgasd
+próbálhattok
 rábízta
 ráférjen
 ragasztásnál
