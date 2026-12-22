@@ -40,6 +40,7 @@ import * as edition19Local from "problem-bank/banks/edition-19-local";
 import * as edition19Online from "problem-bank/banks/edition-19-online";
 import * as edition20Local from "problem-bank/banks/edition-20-local";
 import * as edition20Online from "problem-bank/banks/edition-20-online";
+import * as reference from "problem-bank/banks/reference";
 import { judgeProblems } from "game/relay-judge";
 import type { Problem } from "game/relay-judge";
 import type { CompetitionConfig, CompetitionId, RelayConfig } from "schemas";
@@ -88,6 +89,7 @@ export const registry = createRegistry([
   edition19Online,
   edition20Local,
   edition20Online,
+  reference,
 ]);
 
 // The competitions this site lists, ids alone: the menu is built from their
@@ -239,11 +241,14 @@ const listedIds: readonly CompetitionId[] = [
   "wkr6zml6mu--20-online-e",
 ];
 
-// The sets reached only by their link, `/valto/?set=<slug>` (set-link.ts): a
-// teacher's, reviewed by an organiser (docs/COMPETITIONS.md § *A teacher's set,
-// by its link*). Unlisted, not private: the site ships the problems and the
-// answers of these as it does the listed ones'.
-const unlistedIds: readonly CompetitionId[] = [];
+// The sets reached only by their link, `/valto/?set=<slug>` (set-link.ts): the
+// reference relay, to try such a link with, and teachers' sets, each reviewed by
+// an organiser (docs/COMPETITIONS.md § *A teacher's set, by its link*). Unlisted,
+// not private: the site ships the problems and the answers of these as it does
+// the listed ones'.
+const unlistedIds: readonly CompetitionId[] = [
+  "49tbhzl1jz--minta-valto",
+];
 
 // A competition with a relay, the only kind this site can play.
 type PracticeSet = CompetitionConfig & { relay: RelayConfig };

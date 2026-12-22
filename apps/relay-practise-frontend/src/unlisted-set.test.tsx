@@ -4,7 +4,8 @@ import { LoginToRelay } from './LoginToRelay';
 import SelectRelayRound from './SelectRound';
 import { linkedSet } from './set-link';
 
-// The site may serve no unlisted set at a given time, so one is put in here.
+// An unlisted set held in Hungarian only, as a teacher's is: the site may serve
+// none at a given time, so one is put in here.
 const ID = 'aaaaaaaaaa--szakkor';
 
 vi.mock('./practice-sets', async importOriginal => {
