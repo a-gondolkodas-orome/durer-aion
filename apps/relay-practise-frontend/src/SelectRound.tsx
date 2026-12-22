@@ -30,9 +30,11 @@ export default function SelectRelayRound() {
   const [link] = useState(() => {
     const named = setInAddress();
     const found = named === null ? undefined : linkedSet(named);
+    const set = found === undefined ? undefined : setsIn([found], language).at(0);
     return {
       unknown: named !== null && found === undefined,
-      set: found === undefined ? undefined : setsIn([found], language).at(0),
+      set,
+      heldElsewhere: set === undefined ? found : undefined,
     };
   });
   // An unlisted set is offered to whoever opened its link, and to no one else.
@@ -98,9 +100,13 @@ export default function SelectRelayRound() {
 
   const id = other !== '' ? other : year;
 
+  // A linked set not held in this language stays in the address while nothing
+  // is chosen, for the switch back: no menu offers an unlisted one.
+  const shownId = id !== '' ? id : link.heldElsewhere?.id ?? null;
+
   useEffect(() => {
-    showSetInAddress(id === '' ? null : id);
-  }, [id]);
+    showSetInAddress(shownId);
+  }, [shownId]);
 
   const handleProceed = async () => {
     try {
