@@ -150,7 +150,7 @@ test('shows the server\'s errors and warnings, and saves nothing while there is 
 
 test('warns of an image that does not load in the preview, on the form and in the review', async () => {
   await renderPage();
-  const [image] = within(screen.getByRole('region', { name: 'Így látja a csapat, magyar' })).getAllByRole('img');
+  const [image] = within(screen.getByRole('region', { name: 'Így látja a résztvevő, magyar' })).getAllByRole('img');
   fireEvent.error(image);
   expect(screen.getByText('A kép nem töltődik be a böngészőben.')).toBeInTheDocument();
 

@@ -373,7 +373,7 @@ describe('composing the relay', () => {
     expect(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-paros' })).toBeDisabled();
     expect(within(results).getByText('már a váltóban')).toBeInTheDocument();
     fireEvent.click(within(results).getByRole('button', { name: 'Előnézet: csomag-haromszog' }));
-    expect(within(results).getByRole('region', { name: 'Így látja a csapat: csomag-haromszog' })).toBeInTheDocument();
+    expect(within(results).getByRole('region', { name: 'Így látja a résztvevő: csomag-haromszog' })).toBeInTheDocument();
     fireEvent.click(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-haromszog' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
     await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });

@@ -98,9 +98,9 @@ function LanguageCard(props: ContentCardsProps & { language: Language, draft: Pr
           {uploader !== undefined && <UploadControls language={language} busy={busy} error={error}
             onFile={(file) => { void upload(file); }}/>}
         </Stack>
-        <Stack aria-label={`Így látja a csapat, ${name}`} role="region" sx={{ border: `1px solid ${BORDER}`,
+        <Stack aria-label={`Így látja a résztvevő, ${name}`} role="region" sx={{ border: `1px solid ${BORDER}`,
           borderRadius: '10px', padding: '22px', gap: '12px', minWidth: 0 }}>
-          <Typography sx={{ fontSize: '13px', color: MUTED }}>Így látja a csapat</Typography>
+          <Typography sx={{ fontSize: '13px', color: MUTED }}>Így látja a résztvevő</Typography>
           {Object.keys(draft.content).length === 0 ? <Typography sx={{ fontSize: '14px' }}>Nincs szövege.</Typography>
             : <Preview problem={draft} language={language} serial={props.serial} points={props.points}
               onPictureLoad={props.onPictureLoad}/>}

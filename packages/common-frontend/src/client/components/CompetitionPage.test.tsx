@@ -137,7 +137,7 @@ test('"Használja" lists every use, linking each other competition to its page',
 test('shows every problem as a team sees it, in each of the competition\'s languages', async () => {
   const { container } = renderPage();
 
-  await screen.findByRole('heading', { name: 'Így látja a csapat' });
+  await screen.findByRole('heading', { name: 'Így látja a résztvevő' });
   const previews = () => [1, 2].map(serial => container.querySelector(`#feladat-${serial}`)?.textContent);
   expect(previews()).toEqual([expect.stringContaining('Hány páros szám?'), expect.stringContaining('Hány kis kocka?')]);
 
