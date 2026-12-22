@@ -3,8 +3,8 @@ import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select, { SelectChangeEvent } from '@mui/material/Select';
-import { useState } from 'react';
-import { Button, Stack } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { Alert, Button, Stack } from '@mui/material';
 import { useSnackbar } from 'notistack';
 import { useLogin } from 'common-frontend';
 import { useTheme } from '@mui/material/styles';
@@ -13,15 +13,10 @@ import { useStartRelay } from 'common-frontend';
 import { editionSchoolYear, isLanguage } from 'schemas';
 import type { Round } from 'schemas';
 import { practiceSets } from './practice-sets';
-import { categoryOptionLabel, menuCategories, menuEditions, menuRounds, otherSets, pastRounds, setsIn } from './menu';
+import { categoryOptionLabel, listedCategory, menuCategories, menuEditions, menuRounds, otherSets, pastRounds, setsIn } from './menu';
+import { linkedSet, setInAddress, showSetInAddress } from './set-link';
 
 export default function SelectRelayRound() {
-  // `year` and `other` hold a competition id: the past round picked by its
-  // edition, or another set picked by its label. Picking one clears the other.
-  const [year, setYear] = useState('');
-  const [round, setRound] = useState('');
-  const [category, setCategory] = useState('');
-  const [other, setOther] = useState('');
   const { enqueueSnackbar } = useSnackbar();
   const login = useLogin();
   const theme = useTheme();
@@ -30,6 +25,25 @@ export default function SelectRelayRound() {
 
   const language = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'hu';
   const offered = setsIn(practiceSets, language);
+
+  // The set a link names (set-link.ts), read once: chosen if this language
+  // offers it, which index.tsx sees to for a link the page opened with.
+  const [link] = useState(() => {
+    const named = setInAddress();
+    const found = named === null ? undefined : linkedSet(named);
+    return {
+      unknown: named !== null && found === undefined,
+      set: offered.find(({ id }) => id === found?.id),
+    };
+  });
+  const linkedRound = link.set?.metadata.kind === 'competition' ? link.set.metadata : undefined;
+
+  // `year` and `other` hold a competition id: the past round picked by its
+  // edition, or another set picked by its label. Picking one clears the other.
+  const [year, setYear] = useState(linkedRound ? link.set?.id ?? '' : '');
+  const [round, setRound] = useState<string>(linkedRound?.round ?? '');
+  const [category, setCategory] = useState(linkedRound ? listedCategory(linkedRound.category) : '');
+  const [other, setOther] = useState(link.set?.metadata.kind === 'other' ? link.set.id : '');
   const rounds = pastRounds(offered);
   const categories = menuCategories(rounds);
   const others = otherSets(offered, language);
@@ -82,6 +96,10 @@ export default function SelectRelayRound() {
 
   const id = other !== '' ? other : year;
 
+  useEffect(() => {
+    showSetInAddress(id === '' ? null : id);
+  }, [id]);
+
   const handleProceed = async () => {
     try {
       await login(id);
@@ -93,6 +111,7 @@ export default function SelectRelayRound() {
 
   return (
     <Box sx={{ marginTop: 3 }}>
+      {link.unknown && <Alert severity="info" sx={{ marginBottom: 2 }}>{t('login.unknownSet')}</Alert>}
       <Stack sx={{
         display: "flex",
         flexDirection: "row",

@@ -134,6 +134,7 @@
     "roundTypeSelector": "Forduló típusa:",
     "categorySelector": "Kategória:",
     "otherSetSelector": "Egyéb feladatsor:",
+    "unknownSet": "A linkben szereplő feladatsort nem találjuk. Válassz egyet a listából!",
     "yearOption": "{{num}}. ({{schoolYear}})",
     "roundType": {
       "local": "Helyi",

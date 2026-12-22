@@ -5,10 +5,12 @@ import App from './App';
 import { ErrorBoundary, setLocalStorageNamespace } from 'common-frontend';
 import i18next from 'i18next';
 import { openInPreferredLanguage } from './language';
+import { linkedSet, setInAddress } from './set-link';
 
 // This app shares its origin (gyakorlo.durerinfo.hu) with the offline dry run.
 setLocalStorageNamespace('relay-practise');
-void openInPreferredLanguage(i18next);
+const linked = setInAddress();
+void openInPreferredLanguage(i18next, linked === null ? undefined : linkedSet(linked)?.languages);
 const root = document.getElementById('root');
 if (!root) throw new Error('Root container not found');
 ReactDOM.createRoot(root).render((

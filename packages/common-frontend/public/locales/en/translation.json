@@ -136,6 +136,7 @@
     "roundTypeSelector": "Round type:",
     "categorySelector": "Category:",
     "otherSetSelector": "Other problem set:",
+    "unknownSet": "We can't find the problem set in the link. Choose one from the list.",
     "yearOption": "#{{num}} ({{schoolYear}})",
     "roundType": {
       "local": "Local",

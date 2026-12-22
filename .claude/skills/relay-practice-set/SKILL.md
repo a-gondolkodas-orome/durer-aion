@@ -120,7 +120,9 @@ since CloudFront keeps serving its cached copy of a key.
 
 - Ids: a competition's and a problem's are 10 random lowercase letters and
   digits, then `--` and a slug (`ENTITY_ID_PATTERN`): `--19-local-a`, and the
-  problem's name for a problem. Keep the ids of a bank you regenerate.
+  problem's name for a problem. Keep the ids of a bank you regenerate. A
+  competition's slug is also its link, `/valto/?set=19-local-a`
+  (`set-link.ts`), so no two listed sets share one.
 - Metadata: `{ kind: 'competition', edition, round: 'final' | 'local' |
   'online', category }`. The header comment says which round it is and why a
   figure is a PNG, as the other banks' do.
