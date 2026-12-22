@@ -1,10 +1,13 @@
 # Development overlay for docker-compose.yml.
 #
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.yml -f docker/docker-compose.dev.yml up --build
 #
 # Replaces the production backend command with the watching dev server and
 # mounts the sources it watches, so backend changes reload without a rebuild.
 # `docker-compose.yml` on its own runs the built server, as deployment does.
+#
+# Paths here are relative to the repo root, not to this folder: compose resolves
+# them against the first file it is given, the root's docker-compose.yml.
 services:
   backend:
     # The Dockerfile's dev stage: no server build, since the watcher below
