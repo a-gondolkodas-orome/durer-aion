@@ -144,7 +144,7 @@ it("saves a started competition's matches and relay problems, warning with the c
   });
   expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
   expect(answer.warnings).toEqual([
-    "1 csapat már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal mennek tovább, "
+    "1 résztvevő már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal mennek tovább, "
       + "a változás az ezután indulókra érvényes.",
     "A stratégiás játék kikerül: az ezután indulók már nem kapják meg, a már elindított meccsek megmaradnak.",
     "A váltó feladatai, sorrendjük vagy pontjuk változik: az ezután indulók más feladatsort kapnak, "
@@ -154,8 +154,8 @@ it("saves a started competition's matches and relay problems, warning with the c
   // Back to the sample: the strategy game returns, and the relay's order with it.
   const added = await report(stored);
   expect(added.warnings).toEqual([
-    expect.stringContaining("1 csapat már elindított meccset"),
-    "A stratégiás játék bekerül: a már végzett csapatok is elindíthatják.",
+    expect.stringContaining("1 résztvevő már elindított meccset"),
+    "A stratégiás játék bekerül: a már végzett résztvevők is elindíthatják.",
     expect.stringContaining("A váltó feladatai, sorrendjük vagy pontjuk változik"),
   ]);
 
@@ -239,7 +239,7 @@ describe("composing the relay", () => {
     expect(answer.errors).toEqual([
       `feladat ${fresh.id}: a szövege üres (hu)`,
       `feladat ${fresh.id}: a kép címe nem teljes https:// kezdetű cím (hu): „http://pelda.hu/a.png”`,
-      `feladat ${fresh.id}: a válasz (10000) nem 0 és 9999 közötti, így egy csapat nem tudja beírni`,
+      `feladat ${fresh.id}: a válasz (10000) nem 0 és 9999 közötti, így egy résztvevő nem tudja beírni`,
       `feladat ${unused.id}: új feladat, de a váltó nem használja`,
       `feladat ${HAROMSZOG}: ez az azonosító az adatbázisban már egy feladaté`,
     ]);

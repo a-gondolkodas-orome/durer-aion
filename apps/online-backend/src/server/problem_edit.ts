@@ -96,10 +96,10 @@ export function missingLanguageErrors(problem: Problem, using: readonly Competit
 export function problemStartedWarnings(before: Problem, after: Problem, started: number): string[] {
   if (started === 0) return [];
   return [
-    `${started} csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+    `${started} résztvevő már elindított meccset egy versenyben, amely ezt a feladatot használja: `
       + 'a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.',
     ...after.answer === before.answer ? [] : [`A válasz változik (${before.answer} → ${after.answer}): a már indult `
-      + 'csapatok a régi válaszra, az ezután indulók az újra kapnak pontot.'],
+      + 'résztvevők a régi válaszra, az ezután indulók az újra kapnak pontot.'],
   ];
 }
 

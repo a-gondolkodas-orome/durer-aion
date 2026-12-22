@@ -149,7 +149,7 @@ it("refuses an invalid problem with the validator's messages, and one leaving a 
 
 it("refuses an answer no team could type, but still serves a stored one (#947)", async () => {
   expect((await report({ ...shared, answer: 10000 })).errors).toEqual([
-    `feladat ${SHARED}: a válasz (10000) nem 0 és 9999 közötti, így egy csapat nem tudja beírni`,
+    `feladat ${SHARED}: a válasz (10000) nem 0 és 9999 közötti, így egy résztvevő nem tudja beírni`,
   ]);
   expect(await storedBody()).toEqual(sample.problems[SHARED]);
   // Written before the range was checked: the relays using it still load.
@@ -173,12 +173,12 @@ it("saves the answer and the text once a team of a competition using the problem
   expect((await view(OWN)).startedTeams).toBe(0);
   const text = await report(withText(shared, "Hány kiskockából áll?"));
   expect(text).toMatchObject({ written: true, startedTeams: 1 });
-  expect(text.warnings).toEqual([expect.stringMatching(/^1 csapat .*a futó meccsek a régi változattal/)]);
+  expect(text.warnings).toEqual([expect.stringMatching(/^1 résztvevő .*a futó meccsek a régi változattal/)]);
   const answer = await report({ ...shared, answer: 28 });
   expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });
   expect(answer.warnings).toEqual([
-    expect.stringMatching(/^1 csapat /),
-    "A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók az újra kapnak pontot.",
+    expect.stringMatching(/^1 résztvevő /),
+    "A válasz változik (27 → 28): a már indult résztvevők a régi válaszra, az ezután indulók az újra kapnak pontot.",
   ]);
 });
 

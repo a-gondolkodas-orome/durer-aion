@@ -121,7 +121,7 @@ describe("deleting a competition", () => {
     await importTeam(FULL);
     for (const dryRun of [true, false]) {
       expect(await report("competitions", FULL, { dryRun })).toEqual({
-        deleted: false, errors: [`verseny ${FULL}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`],
+        deleted: false, errors: [`verseny ${FULL}: 1 résztvevő van importálva ebbe a versenybe, így nem törölhető`],
       });
     }
     expect(await CompetitionModel.findByPk(FULL)).not.toBeNull();
