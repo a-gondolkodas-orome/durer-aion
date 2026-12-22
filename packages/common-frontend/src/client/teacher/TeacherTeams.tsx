@@ -127,7 +127,7 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
 function ExpiryNote() {
   return (
     <Typography sx={{ fontSize: 14 }}>
-      <b>A résztvevők az importálásuk, illetve az utolsó váltójuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
+      <b>A résztvevők a legutóbbi importálásuk, illetve az utolsó váltójuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
       kell belőlük, addig töltsd le. Utána ugyanazokkal a nevekkel újra importálhatod őket, új belépőkóddal.
     </Typography>
   );

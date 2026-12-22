@@ -122,9 +122,9 @@ export function teacherTeamCutoff(now: Date): Date {
  * Deletes every teacher's teams last used over TEACHER_TEAM_LIFETIME_MONTHS
  * before `now`, with their matches (#961), and returns how many.
  *
- * The last use is the row's `updatedAt`: its import, the disclaimer accepted, a
- * match started, a return home, or an organiser's change to it. A login alone
- * writes nothing, so it does not count. A match in progress was started, or
+ * The last use is the row's `updatedAt`: its import or re-import, the
+ * disclaimer accepted, a match started, a return home, or an organiser's change
+ * to it. A login alone writes nothing, so it does not count. A match in progress was started, or
  * given more time, far more recently, so no team is deleted while it plays.
  *
  * What it bounds is the number of join codes a guesser faces

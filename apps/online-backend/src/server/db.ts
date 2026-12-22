@@ -13,7 +13,7 @@ import {
   teamAttributes,
   TeamModel,
 } from './model';
-import { Op, Sequelize, WhereOptions } from 'sequelize';
+import { col, Op, Sequelize, WhereOptions } from 'sequelize';
 
 export class TeamsRepository {
   sequelize: Sequelize;
@@ -137,6 +137,14 @@ export class TeamsRepository {
   /** Sets fields of a team that is already there, validated as an insert is. */
   async updateTeam(team: TeamModel, changes: Partial<Pick<TeamModel, "email" | "startOpensAt" | "startClosesAt">>) {
     await team.update(changes);
+  }
+
+  /** Moves the teams' `updatedAt` to now and changes nothing else.
+   *  Sequelize skips an update that sets no column of its own, so one is set
+   *  to itself; unvalidated, as it is no value to check. */
+  async touchTeams(teamIds: string[]): Promise<void> {
+    if (teamIds.length === 0) return;
+    await TeamModel.update({ pageState: col("pageState") }, { where: { teamId: teamIds }, validate: false });
   }
 
   async insertTeam(

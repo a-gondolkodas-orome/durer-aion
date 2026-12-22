@@ -256,6 +256,27 @@ describe("a teacher's teams", () => {
     expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Alfa", "Béta"]);
   });
 
+  it("live three months anew once imported again, and are otherwise left as they are", async () => {
+    const anna = await teacher("Anna", ANNA);
+    await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
+    const [alfa, beta] = await anna.teams();
+    const row = await TeamModel.findByPk(alfa.teamId, { rejectOnEmpty: true });
+    await row.update({ startOpensAt: "2026-01-01T08:00:00Z", other: "jegyzet", pageState: "HOME" });
+    await lastUsedMonthsAgo(alfa.teamId, 2);
+    await lastUsedMonthsAgo(beta.teamId, 2);
+    const before = (await TeamModel.findByPk(alfa.teamId, { rejectOnEmpty: true })).toJSON();
+    const betaBefore = (await TeamModel.findByPk(beta.teamId, { rejectOnEmpty: true })).toJSON();
+    const reimportedAt = Date.now();
+
+    expect(await anna.import(["Alfa", ANNA, "", ""])).toMatchObject({ successful: 0, existing: 1, failed: 0 });
+
+    const after = await TeamModel.findByPk(alfa.teamId, { rejectOnEmpty: true });
+    expect(after.updatedAt.getTime()).toBeGreaterThanOrEqual(reimportedAt);
+    expect(after.toJSON()).toEqual({ ...before, updatedAt: after.updatedAt });
+    // One the file does not name is not renewed.
+    expect((await TeamModel.findByPk(beta.teamId, { rejectOnEmpty: true })).toJSON()).toEqual(betaBefore);
+  });
+
   it("are held to the teacher's limit", async () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""]);

@@ -72,6 +72,8 @@ export function configureTeacherTeams(
     ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, competitionSource, {
       nameAndCompetitionOnly: true,
       newTeams: Math.max(0, TEACHER_TEAM_LIMIT - held),
+      // A re-import is a use, so a list imported again lives its three months anew.
+      touchExisting: true,
     }));
   });
 }
