@@ -30,7 +30,8 @@ function print({ purged, errors, teachers, competitions, problems, teams, matche
   }
   console.log(purged ? 'Removed all of the above.' : 'Dry run: nothing was removed.');
   if (imageFolders.length > 0) {
-    console.log(`Their images stay in the bucket, which no server key may delete from; delete these folders in the S3 console:${list(imageFolders)}`);
+    console.log(`Their images stay in the bucket, which no server key may delete from:${list(imageFolders)}`);
+    console.log('Warning: a set on the relay practice site may still show images from these folders. Delete one in the S3 console only once no published set uses it.');
   }
 }
 

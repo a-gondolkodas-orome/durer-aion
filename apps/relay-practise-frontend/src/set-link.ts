@@ -1,4 +1,4 @@
-import { practiceSets } from './practice-sets';
+import { servedSets } from './practice-sets';
 
 // A practice set's link, `?set=20-online-d`: the selector opens with that set
 // chosen, and shows what it has chosen in the address, so the address is the
@@ -12,9 +12,9 @@ export const setSlug = (id: string): string => {
   return at === -1 ? id : id.slice(at + 2);
 };
 
-/** The set a link names, by its slug or by its whole id. */
+/** The set a link names, by its slug or by its whole id, an unlisted one too. */
 export const linkedSet = (value: string) =>
-  practiceSets.find(({ id }) => id === value || setSlug(id) === value);
+  servedSets.find(({ id }) => id === value || setSlug(id) === value);
 
 /** What the address names as its set, whether the site has it or not; null
  *  when it names none. */

@@ -602,7 +602,9 @@ Steps 0 to 10 above, with these differences:
 Once it is up, organisers issue each teacher a link on the **Tanárok** tab, where they also
 rotate and revoke one. To remove what a revoked teacher wrote, `npm run teacher:purge`
 (`apps/online-backend/src/teacher/README.md`). At teardown the database goes with the
-machine, but the teachers' images stay in the bucket, under `teacher/`.
+machine, but the teachers' images stay in the bucket, under `teacher/`. A
+set worth keeping goes to the relay practice site first
+([`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link)).
 
 ## Image uploads
 
