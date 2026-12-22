@@ -105,6 +105,9 @@ class FakeTeacherRepository implements TeacherClientRepository {
     team('Fermat', 'kod-3', { state: 'IN PROGRESS', startAt: new Date(), endAt: new Date(), matchID: 'm2' }),
   ]));
   importTeams = vi.fn((_file: File) => Promise.resolve(imported));
+  getPracticeLink = vi.fn((_id: string) => Promise.resolve<{ token: string | null }>({ token: null }));
+  turnPracticeOn = vi.fn((_id: string) => Promise.resolve({ token: 'gyakorlo-token' }));
+  turnPracticeOff = vi.fn((_id: string) => Promise.resolve({ token: null }));
 }
 
 let repo: FakeTeacherRepository;
@@ -188,6 +191,40 @@ test('links the competition\'s page within /tanar, without the organisers\' rows
     expect(within(settings).queryByText(row)).not.toBeInTheDocument();
   }
   expect(within(settings).getByText('Váltó')).toBeInTheDocument();
+});
+
+test('turns practice on once warned, shows its link, and turns it off', async () => {
+  renderPage({ competitionId: ID });
+  fireEvent.click(await screen.findByRole('button', { name: 'Gyakorlás bekapcsolása' }));
+  expect(repo.turnPracticeOn).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog')).toHaveTextContent(/csak a verseny után kapcsold be/);
+  fireEvent.click(screen.getByRole('button', { name: 'Bekapcsolás' }));
+  const url = `${window.location.origin}/gyakorlo/gyakorlo-token`;
+  expect(await screen.findByRole('link', { name: url })).toHaveAttribute('href', url);
+  expect(repo.turnPracticeOn).toHaveBeenCalledExactlyOnceWith(ID);
+
+  await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
+  fireEvent.click(screen.getByRole('button', { name: 'Gyakorlás kikapcsolása' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Kikapcsolás' }));
+  expect(await screen.findByRole('button', { name: 'Gyakorlás bekapcsolása' })).toBeInTheDocument();
+  expect(repo.turnPracticeOff).toHaveBeenCalledExactlyOnceWith(ID);
+  expect(screen.queryByRole('link', { name: url })).not.toBeInTheDocument();
+});
+
+test('turns practice on from the list, which then opens and copies the link', async () => {
+  const writeText = vi.fn((_text: string) => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  renderPage();
+  fireEvent.click(await screen.findByRole('button', { name: 'Gyakorlás bekapcsolása: Szakkör' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent(/Szakkör.*csak a verseny után kapcsold be/);
+  fireEvent.click(screen.getByRole('button', { name: 'Bekapcsolás' }));
+  const url = `${window.location.origin}/gyakorlo/gyakorlo-token`;
+  // The closing dialog hides the page behind it from the accessibility tree until it is gone.
+  expect(await screen.findByRole('link', { name: 'A gyakorlás megnyitása: Szakkör' })).toHaveAttribute('href', url);
+  expect(repo.turnPracticeOn).toHaveBeenCalledExactlyOnceWith(ID);
+  fireEvent.click(screen.getByRole('button', { name: 'A gyakorlás linkjének másolása: Szakkör' }));
+  expect(writeText).toHaveBeenCalledWith(url);
+  expect(await screen.findByText('A link a vágólapra került.')).toBeInTheDocument();
 });
 
 test('picks among the teacher\'s problems and the organisers\', an organisers\' one joining as the teacher\'s copy', async () => {

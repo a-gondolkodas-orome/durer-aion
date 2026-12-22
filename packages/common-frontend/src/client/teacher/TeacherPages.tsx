@@ -1,7 +1,7 @@
 import { Box, Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
@@ -9,6 +9,7 @@ import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/ad
 import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
 import { CompetitionPage } from '../components/CompetitionPage';
 import { CompetitionPageLink, CopyableText, competitionTitle } from '../components/CompetitionTable';
+import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
 import { BORDER, MUTED } from '../components/adminStyles';
@@ -20,6 +21,10 @@ import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
+import { Notice } from './Notice';
+import { PracticeLinkCard } from './PracticeLinkCard';
+import { PracticeLinkCell } from './PracticeLinkCell';
+import { usePracticeSwitch } from './practice-switch';
 import { teacherSession } from './teacher-session';
 import { TeacherTeams } from './TeacherTeams';
 
@@ -66,16 +71,6 @@ export function TeacherPages(props: TeacherPath) {
   );
 }
 
-function Notice(props: { title: string, children: ReactNode }) {
-  return (
-    <Stack sx={{ margin: '40px auto', maxWidth: '560px', gap: '12px', padding: '24px', backgroundColor: '#fff',
-      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
-      <Typography component="h1" sx={{ fontSize: '20px', fontWeight: 600 }}>{props.title}</Typography>
-      <Typography role="status">{props.children}</Typography>
-    </Stack>
-  );
-}
-
 /// The teacher the header names, its logout ending their session as a team's
 /// does theirs; null while no teacher is logged in. Stable while the teacher
 /// is, as the header's offer asks.
@@ -102,7 +97,8 @@ function TeacherRoute(path: TeacherPath) {
   if (path.problemId !== undefined) return <ProblemEditPage competitionId={path.competitionId} problemId={path.problemId}/>;
   if (path.competitionId !== undefined) {
     return path.edit ? <CompetitionEditPage competitionId={path.competitionId}/>
-      : <CompetitionPage competitionId={path.competitionId}/>;
+      : <CompetitionPage competitionId={path.competitionId}
+        afterSettings={<PracticeLinkCard competitionId={path.competitionId}/>}/>;
   }
   return <TeacherHome/>;
 }
@@ -117,12 +113,16 @@ function TeacherHome() {
   const errorMessage = useErrorMessage();
   const getCompetitions = useCompetitions();
   const paths = useAdminPaths();
-  const { data, error } = useSWR('team/admin/competitions', getCompetitions);
+  const { data, error, mutate } = useSWR('team/admin/competitions', getCompetitions);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogInterface | null>(null);
+  const { turnOn } = usePracticeSwitch((id, { token }) =>
+    mutate(list => list?.map(each => each.id === id ? { ...each, practiceToken: token } : each), { revalidate: false }));
   const [tab, setTab] = useState<TeacherTab>(() => tabFromUrl(TABS));
   if (error !== undefined) return <Typography role="alert" color="error" sx={{ padding: '10px' }}>{errorMessage(error)}</Typography>;
   if (data === undefined) return <Loading/>;
   return (
     <Stack sx={{ gap: '16px' }} data-testid="teacherHome">
+      <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <Tabs
         value={tab}
         onChange={(_, value: TeacherTab) => { setTab(value); tabToUrl(TABS, value); }}
@@ -148,6 +148,7 @@ function TeacherHome() {
                     <TableCell>Verseny</TableCell>
                     <TableCell>Azonosító</TableCell>
                     <TableCell>Indítási ablak</TableCell>
+                    <TableCell>Gyakorlás</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -161,6 +162,10 @@ function TeacherHome() {
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
                       <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
+                      <TableCell>
+                        <PracticeLinkCell name={competitionTitle(each)} token={each.practiceToken ?? null}
+                          onTurnOn={() => { setConfirmDialog(turnOn(each.id, competitionTitle(each))); }}/>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

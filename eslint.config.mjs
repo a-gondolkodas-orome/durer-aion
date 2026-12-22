@@ -45,9 +45,10 @@ const noProblemsMessage =
 // spelled so: a generic one such as `competitions` would also catch the live
 // client's own `./competitions/…` folder. A path into packages/game's source
 // is already the bot ban's.
+const problemBankSpellings = ['problem-bank', 'problem-bank/**', '**/problem-bank', '**/problem-bank/**'];
 const noProblemsInTheClient = {
   group: [
-    'problem-bank', 'problem-bank/**', '**/problem-bank', '**/problem-bank/**',
+    ...problemBankSpellings,
     'game/relay-judge', '**/game/relay-judge', '**/game/relay-judge.*',
   ],
   message: noProblemsMessage,
@@ -230,7 +231,10 @@ export default defineConfig(
   // purpose. It keeps the bot ban, in a block of its own.
   {
     files: ['**/*.{js,mjs,cjs,mts,ts,tsx}'],
-    ignores: ['apps/online-backend/**', 'apps/offline-frontend/**', 'apps/relay-practise-frontend/**'],
+    ignores: [
+      'apps/online-backend/**', 'apps/offline-frontend/**', 'apps/relay-practise-frontend/**',
+      'apps/online-frontend/src/PracticeApp.tsx',
+    ],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [noBotInTheClient, noProblemsInTheClient],
@@ -243,6 +247,18 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': ['error', { patterns: [noBotInTheClient] }],
       'no-restricted-syntax': ['error', noDynamicBotImport],
+    },
+  },
+  // A teacher's practice link (#573) plays a relay whose problems and answers the
+  // server hands over with it, so its page names the judge, which holds none: that one
+  // file, in a chunk of its own, and never the bank.
+  {
+    files: ['apps/online-frontend/src/PracticeApp.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [noBotInTheClient, { group: problemBankSpellings, message: noProblemsMessage }],
+      }],
+      'no-restricted-syntax': ['error', noDynamicBotImport, noDynamicProblemsImport],
     },
   },
   // The backend reads competitions and problems only through the sources it is

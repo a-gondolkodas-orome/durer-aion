@@ -359,9 +359,11 @@ describe("a practice link", () => {
   it("opens the relay with its answers to anyone, once its teacher turns practice on", async () => {
     const anna = await annaWithCompetition();
     expect(await anna.json("GET", LINK)).toEqual({ token: null });
+    expect(await anna.json("GET", "/teacher/competitions")).toEqual([expect.objectContaining({ id: A_COMPETITION, practiceToken: null })]);
     const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
     expect(token).toMatch(/^[\w-]{22}$/);
     expect(await anna.json("GET", LINK)).toEqual({ token });
+    expect(await anna.json("GET", "/teacher/competitions")).toEqual([expect.objectContaining({ id: A_COMPETITION, practiceToken: token })]);
     // On already, it keeps the link the students have.
     expect(await anna.json("PUT", LINK)).toEqual({ token });
 

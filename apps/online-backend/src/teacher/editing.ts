@@ -85,11 +85,15 @@ export function configureTeacherEditing(
   const ownProblemCount = async (createdBy: string) => await ProblemModel.count({ where: { createdBy } });
   const refused = (errors: string[]): CompetitionWriteReport => ({ written: false, errors, warnings: [], startedTeams: 0 });
 
-  /** The teacher's competitions, as the Versenyek tab lists the organisers'. */
+  /** The teacher's competitions, as the Versenyek tab lists the organisers',
+   *  each with its practice link's token, null while practice is off. */
   router.get("/teacher/competitions", apiErrorBody, teacherSession, async (ctx) => {
     const windows = await teams.competitionWindows();
-    ctx.body = (await ownCompetitionRows(teacherAuthorOf(ctx)))
-      .map(({ id, body }) => competitionSummary({ ...body, id }, windows, "database"));
+    const own = await ownCompetitionRows(teacherAuthorOf(ctx));
+    const links = await PracticeLinkModel.findAll({ where: { competitionId: own.map(({ id }) => id) } });
+    const tokens = new Map(links.map(({ competitionId, token }) => [competitionId, token]));
+    ctx.body = own.map(({ id, body }) =>
+      ({ ...competitionSummary({ ...body, id }, windows, "database"), practiceToken: tokens.get(id) ?? null }));
   });
 
   /** The competitions the picker filters by: the teacher's and the

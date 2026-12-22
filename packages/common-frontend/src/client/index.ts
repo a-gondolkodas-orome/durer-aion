@@ -26,5 +26,7 @@ export * from './hooks/server-clock';
 export * from './hooks/team-state-store';
 export * from './hooks/user-hooks';
 export * from './hooks/user-model';
+export * from './teacher/practice-link';
+export { PracticePage } from './teacher/PracticePage';
 export * from './utils/DateFormatter';
 export * from './utils/error-message';

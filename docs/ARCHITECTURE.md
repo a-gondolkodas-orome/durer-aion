@@ -23,7 +23,8 @@ gets the game's rules but never the bot: the relay's judge is the
 `game/bot` entry. The judge holds no problems; the relay's answers reach it from
 `problem-bank` or the database, in the match's setup data. The server and the
 dry run import both entries; the relay practice site imports `game/relay-judge`
-for its judge.
+for its judge, and so does one file of the live client, `PracticeApp.tsx`, for a
+teacher's practice links ([*The same games elsewhere*](#the-same-games-elsewhere)).
 
 ## A team's way through the round
 
@@ -281,6 +282,9 @@ elsewhere `/admin` is an ordinary path.
   The player is `common-frontend`'s local relay (`localRelayClient` and
   `LocalRelayRepository`, in `src/local-relay/`), which the site hands its sets
   and its judge, since `common-frontend` itself does not import the judge.
+- **A teacher's practice link** (`/gyakorlo/<token>`, #573), a page of the online
+  app for a teacher server: the same local relay and judge over the one set the
+  link opens, which `GET /teacher/practice/<token>` serves with its answers.
 - **The strategy practice site** (`/jatekok/`) shares none of this: it runs on
   `strategy-engine`, without boardgame.io. Its own
   [`AGENTS.md`](../apps/strategy-practice/AGENTS.md) is the authority.
