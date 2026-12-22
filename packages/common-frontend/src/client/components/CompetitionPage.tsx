@@ -49,28 +49,33 @@ function describeUse(use: ProblemUseDto): string {
   return `${competitionTitle({ id: use.competitionId, metadata: use.metadata })} · ${use.position}. · ${use.points} pont`;
 }
 
-/// `afterSettings` is what an area adds of its own between the settings and the relay.
-export function CompetitionPage(props: { competitionId: string, afterSettings?: ReactNode }) {
+/// `beforeSettings` and `afterSettings` are what an area adds of its own: under
+/// the title, and between the settings and the relay.
+export function CompetitionPage(props: { competitionId: string, beforeSettings?: ReactNode, afterSettings?: ReactNode }) {
   useSavedNotice();
   const errorMessage = useErrorMessage();
   const getCompetition = useCompetition();
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   const { data, error } = useSWR(['team/admin/competitions', props.competitionId],
     ([, id]) => getCompetition(id));
 
   return (
     <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={paths.competitions}>Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
+        <Link href={paths.competitions}>{teacher ? 'Feladatsorok' : 'Versenyek'}</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
-      {data !== undefined && <CompetitionDetails data={data} afterSettings={props.afterSettings}/>}
+      {data !== undefined && <CompetitionDetails data={data} beforeSettings={props.beforeSettings} afterSettings={props.afterSettings}/>}
     </Stack>
   );
 }
 
-function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto, afterSettings?: ReactNode }) {
+function CompetitionDetails({ data, beforeSettings, afterSettings }: {
+  data: AdminCompetitionDto, beforeSettings?: ReactNode, afterSettings?: ReactNode,
+}) {
+  const { teacher } = useAdminArea();
   const { competition } = data;
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
@@ -79,11 +84,12 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
       <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
-        {data.storedIn !== 'code' && <DeleteButton title="A verseny törlése" name={competitionTitle(data)}
+        {data.storedIn !== 'code' && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
           remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
         <Button variant="contained" href={paths.competitionEdit(data.id)}>Szerkesztés</Button>
       </Stack>
     </Stack>
+    {beforeSettings}
     <Settings data={data}/>
     {afterSettings}
     {competition.relay !== undefined && <>
@@ -93,7 +99,7 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
         </Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED }}>
           Összesen {competition.relay.problems.reduce((sum, { points }) => sum + points, 0)} pont.
-          A „Használja” oszlop minden versenyt felsorol, amelyre a feladat javítása kihat.
+          A „Használja” oszlop minden {teacher ? 'feladatsort' : 'versenyt'} felsorol, amelyre a feladat javítása kihat.
         </Typography>
       </Stack>
       <RelayTable data={data}/>
@@ -128,14 +134,16 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
       ['Forduló', ROUND_NAMES[metadata.round]],
       ['Kategória', metadata.category],
     ] satisfies [string, string][] : []),
-    ...labelRows('Címke', metadata.label, competition),
+    ...labelRows(teacher ? 'Cím' : 'Címke', metadata.label, competition),
     // A teacher's is a Hungarian relay with neither of the last two (`teacherCompetitionErrors`).
     ...teacher ? [] : [['Nyelvek', competition.languages.map(each => LANGUAGE_NAMES[each]).join(', ')] satisfies [string, string]],
     ['Váltó', competition.relay === undefined ? 'nincs'
       : `${competition.relay.problems.length} feladat · ${competition.relay.durationMinutes} perc`],
     ...teacher ? [] : [['Stratégiás játék', competition.strategy === undefined ? 'nincs'
       : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`] satisfies [string, string]],
-    ['Indítási ablak', `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`],
+    // A teacher's editor sets none, so only one stored earlier shows.
+    ...teacher && data.startWindow == null ? []
+      : [['Indítási ablak', `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`] satisfies [string, string]],
     ...teacher ? [] : [
       ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
       ...labelRows('Befejező üzenet', competition.finishMessage, competition),
@@ -173,7 +181,9 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
   const { languages } = data.competition;
   const paths = useAdminPaths();
   return (
-    <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+    // Positioned, so that the last column's visually hidden heading scrolls with
+    // the table instead of widening the page on a phone.
+    <Box sx={{ position: 'relative', backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
       <Table size="small" aria-label="A váltó feladatai" sx={{ minWidth: '900px' }}>
         <TableHead>
           <TableRow>

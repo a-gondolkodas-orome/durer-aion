@@ -21,12 +21,14 @@ export function usePracticeSwitch(changed: (competitionId: string, link: Practic
     }
   };
   return {
+    /** On at once, for a set no one plays as a competition: there is nothing to warn of. */
+    turnOnNow: (competitionId: string) => change(competitionId, repo.turnPracticeOn(competitionId)),
     /** `name` where the page shows more competitions than the one. */
     turnOn: (competitionId: string, name?: string): ConfirmDialogInterface => ({
       title: 'Gyakorlás bekapcsolása',
-      facts: name === undefined ? undefined : [{ label: 'Verseny', value: name }],
+      facts: name === undefined ? undefined : [{ label: 'Feladatsor', value: name }],
       description: 'A linkkel bárki, belépőkód nélkül, bármikor végigjátszhatja a váltót, és ügyeskedve a válaszokat is '
-        + 'megnézheti. Ha a feladatokkal versenyt is tartasz, csak a verseny után kapcsold be.',
+        + 'megnézheti. Ha ezzel a feladatsorral versenyt is tartasz, csak a verseny után kapcsold be.',
       confirmLabel: 'Bekapcsolás',
       confirm: () => change(competitionId, repo.turnPracticeOn(competitionId)),
     }),

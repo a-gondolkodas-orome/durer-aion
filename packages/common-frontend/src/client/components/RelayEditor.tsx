@@ -14,7 +14,7 @@ import type { AdminCompetitionDto } from '../dto/TeamStateDto';
 import type { ImageUploader } from '../hooks/user-hooks';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { slug } from './CompetitionTable';
-import { useAdminPaths } from './admin-area';
+import { useAdminArea, useAdminPaths } from './admin-area';
 import { ProblemContentCards } from './ProblemContentCards';
 import { ProblemPicker } from './ProblemPicker';
 import { ANSWER_HINT, type ContentForm } from './problem-form';
@@ -43,6 +43,7 @@ export function RelayEditor(props: {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [picking, setPicking] = useState(false);
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   const held = new Map(data.relayProblems.map(each => [each.problem.id, each]));
   const language: Language = data.competition.languages[0] ?? 'hu';
   const toggle = (key: string, opened: boolean) => {
@@ -65,7 +66,7 @@ export function RelayEditor(props: {
   return (
     <Stack sx={{ gap: '12px' }}>
       {!props.locked && data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
-        {data.startedTeams} résztvevő már elindított meccset ebben a versenyben: aki már indult, a régi feladatsort
+        {data.startedTeams} résztvevő már elindított meccset {teacher ? 'ezzel a feladatsorral' : 'ebben a versenyben'}: aki már indult, a régi feladatsort
         játssza, a változás csak az ezután indulókra érvényes.
       </Typography>}
       {entries.length === 0 && <Typography sx={{ fontSize: '14px', color: MUTED }}>Még nincs feladata.</Typography>}
@@ -94,7 +95,7 @@ export function RelayEditor(props: {
                     {entry.picked !== undefined && <Chip size="small" color="primary" variant="outlined" label="hozzáadva"/>}
                     {heldProblem !== undefined && heldProblem.uses.length > 1 && <Chip size="small" variant="outlined"
                       label={`${heldProblem.uses.length} helyen használt`}
-                      title="A javítása minden versenyre kihat, amely használja. A Másolat csak ebben a váltóban cseréli le."/>}
+                      title={`A javítása minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja. A Másolat csak ebben a váltóban cseréli le.`}/>}
                   </Stack>
                   <Box sx={{ fontSize: '12px', color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {text}
@@ -116,7 +117,7 @@ export function RelayEditor(props: {
                     ? <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
                       aria-label={`${heldProblem?.storedIn === 'code' ? 'Megnyitás' : 'Szerkesztés'}: ${name}`}
                       title={heldProblem?.storedIn === 'code' ? 'Megnyitás (kódban tárolt, nem szerkeszthető)'
-                        : 'Szerkesztés: minden versenyre kihat, amely használja'}>
+                        : `Szerkesztés: minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja`}>
                       {heldProblem?.storedIn === 'code' ? <Visibility fontSize="inherit"/> : <Edit fontSize="inherit"/>}
                     </IconButton>
                     : <IconButton size="small" aria-label={`Szerkesztés: ${name}`} aria-expanded={opened}
@@ -164,6 +165,7 @@ function CreatedProblemFields(props: {
   onPictureLoad: (url: string, loaded: boolean) => void, update: (change: (entry: RelayEntryForm) => RelayEntryForm) => void,
   uploader: ImageUploader | undefined,
 }) {
+  const { teacher } = useAdminArea();
   const created = props.entry.created;
   if (created === undefined) return null;
   const change = (update: (current: NonNullable<RelayEntryForm['created']>) => Partial<NonNullable<RelayEntryForm['created']>>) => {
@@ -179,12 +181,14 @@ function CreatedProblemFields(props: {
     <Stack sx={{ gap: '16px' }}>
       {created.copyOf !== undefined && <Typography sx={{ fontSize: '13px', color: MUTED }}>
         Másolat erről: {slug(created.copyOf.id)}. A mentéskor új feladat lesz, amely csak ebben a váltóban veszi át a
-        helyét: a többi verseny, amely az eredetit használja, nem változik.
+        helyét: a többi {teacher ? 'feladatsor' : 'verseny'}, amely az eredetit használja, nem változik.
       </Typography>}
       <Stack sx={{ flexDirection: 'row', gap: '16px', flexWrap: 'wrap' }}>
-        <TextField label="Név az azonosítóban" value={created.slug} sx={{ flex: '1 1 320px' }}
+        <TextField label={teacher ? 'A feladat rövid neve' : 'Név az azonosítóban'} value={created.slug} sx={{ flex: '1 1 320px' }}
           error={props.errors.slug !== undefined}
-          helperText={props.errors.slug ?? `Azonosító: ${created.random}--${created.slug.trim() || '…'} (mentés után nem változik)`}
+          helperText={props.errors.slug ?? (teacher
+            ? 'Erről ismered fel később, a diákok nem látják. Ékezet nélkül, kötőjellel, például: haromszog-terulete.'
+            : `Azonosító: ${created.random}--${created.slug.trim() || '…'} (mentés után nem változik)`)}
           slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
           onChange={(event) => { const slugText = event.target.value; change(() => ({ slug: slugText })); }}/>
         <TextField label="Válasz" value={created.problem.answer} sx={{ width: '200px' }}
