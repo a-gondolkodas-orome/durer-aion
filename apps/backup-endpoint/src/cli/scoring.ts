@@ -2,6 +2,7 @@
 import type { State } from 'boardgame.io';
 import { LATE_MOVE_GRACE_MS, strategyPoints, type MyGameState } from 'game';
 import { relayStrategy, type Problem } from 'game/relay-judge';
+import { isOpen, type LoginWindow } from '../teams_file.ts';
 
 // A team's scores from the files the backup page uploaded (sendData.ts names
 // them). The files come from the team's browser: what can be judged again is,
@@ -97,17 +98,20 @@ function lateness(startAt: number, receivedAt: number, durationMinutes: number):
     + '(hálózati hiba, vagy átállított óra)'];
 }
 
-/** The first match counts, as the live round has one of each: a team that
- * logged out could have begun another. */
-function pickFirst<T extends MatchScore>(scores: T[], starts: number): T | undefined {
-  const [first, ...others] = scores;
-  if (first === undefined) return undefined;
-  if (others.length > 0) {
-    first.warnings.push(`${scores.length} mérkőzést is játszott, az első számít; a többi pontja: ${others.map(({ points }) => points).join(', ')}`);
-  } else if (starts > 1) {
-    first.warnings.push(`${starts}-szer kezdte el, de csak egyszer játszott`);
-  }
-  return first;
+const clock = new Intl.DateTimeFormat('hu', { timeZone: 'Europe/Budapest', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+/** The best of a team's matches started while it could log in: a team whose
+ * computer died starts again on another. Every match is reported, since a team
+ * that starts again also knows the problems. */
+function pickBest<T extends MatchScore>(matches: readonly { startAt: number, score: T }[], starts: number, window: LoginWindow | undefined, none: T): T {
+  const counted = matches.filter(({ startAt }) => window === undefined || isOpen(window, startAt));
+  const best = counted.reduce<T | undefined>((top, { score }) => top === undefined || score.points > top.points ? score : top, undefined);
+  const { warnings, ...result } = best ?? none;
+  const listed = matches.map(match => `${clock.format(match.startAt)}: ${match.score.points} pont${counted.includes(match) ? '' : ' (a belépési időn kívül, nem számít)'}`);
+  const own = matches.length > 1 ? [`${matches.length} mérkőzést játszott, a legjobb számít. Kezdés és pont: ${listed.join('; ')}`]
+    : counted.length === 0 ? [`a mérkőzése nem számít. Kezdés és pont: ${listed.join('; ')}`]
+      : starts > 1 ? [`${starts}-szer kezdte el, de csak egyszer játszott`] : [];
+  return { ...result, warnings: [...warnings, ...own] } as T;
 }
 
 function relayMatch(match: Upload[], end: Upload | undefined, startAt: number, problems: Problem[], durationMinutes: number): RelayScore {
@@ -131,17 +135,20 @@ function relayMatch(match: Upload[], end: Upload | undefined, startAt: number, p
   return { points, problemPoints, warnings };
 }
 
-export function scoreRelay(uploads: readonly Upload[], problems: Problem[], durationMinutes: number): RelayScore | undefined {
+/** `window` is when the team could log in; without it every match counts. */
+export function scoreRelay(uploads: readonly Upload[], problems: Problem[], durationMinutes: number, window?: LoginWindow): RelayScore | undefined {
   const starts = uploads.filter(({ kind }) => kind === 'relaystart');
   const matches = matchesOf(uploads.filter(({ kind }) => kind === 'relay'));
   // Started and never answered: 0, as in the live round.
-  if (matches.length === 0) return starts.length === 0 ? undefined : { points: 0, problemPoints: [], warnings: [] };
+  const none = { points: 0, problemPoints: [], warnings: [] };
+  if (matches.length === 0) return starts.length === 0 ? undefined : none;
   const scores = matches.map((match, i) => {
     const next = matches.at(i + 1)?.[0].sentAt ?? Infinity;
     const end = uploads.find(({ kind, sentAt }) => kind === 'relayend' && sentAt >= match[match.length - 1].sentAt && sentAt < next);
-    return relayMatch(match, end, startedAt(starts, match), problems, durationMinutes);
+    const startAt = startedAt(starts, match);
+    return { startAt, score: relayMatch(match, end, startAt, problems, durationMinutes) };
   });
-  return pickFirst(scores, starts.length);
+  return pickBest(scores, starts.length, window, none);
 }
 
 /** The points for a match's live games in order, as `recordWinner` counts them. */
@@ -150,10 +157,12 @@ export function pointsOfResults(results: readonly unknown[]): number {
   return secondWin === -1 ? 0 : strategyPoints(results.slice(0, secondWin).filter(result => result === 'lost').length);
 }
 
-export function scoreStrategy(uploads: readonly Upload[], durationMinutes: number): MatchScore | undefined {
+/** `window` as in `scoreRelay`. */
+export function scoreStrategy(uploads: readonly Upload[], durationMinutes: number, window?: LoginWindow): MatchScore | undefined {
   const starts = uploads.filter(({ kind }) => kind === 'strategystart');
   const matches = matchesOf(uploads.filter(({ kind }) => kind === 'stratstep' || kind === 'strategyend'));
-  if (matches.length === 0) return starts.length === 0 ? undefined : { points: 0, warnings: [] };
+  const none = { points: 0, warnings: [] };
+  if (matches.length === 0) return starts.length === 0 ? undefined : none;
   const resultsIn = (upload: Upload) => {
     const { liveResults } = stateOf(upload);
     return Array.isArray(liveResults) ? liveResults as unknown[] : [];
@@ -163,10 +172,11 @@ export function scoreStrategy(uploads: readonly Upload[], durationMinutes: numbe
     // finished match does not read as late.
     const fullest = match.reduce((best, upload) => resultsIn(upload).length > resultsIn(best).length ? upload : best);
     const points = pointsOfResults(resultsIn(fullest));
-    const warnings = points === 0 ? [] : lateness(startedAt(starts, match), fullest.receivedAt, durationMinutes);
+    const startAt = startedAt(starts, match);
+    const warnings = points === 0 ? [] : lateness(startAt, fullest.receivedAt, durationMinutes);
     const shown = Math.max(...match.map(upload => Number(stateOf(upload).points) || 0));
     if (shown !== points) warnings.push(`a csapat oldala ${shown} pontot mutatott, a játszmái ${points} pontot érnek`);
-    return { points, warnings };
+    return { startAt, score: { points, warnings } };
   });
-  return pickFirst(scores, starts.length);
+  return pickBest(scores, starts.length, window, none);
 }

@@ -745,7 +745,8 @@ is retiring is the usual reason. An argument left out keeps its value.
 5. **Log in on the backup page** with a testing code, up to a minute after the upload.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Opens At` and `Closes At` replace them for that team, as they do on the
+round. The page does not stop a team logged in before `--closes` from starting a match after
+it, but the scoring leaves that match out. A row's own `Opens At` and `Closes At` replace them for that team, as they do on the
 live server: a testing code with a wide window works before the round too.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
@@ -796,7 +797,7 @@ by a keyed hash (`source-limited`), never the address.
 
 ## After the round
 
-Give the last uploads a few minutes, then, on a machine with the round's completed list:
+Give the last uploads a few minutes, then, before the next round's `backup:teams`, on a machine with the round's completed list:
 
 ```bash
 npm run backup:scores -- --round 2026-online
@@ -815,7 +816,9 @@ settling a dispute, and nothing checks them.
 The page runs in the team's browser, so **read the warnings**. The points beside each are
 only a proposal:
 
-- **more than one match**: a team that logged out can start again. The first one played counts
+- **more than one match**: a team can start again, on another computer or after logging out.
+  The best one started while the team could log in counts, and the warning lists each with its
+  start and points. A team that starts again knows the problems, so look at why it did
 - **an answer that arrived well after the time**: the network was down, or the computer's
   clock was changed
 - **a page that showed another score** than its answers are worth

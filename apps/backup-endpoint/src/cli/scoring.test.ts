@@ -128,15 +128,28 @@ describe('scoreRelay', () => {
     expect(scoreRelay([sent('login', undefined)], problems, 60)).toBeUndefined();
   });
 
-  it('counts the first match of a team that played two, and says so', () => {
+  it('counts the best match of a team that played two, and lists both', () => {
     const first = playRelay([1]);
     vi.advanceTimersByTime(MINUTE);
     const second = playRelay([1, 2, 3]);
 
     const score = scoreRelay([...first.uploads, ...second.uploads], problems, 60);
 
+    expect(score).toMatchObject({ points: 12, problemPoints: [3, 4, 5] });
+    expect(score?.warnings).toEqual([expect.stringMatching(/2 mérkőzést.*: 3 pont;.*: 12 pont$/)]);
+  });
+
+  it('leaves out a match started outside the login window, and still lists it', () => {
+    const first = playRelay([1]);
+    vi.advanceTimersByTime(MINUTE);
+    const second = playRelay([1, 2, 3]);
+    const window = { opensAt: '2026-11-20T15:00:00Z', closesAt: '2026-11-20T15:01:30Z' };
+
+    const score = scoreRelay([...first.uploads, ...second.uploads], problems, 60, window);
     expect(score?.points).toBe(3);
-    expect(score?.warnings).toEqual([expect.stringMatching(/2 mérkőzést.*12/)]);
+    expect(score?.warnings).toEqual([expect.stringMatching(/12 pont \(a belépési időn kívül/)]);
+
+    expect(scoreRelay(second.uploads, problems, 60, window)).toMatchObject({ points: 0, problemPoints: [], warnings: [expect.stringContaining('12 pont')] });
   });
 
   it('says when an answer arrived long after the time by the server\'s clock', () => {
