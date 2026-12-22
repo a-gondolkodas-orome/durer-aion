@@ -6,6 +6,9 @@ games, built on top of boardgame.io. The public demos are the
 the [strategy games](https://gyakorlo.durerinfo.hu/jatekok/), which offer
 English as well.
 
+[`CHANGELOG.md`](CHANGELOG.md) sums up the notable changes, about a month at a
+time.
+
 # Getting Started
 
 New here? [`CONTRIBUTING.md`](CONTRIBUTING.md) is the shorter way in.

@@ -8,8 +8,9 @@ deployment, [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) on dependency updates
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) on how the live round runs — a
 team's way from login to score, and how the server-side bot gets its turn;
 [`CONTRIBUTING.md`](CONTRIBUTING.md) is the human front door and carries the
-commit and pull request rules. This file is the map and the rules an agent must
-not get wrong.
+commit and pull request rules; [`CHANGELOG.md`](CHANGELOG.md) sums up the notable
+changes, about a month at a time. This file is the map and the rules an agent
+must not get wrong.
 
 ## Project Structure
 
