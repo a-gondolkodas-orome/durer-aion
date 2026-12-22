@@ -30,13 +30,13 @@ export default defineConfig([
   // and for its reasons.
   {
     ...common,
-    entry: { setup: 'src/cli/setup.ts', teams: 'src/cli/teams.ts' },
+    entry: { setup: 'src/cli/setup.ts', teams: 'src/cli/teams.ts', scores: 'src/cli/scores.ts' },
     format: 'cjs',
     fixedExtension: false,
     outDir: 'dist/cli',
     deps: {
       neverBundle: true,
-      alwaysBundle: ['schemas', 'problem-bank', /^problem-bank\/banks\//],
+      alwaysBundle: ['game', 'game/relay-judge', 'schemas', 'problem-bank', /^problem-bank\/banks\//],
       resolveDepSubpath: false,
     },
   },

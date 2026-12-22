@@ -8,13 +8,15 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "target": "ES2023",
-    "lib": ["ES2023"],
+    "lib": ["ES2024"],
     "allowImportingTsExtensions": true,
     "strict": true,
     "isolatedModules": true,
     "noEmit": true,
     // tsdown takes this map as its alias list, as the backend's does.
     "paths": {
+      "game": ["../../packages/game/index.ts"],
+      "game/relay-judge": ["../../packages/game/relay-judge.ts"],
       "schemas": ["../../packages/schemas/index.ts"],
       "problem-bank": ["../../packages/problem-bank/index.ts"],
       "problem-bank/banks/*": ["../../packages/problem-bank/banks/*.ts"]

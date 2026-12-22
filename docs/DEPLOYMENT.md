@@ -794,6 +794,36 @@ nothing, so an address may get a few times the allowance; many addresses at
 once are bounded only by the concurrency above. The log names a limited address
 by a keyed hash (`source-limited`), never the address.
 
+## After the round
+
+Give the last uploads a few minutes, then, on a machine with the round's completed list:
+
+```bash
+npm run backup:scores -- --round 2026-online
+```
+
+It downloads the uploads and writes `scripts/admin-output/backup-2026-online/`: a
+`durer-results-<year>-<competition id>.tsv` for each competition, in the columns of the live
+round's ([`ADMIN.md`](ADMIN.md#the-scoring-pull)), and `warnings.txt`. Run again, it takes what
+arrived since. A rehearsal with `--reference` is scored with it too. Run it from a checkout
+with the round's own problems, the one the page was built from.
+
+The relay is judged again from the team's answers. The strategy score is counted from the
+won and lost games the page reported: their moves are in the last `stratstep` file, for
+settling a dispute, and nothing checks them.
+
+The page runs in the team's browser, so **read the warnings**. The points beside each are
+only a proposal:
+
+- **more than one match**: a team that logged out can start again. The first one played counts
+- **an answer that arrived well after the time**: the network was down, or the computer's
+  clock was changed
+- **a page that showed another score** than its answers are worth
+- **uploads of a team not on the list**
+
+A team that played on both the live site and the backup is in both results; which counts is
+for you to decide.
+
 ## Stopping it
 
 - **At once, by hand:** reserved concurrency 0 refuses every call.
@@ -814,8 +844,8 @@ switch is still on from an earlier round.
 **New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
 (then `g3`) replaces both with new random ones; build and deploy the page again with them.
 
-**The uploads.** Each file has a `received-at` metadata entry, the time the
-function took it.
+**The uploads.** `backup:scores` downloads them; by hand, the command below. Each file has a
+`received-at` metadata entry, the time the function took it.
 
 ```bash
 aws s3 sync s3://<bucket>/uploads/<round>/ uploads/

@@ -101,6 +101,8 @@ The test teams in `scripts/test.tsv` cover the cases:
 
 ## The scoring pull
 
+For a round played on the backup page, see [`DEPLOYMENT.md`](DEPLOYMENT.md#after-the-round).
+
 After the competition, `scripts/admin.py` downloads the results. Run it on your own machine,
 from a checkout, against the production site; it needs Python packages the server does not
 carry. It asks for the admin password.
