@@ -13,7 +13,7 @@ import type { CompetitionConfig, PageState, Problem } from "schemas";
 // list leaves free. Omitting them from the attribute types therefore keeps them
 // out of the exhaustive column lists below without losing the declared fields.
 // It also keeps them out of the types a `where` takes, so a query on one names
-// it as a column: `where(col("createdAt"), Op.lt, cutoff)`.
+// it as a column: `where(col("updatedAt"), Op.lt, cutoff)`.
 export interface OmitTimestamps {
   omit: "createdAt" | "updatedAt";
 }

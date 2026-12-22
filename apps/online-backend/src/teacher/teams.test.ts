@@ -103,12 +103,12 @@ async function teacher(name: string, competitionId: string) {
   };
 }
 
-/** Backdates a team's import: sequelize sets `createdAt` itself and lets no
- *  update change it. */
-async function importedMonthsAgo(teamId: string, months: number) {
+/** Backdates a team's import and last use, past sequelize, which sets both
+ *  timestamps itself. */
+async function lastUsedMonthsAgo(teamId: string, months: number) {
   const at = new Date();
   at.setMonth(at.getMonth() - months);
-  await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at WHERE "teamId" = :teamId`,
+  await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at, "updatedAt" = :at WHERE "teamId" = :teamId`,
     { replacements: { at, teamId } });
 }
 
@@ -200,15 +200,15 @@ describe("a teacher's teams", () => {
     expect(await response.json()).toMatchObject({ code: "IMPORT_EMPTY_FILE" });
   });
 
-  it("are deleted three months after their import, every teacher's at any teacher's import, and their names are free again", async () => {
+  it("are deleted three months after their last use, every teacher's at any teacher's import, and their names are free again", async () => {
     const anna = await teacher("Anna", ANNA);
     const bela = await teacher("Béla", BELA);
     await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
     await bela.import(["Gamma", BELA, "", ""]);
     const [alfa] = await anna.teams();
     const gamma = (await bela.teams())[0];
-    await importedMonthsAgo(alfa.teamId, 4);
-    await importedMonthsAgo(gamma.teamId, 4);
+    await lastUsedMonthsAgo(alfa.teamId, 4);
+    await lastUsedMonthsAgo(gamma.teamId, 4);
 
     // Anna's import deletes Béla's expired team too.
     const imported = await anna.import(["Alfa", ANNA, "", ""]);
@@ -224,7 +224,7 @@ describe("a teacher's teams", () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""], ["Béta", ANNA, "", ""]);
     const alfa = (await anna.teams()).find(({ teamName }) => teamName === "Alfa");
-    await importedMonthsAgo(alfa?.teamId ?? "", 4);
+    await lastUsedMonthsAgo(alfa?.teamId ?? "", 4);
 
     expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Béta"]);
     expect(await TeamModel.findByPk(alfa?.teamId ?? "")).not.toBeNull();
@@ -238,23 +238,19 @@ describe("a teacher's teams", () => {
 
     expect(await deleteCompetition()).toMatchObject({ deleted: false });
 
-    await importedMonthsAgo(alfa.teamId, 4);
+    await lastUsedMonthsAgo(alfa.teamId, 4);
     expect(await deleteCompetition()).toEqual({ deleted: true, errors: [] });
     expect(await TeamModel.findByPk(alfa.teamId)).toBeNull();
   });
 
-  it("are listed and kept past their expiry while their match is in progress", async () => {
+  it("stay for three months after their last use, however long ago they were imported", async () => {
     const anna = await teacher("Anna", ANNA);
     await anna.import(["Alfa", ANNA, "", ""]);
     const [alfa] = await anna.teams();
-    await importedMonthsAgo(alfa.teamId, 4);
-    const now = Date.now();
-    await database.db.createMatch("match-alfa", {
-      initialState: { G: { start: new Date(now).toISOString(), end: new Date(now + 3_600_000).toISOString() }, ctx: {} } as never,
-      metadata: { gameName: "relay", players: {} } as never,
-    });
-    await TeamModel.update({ relayMatchID: "match-alfa" }, { where: { teamId: alfa.teamId } });
+    await lastUsedMonthsAgo(alfa.teamId, 4);
+    expect(await anna.teams()).toEqual([]);
 
+    await database.teams.goHome(await TeamModel.findByPk(alfa.teamId, { rejectOnEmpty: true }));
     await anna.import(["Béta", ANNA, "", ""]);
 
     expect((await anna.teams()).map(({ teamName }) => teamName)).toEqual(["Alfa", "Béta"]);

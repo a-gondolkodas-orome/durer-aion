@@ -122,12 +122,12 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
   );
 }
 
-/// That a team lasts three months (#961): beside the list rather than in the
+/// That a team lasts three months from its last use (#961): beside the list rather than in the
 /// import's help, since it is about what the teacher keeps, not the file.
 function ExpiryNote() {
   return (
     <Typography sx={{ fontSize: 14 }}>
-      <b>A résztvevők az importálásuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
+      <b>A résztvevők az importálásuk, illetve az utolsó váltójuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
       kell belőlük, addig töltsd le. Utána ugyanazokkal a nevekkel újra importálhatod őket, új belépőkóddal.
     </Typography>
   );

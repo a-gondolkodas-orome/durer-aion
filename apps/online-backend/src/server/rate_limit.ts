@@ -18,11 +18,12 @@ import { writeRefusal } from './api_error';
  * attempts, not the codes.
  *
  * The most live codes this assumes is a teacher server's (#573): at most
- * 2,000 teams per teacher (`TEACHER_TEAM_LIMIT`), each deleted three months
- * after its import (`purgeExpiredTeams`, #961), so some tens of thousands. At
- * 40,000, a client guessing at this limit without pause gets into a team about
- * every nine days, which three months of life leaves a teacher's team little
- * of: the expiry is what keeps that number from growing with the years.
+ * 10,000 teams per teacher (`TEACHER_TEAM_LIMIT`), each deleted three months
+ * after it was last used (`purgeExpiredTeams`, #961). Twenty teachers all at
+ * that limit are 200,000 codes, at which a client guessing at this limit
+ * without pause gets into a team about every two days; at the 10,000 of one
+ * such teacher, about every five weeks. The expiry is what keeps teams no one
+ * uses any more from adding to that number over the years.
  *
  * The counting is `rate-limiter-flexible`'s, which is where the fiddly parts
  * live: the window, the expiry, and a burst of guesses arriving at once being

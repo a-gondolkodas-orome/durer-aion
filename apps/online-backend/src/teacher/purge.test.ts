@@ -10,7 +10,7 @@ import { openContentSources, type ContentSources } from "../server/database_sour
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
 import { startTestDatabase } from "../server/test_database";
 import { openTeacherTable, TeacherModel, teacherAuthor } from "./model";
-import { purgeExpiredTeams, purgeTeachers } from "./purge";
+import { purgeExpiredTeams, purgeTeachers, teacherTeamCutoff } from "./purge";
 
 // The purge against PGlite (#573): it removes one teacher's rows, or every
 // teacher's and their table, and nothing of anyone else's.
@@ -49,9 +49,6 @@ async function teacher(id: string, name: string, revoked = true) {
   await TeacherModel.create({ id, name, tokenHash: `hash-${id}`, revokedAt: revoked ? new Date() : null });
 }
 
-/** As much of a relay's state as tells whether it is in progress. */
-const relayEndingAt = (end: Date) => ({ G: { end: end.toISOString() }, ctx: {}, _stateID: 0 });
-
 /** A teacher's problem and a competition of theirs whose relay names it, a
  *  window set for it and a team that started its relay. */
 async function work(teacherId: string, slug: string) {
@@ -65,7 +62,7 @@ async function work(teacherId: string, slug: string) {
   await CompetitionModel.create({ id: competitionId, body, createdBy });
   await CompetitionWindowModel.create({ competitionId, opensAt: "2026-12-01T10:00:00+01:00", closesAt: null });
   const matchID = `match-${slug}`;
-  await database.db.createMatch(matchID, { initialState: relayEndingAt(new Date(2026, 10, 15, 13, 0)) as never, metadata: { gameName: "relay", players: {} } as never });
+  await database.db.createMatch(matchID, { initialState: {} as never, metadata: { gameName: "relay", players: {} } as never });
   const teamId = randomUUID();
   const digit = slug[0] === "a" ? "1" : slug[0] === "b" ? "2" : "3";
   await database.teams.insertTeam({
@@ -172,23 +169,23 @@ describe("purgeTeachers", () => {
 });
 
 describe("purgeExpiredTeams", () => {
-  // A fixed import moment and the one three months later, in local wall-clock
+  // A fixed moment of last use and the one three months later, in local wall-clock
   // time as `setMonth` counts: mid-month, so no month end rolls over, and
   // built locally, so no change of daylight saving moves either.
-  const IMPORTED = new Date(2026, 10, 15, 12, 0);
+  const LAST_USED = new Date(2026, 10, 15, 12, 0);
   const THREE_MONTHS_LATER = new Date(2027, 1, 15, 12, 0);
   const minutesFrom = (at: Date, minutes: number) => new Date(at.getTime() + minutes * 60_000);
 
-  /** Backdates a team's import to IMPORTED: sequelize sets `createdAt` itself
-   *  and lets no update change it. */
-  async function importedAtFixedMoment(teamId: string) {
-    await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at WHERE "teamId" = :teamId`,
-      { replacements: { at: IMPORTED, teamId } });
+  /** Backdates a team's import and last use to LAST_USED, past sequelize, which
+   *  sets both timestamps itself. */
+  async function lastUsedAtFixedMoment(teamId: string) {
+    await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = :at, "updatedAt" = :at WHERE "teamId" = :teamId`,
+      { replacements: { at: LAST_USED, teamId } });
   }
 
-  it("keeps a teacher's team just under three months old", async () => {
+  it("keeps a teacher's team last used just under three months ago", async () => {
     const anna = await work(ANNA, "aaaaa");
-    await importedAtFixedMoment(anna.teamId);
+    await lastUsedAtFixedMoment(anna.teamId);
 
     expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, -1))).toBe(0);
 
@@ -196,11 +193,11 @@ describe("purgeExpiredTeams", () => {
     expect(await matchExists(anna.matchID)).toBe(true);
   });
 
-  it("deletes every teacher's team just over three months old, with its matches, and keeps their competitions", async () => {
+  it("deletes every teacher's team last used just over three months ago, with its matches, and keeps their competitions", async () => {
     const anna = await work(ANNA, "aaaaa");
     const bela = await work(BELA, "bbbbb");
-    await importedAtFixedMoment(anna.teamId);
-    await importedAtFixedMoment(bela.teamId);
+    await lastUsedAtFixedMoment(anna.teamId);
+    await lastUsedAtFixedMoment(bela.teamId);
 
     expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 1))).toBe(2);
 
@@ -211,21 +208,17 @@ describe("purgeExpiredTeams", () => {
     }
   });
 
-  it("keeps an expired team while its match is in progress, and deletes it once the match is over", async () => {
+  it("keeps a team imported long ago that has started a match since", async () => {
     const anna = await work(ANNA, "aaaaa");
-    const bela = await work(BELA, "bbbbb");
-    await importedAtFixedMoment(anna.teamId);
-    await importedAtFixedMoment(bela.teamId);
-    await database.db.setState(anna.matchID, { ...relayEndingAt(minutesFrom(THREE_MONTHS_LATER, 30)), _stateID: 1 } as never);
+    await lastUsedAtFixedMoment(anna.teamId);
+    const team = await TeamModel.findByPk(anna.teamId, { rejectOnEmpty: true });
+    expect(await database.teams.startMatch(team, "RELAY", anna.matchID)).toBe(true);
 
-    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 1))).toBe(1);
+    // Started at the real present, which is what the purge is run at.
+    await database.teams.sequelize.query(`UPDATE "Teams" SET "createdAt" = '2020-01-01'`);
+    expect(await purgeExpiredTeams(database.teams, new Date())).toBe(0);
+
     expect(await TeamModel.findByPk(anna.teamId)).not.toBeNull();
-    expect(await matchExists(anna.matchID)).toBe(true);
-    expect(await TeamModel.findByPk(bela.teamId)).toBeNull();
-
-    expect(await purgeExpiredTeams(database.teams, minutesFrom(THREE_MONTHS_LATER, 31))).toBe(1);
-    expect(await TeamModel.findByPk(anna.teamId)).toBeNull();
-    expect(await matchExists(anna.matchID)).toBe(false);
   });
 
   it("never deletes an organisers' team", async () => {
@@ -234,10 +227,26 @@ describe("purgeExpiredTeams", () => {
       teamname: "Szervezők csapata", competitionId: ORGANISERS_COMPETITION, email: "", other: "",
       teamId, joinCode: "444-4444-444", credentials: randomUUID(),
     });
-    await importedAtFixedMoment(teamId);
+    await lastUsedAtFixedMoment(teamId);
 
     expect(await purgeExpiredTeams(database.teams, new Date(2036, 10, 15, 12, 0))).toBe(0);
 
     expect(await TeamModel.findByPk(teamId)).not.toBeNull();
+  });
+});
+
+describe("teacherTeamCutoff", () => {
+  it("is the same day and time three months earlier", () => {
+    expect(teacherTeamCutoff(new Date(2027, 1, 15, 12, 30))).toEqual(new Date(2026, 10, 15, 12, 30));
+  });
+
+  // `setMonth` alone takes 31 May to "31 February", 3 March.
+  it.each([29, 30, 31])("is the end of February on %i May", (day) => {
+    expect(teacherTeamCutoff(new Date(2027, 4, day, 12, 0))).toEqual(new Date(2027, 2, 1));
+  });
+
+  it("never moves back as time goes on", () => {
+    const hours = Array.from({ length: 366 * 24 }, (_, hour) => teacherTeamCutoff(new Date(2027, 0, 1, hour)).getTime());
+    expect(hours).toEqual([...hours].sort((a, b) => a - b));
   });
 });
