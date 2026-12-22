@@ -11,6 +11,8 @@ describe('readLoginConfig', () => {
     expect(config.tokenTtlMs).toBe(DEFAULTS.TOKEN_TTL_HOURS * 3600_000);
     expect(DEFAULTS.TOKEN_TTL_HOURS).toBe(12);
     expect(config.teamsKey).toBe('config/teams.json');
+    expect(config.wrongCodesPerIp).toBe(20);
+    expect(readLoginConfig({ ...login, WRONG_CODES_PER_IP: '5' }).wrongCodesPerIp).toBe(5);
   });
 
   it('refuses a short secret without echoing it', () => {
