@@ -55,6 +55,7 @@ azonosítók
 beágyazott
 beállíthatók
 beállította
+beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -454,6 +455,7 @@ fordulhatnak
 forgatásával
 forgathatja
 Földimádók
+frissítése
 fújásnál
 függően
 gondolhattak
@@ -935,6 +937,7 @@ letörölt
 letörölte
 letöröltem
 letörölve
+létrehozása
 létrehozhatóak
 leutánozni
 leülni
@@ -1284,6 +1287,7 @@ oszthatót
 palacsintázni
 Paraméterezzétek
 párbajozást
+párhuzamossága
 paritásúak
 párjait
 párok
