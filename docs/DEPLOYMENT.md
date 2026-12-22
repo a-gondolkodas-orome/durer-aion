@@ -759,7 +759,7 @@ uploads of each stay in a folder of their own.
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
@@ -773,14 +773,8 @@ on the file it read before, and logs `reload-failed`.
 instances for half a second, so at most about 4 guesses a second reach it,
 from everyone together: over a 4-hour round, roughly a 0.6 % chance of hitting
 some team's code for every 1,000 teams. Raising `LoginConcurrency` raises that
-in proportion, and so does a longer window. One address, or one IPv6 /64, gets `WrongCodesPerIp` wrong codes
-in 10 minutes, after which its logins are answered at once with 429 and no
-wait, so a script on one machine cannot keep both instances asleep. A school
-behind one address shares that allowance; raise it if a school's typos lock it
-out. Each instance counts in its own memory, and a new instance starts from
-nothing, so an address may get a few times the allowance; many addresses at
-once are bounded only by the concurrency above. The log names a limited address
-by a keyed hash (`source-limited`), never the address.
+in proportion, and so does a longer window. One machine sending wrong codes without a
+stop can keep both instances asleep, and other teams from logging in.
 
 ## Stopping it
 

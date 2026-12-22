@@ -5,9 +5,7 @@ import type { TeamModel } from '../../../online-backend/src/server/model';
 import type { Round, TeamRecord, TeamsFile } from '../teams_file.ts';
 import { isId, isInstant } from '../teams_file.ts';
 import { MemoryTeams } from './memory_teams.ts';
-
-/** A refusal the organiser can act on: printed as it is, with no stack trace. */
-export class Refusal extends Error {}
+import { Refusal } from './run.ts';
 
 /** The round from the command's arguments, or why they do not name one. */
 export function readRound(name: string | undefined, opensAt: string | undefined, closesAt: string | undefined): Round {

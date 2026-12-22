@@ -3,8 +3,8 @@
 // docs/DEPLOYMENT.md § The backup round's endpoint.
 import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
-import { aws, AwsError, readStack } from './aws.ts';
-import { Refusal } from './prepare.ts';
+import { aws, readStack } from './aws.ts';
+import { Refusal, run } from './run.ts';
 import { deploy, refusals } from './setup_stack.ts';
 
 async function main() {
@@ -45,9 +45,4 @@ function configuredRegion(): string {
   }
 }
 
-main().catch((error: unknown) => {
-  const known = error instanceof Refusal || error instanceof AwsError
-    || (error instanceof TypeError && 'code' in error && String(error.code).startsWith('ERR_PARSE_ARGS'));
-  console.error(known ? error.message : error);
-  process.exitCode = 1;
-});
+run(main);

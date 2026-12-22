@@ -9,9 +9,10 @@ import { createRegistry } from 'problem-bank';
 import { referenceBanks, rehearsedRoundBanks } from '../../../offline-frontend/src/round-banks';
 import type { TeamModel } from '../../../online-backend/src/server/model';
 import { buildTeamsFile, parseTeamsFile, type Round, type TeamsFile } from '../teams_file.ts';
-import { aws, AwsError, readPepper, readStack, readTeamsJson, switchedOff, writeTeamsJson, type Stack } from './aws.ts';
-import { completedList, completeTeams, lockedOut, readRound, Refusal, teamRecords } from './prepare.ts';
+import { aws, readPepper, readStack, readTeamsJson, switchedOff, writeTeamsJson, type Stack } from './aws.ts';
+import { completedList, completeTeams, lockedOut, readRound, teamRecords } from './prepare.ts';
 import { probe } from './probe.ts';
+import { Refusal, run } from './run.ts';
 
 const USAGE = 'Használat: npm run backup:teams -- <névsor> --round <forduló> --opens <időpont> --closes <időpont> '
   + '[--stack durer-backup] [--reference]';
@@ -88,9 +89,4 @@ async function main() {
   print('A belépés és a feltöltés válaszol.');
 }
 
-main().catch((error: unknown) => {
-  const known = error instanceof Refusal || error instanceof AwsError
-    || (error instanceof TypeError && 'code' in error && String(error.code).startsWith('ERR_PARSE_ARGS'));
-  console.error(known ? error.message : error);
-  process.exitCode = 1;
-});
+run(main);
