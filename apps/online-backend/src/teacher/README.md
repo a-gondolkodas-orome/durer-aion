@@ -71,8 +71,8 @@ it in this package's `.env`.
 
   `npm run teacher:purge -- --all --dry-run` lists every teacher with their
   id, which the Tanárok tab does not show. Their images stay in the bucket, since no
-  server key may delete there: the purge names the folders to delete in the
-  S3 console
+  server key may delete there: the purge names the folders, to delete in the
+  S3 console only once no set on the relay practice site uses their images
 
 ## Deleting it
 

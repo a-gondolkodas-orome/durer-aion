@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Bundle } from './bundle';
 import { readBundle } from './bundle';
-import { bankFile, bankFromBundle, moveTeacherImages, writeBank } from './bank-from-bundle';
+import { bankFile, bankFromBundle, writeBank } from './bank-from-bundle';
 import type { Bank } from './registry';
 
 const VALTO = '903xajr9et--csomag-valto';
@@ -74,34 +74,6 @@ describe('bank-from-bundle.ts', () => {
 
   it.each(['Edition', '21-online', 'a--b', 'a_b', ''])('refuses the bank name "%s"', (name) => {
     expect(() => writeBank('unread.json', name, [VALTO], directory)).toThrow('no bank name');
-  });
-});
-
-describe('moveTeacherImages', () => {
-  const HOST = 'https://images.example/';
-  const bankOf = (imageUrl: string) => ({ competitions: {}, problems: {
-    'aaaaaaaaaa--abra': { answer: 1, content: { hu: { problemText: 'Mi ez?', imageUrl } } },
-  } });
-
-  it.each(['teacher/t1/abc.png', 'dev/teacher/t1/abc.png'])("names %s in the set's own folder, and says what to copy", (key) => {
-    const to = `${HOST}sets/szakkor/abc.png`;
-    expect(moveTeacherImages(bankOf(HOST + key), 'szakkor')).toEqual({ bank: bankOf(to), moves: [{ from: HOST + key, to }] });
-  });
-
-  it.each(['admin/abc.png', '20o/teacher-abc.png'])('leaves %s where it is', (key) => {
-    expect(moveTeacherImages(bankOf(HOST + key), 'szakkor')).toEqual({ bank: bankOf(HOST + key), moves: [] });
-  });
-
-  it('is what the written bank names, with the copies to make printed', () => {
-    withBundle(bundle => {
-      const problem = bundle.problems['7q1wniz55w--csomag-haromszog'];
-      problem.content.hu = { problemText: 'Hány fok?', imageUrl: `${HOST}teacher/t1/abc.png` };
-    });
-    const printed = writeBank(bundlePath, 'szakkor', [VALTO], directory);
-    const written = readFileSync(join(directory, 'szakkor.ts'), 'utf8');
-    expect(written).toContain(`${HOST}sets/szakkor/abc.png`);
-    expect(written).not.toContain('teacher/');
-    expect(printed).toContain(`  ${HOST}teacher/t1/abc.png\n    -> ${HOST}sets/szakkor/abc.png`);
   });
 });
 

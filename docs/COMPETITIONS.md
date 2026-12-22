@@ -99,9 +99,8 @@ site's code. It outlives the teacher server, and later edits there do not reach 
    nothing that may not be published, no competition still to be held with it.
 2. **Download it** on the admin page, from the competition's own page: *Feladatsor
    letöltése*. The export of the whole database leaves teachers' competitions out.
-3. **Make the bank** as in step 2 above, with that file. The teacher's images are named in
-   `sets/<bank-name>/`, since their own folder goes when their account is purged.
-   Copy each there in the bucket, as the script lists them.
+3. **Make the bank** as in step 2 above, with that file. The images the teacher uploaded
+   stay in their own folder in the bucket, which must then outlive their account.
 4. **Register it** in `practice-sets.ts` alone, its id in `unlistedIds`, not in `all.ts`: no
    live round serves it. Two sets' slugs may not be the same; before the first deploy, a
    clashing id can be changed in the bank. Then run `npm run check`.

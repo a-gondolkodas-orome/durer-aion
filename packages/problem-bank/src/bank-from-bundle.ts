@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import type { CompetitionId } from 'schemas';
 import type { Bundle } from './bundle';
 import type { Bank } from './registry';
-import type { CompetitionBank, ProblemBank } from './sources';
+import type { CompetitionBank } from './sources';
 
 const BANKS = fileURLToPath(new URL('../banks/', import.meta.url));
 // A file name that is also an identifier once camel-cased, as the banks' are.
@@ -34,31 +34,6 @@ export function bankFromBundle(bundle: Bundle, ids: readonly CompetitionId[]): {
   const used = new Set(Object.values(competitions)
     .flatMap(competition => competition.relay?.problems.map(({ problemId }) => problemId) ?? []));
   return { bank: { competitions, problems: Object.fromEntries(Object.entries(bundle.problems).filter(([id]) => used.has(id))) } };
-}
-
-// An image a teacher uploaded: `<host>/teacher/<teacher id>/<file>`, or below a
-// developer's prefix (`teacherImagePrefix`, editing.ts).
-const TEACHER_IMAGE = /^(https:\/\/[^/]+\/)(?:[^/]+\/)*teacher\/[^/]+\/([^/]+)$/;
-
-/// `bank` with each image in a teacher's folder named in `sets/<name>/`
-/// instead, and the images to copy there. A teacher's folder is deleted with
-/// their account (`teacher:purge`), which the bank outlives, and its name is
-/// the teacher's id, which a public bank has no need to show.
-export function moveTeacherImages(bank: Bank, name: string): { bank: Bank, moves: { from: string, to: string }[] } {
-  const moves = new Map<string, string>();
-  const moved = (url: string) => {
-    const [, host, file] = TEACHER_IMAGE.exec(url) ?? [];
-    if (host === undefined || file === undefined) return url;
-    const to = `${host}sets/${name}/${file}`;
-    moves.set(url, to);
-    return to;
-  };
-  const problems: ProblemBank = Object.fromEntries(Object.entries(bank.problems).map(([id, problem]) => [id, {
-    ...problem,
-    content: Object.fromEntries(Object.entries(problem.content).map(([language, content]) => [language,
-      content.imageUrl == null ? content : { ...content, imageUrl: moved(content.imageUrl) }])),
-  }]));
-  return { bank: { ...bank, problems }, moves: [...moves].map(([from, to]) => ({ from, to })) };
 }
 
 /// The source of a file under banks/ that exports `bank`. The literals are
@@ -98,21 +73,15 @@ export function writeBank(bundlePath: string, name: string, ids: readonly Compet
     const held = Object.keys(bundle.competitions).map(id => `  ${id}`);
     throw new Error([...made.errors, 'The bundle holds the competitions', ...held].join('\n'));
   }
-  const { bank, moves } = moveTeacherImages(made.bank, name);
-  writeFileSync(path, bankFile(bank));
+  writeFileSync(path, bankFile(made.bank));
 
   const as = importName(name);
-  const competitions = Object.entries(bank.competitions);
+  const competitions = Object.entries(made.bank.competitions);
   // The practice site lists relays only, and throws on any other competition.
   const listed = competitions.filter(([, competition]) => competition.relay !== undefined).map(([id]) => id);
   const unlisted = competitions.filter(([, competition]) => competition.relay === undefined).map(([id]) => id);
   return [
-    `Wrote ${path}: ${competitions.length} competitions, ${Object.keys(bank.problems).length} problems.`,
-    ...moves.length > 0 ? [
-      '',
-      'It names these images where they are not yet. Copy each in the bucket, in the S3 console, before the bank is deployed:',
-      ...moves.map(({ from, to }) => `  ${from}\n    -> ${to}`),
-    ] : [],
+    `Wrote ${path}: ${competitions.length} competitions, ${Object.keys(made.bank.problems).length} problems.`,
     '',
     'Register it in packages/problem-bank/all.ts, which the live round serves, unless it is a teacher\'s set:',
     `  import * as ${as} from './banks/${name}';`,
