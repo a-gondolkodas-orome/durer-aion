@@ -72,7 +72,7 @@ const sameWindow = (before: CompetitionConfig['startWindow'], after: Competition
  *  warnings say where that makes teams of one round play different rounds. */
 export function startedWarnings(before: CompetitionConfig, after: CompetitionConfig, startedTeams: number): string[] {
   if (startedTeams === 0) return [];
-  const warnings = [`${startedTeams} csapat már elindított meccset ebben a versenyben: a futó meccsek a régi `
+  const warnings = [`${startedTeams} résztvevő már elindított meccset ebben a versenyben: a futó meccsek a régi `
     + 'beállításokkal mennek tovább, a változás az ezután indulókra érvényes.'];
   for (const language of before.languages.filter(each => !after.languages.includes(each))) {
     warnings.push(`${LANGUAGE_NAMES[language]} nyelv kikerül: aki ezt választotta, a verseny másik nyelvén látja.`);
@@ -82,7 +82,7 @@ export function startedWarnings(before: CompetitionConfig, after: CompetitionCon
       warnings.push(`${name} kikerül: az ezután indulók már nem kapják meg, a már elindított meccsek megmaradnak.`);
     }
     if (before[match] === undefined && after[match] !== undefined) {
-      warnings.push(`${name} bekerül: a már végzett csapatok is elindíthatják.`);
+      warnings.push(`${name} bekerül: a már végzett résztvevők is elindíthatják.`);
     }
   }
   if (before.strategy !== undefined && after.strategy !== undefined && before.strategy.gameId !== after.strategy.gameId) {
@@ -365,7 +365,7 @@ export async function deleteCompetition(
     const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
     const errors = [
       ...row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
-      ...imported === 0 ? [] : [`${where}: ${imported} csapat van importálva ebbe a versenybe, így nem törölhető`],
+      ...imported === 0 ? [] : [`${where}: ${imported} résztvevő van importálva ebbe a versenybe, így nem törölhető`],
     ];
     if (errors.length > 0 || dryRun) return { deleted: false, errors };
     await CompetitionModel.destroy({ where: { id: competitionId }, transaction });

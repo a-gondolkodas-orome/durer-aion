@@ -104,7 +104,7 @@ export function CompetitionImport(props: { onImported: () => void }) {
         Versenycsomag: .json fájl a versenyekkel és a feladataikkal. Mentés előtt ellenőrizheted, mi kerül be új
         versenyként vagy feladatként, mi marad változatlan, mert a szerveren már ugyanígy megvan, és mit ír felül, mert
         a szerveren másképp van meg; az indítási ablakok itt beállíthatók. Vagy minden bekerül belőle, vagy semmi. A
-        bekerült versenyek a Versenyek fülön „adatbázis” tárolásúak, és rögtön lehet csapatokat importálni beléjük.
+        bekerült versenyek a Versenyek fülön „adatbázis” tárolásúak, és rögtön lehet résztvevőket importálni beléjük.
       </Stack>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
         <Button variant="outlined" color="primary" component="label" disabled={busy}>
@@ -225,7 +225,7 @@ function EntryHeading(props: { title: string, id: string, status: BundleEntryDto
       <Box component="span" sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{props.id}</Box>
       <Box component="span" sx={{ fontSize: '13px', color: props.status === 'changed' ? WARNING : MUTED }}>
         · {STATUS_TEXT[props.status]}
-        {props.startedTeams > 0 && `, ${props.startedTeams} csapat már elindított meccset`}
+        {props.startedTeams > 0 && `, ${props.startedTeams} résztvevő már elindított meccset`}
       </Box>
     </Stack>
   );

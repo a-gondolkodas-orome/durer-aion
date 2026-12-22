@@ -113,7 +113,7 @@ export const RELAY_ANSWER_MAX = 9999;
 /// checked where a problem is written, and over the banks by a test (#947).
 export function answerRangeErrors(problem: Problem): string[] {
   return problem.answer >= RELAY_ANSWER_MIN && problem.answer <= RELAY_ANSWER_MAX ? []
-    : [`feladat ${problem.id}: a válasz (${problem.answer}) nem ${RELAY_ANSWER_MIN} és ${RELAY_ANSWER_MAX} közötti, így egy csapat nem tudja beírni`];
+    : [`feladat ${problem.id}: a válasz (${problem.answer}) nem ${RELAY_ANSWER_MIN} és ${RELAY_ANSWER_MAX} közötti, így egy résztvevő nem tudja beírni`];
 }
 
 /// Every way the problem breaks the rules `Problem` states, as messages; none

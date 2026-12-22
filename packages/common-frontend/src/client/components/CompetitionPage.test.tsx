@@ -197,12 +197,12 @@ describe('deleting', () => {
 
   test('stays on the page when the server refuses', async () => {
     vi.spyOn(repo, 'deleteCompetition')
-      .mockResolvedValue({ deleted: false, errors: [`verseny ${ID}: 1 csapat van importálva ebbe a versenybe, így nem törölhető`] });
+      .mockResolvedValue({ deleted: false, errors: [`verseny ${ID}: 1 résztvevő van importálva ebbe a versenybe, így nem törölhető`] });
     renderPage();
     fireEvent.click(await screen.findByRole('button', { name: 'Törlés' }));
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Törlés' }));
 
-    expect(await screen.findByText(/1 csapat van importálva/)).toBeInTheDocument();
+    expect(await screen.findByText(/1 résztvevő van importálva/)).toBeInTheDocument();
     expect(assign).not.toHaveBeenCalled();
   });
 

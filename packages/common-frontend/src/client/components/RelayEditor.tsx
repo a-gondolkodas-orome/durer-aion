@@ -65,7 +65,7 @@ export function RelayEditor(props: {
   return (
     <Stack sx={{ gap: '12px' }}>
       {!props.locked && data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
-        {data.startedTeams} csapat már elindított meccset ebben a versenyben: aki már indult, a régi feladatsort
+        {data.startedTeams} résztvevő már elindított meccset ebben a versenyben: aki már indult, a régi feladatsort
         játssza, a változás csak az ezután indulókra érvényes.
       </Typography>}
       {entries.length === 0 && <Typography sx={{ fontSize: '14px', color: MUTED }}>Még nincs feladata.</Typography>}

@@ -76,7 +76,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
           ? <Box component="a" href="/admin" sx={{ fontSize: 13, fontWeight: 500, textDecoration: 'none', color: 'primary.main', display: 'inline-flex', alignItems: 'center' }}>
             <ChevronLeft fontSize="small"/>Admin felület
           </Box>
-          : <Box sx={{ fontSize: 12, fontWeight: 500, color: MUTED }}>Csapat</Box>}
+          : <Box sx={{ fontSize: 12, fontWeight: 500, color: MUTED }}>Résztvevő</Box>}
         <Box component={props.page ? 'h1' : 'h2'} id={props.page ? undefined : TEAM_DIALOG_TITLE_ID} sx={{ margin: 0, fontSize: { xs: 22, md: props.page ? 32 : 28 }, fontWeight: 600, lineHeight: 1.2 }}>
           {team.teamName}
         </Box>
@@ -122,7 +122,7 @@ function PageStateLine(props: { pageState: PageState }) {
         {/* `allowedToStart` in the backend refuses a match from this page. */}
         {props.pageState === 'DISCLAIMER' && ' · még nem indíthat játékot'}
       </span>
-      <HelpButton label="Most" help="Melyik oldalt látja a csapat. A játék oldalán a vége után is ott marad, amíg vissza nem lép."/>
+      <HelpButton label="Most" help="Melyik oldalt látja a résztvevő. A játék oldalán a vége után is ott marad, amíg vissza nem lép."/>
     </Stack>
   );
 }
@@ -308,7 +308,7 @@ function MatchDetails(props: { kind: MatchKind, status: Exclude<MatchStatus, { s
     <Box component="dl" sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '16px', margin: 0 }}>
       <Fact label="Kezdés">{formatTime(status.startAt)}</Fact>
       <Fact label="Vége">{formatTime(new Date(data.G.end))}</Fact>
-      {data.G.finishedAt && <Fact label="Befejezve" help="A csapat ekkor fejezte be a játékot, a tervezett vége előtt. A „Vége” a tervezett vége marad.">
+      {data.G.finishedAt && <Fact label="Befejezve" help="A résztvevő ekkor fejezte be a játékot, a tervezett vége előtt. A „Vége” a tervezett vége marad.">
         {formatTime(new Date(data.G.finishedAt))}
       </Fact>}
       {relayG && <Fact label="Aktuális feladat">{relayG.currentProblem + 1}.</Fact>}
@@ -370,7 +370,7 @@ function MatchTools(props: { kind: MatchKind, teamName: string, status: Exclude<
           props.setConfirmDialog({
             title: 'Idő hozzáadása',
             facts: [
-              { label: 'Csapat', value: props.teamName },
+              { label: 'Résztvevő', value: props.teamName },
               { label: 'Játék', value: MATCH_TITLE[props.kind] },
               { label: 'Változás', value: formatMinutes(Number(values.time)) },
             ],
@@ -550,7 +550,7 @@ const RESET: Record<MatchKind, { subject: string, finished: string, notePrefix: 
 /// The match itself is kept. Each reset row and its confirmation show this.
 function resetDescription(kind: MatchKind) {
   const r = RESET[kind];
-  return <>{r.subject} NOT STARTED állapotba kerül, a csapat újra elindíthatja. A mostani meccse leválik róla, a pontjai nem számítanak tovább, <b>{r.finished}</b>. A meccs megmarad, az azonosítója <code>{r.notePrefix}</code> jelöléssel az Egyéb mezőbe kerül. Ha a csapat épp {r.page} van, a kezdőlapra kerül.</>;
+  return <>{r.subject} NOT STARTED állapotba kerül, a résztvevő újra elindíthatja. A mostani meccse leválik róla, a pontjai nem számítanak tovább, <b>{r.finished}</b>. A meccs megmarad, az azonosítója <code>{r.notePrefix}</code> jelöléssel az Egyéb mezőbe kerül. Ha a résztvevő épp {r.page} van, a kezdőlapra kerül.</>;
 }
 
 /// The resets, together: both are destructive and both ask first.
@@ -566,7 +566,7 @@ function DangerZone(props: { heading: 'h2' | 'h3', team: TeamModelDto, setTeamSt
     props.setConfirmDialog({
       title: `${MATCH_TITLE[kind]} alaphelyzetbe állítása`,
       facts: [
-        { label: 'Csapat', value: team.teamName },
+        { label: 'Résztvevő', value: team.teamName },
         { label: 'Állapot', value: STATUS_CHIP[status.state].label },
       ],
       description: resetDescription(kind),

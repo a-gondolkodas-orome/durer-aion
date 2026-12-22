@@ -232,7 +232,7 @@ function ProblemStep(props: {
         <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={locked} sx={{ maxWidth: '240px' }}
           error={props.answerError !== undefined}
           helperText={props.answerError ?? (data.startedTeams > 0 && !locked
-            ? `${ANSWER_HINT} ${data.startedTeams} csapat már indult a régi válasszal.` : ANSWER_HINT)}
+            ? `${ANSWER_HINT} ${data.startedTeams} résztvevő már indult a régi válasszal.` : ANSWER_HINT)}
           onChange={(event) => { const answer = event.target.value; props.setForm(current => ({ ...current, answer })); }}/>
       </Card>
       <ProblemContentCards content={form.content} onChange={updateContent} disabled={locked}

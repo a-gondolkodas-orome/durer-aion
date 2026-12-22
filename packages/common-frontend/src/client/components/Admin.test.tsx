@@ -434,7 +434,7 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Csapatok' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Résztvevők' }));
 
   expect(screen.getByText('Alpha')).toBeVisible();
   expect(window.location.search).toBe('');
@@ -483,7 +483,7 @@ test('each tab names the panel it controls, and the panel is labelled by its tab
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
-  const tab = await screen.findByRole('tab', { name: 'Csapatok' });
+  const tab = await screen.findByRole('tab', { name: 'Résztvevők' });
   const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
   expect(panel).toHaveAttribute('role', 'tabpanel');
   expect(panel).toHaveAttribute('aria-labelledby', tab.id);
@@ -729,7 +729,7 @@ test('the competition import reviews a dry run, shows what it overwrites, and wr
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   const getCompetitions = vi.spyOn(repo, 'getCompetitions');
   const importCompetitions = vi.spyOn(repo, 'importCompetitions')
-    .mockResolvedValueOnce({ ...dryRun, warnings: ['1 csapat már elindított meccset'] })
+    .mockResolvedValueOnce({ ...dryRun, warnings: ['1 résztvevő már elindított meccset'] })
     .mockResolvedValueOnce({ ...dryRun, written: true });
   renderAdmin();
 
@@ -739,9 +739,9 @@ test('the competition import reviews a dry run, shows what it overwrites, and wr
   expect(importCompetitions).toHaveBeenLastCalledWith(bundle, { dryRun: true });
   expect(within(dialog).getByText('0 új, 1 felülírt, 0 változatlan verseny; 0 új, 1 felülírt, 0 változatlan feladat.'))
     .toBeInTheDocument();
-  expect(within(dialog).getByText('1 csapat már elindított meccset')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 résztvevő már elindított meccset')).toBeInTheDocument();
   const competition = within(dialog).getByRole('region', { name: 'Csomag: teljes forduló' });
-  expect(competition).toHaveTextContent('felülírja a szerveren lévőt, 1 csapat már elindított meccset');
+  expect(competition).toHaveTextContent('felülírja a szerveren lévőt, 1 résztvevő már elindított meccset');
   expect(competition).toHaveTextContent('nem írja ki · eddig: 10 ponttól');
   const problem = within(dialog).getByRole('region', { name: 'csomag-paros' });
   expect(problem).toHaveTextContent('eddig: 51');
@@ -948,7 +948,7 @@ describe('the Tanárok tab (#573)', () => {
     vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
     window.history.replaceState(null, '', '/admin?tab=teachers');
     renderAdmin();
-    expect(await screen.findByRole('tab', { name: 'Csapatok' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Résztvevők' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('tab', { name: 'Tanárok' })).not.toBeInTheDocument();
   });
 

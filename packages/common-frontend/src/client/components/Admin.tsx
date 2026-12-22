@@ -155,7 +155,7 @@ function AdminTabs(props: { teamId?: string }) {
         onChange={(_, value: AdminTab) => { openTab(value); }}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab label="Csapatok" {...tabProps('admin', 'teams')}/>
+        <Tab label="Résztvevők" {...tabProps('admin', 'teams')}/>
         <Tab label="Versenyek" {...tabProps('admin', 'competitions')}/>
         <Tab label="Statisztika" {...tabProps('admin', 'stats')}/>
         <Tab label="Import/export" {...tabProps('admin', 'import-export')}/>
@@ -174,7 +174,7 @@ function AdminTabs(props: { teamId?: string }) {
             },
             {
               field: 'teamName',
-              headerName: 'Csapatnév',
+              headerName: 'Résztvevő neve',
               width: 200,
               editable: false,
             },
@@ -187,7 +187,7 @@ function AdminTabs(props: { teamId?: string }) {
             {
               field: 'pageState',
               headerName: 'Állapot',
-              description: 'Melyik oldalt látja a csapat: DISCLAIMER, HOME, RELAY vagy STRATEGY. A játék oldalán a vége után is ott marad, amíg vissza nem lép.',
+              description: 'Melyik oldalt látja a résztvevő: DISCLAIMER, HOME, RELAY vagy STRATEGY. A játék oldalán a vége után is ott marad, amíg vissza nem lép.',
               width: 150,
               editable: false,
             },
@@ -414,7 +414,7 @@ function Stats(props: {
   return <>
   <Stack sx={{ fontSize: '14px', padding: '10px' }}>
     <span>
-      A hármasok csapatszámok: <Progress notStarted='még nem kezdte el' inProgress='folyamatban' finished='befejezte'/>.
+      A hármasok a résztvevők számát mutatják: <Progress notStarted='még nem kezdte el' inProgress='folyamatban' finished='befejezte'/>.
       A Teljes verseny oszlopban befejezte, aki mindkét játékot befejezte, és még nem kezdte el, aki egyiket sem.
     </span>
   </Stack>
