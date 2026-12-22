@@ -99,7 +99,7 @@ export const gameList: GameList = {
   DominoesOnChessboard: {
     year: { k: 'III. (09/10)', v: '09/10' },
     round: 'döntő',
-    category: ['C'],
+    category: ['B'],
     icon: 'dominoes',
     credit: { developedBy: ['Czeller Ildikó'] }
   },

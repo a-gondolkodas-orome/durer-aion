@@ -15,7 +15,7 @@ import type { ContentSources } from "./database_sources";
 import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
-import { import_teams_from_tsv } from "./team_import";
+import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
 
@@ -126,7 +126,7 @@ it("writes the sample bundle, which the list then shows as held in the database,
   // A team each, since a team in the middle of one match may not start the other.
   const file = join(mkdtempSync(join(tmpdir(), "teams-")), "teams.tsv");
   writeFileSync(file, `Teamname\tCompetition\nAlpha\t${FULL}\nBravo\t${FULL}\n`);
-  expect((await import_teams_from_tsv(database.teams, file, sources.competitionSource)).successful).toBe(2);
+  expect((await import_teams_from_file(database.teams, file, sources.competitionSource)).successful).toBe(2);
   for (const [name, match] of [["Alpha", "relay"], ["Bravo", "strategy"]]) {
     const team = (await database.teams.listTeams())?.find(({ teamName }) => teamName === name);
     if (team === undefined) throw new Error(`${name} was not imported`);
@@ -241,11 +241,11 @@ describe("a bundle whose ids the database holds (#822)", () => {
     expect(report.competitions.find(({ id }) => id === FULL)?.startedTeams).toBe(1);
     expect(report.problems.find(({ id }) => id === PROBLEM)?.startedTeams).toBe(1);
     expect(report.warnings).toEqual([
-      `verseny ${FULL}: 1 csapat már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal `
+      `verseny ${FULL}: 1 résztvevő már elindított meccset ebben a versenyben: a futó meccsek a régi beállításokkal `
         + "mennek tovább, a változás az ezután indulókra érvényes.",
-      `feladat ${PROBLEM}: 1 csapat már elindított meccset egy versenyben, amely ezt a feladatot használja: `
+      `feladat ${PROBLEM}: 1 résztvevő már elindított meccset egy versenyben, amely ezt a feladatot használja: `
         + "a futó meccsek a régi változattal mennek tovább, a javítás az ezután indulókra érvényes.",
-      `feladat ${PROBLEM}: A válasz változik (27 → 28): a már indult csapatok a régi válaszra, az ezután indulók `
+      `feladat ${PROBLEM}: A válasz változik (27 → 28): a már indult résztvevők a régi válaszra, az ezután indulók `
         + "az újra kapnak pontot.",
     ]);
     expect((await importBundle(changed)).written).toBe(true);

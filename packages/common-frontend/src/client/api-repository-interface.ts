@@ -1,5 +1,5 @@
 import type { Problem } from "schemas";
-import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, OwnProblemDto, ProblemOwnerDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, TeacherAccountDto, TeacherDto, TeacherLinkDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
+import type { AdminCompetitionDto, CompetitionChangeDto, AdminProblemDto, DeleteResultDto, OwnProblemDto, ProblemOwnerDto, ProblemSearchDto, ProblemWriteResultDto, BundleImportResultDto, ImageUploadSettingsDto, CompetitionSummaryDto, CompetitionWriteResultDto, MatchStateDto, PracticeLinkDto, TeacherAccountDto, TeacherDto, TeacherLinkDto, TeamImportResultDto, TeamModelDto } from "./dto/TeamStateDto";
 import type { RelayEndReport } from 'game';
 
 // The session is the repository's to keep, not the caller's: online it is an
@@ -121,4 +121,16 @@ export interface TeacherClientRepository extends EditorRepository {
   /** The problem the teacher uses in place of `copyOf`: their own as it is,
    *  an organisers' one as their copy of it, made now if need be. */
   ownProblem(copyOf: string): Promise<OwnProblemDto>
+  /** The teams of the teacher's own competitions, with their join codes and
+   *  without their match credentials. */
+  getTeams(): Promise<TeamModelDto[]>
+  /** Imports a TSV of teams into the teacher's own competitions: a new team's
+   *  ID, join code and credentials are the server's to make. */
+  importTeams(file: File): Promise<TeamImportResultDto>
+  /** The practice link of a competition of the teacher's. */
+  getPracticeLink(competitionId: string): Promise<PracticeLinkDto>
+  /** Turns practice on; already on, it keeps the link it has. */
+  turnPracticeOn(competitionId: string): Promise<PracticeLinkDto>
+  /** Turns practice off, which ends its link for good. */
+  turnPracticeOff(competitionId: string): Promise<PracticeLinkDto>
 }

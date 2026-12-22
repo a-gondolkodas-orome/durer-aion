@@ -210,11 +210,11 @@ describe("the team import", () => {
     expect(created?.timeout).toBeGreaterThan(60_000);
   });
 
-  test("a file the route refuses for its name is said to need .tsv", async () => {
-    fakeAxios(() => refused(400, "IMPORT_NOT_TSV"));
+  test("an empty file the route refuses is said to be empty", async () => {
+    fakeAxios(() => refused(400, "IMPORT_EMPTY_FILE"));
 
     await expect(new RealClientRepository().importTeams(new File([""], "teams.csv")))
-      .rejects.toMatchObject({ i18nKey: "error.importNotTsv" });
+      .rejects.toMatchObject({ i18nKey: "error.importEmptyFile" });
   });
 
   // nginx refuses an upload over its limit before the backend sees it.

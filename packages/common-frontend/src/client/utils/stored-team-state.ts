@@ -1,7 +1,11 @@
-import { teamStateStorageKey, TeamModelDto, MatchStatus, isPageState } from "common-frontend/core";
+import { isPageState } from "schemas";
+import type { MatchStatus } from "schemas";
+import type { TeamModelDto } from "../dto/TeamStateDto";
+import { teamStateStorageKey } from "./storage-keys";
 
-// The one place the stored team state is parsed (#367): every read goes through
-// this validation instead of trusting JSON.parse's `any`. Anything that does
+// A local relay's stored team state (LocalRelayRepository), parsed in this one
+// place (#367): every read goes through this validation instead of trusting
+// JSON.parse's `any`. Anything that does
 // not match TeamModelDto — missing, corrupt, or hand-edited — reads as null,
 // the same as no stored state at all.
 

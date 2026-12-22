@@ -56,8 +56,6 @@ vi.mock('@mui/x-data-grid', () => {
       </ul>
     </>); },
     ExportCsv: () => null,
-    QuickFilter: () => null,
-    QuickFilterControl: () => null,
     Toolbar: (props: { children: React.ReactNode }) => <div>{props.children}</div>,
   };
 });
@@ -436,7 +434,7 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Csapatok' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Résztvevők' }));
 
   expect(screen.getByText('Alpha')).toBeVisible();
   expect(window.location.search).toBe('');
@@ -485,7 +483,7 @@ test('each tab names the panel it controls, and the panel is labelled by its tab
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
-  const tab = await screen.findByRole('tab', { name: 'Csapatok' });
+  const tab = await screen.findByRole('tab', { name: 'Résztvevők' });
   const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
   expect(panel).toHaveAttribute('role', 'tabpanel');
   expect(panel).toHaveAttribute('aria-labelledby', tab.id);
@@ -537,7 +535,7 @@ test('the import tab uploads the picked file, and saves the join codes when aske
 
   const file = await importFile();
 
-  expect(await screen.findByText('1 csapat importálva, 0 sor hibás.')).toBeInTheDocument();
+  expect(await screen.findByText('1 résztvevő importálva, 0 sor hibás.')).toBeInTheDocument();
   expect(importTeams).toHaveBeenCalledWith(file);
   await waitFor(() => { expect(getAll).toHaveBeenCalledTimes(2); });
   // A file of every team's secrets is not saved unasked.
@@ -606,7 +604,7 @@ test('the import tab links to the competitions tab', async () => {
   expect(screen.getByRole('tab', { name: 'Versenyek' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=competitions');
   expect(await screen.findByTestId('competitionTable')).toBeVisible();
-  expect(screen.getByText('Csapatok importálása')).not.toBeVisible();
+  expect(screen.getByText('Résztvevők importálása')).not.toBeVisible();
 });
 
 // Every change to a competition goes through its edit page, the window of
@@ -681,7 +679,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
     failed: 1,
     logs: {
       sev: ['warn', 'error'],
-      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a csapatnév.'],
+      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a név (Teamname).'],
     },
   }));
   const saved = savedDownloads();
@@ -689,10 +687,10 @@ test('the import tab lists the server\'s errors and warnings', async () => {
 
   await importFile();
 
-  expect(await screen.findByText('2. sor (Bravo): hiányzik a csapatnév.')).toBeInTheDocument();
+  expect(await screen.findByText('2. sor (Bravo): hiányzik a név (Teamname).')).toBeInTheDocument();
   expect(screen.getByText('Ezeket az oszlopokat nem ismerjük, kimaradnak: School')).toBeInTheDocument();
   // Nothing went in, so there is nothing to save.
-  expect(screen.getByText('0 csapat importálva, 1 sor hibás.')).toBeInTheDocument();
+  expect(screen.getByText('0 résztvevő importálva, 1 sor hibás.')).toBeInTheDocument();
   expect(saved).toEqual([]);
 });
 
@@ -731,7 +729,7 @@ test('the competition import reviews a dry run, shows what it overwrites, and wr
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   const getCompetitions = vi.spyOn(repo, 'getCompetitions');
   const importCompetitions = vi.spyOn(repo, 'importCompetitions')
-    .mockResolvedValueOnce({ ...dryRun, warnings: ['1 csapat már elindított meccset'] })
+    .mockResolvedValueOnce({ ...dryRun, warnings: ['1 résztvevő már elindított meccset'] })
     .mockResolvedValueOnce({ ...dryRun, written: true });
   renderAdmin();
 
@@ -741,9 +739,9 @@ test('the competition import reviews a dry run, shows what it overwrites, and wr
   expect(importCompetitions).toHaveBeenLastCalledWith(bundle, { dryRun: true });
   expect(within(dialog).getByText('0 új, 1 felülírt, 0 változatlan verseny; 0 új, 1 felülírt, 0 változatlan feladat.'))
     .toBeInTheDocument();
-  expect(within(dialog).getByText('1 csapat már elindított meccset')).toBeInTheDocument();
+  expect(within(dialog).getByText('1 résztvevő már elindított meccset')).toBeInTheDocument();
   const competition = within(dialog).getByRole('region', { name: 'Csomag: teljes forduló' });
-  expect(competition).toHaveTextContent('felülírja a szerveren lévőt, 1 csapat már elindított meccset');
+  expect(competition).toHaveTextContent('felülírja a szerveren lévőt, 1 résztvevő már elindított meccset');
   expect(competition).toHaveTextContent('nem írja ki · eddig: 10 ponttól');
   const problem = within(dialog).getByRole('region', { name: 'csomag-paros' });
   expect(problem).toHaveTextContent('eddig: 51');
@@ -832,15 +830,15 @@ test('the import tab calls a file of teams already there no failure', async () =
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   vi.spyOn(repo, 'importTeams').mockResolvedValue(importAnswer({
     existing: 2,
-    logs: { sev: ['warn'], value: ['2 csapat már szerepelt, változatlanul hagytuk: Alpha, Bravo.'] },
+    logs: { sev: ['warn'], value: ['2 résztvevő már szerepelt, változatlanul hagytuk: Alpha, Bravo.'] },
   }));
   renderAdmin();
 
   await importFile();
 
-  expect(await screen.findByText('Nem került be új csapat: mind a(z) 2 már szerepelt.')).toBeInTheDocument();
-  expect(screen.getByText('0 csapat importálva, 2 már szerepelt, 0 sor hibás.')).toBeInTheDocument();
-  expect(screen.queryByText('Egy csapat sem került be.')).not.toBeInTheDocument();
+  expect(await screen.findByText('Nem került be új résztvevő: mind a(z) 2 már szerepelt.')).toBeInTheDocument();
+  expect(screen.getByText('0 résztvevő importálva, 2 már szerepelt, 0 sor hibás.')).toBeInTheDocument();
+  expect(screen.queryByText('Egy résztvevő sem került be.')).not.toBeInTheDocument();
 });
 
 test('a second import keeps the codes of the first', async () => {
@@ -855,7 +853,7 @@ test('a second import keeps the codes of the first', async () => {
   await importFile();
   expect(await screen.findByText('Az importáltak belépőkódjainak letöltése')).toBeInTheDocument();
   await importFile();
-  expect(await screen.findByText('1 csapat importálva, 0 sor hibás.')).toBeInTheDocument();
+  expect(await screen.findByText('1 résztvevő importálva, 0 sor hibás.')).toBeInTheDocument();
   await waitFor(() => { expect(screen.getByText('Importálás indítása')).toBeDisabled(); });
   fireEvent.click(screen.getByText('Az importáltak belépőkódjainak letöltése'));
   await waitFor(() => { expect(saved).toHaveLength(1); });
@@ -866,12 +864,12 @@ test('a second import keeps the codes of the first', async () => {
 
 test('the import tab says why the server refused the file', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
-  vi.spyOn(repo, 'importTeams').mockRejectedValue(new I18nError('error.importNotTsv'));
+  vi.spyOn(repo, 'importTeams').mockRejectedValue(new I18nError('error.importEmptyFile'));
   renderAdmin();
 
   await importFile('teams.csv');
 
-  expect(await screen.findByText('error.importNotTsv')).toBeInTheDocument();
+  expect(await screen.findByText('error.importEmptyFile')).toBeInTheDocument();
 });
 
 test('a reset asks first, names the team, and does nothing when cancelled', async () => {
@@ -913,7 +911,7 @@ test('the list points to the export, which downloads every team with its join co
 
   expect(screen.getByRole('tab', { name: 'Import/export' })).toHaveAttribute('aria-selected', 'true');
   expect(window.location.search).toBe('?tab=import-export');
-  fireEvent.click(screen.getByText('Mind a(z) 2 csapat letöltése belépőkódokkal'));
+  fireEvent.click(screen.getByText('Mind a(z) 2 résztvevő letöltése belépőkódokkal'));
 
   await waitFor(() => { expect(saved).toHaveLength(1); });
   expect(saved[0]).toBe([
@@ -950,7 +948,7 @@ describe('the Tanárok tab (#573)', () => {
     vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
     window.history.replaceState(null, '', '/admin?tab=teachers');
     renderAdmin();
-    expect(await screen.findByRole('tab', { name: 'Csapatok' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByRole('tab', { name: 'Résztvevők' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.queryByRole('tab', { name: 'Tanárok' })).not.toBeInTheDocument();
   });
 

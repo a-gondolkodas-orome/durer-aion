@@ -20,10 +20,10 @@ it("counts the started teams, and names each change they meet", () => {
     strategy: { durationMinutes: 30, gameId: "sablon" },
   };
   expect(startedWarnings(before, after, 12)).toEqual([
-    expect.stringMatching(/^12 csapat már elindított meccset ebben a versenyben: /),
+    expect.stringMatching(/^12 résztvevő már elindított meccset ebben a versenyben: /),
     "Az angol nyelv kikerül: aki ezt választotta, a verseny másik nyelvén látja.",
     "A váltó kikerül: az ezután indulók már nem kapják meg, a már elindított meccsek megmaradnak.",
-    "A stratégiás játék bekerül: a már végzett csapatok is elindíthatják.",
+    "A stratégiás játék bekerül: a már végzett résztvevők is elindíthatják.",
   ]);
 });
 
@@ -35,7 +35,7 @@ it("warns of a relay whose problems, order or points change", () => {
   expect(relay([second, first])).toContainEqual(changes);
   expect(relay([first, { ...second, points: 5 }])).toContainEqual(changes);
   expect(relay([first])).toContainEqual(changes);
-  expect(relay([first, second])).toEqual([expect.stringMatching(/^1 csapat /)]);
+  expect(relay([first, second])).toEqual([expect.stringMatching(/^1 résztvevő /)]);
 });
 
 it("warns of a strategy game or a duration that changes", () => {
@@ -45,7 +45,7 @@ it("warns of a strategy game or a duration that changes", () => {
     relay: { durationMinutes: 45, problems: withGame.relay?.problems ?? [] },
     strategy: { durationMinutes: 20, gameId: "masik" },
   }, 1)).toEqual([
-    expect.stringMatching(/^1 csapat /),
+    expect.stringMatching(/^1 résztvevő /),
     "A stratégiás játék változik (sablon → masik): az ezután indulók már az újat játsszák, a már indultak a régit.",
     "A váltó hossza változik (60 → 45 perc): a már indultak a régi idővel játszanak.",
     "A stratégiás játék hossza változik (30 → 20 perc): a már indultak a régi idővel játszanak.",

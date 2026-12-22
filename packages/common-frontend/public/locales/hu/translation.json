@@ -44,7 +44,8 @@
     "startOnline": "Az online fordulón a csapatoknak önállóan kell dolgozniuk, más emberektől nem kérhetnek segítséget a versenyzési időszak végéig{{until}}. A mesterséges intelligencia használata is tilos.",
     "until": " ({{end}}-ig; {{close}}-ig lehet belekezdeni)",
     "welcome": "Kedves <i>{{tname}}</i> csapat, üdvözlünk a versenyen!",
-    "welcomeOnline": "Kedves <i>{{tname}}</i> csapat, üdvözlünk az online fordulón!"
+    "welcomeOnline": "Kedves <i>{{tname}}</i> csapat, üdvözlünk az online fordulón!",
+    "welcomeTeacher": "Kedves <i>{{tname}}</i>, üdvözlünk {{competition}} versenyen!"
   },
   "error": {
     "competitionNotFound": "Nincs ilyen verseny.",
@@ -59,10 +60,9 @@
     "imageDailyLimit": "Az elmúlt 24 órában elérted a feltöltési korlátot; később próbáld újra.",
     "importMultipleFiles": "Egyszerre csak egy fájlt lehet importálni.",
     "importNoFile": "Nem érkezett fájl.",
-    "importNotTsv": "Csak .tsv kiterjesztésű fájlt lehet importálni.",
     "importEmptyFile": "A fájl üres.",
     "importTooLarge": "A fájl túl nagy.",
-    "importTimedOut": "Az importálás túl sokáig tartott. Frissíts, és nézd meg, mely csapatok kerültek be, mielőtt újra próbálod.",
+    "importTimedOut": "Az importálás túl sokáig tartott. Frissíts, és nézd meg, mely résztvevők kerültek be, mielőtt újra próbálod.",
     "invalidStartWindow": "Hibás időablak: a kezdet kötelező, és minden időpont mellé időzóna kell.",
     "matchFinished": "Lejárt játékot már nem lehet módosítani.",
     "matchInProgress": "Amíg egy forduló tart, nem lehet visszamenni a kezdőlapra.",
@@ -71,9 +71,9 @@
     "noConnection": "Nem sikerült elérni a szervert. Nézd meg, van-e internetkapcsolat, és próbáld újra.",
     "noSuchMatch": "Ehhez a versenyhez nem tartozik ilyen forduló.",
     "notLoggedIn": "Lejárt a belépés, lépj be újra.",
-    "staleMatchId": "Ez már nem a csapat aktuális játéka. Frissíts, és próbáld újra.",
+    "staleMatchId": "Ez már nem a résztvevő aktuális játéka. Frissíts, és próbáld újra.",
     "startNotAllowed": "Ezt a fordulót most nem lehet elkezdeni.",
-    "teamNotFound": "Nincs ilyen csapat.",
+    "teamNotFound": "Nincs ilyen résztvevő.",
     "timedOut": "A szerver nem válaszolt időben. Próbáld újra.",
     "unexpected": "Váratlan hiba történt",
     "viewNotAllowed": "A stratégiás játékot most nem lehet megnézni."
@@ -134,6 +134,7 @@
     "roundTypeSelector": "Forduló típusa:",
     "categorySelector": "Kategória:",
     "otherSetSelector": "Egyéb feladatsor:",
+    "unknownSet": "A linkben szereplő feladatsort nem találjuk. Válassz egyet a listából!",
     "yearOption": "{{num}}. ({{schoolYear}})",
     "roundType": {
       "local": "Helyi",

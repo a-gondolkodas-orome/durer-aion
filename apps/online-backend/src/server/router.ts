@@ -7,7 +7,7 @@ import { GameType, MAX_ADDED_MINUTES } from 'schemas';
 import type { SocketIOButBotMoves } from '../socketio_botmoves';
 import { allowedToViewStrategy, getNewGame, createGame, injectBot, injectPlayer } from './team_manage';
 import { adminTeamView, adminTeamViews, deriveMatchStatus, teamMatches } from './match_status';
-import { import_teams_from_tsv, refuseTsvUpload, withUploadedTsv } from './team_import';
+import { import_teams_from_file, refuseTeamsUpload, withUploadedTeams } from './team_import';
 import { publicTeamView } from './team_view';
 import { GATED_STRATEGY_PATH, startedStrategyFolder } from './strategy_client';
 import { readStartWindowBody, withCompetitionWindow } from './start_window';
@@ -22,7 +22,7 @@ import { createCompetition, deleteCompetition, startedTeams, writeCompetition } 
 import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
 import { importBundle } from './bundle_import';
-import { competitionsStoredIn, exportBundle, problemsStoredIn } from './database_sources';
+import { competitionsStoredIn, exportBundle, organisersCompetitionSource, problemsStoredIn } from './database_sources';
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
@@ -88,6 +88,13 @@ export function configureTeamsRouter(
   // read per request, since an organiser may change one mid-round.
   async function competitionNow(team: TeamModel) {
     return withCompetitionWindow(await competitions.getCompetition(team.competitionId), await teams.competitionWindows());
+  }
+
+  // The team's view, its competition marked when a teacher wrote it (#573):
+  // a stored row's `createdBy`, null for the organisers' as for one in code.
+  async function teamView(team: TeamModel, matches: Awaited<ReturnType<typeof teamMatches>>) {
+    const row = await CompetitionModel.findByPk(team.competitionId, { attributes: ['createdBy'] });
+    return publicTeamView(team, matches, await competitionNow(team), new Date(), (row?.createdBy ?? null) === null);
   }
 
   // Overlapping starts can both pass `allowedToStart`; the conditional write
@@ -461,10 +468,10 @@ export function configureTeamsRouter(
   addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix }));
 
   /**
-   * Import teams from an uploaded TSV, the way `npm run teams:import` does.
+   * Import teams from an uploaded table (`decodeTeamsFile`), the way `npm run teams:import` does.
    */
-  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTsvUpload }), async (ctx) => {
-    ctx.body = await withUploadedTsv(ctx, filepath => import_teams_from_tsv(teams, filepath, competitions));
+  router.put("/team/admin/import", adminAuth, koaBody({ multipart: true, onError: refuseTeamsUpload }), async (ctx) => {
+    ctx.body = await withUploadedTeams(ctx, filepath => import_teams_from_file(teams, filepath, organisersCompetitionSource(competitions)));
   })
 
   /**
@@ -509,7 +516,7 @@ export function configureTeamsRouter(
    */
   router.get<TeamState>("/team/me", requireTeam(teams), async (ctx) => {
     const team = ctx.state.team;
-    ctx.body = publicTeamView(team, await teamMatches(ctx.db, team), await competitionNow(team));
+    ctx.body = await teamView(team, await teamMatches(ctx.db, team));
   });
 
   /**
@@ -573,7 +580,7 @@ export function configureTeamsRouter(
       refuse(ctx, 403, "VIEW_NOT_ALLOWED", "Team is not allowed to view the strategy match.");
 
     team.set({ pageState: "STRATEGY" });
-    ctx.body = publicTeamView(team, matches, await competitionNow(team));
+    ctx.body = await teamView(team, matches);
   });
 
   /**
@@ -589,6 +596,6 @@ export function configureTeamsRouter(
       refuse(ctx, 403, "MATCH_IN_PROGRESS", "Not allowed, match in progress.");
 
     team.set({ pageState: "HOME" });
-    ctx.body = publicTeamView(team, matches, await competitionNow(team));
+    ctx.body = await teamView(team, matches);
   });
 }

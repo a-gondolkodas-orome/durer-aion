@@ -1,5 +1,5 @@
 /*
-What the competition reports to umami (README § Usage tracking). Every call
+What the competition reports to umami (docs/ADMIN.md § Usage tracking). Every call
 here is a no-op while `window.umami` is absent: the tracker has not loaded, or
 could not. Under Do Not Track, or on any domain but the competition's, the
 tracker drops the call itself.
@@ -9,12 +9,13 @@ deferred script there runs before the app's, so a slow umami server would hold
 up the competition page. Automatic tracking is off, and an admin page loads no
 tracker at all: its URL holds a team's id, which is the team's session cookie
 (`team_view.ts` in the backend), and every umami request carries the page's URL.
-Nor does a teacher's page (#573), which opens with their login token after `#`.
+Nor does a teacher's page (#573), which opens with their login token after `#`,
+or a practice link's, whose token is in its address.
 */
 
 import i18next from "i18next";
 import { setUsageReporter } from "common-frontend/core";
-import { isTeacherPath } from "common-frontend";
+import { isTeacherPath, practiceToken } from "common-frontend";
 import type { TeamModelDto } from "common-frontend";
 
 declare global {
@@ -28,7 +29,8 @@ declare global {
 
 const umami = () => window.umami;
 
-const isAdminPage = () => window.location.pathname.includes('/admin') || isTeacherPath(window.location.pathname);
+const isAdminPage = () => window.location.pathname.includes('/admin') || isTeacherPath(window.location.pathname)
+  || practiceToken(window.location.pathname) !== undefined;
 
 // The same three properties the practice sites' tags send.
 const device = () => ({

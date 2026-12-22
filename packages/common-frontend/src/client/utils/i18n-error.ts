@@ -32,7 +32,6 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   INVALID_START_WINDOW: t("error.invalidStartWindow"),
   IMPORT_NO_FILE: t("error.importNoFile"),
   IMPORT_MULTIPLE_FILES: t("error.importMultipleFiles"),
-  IMPORT_NOT_TSV: t("error.importNotTsv"),
   IMPORT_EMPTY_FILE: t("error.importEmptyFile"),
   ADD_MINUTES_INVALID: t("error.unexpected"),
   INVALID_DRY_RUN: t("error.unexpected"),
@@ -43,6 +42,7 @@ const API_ERROR_KEYS: Record<ApiErrorCode, string> = {
   // client or a Tanárok tab left open across another organiser's change meets.
   TEACHER_INVALID_BODY: t("error.unexpected"),
   UNKNOWN_TEACHER_LINK: t("error.unexpected"),
+  UNKNOWN_PRACTICE_LINK: t("error.unexpected"),
   TEACHER_NOT_FOUND: t("error.unexpected"),
   TEACHER_REVOKED: t("error.unexpected"),
   NOT_LOGGED_IN: t("error.notLoggedIn"),

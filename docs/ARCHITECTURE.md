@@ -3,8 +3,8 @@
 The map of the competition round at runtime: what happens between a team typing
 its join code and the organisers pulling the scores. It names the file that owns
 each step and stops there — the reasons are in those files' comments, and the
-rules for changing them are in [`AGENTS.md`](../AGENTS.md) and
-[`README.md`](../README.md). The practice sites and the dry run reuse parts of
+rules for changing them are in [`AGENTS.md`](../AGENTS.md) and, for a game,
+[`GAMES.md`](GAMES.md). The practice sites and the dry run reuse parts of
 this; [the last section](#the-same-games-elsewhere) says which.
 
 ## Two players, one of them the server
@@ -23,7 +23,8 @@ gets the game's rules but never the bot: the relay's judge is the
 `game/bot` entry. The judge holds no problems; the relay's answers reach it from
 `problem-bank` or the database, in the match's setup data. The server and the
 dry run import both entries; the relay practice site imports `game/relay-judge`
-for its judge.
+for its judge, and so does one file of the live client, `PracticeApp.tsx`, for a
+teacher's practice links ([*The same games elsewhere*](#the-same-games-elsewhere)).
 
 ## A team's way through the round
 
@@ -218,7 +219,7 @@ phase, and the first one ends the match: a late concession loses nothing and a
 late choice starts no game, since the game the time ran out in has no result.
 The bot's answer is still played, and in the `play` phase the end of its turn
 ends the match too. What a game folder
-provides is [`README.md`](../README.md) § *Creating a new game*.
+provides is [`GAMES.md`](GAMES.md).
 
 **A relay match** is `RelayWrapper` (`packages/game/src/games/relay/game.ts`).
 It is not wrapped, and has its own clock (60 minutes). The team starts it, and
@@ -258,7 +259,7 @@ drawn by `Admin.tsx`:
   notes.
 
 After the round, `scripts/admin.py` pulls every match through these routes and
-writes the results ([`README.md`](../README.md) § *Admin*).
+writes the results ([`ADMIN.md`](ADMIN.md) § *The scoring pull*).
 
 ## The same games elsewhere
 
@@ -278,6 +279,12 @@ elsewhere `/admin` is an ordinary path.
 - **The relay practice site** (`/valto/`) runs the relay game in the browser,
   also on `localWithBots`, with the `game/relay-judge` judge (`relayStrategy`) over its
   own problem sets — so a change to the judge's scoring changes this site too.
+  The player is `common-frontend`'s local relay (`localRelayClient` and
+  `LocalRelayRepository`, in `src/local-relay/`), which the site hands its sets
+  and its judge, since `common-frontend` itself does not import the judge.
+- **A teacher's practice link** (`/gyakorlo/<token>`, #573), a page of the online
+  app for a teacher server: the same local relay and judge over the one set the
+  link opens, which `GET /teacher/practice/<token>` serves with its answers.
 - **The strategy practice site** (`/jatekok/`) shares none of this: it runs on
   `strategy-engine`, without boardgame.io. Its own
   [`AGENTS.md`](../apps/strategy-practice/AGENTS.md) is the authority.

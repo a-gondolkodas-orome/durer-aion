@@ -10,6 +10,8 @@ import type { Language, PublicCompetition, StartWindow } from 'schemas';
 import { useStartWindowNote } from '../hooks/start-window';
 import { useUiLanguage } from '../hooks/ui-language';
 import { competingEnd, maxPoints } from './round-numbers';
+import { localizeLabel } from 'schemas';
+import { hungarianArticle } from '../utils/hungarian-article';
 
 /// A time of day as the team reads it, in the browser's time zone. English is
 /// British, as elsewhere.
@@ -45,6 +47,12 @@ export function Disclaimer(props: {
   const until = end === undefined || close === undefined ? ''
     : t('disclaimer.until', { end: timeOfDay(end, language), close: timeOfDay(new Date(close), language) });
   const advancingPoints = competition?.advancingPoints;
+  // A teacher's competition (#573) is greeted by its name, and nothing else:
+  // the rest is about a round of the Dürer.
+  const teachers = competition?.byOrganisers === false && metadata?.kind === 'other';
+  const label = metadata?.kind === 'other' ? localizeLabel(metadata.label, language) ?? '' : '';
+  // Quoted, and in Hungarian with its article, which turns on the name.
+  const competitionLabel = language === 'hu' ? `${hungarianArticle(label)} „${label}”` : `“${label}”`;
 
   return (
     <Stack
@@ -72,10 +80,11 @@ export function Disclaimer(props: {
         }}>
           <div style={{ textAlign: "center" }}>
             <Trans
+              // t('disclaimer.welcomeTeacher')
               // t('disclaimer.welcomeOnline')
               // t('disclaimer.welcome')
-              i18nKey={online ? 'disclaimer.welcomeOnline' : 'disclaimer.welcome'}
-              values={{ tname: props.teamName }}
+              i18nKey={teachers ? 'disclaimer.welcomeTeacher' : online ? 'disclaimer.welcomeOnline' : 'disclaimer.welcome'}
+              values={teachers ? { tname: props.teamName, competition: competitionLabel } : { tname: props.teamName }}
               components={{
                 i: <i style={{ color: theme.palette.primary.main }} />
               }} />
@@ -97,10 +106,10 @@ export function Disclaimer(props: {
               }} />
           </div>
         </Stack>}
-        {online ? t('disclaimer.startOnline', { until }) : t('disclaimer.start', { until })}
+        {!teachers && (online ? t('disclaimer.startOnline', { until }) : t('disclaimer.start', { until }))}
       </Stack>
 
-      {competition && advancingPoints !== undefined && <>
+      {!teachers && competition && advancingPoints !== undefined && <>
         <Stack
           sx={{
             fontSize: 24,
@@ -126,7 +135,7 @@ export function Disclaimer(props: {
         </Stack>
       </>}
 
-      <Stack
+      {!teachers && <><Stack
         sx={{
           fontSize: 24,
           marginBottom: "10px",
@@ -157,7 +166,7 @@ export function Disclaimer(props: {
             }}
           />
         </div>
-      </Stack>
+      </Stack></>}
 
 
       {windowNote !== undefined && (

@@ -90,9 +90,9 @@ test('fills the form from the competition, and sends the changes on to a dry run
   const changed: CompetitionConfig = {
     ...config, languages: ['hu', 'en'], advancingPoints: 12, metadata: { ...metadata, category: 'D' },
   };
-  const rules = await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+  const rules = await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
   expect(repo.saveCompetition).toHaveBeenLastCalledWith({ competition: changed, problems: [] }, { dryRun: true });
-  expect(within(rules).getByText('magyar és angol, a csapat választ')).toBeInTheDocument();
+  expect(within(rules).getByText('magyar és angol, a résztvevő választ')).toBeInTheDocument();
   expect(within(rules).getByText('1 feladat, 30 perc, összesen 3 pont (3)')).toBeInTheDocument();
   expect(within(rules).getByText('12 ponttól')).toBeInTheDocument();
 
@@ -111,7 +111,7 @@ test('shows the server\'s errors and warnings, and saves nothing while there is 
   vi.spyOn(repo, 'saveCompetition').mockResolvedValue({
     ...clean, startedTeams: 1,
     errors: ['verseny x: a stratégiás játék hossza (0) nem pozitív egész számú perc'],
-    warnings: ['1 csapat már elindított meccset ebben a versenyben.'],
+    warnings: ['1 résztvevő már elindított meccset ebben a versenyben.'],
   });
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
@@ -159,7 +159,7 @@ test('reviews a window the server will refuse, a close with no start, without br
   fireEvent.click(screen.getByRole('button', { name: 'Indítás eddig: most' }));
   next();
 
-  const rules = await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+  const rules = await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
   expect(within(rules).getByText(/^hibás:/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Mentés' })).toBeDisabled();
 });
@@ -216,7 +216,7 @@ test('of a competition held in code, offers its start window alone, starting fro
   type('Indítás ettől', '2099-03-01T14:00+01:00');
   next();
 
-  await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+  await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
   expect(repo.saveCompetition).toHaveBeenLastCalledWith(
     { competition: { ...config, startWindow: { opensAt: '2099-03-01T14:00+01:00' } }, problems: [] }, { dryRun: true });
 });
@@ -373,7 +373,7 @@ describe('composing the relay', () => {
     expect(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-paros' })).toBeDisabled();
     expect(within(results).getByText('már a váltóban')).toBeInTheDocument();
     fireEvent.click(within(results).getByRole('button', { name: 'Előnézet: csomag-haromszog' }));
-    expect(within(results).getByRole('region', { name: 'Így látja a csapat: csomag-haromszog' })).toBeInTheDocument();
+    expect(within(results).getByRole('region', { name: 'Így látja a résztvevő: csomag-haromszog' })).toBeInTheDocument();
     fireEvent.click(within(results).getByRole('checkbox', { name: 'Kiválasztás: csomag-haromszog' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Hozzáadás (1)' }));
     await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
@@ -439,7 +439,7 @@ describe('composing the relay', () => {
     vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...composed, startedTeams: 3 });
     renderPage();
     await screen.findByRole('heading', { name: '21 online C' });
-    expect(screen.getByRole('note')).toHaveTextContent(/^3 csapat már elindított meccset/);
+    expect(screen.getByRole('note')).toHaveTextContent(/^3 résztvevő már elindított meccset/);
     expect(field('Pont, 1. feladat')).toBeEnabled();
     for (const name of ['+ Új feladat', '+ Meglévő feladat', 'Eltávolítás: 1. feladat']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
@@ -470,7 +470,7 @@ describe('a new competition', () => {
     fireEvent.click(await screen.findByRole('option', { name: 'minta-masik' }));
     next();
 
-    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
     expect(repo.saveCompetition).not.toHaveBeenCalled();
     const competition = created();
     expect(competition?.id).toMatch(/^[0-9a-z]{10}--21-online-c$/);
@@ -498,7 +498,7 @@ describe('a new competition', () => {
 
     type('Név az azonosítóban', 'proba-verseny');
     next();
-    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
     expect(created()?.id).toMatch(/^[0-9a-z]{10}--proba-verseny$/);
   });
 
@@ -516,7 +516,7 @@ describe('a new competition', () => {
     type('Címke, magyar', 'Téli gyakorló');
     expect(field('Név az azonosítóban')).toHaveAttribute('placeholder', 'teli-gyakorlo');
     next();
-    await screen.findByRole('region', { name: 'Amit a csapat a szabályok oldalon lát' });
+    await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
     expect(created()).toMatchObject({ id: expect.stringMatching(/^[0-9a-z]{10}--teli-gyakorlo$/) as unknown,
       metadata: { kind: 'other', label: { hu: 'Téli gyakorló' } } });
   });

@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.frontend.json",
+  "extends": "../../tsconfig/tsconfig.frontend.json",
   "compilerOptions": {
     "paths": {
       // No entry for the game package: tsc resolves it through its exports map,
@@ -12,6 +12,8 @@
     }
   },
   "include": [
-    "src"
+    "src",
+    // jest-dom's matchers, for the suites.
+    "../../packages/common-frontend/src/jest-dom.d.ts"
   ]
 }

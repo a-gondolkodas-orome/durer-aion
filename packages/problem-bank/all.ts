@@ -48,7 +48,7 @@ import * as reference from './banks/reference';
 // nothing else is bundled into it.
 //
 // This year's competitions, and the problems only they use, are added in the
-// year's private repo until the competition is over (README § Competition
+// year's private repo until the competition is over (docs/COMPETITIONS.md § Competition
 // secrecy); this public one holds rounds that are public already.
 export const registry = createRegistry([
   edition01Final,

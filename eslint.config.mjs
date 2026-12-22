@@ -4,8 +4,8 @@ import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
-import { i18nPlugin, i18nRules } from './eslint.i18n.mjs';
-import { quotesRule, stylisticPlugin, stylisticRules } from './eslint.stylistic.mjs';
+import { i18nPlugin, i18nRules } from './eslint/eslint.i18n.mjs';
+import { quotesRule, stylisticPlugin, stylisticRules } from './eslint/eslint.stylistic.mjs';
 
 const noBotMessage = 'The live client must not ship the bot: import `game` or `game/client` only.';
 
@@ -45,9 +45,10 @@ const noProblemsMessage =
 // spelled so: a generic one such as `competitions` would also catch the live
 // client's own `./competitions/…` folder. A path into packages/game's source
 // is already the bot ban's.
+const problemBankSpellings = ['problem-bank', 'problem-bank/**', '**/problem-bank', '**/problem-bank/**'];
 const noProblemsInTheClient = {
   group: [
-    'problem-bank', 'problem-bank/**', '**/problem-bank', '**/problem-bank/**',
+    ...problemBankSpellings,
     'game/relay-judge', '**/game/relay-judge', '**/game/relay-judge.*',
   ],
   message: noProblemsMessage,
@@ -178,14 +179,14 @@ export default defineConfig(
   },
   // No hard-coded text between JSX tags — see eslint.i18n.mjs. Three things are left
   // out. The admin page's components, which are for the organisers and Hungarian
-  // on purpose (#698), and the teacher pages', which reuse them (#573). A live game's folder, which README.md
-  // § Creating a new game lets hold one language only: its rules text, and the
+  // on purpose (#698), and the teacher pages', which reuse them (#573). A live game's folder, which
+  // docs/GAMES.md lets hold one language only: its rules text, and the
   // board and status line that go with them. And the suites, whose markup is a
   // stand-in, never shown to anyone.
   {
     files: ['**/*.tsx'],
     ignores: [
-      'packages/common-frontend/src/client/components/{Admin,CompetitionEditPage,CompetitionExport,CompetitionImport,CompetitionPage,CompetitionTable,ConfirmDialog,EditPageParts,ImportExport,ProblemContentCards,ProblemEditPage,ProblemPicker,RelayEditor,TeamDetailDialog}.tsx',
+      'packages/common-frontend/src/client/components/{Admin,CompetitionEditPage,CompetitionExport,CompetitionImport,CompetitionPage,CompetitionTable,ConfirmDialog,EditPageParts,ImportExport,ProblemContentCards,ProblemEditPage,ProblemPicker,RelayEditor,TeamDetailDialog,TeamImport}.tsx',
       'packages/common-frontend/src/client/teacher/*.tsx',
       'packages/game/src/games/**',
       '**/*.test.tsx',
@@ -230,7 +231,10 @@ export default defineConfig(
   // purpose. It keeps the bot ban, in a block of its own.
   {
     files: ['**/*.{js,mjs,cjs,mts,ts,tsx}'],
-    ignores: ['apps/online-backend/**', 'apps/offline-frontend/**', 'apps/relay-practise-frontend/**'],
+    ignores: [
+      'apps/online-backend/**', 'apps/offline-frontend/**', 'apps/relay-practise-frontend/**',
+      'apps/online-frontend/src/PracticeApp.tsx',
+    ],
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [noBotInTheClient, noProblemsInTheClient],
@@ -243,6 +247,18 @@ export default defineConfig(
     rules: {
       'no-restricted-imports': ['error', { patterns: [noBotInTheClient] }],
       'no-restricted-syntax': ['error', noDynamicBotImport],
+    },
+  },
+  // A teacher's practice link (#573) plays a relay whose problems and answers the
+  // server hands over with it, so its page names the judge, which holds none: that one
+  // file, in a chunk of its own, and never the bank.
+  {
+    files: ['apps/online-frontend/src/PracticeApp.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [noBotInTheClient, { group: problemBankSpellings, message: noProblemsMessage }],
+      }],
+      'no-restricted-syntax': ['error', noDynamicBotImport, noDynamicProblemsImport],
     },
   },
   // The backend reads competitions and problems only through the sources it is
@@ -393,7 +409,7 @@ export default defineConfig(
       // bundles, plus a copy of pages/. Gitignored, but eslint has its own ignore list
       // and would otherwise lint minified output the moment anyone previews the site.
       'site/**',
-      // The Python environment README.md's admin script setup creates. Gitignored, so CI never
+      // The Python environment docs/ADMIN.md's admin script setup creates. Gitignored, so CI never
       // has one, but a local run would lint the JavaScript its packages vendor.
       '.venv/**',
     ],

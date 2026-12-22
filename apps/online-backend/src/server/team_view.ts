@@ -52,10 +52,12 @@ export function publicTeamView(
   matches: TeamMatches,
   competition: CompetitionConfig | undefined,
   now: Date = new Date(),
+  byOrganisers = true,
 ): PublicTeamView {
   return {
     teamName: team.teamName,
-    competition: competition === undefined ? null : publicCompetition(competition),
+    competition: competition === undefined ? null
+      : { ...publicCompetition(competition), ...(!byOrganisers && { byOrganisers: false as const }) },
     startWindow: teamStartWindow(team, competition) ?? null,
     serverTime: now.toISOString(),
     credentials: team.credentials,

@@ -1,7 +1,7 @@
-import { Op, type Transaction, type WhereOptions } from "sequelize";
+import { col, Op, where, type Transaction, type WhereOptions } from "sequelize";
 import type { TeamsRepository } from "../server/db";
 import { CompetitionModel, CompetitionWindowModel, ImageUploadModel, ProblemModel, TeamModel } from "../server/model";
-import { isTeacherId, openTeacherTable, TeacherModel, teacherAuthor } from "./model";
+import { isTeacherId, openTeacherTables, PracticeLinkModel, TeacherModel, teacherAuthor } from "./model";
 
 /** What `purgeTeachers` removed, or with `dryRun` would remove. */
 export interface PurgeReport {
@@ -20,16 +20,16 @@ export interface PurgeReport {
   imageFolders: string[];
 }
 
-/** One teacher, by id, or every teacher and the `Teachers` table with them. */
+/** One teacher, by id, or every teacher and the module's tables with them. */
 export type PurgeTarget = { teacherId: string } | "all";
 
 const TEACHER_AUTHOR_PREFIX = teacherAuthor("");
 
 /**
  * Removes what teachers wrote (#573): their competitions with the windows set
- * for them, the teams imported into those and the teams' matches, and their
- * problems; then the teacher's row, or, for `all`, the whole `Teachers`
- * table, which is the last step of deleting the module (README.md beside
+ * for them and their practice links, the teams imported into those and the
+ * teams' matches, and their problems; then the teacher's row, or, for `all`,
+ * the module's own tables whole, which is the last step of deleting the module (README.md beside
  * this file). The one operation that crosses ownership (`mayChange`).
  *
  * All of it or nothing, in one transaction. It refuses while a teacher it
@@ -46,7 +46,7 @@ export async function purgeTeachers(
   // Only an `all` purge meets a database with no table: one whose server never
   // had teacher accounts, which still may hold nothing of theirs.
   const hasTable = target !== "all" || await queryInterface.tableExists("Teachers");
-  if (hasTable) await openTeacherTable(teams.sequelize);
+  if (hasTable) await openTeacherTables(teams.sequelize);
 
   return await teams.sequelize.transaction(async (transaction) => {
     const teacherRows = !hasTable || (target !== "all" && !isTeacherId(target.teacherId)) ? [] : await TeacherModel.findAll({
@@ -74,8 +74,7 @@ export async function purgeTeachers(
       where: { competitionId: competitions },
       transaction,
     });
-    const matchIDs = teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
-      [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+    const matchIDs = matchesOf(teamRows);
 
     const teacherIds = target === "all" ? undefined : new Set([target.teacherId]);
     const report: PurgeReport = {
@@ -90,19 +89,88 @@ export async function purgeTeachers(
     };
     if (errors.length > 0 || dryRun) return report;
 
-    // The model bgio-postgres registers over its "Games" table (match_status.ts).
-    await teams.sequelize.model("Match").destroy({ where: { id: matchIDs }, transaction });
-    await TeamModel.destroy({ where: { teamId: teamRows.map(({ teamId }) => teamId) }, transaction });
+    await destroyTeams(teams, teamRows, transaction);
     await CompetitionWindowModel.destroy({ where: { competitionId: competitions }, transaction });
+    if (hasTable) await PracticeLinkModel.destroy({ where: { competitionId: competitions }, transaction });
     await CompetitionModel.destroy({ where: { id: competitions }, transaction });
     await ProblemModel.destroy({ where: { id: problems }, transaction });
     if (target === "all") {
-      if (hasTable) await queryInterface.dropTable("Teachers", { transaction });
+      if (hasTable) {
+        await queryInterface.dropTable("TeacherPracticeLinks", { transaction });
+        await queryInterface.dropTable("Teachers", { transaction });
+      }
     } else {
       await TeacherModel.destroy({ where: { id: target.teacherId }, transaction });
     }
     return { ...report, purged: true };
   });
+}
+
+/** How long a teacher's team lives after its last use, in months (#961). */
+export const TEACHER_TEAM_LIFETIME_MONTHS = 3;
+
+/** The time of last use before which a teacher's team has expired at `now`.
+ *  Where the month it falls in has no such day, it is that month's end: rolled
+ *  over into the next month, it would expire a team days early. */
+export function teacherTeamCutoff(now: Date): Date {
+  const cutoff = new Date(now);
+  cutoff.setMonth(cutoff.getMonth() - TEACHER_TEAM_LIFETIME_MONTHS);
+  if (cutoff.getDate() !== now.getDate()) {
+    cutoff.setDate(1);
+    cutoff.setHours(0, 0, 0, 0);
+  }
+  return cutoff;
+}
+
+/**
+ * Deletes every teacher's teams last used over TEACHER_TEAM_LIFETIME_MONTHS
+ * before `now`, with their matches (#961), and returns how many.
+ *
+ * The last use is the row's `updatedAt`: its import or re-import, the
+ * disclaimer accepted, a match started, a return home, or an organiser's change
+ * to it. A login alone writes nothing, so it does not count. A match in progress was started, or
+ * given more time, far more recently, so no team is deleted while it plays.
+ *
+ * What it bounds is the number of join codes a guesser faces
+ * (`rate_limit.ts`). It runs on no timer, but before each teacher's import
+ * (`teams.ts`): import is the only way a code appears, so purging every
+ * teacher's — not only the importing one's — keeps the live codes to those
+ * used in the lifetime before the latest import. An expired team stays until
+ * the next import, which adds no code to that bound; the teacher's list leaves
+ * it out meanwhile. A teacher's competition delete runs it too (`editing.ts`),
+ * since a team the list leaves out must not refuse one.
+ */
+export async function purgeExpiredTeams(teams: TeamsRepository, now: Date): Promise<number> {
+  const cutoff = teacherTeamCutoff(now);
+  return await teams.sequelize.transaction(async (transaction) => {
+    const competitions = (await CompetitionModel.findAll({
+      attributes: ["id"],
+      where: { createdBy: { [Op.startsWith]: TEACHER_AUTHOR_PREFIX } },
+      transaction,
+    })).map(({ id }) => id);
+    const teamRows = await TeamModel.findAll({
+      attributes: ["teamId", "relayMatchID", "strategyMatchID"],
+      // A timestamp, so named as a column (`OmitTimestamps`).
+      where: { [Op.and]: [{ competitionId: competitions }, where(col("updatedAt"), Op.lt, cutoff)] },
+      transaction,
+    });
+    await destroyTeams(teams, teamRows, transaction);
+    return teamRows.length;
+  });
+}
+
+type TeamMatches = Pick<TeamModel, "teamId" | "relayMatchID" | "strategyMatchID">;
+
+function matchesOf(teamRows: TeamMatches[]): string[] {
+  return teamRows.flatMap(({ relayMatchID, strategyMatchID }) =>
+    [relayMatchID, strategyMatchID].filter((id): id is string => id !== null));
+}
+
+async function destroyTeams(teams: TeamsRepository, teamRows: TeamMatches[], transaction: Transaction) {
+  if (teamRows.length === 0) return;
+  // The model bgio-postgres registers over its "Games" table (match_status.ts).
+  await teams.sequelize.model("Match").destroy({ where: { id: matchesOf(teamRows) }, transaction });
+  await TeamModel.destroy({ where: { teamId: teamRows.map(({ teamId }) => teamId) }, transaction });
 }
 
 /** An error for each competition outside `purged` whose relay names a problem

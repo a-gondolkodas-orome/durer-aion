@@ -38,8 +38,10 @@ export function Chooser(props: {
   const theme = useTheme();
   const { t } = useTranslation();
   const language = useUiLanguage();
-  const finishMessage = competition?.finishMessage === undefined ? undefined
-    : localizeLabel(competition.finishMessage, language);
+  // A teacher's competition (#573) has no results to announce, as the
+  // organisers' default says: it says nothing past the score.
+  const finishMessage = competition?.finishMessage !== undefined ? localizeLabel(competition.finishMessage, language)
+    : competition?.byOrganisers === false ? undefined : t('chooser.finish.content');
 
   return (
     <Stack
@@ -69,7 +71,7 @@ export function Chooser(props: {
           >
             {t('chooser.finish.title')}
           </p>
-          <span style={{ textAlign: "center" }}>{finishMessage ?? t('chooser.finish.content')}</span>
+          {finishMessage !== undefined && <span style={{ textAlign: "center" }}>{finishMessage}</span>}
           {/* Larger than either round's score below, which it adds up. */}
           <Stack sx={{ alignItems: "center", gap: "4px", marginY: "16px" }}>
             <span style={{ fontSize: "20px" }}>{t('chooser.finish.final')}</span>

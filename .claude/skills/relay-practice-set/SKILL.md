@@ -8,7 +8,7 @@ description: Add a past Dürer round's relay (váltó) problems to the relay pra
 # Add a round's relay to the relay practice site
 
 A practice set is a bank in `packages/problem-bank/banks/`, registered as
-README § *From a finished round to a practice set*, steps 3 and 4, says. That
+docs/COMPETITIONS.md § *From a finished round to a practice set*, steps 3 and 4, says. That
 section makes a bank from a database export; this skill makes one from the
 round's LaTeX sources, which is how most past rounds arrive.
 
@@ -17,7 +17,7 @@ round's LaTeX sources, which is how most past rounds arrive.
 - **Is the round public?** This repo is public, and a push to `main` deploys
   the site. Check on https://durerinfo.hu/ that the round has been held and its
   problems are published (each round has a post, and the archive lists them
-  under *Feladatsorok*). If not, stop: README § *Competition secrecy*.
+  under *Feladatsorok*). If not, stop: docs/COMPETITIONS.md § *Competition secrecy*.
 - **Ask whether an English version exists.** Only some rounds have one (the
   E+ category's relay usually does). A bank's competition lists the languages
   it has, and a problem with `en` content gets it.
@@ -73,8 +73,7 @@ for a gap: centred lines broken by `\\` do not align.
 
 ## 4. Figures
 
-- TikZ: `npm run figure:svg -- <file.tex>...` (README § *Creating a new game*,
-  the paragraph on figures). A figure needing the round's own macros (a
+- TikZ: `npm run figure:svg -- <file.tex>...` (docs/COMPETITIONS.md § *Figures*). A figure needing the round's own macros (a
   `\newcommand` in the preamble files under `magic/`) is given as a whole document with
   that definition, as is one that needs extra TikZ libraries.
 - A table: the `tabular` alone, in a `standalone` document, through the same
@@ -120,7 +119,9 @@ since CloudFront keeps serving its cached copy of a key.
 
 - Ids: a competition's and a problem's are 10 random lowercase letters and
   digits, then `--` and a slug (`ENTITY_ID_PATTERN`): `--19-local-a`, and the
-  problem's name for a problem. Keep the ids of a bank you regenerate.
+  problem's name for a problem. Keep the ids of a bank you regenerate. A
+  competition's slug is also its link, `/valto/?set=19-local-a`
+  (`set-link.ts`), so no two listed sets share one.
 - Metadata: `{ kind: 'competition', edition, round: 'final' | 'local' |
   'online', category }`. The header comment says which round it is and why a
   figure is a PNG, as the other banks' do.

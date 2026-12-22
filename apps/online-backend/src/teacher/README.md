@@ -4,8 +4,9 @@ Teachers run competitions of their own on a server of their own (#573): an
 organiser issues each one a link, and the link logs the teacher in. The
 decisions are on #573; this folder is the backend of it, and
 `packages/common-frontend/src/client/teacher/` the pages: the teacher's own at
-`/tanar`, which reuse the admin page's editors (`admin-area.ts`), and the
-organisers' Tanárok tab.
+`/tanar`, which reuse the admin page's editors (`admin-area.ts`), the
+organisers' Tanárok tab, and the page a practice link opens,
+`/gyakorlo/<token>`.
 
 **Only a server built from the public repo's `main` turns this on**, with
 `TEACHER_ACCOUNTS=on`. Everything in that build's code is already public, so
@@ -17,8 +18,8 @@ it in this package's `.env`.
 
 ## What is here
 
-- `model.ts` — the `Teachers` table, created by the module itself, and
-  `teacherAuthor`, the `createdBy` a teacher's rows carry
+- `model.ts` — the `Teachers` and `TeacherPracticeLinks` tables, created by
+  the module itself, and `teacherAuthor`, the `createdBy` a teacher's rows carry
 - `session.ts` — the link's token, its hash and the session cookie
 - `routes.ts` — the switch, the organisers' `/team/admin/teachers` routes
   (issue, rotate, revoke) and the teacher's own `/teacher` ones (login,
@@ -39,14 +40,26 @@ it in this package's `.env`.
   upload with the teacher's own folder and daily limit, on a server with
   uploads (docs/DEPLOYMENT.md § *Image uploads*)
 - `teams.ts` — the teacher's teams under `/teacher/teams`: the organisers'
-  TSV import (`PUT /teacher/teams/import`), into the teacher's own
-  competitions alone, a new team's ID, join code and credentials made by the
-  server, and at most 2000 teams per teacher; the list, with join codes and
-  without the match credentials
+  team import (`PUT /teacher/teams/import`), into the teacher's own
+  competitions alone, reading only the name and the competition, so a new
+  team's ID, join code and credentials are the server's, and at most 10,000
+  teams per teacher; the list, with join codes and
+  without the match credentials. A team lives three months after its last use,
+  the row's `updatedAt`, which a re-import moves too (#961): the import first deletes every teacher's expired teams, with their
+  matches (`purgeExpiredTeams` in `purge.ts`), which caps the join codes a
+  guesser faces (`rate_limit.ts`) with no timer to run, and the list leaves
+  out the teacher's own that are expired but not yet deleted. A competition's
+  delete purges first too, so no team the list leaves out refuses it
+- `practice.ts` — practice links: `/teacher/competitions/<id>/practice-link`
+  shows, turns on (`PUT`) and off (`DELETE`) the link of a competition of the
+  teacher's, and `GET /teacher/practice/<token>` serves the relay to whoever
+  has it, with no login, for the browser to judge. **It carries the
+  answers**, so practice belongs on after a set is used as a competition. A
+  link turned off, or whose teacher is revoked, opens nothing
 - `purge.ts` — removes what teachers wrote: their competitions with the
-  windows set for them, the teams imported into those and their matches, their
-  problems, and the teacher's row, or with `--all` every teacher's rows and the
-  `Teachers` table. All or nothing, and only once every teacher it removes is
+  windows set for them and their practice links, the teams imported into those
+  and their matches, their problems, and the teacher's row, or with `--all`
+  every teacher's rows and the module's tables. All or nothing, and only once every teacher it removes is
   revoked. `purge_cli.ts` runs it, as its own bundle entry,
   `dist/teacher_purge.js`, which `npm run teacher:purge` runs in the backend's
   container; `--dry-run` lists what it would remove:
@@ -66,7 +79,7 @@ The module is built to be removed whole. Nothing outside it imports it but
 `server.ts` (ESLint's `no-restricted-imports`, `eslint.config.mjs`).
 
 1. Revoke every teacher on the Tanárok tab, then remove their rows and the
-   `Teachers` table with `npm run teacher:purge -- --all`, before the code
+   module's tables with `npm run teacher:purge -- --all`, before the code
    that can run it goes.
 2. Delete this folder, its import and its two lines in `server.ts`, its
    `teacher_purge` entry in `tsdown.config.mts`, and the `teacher:purge`
@@ -74,14 +87,18 @@ The module is built to be removed whole. Nothing outside it imports it but
 3. Delete the frontend's side: the `teacher/` folder beside `components/` in
    `packages/common-frontend`, its two lines in `Admin.tsx` and its lazy
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
-   app's `App.tsx`, and the `TeacherClientRepository` and the teacher methods of
-   `AdminClientRepository` in `api-repository-interface.ts`.
+   app's `App.tsx`, `PracticeApp.tsx` with its test, its branch in `index.tsx`,
+   its line in `tracking.ts` and its block in `eslint.config.mjs`, the
+   `afterSettings` of `CompetitionPage.tsx`, the two `teacher/` exports in
+   `client/index.ts`, and the `TeacherClientRepository` and the teacher methods
+   of `AdminClientRepository` in `api-repository-interface.ts`.
 4. Delete the `/teacher/` proxy entries in `nginx.conf` and
    `apps/online-frontend/vite.config.ts`; `docker-compose.teacher.yml`,
-   `scripts/teacher-stack.mjs` and its test, the `stack:teacher` script and
-   the overlay's line in `.gitignore`; `TEACHER_ACCOUNTS` in the backend's
-   `.env.sample` and `turbo.json`; and DEPLOYMENT.md § *A teacher server*.
-5. Delete the `TEACHER_*` and `UNKNOWN_TEACHER_LINK` codes from
-   `api-error.ts`, `i18n-error.ts` and `swagger.yaml`, and from
+   `scripts/teacher-stack.mjs` and its test, and the `stack:teacher` script;
+   `TEACHER_ACCOUNTS` in the backend's `.env.sample` and `turbo.json`; and
+   DEPLOYMENT.md § *A teacher server*.
+5. Delete the `TEACHER_*`, `UNKNOWN_TEACHER_LINK` and
+   `UNKNOWN_PRACTICE_LINK` codes from `api-error.ts`, `i18n-error.ts` and
+   `swagger.yaml`, and from
    `eslint.config.mjs` the `teacher` pattern and the teacher pages' line among
    the Hungarian-only files.

@@ -11,8 +11,9 @@ import { apiErrorBody, refuse } from "../server/api_error";
 import { attemptLimiter } from "../server/rate_limit";
 import { requireJson } from "../server/team_session";
 import { configureTeacherEditing } from "./editing";
+import { configureTeacherPractice } from "./practice";
 import { configureTeacherTeams } from "./teams";
-import { isTeacherId, openTeacherTable, TeacherModel } from "./model";
+import { isTeacherId, openTeacherTables, TeacherModel } from "./model";
 import {
   clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
 } from "./session";
@@ -47,11 +48,12 @@ function teacherView({ id, name, revokedAt, createdAt }: TeacherModel): TeacherV
   return { id, name, revoked: revokedAt !== null, createdAt: createdAt.toISOString() };
 }
 
-/** Creates the teachers' table and adds the teacher accounts' routes: the
+/** Creates the module's tables and adds the teacher accounts' routes: the
  *  organisers' under `/team/admin/teachers`, behind their login, and the
  *  teachers' own under `/teacher`, which nginx and the dev server send to the
  *  backend: their login here, and their competitions, problems and images
- *  (`editing.ts`). */
+ *  (`editing.ts`), their teams (`teams.ts`) and their practice links
+ *  (`practice.ts`). */
 export async function configureTeacherAccounts(
   router: Router<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
@@ -59,7 +61,7 @@ export async function configureTeacherAccounts(
   adminAuth: ReturnType<typeof requireAdmin>,
   images?: ImageUploads,
 ): Promise<void> {
-  await openTeacherTable(teams.sequelize);
+  await openTeacherTables(teams.sequelize);
   // Per router, as the join limit is (`configureTeamsRouter`). One budget for
   // the login and the cookie, so a guess costs the same sent either way.
   const tokenAttempts = attemptLimiter({ limit: TEACHER_LOGIN_ATTEMPT_LIMIT, windowSeconds: TEACHER_LOGIN_ATTEMPT_WINDOW_SECONDS });
@@ -144,4 +146,5 @@ export async function configureTeacherAccounts(
 
   configureTeacherEditing(router, teams, sources, teacherSession, images);
   configureTeacherTeams(router, teams, sources, teacherSession);
+  configureTeacherPractice(router, sources, teacherSession);
 }

@@ -44,7 +44,8 @@
     "startOnline": "In the online round, teams must work on their own; they must not ask for help from other people until the competition ends{{until}}. The use of artificial intelligence is also forbidden.",
     "until": " (at {{end}}; a match can be started until {{close}})",
     "welcome": "Dear Team <i>{{tname}}</i>, welcome to the competition!",
-    "welcomeOnline": "Dear Team <i>{{tname}}</i>, welcome to the online round!"
+    "welcomeOnline": "Dear Team <i>{{tname}}</i>, welcome to the online round!",
+    "welcomeTeacher": "Dear <i>{{tname}}</i>, welcome to {{competition}}!"
   },
   "error": {
     "competitionNotFound": "No such competition.",
@@ -59,7 +60,6 @@
     "imageDailyLimit": "The upload limit of the last 24 hours is reached; try again later.",
     "importMultipleFiles": "Only one file can be imported at a time.",
     "importNoFile": "No file was uploaded.",
-    "importNotTsv": "Only .tsv files can be imported.",
     "importEmptyFile": "The file is empty.",
     "importTooLarge": "The file is too large.",
     "importTimedOut": "The import took too long. Refresh and check which teams were added before trying again.",
@@ -136,6 +136,7 @@
     "roundTypeSelector": "Round type:",
     "categorySelector": "Category:",
     "otherSetSelector": "Other problem set:",
+    "unknownSet": "We can't find the problem set in the link. Choose one from the list.",
     "yearOption": "#{{num}} ({{schoolYear}})",
     "roundType": {
       "local": "Local",

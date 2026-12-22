@@ -12,6 +12,8 @@ import type { CompetitionConfig, PageState, Problem } from "schemas";
 // Sequelize adds the timestamp columns itself, and only for names the attribute
 // list leaves free. Omitting them from the attribute types therefore keeps them
 // out of the exhaustive column lists below without losing the declared fields.
+// It also keeps them out of the types a `where` takes, so a query on one names
+// it as a column: `where(col("updatedAt"), Op.lt, cutoff)`.
 export interface OmitTimestamps {
   omit: "createdAt" | "updatedAt";
 }

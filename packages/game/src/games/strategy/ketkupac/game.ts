@@ -4,7 +4,7 @@ import { PHASE } from '../../../common/gamewrapper';
 import { currentPlayer, JUDGE_PLAYER, recordWinner } from '../../../common/types';
 import type { GameStateMixin, GameType } from '../../../common/types';
 
-// A reference game (README § Creating a new game): two piles, and a turn of two
+// A reference game (docs/GAMES.md): two piles, and a turn of two
 // steps — choose a pile, then take from it. The first player takes 1–3 tokens
 // at a time, the second 1–4; whoever takes the last token wins.
 

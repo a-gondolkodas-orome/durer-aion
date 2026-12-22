@@ -1,6 +1,6 @@
 // @ts-check
 
-// Hard-coded user-facing text in JSX, for both ESLint configs; README.md § The
+// Hard-coded user-facing text in JSX, for both ESLint configs; docs/DEVELOPMENT.md § The
 // checks CI runs says what it still leaves to review. `jsx-only` reads every
 // string under a JSX element: its text, a `{'…'}` or ternary child, a template
 // literal. Attributes are left out but for the ones a reader sees or hears,

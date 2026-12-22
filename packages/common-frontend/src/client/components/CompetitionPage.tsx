@@ -5,7 +5,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import Code from '@mui/icons-material/Code';
 import Storage from '@mui/icons-material/Storage';
 import { Stack } from '@mui/system';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import useSWR from 'swr';
 import { editionSchoolYear, localizeProblem } from 'schemas';
 import type { CompetitionConfig, Language, Problem } from 'schemas';
@@ -49,7 +49,8 @@ function describeUse(use: ProblemUseDto): string {
   return `${competitionTitle({ id: use.competitionId, metadata: use.metadata })} · ${use.position}. · ${use.points} pont`;
 }
 
-export function CompetitionPage(props: { competitionId: string }) {
+/// `afterSettings` is what an area adds of its own between the settings and the relay.
+export function CompetitionPage(props: { competitionId: string, afterSettings?: ReactNode }) {
   useSavedNotice();
   const errorMessage = useErrorMessage();
   const getCompetition = useCompetition();
@@ -64,12 +65,12 @@ export function CompetitionPage(props: { competitionId: string }) {
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
-      {data !== undefined && <CompetitionDetails data={data}/>}
+      {data !== undefined && <CompetitionDetails data={data} afterSettings={props.afterSettings}/>}
     </Stack>
   );
 }
 
-function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
+function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto, afterSettings?: ReactNode }) {
   const { competition } = data;
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
@@ -84,6 +85,7 @@ function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
       </Stack>
     </Stack>
     <Settings data={data}/>
+    {afterSettings}
     {competition.relay !== undefined && <>
       <Stack>
         <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>
@@ -96,7 +98,7 @@ function CompetitionDetails({ data }: { data: AdminCompetitionDto }) {
       </Stack>
       <RelayTable data={data}/>
       <Stack sx={{ gap: '16px' }}>
-        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Így látja a csapat</Typography>
+        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Így látja a résztvevő</Typography>
         {competition.languages.length > 1 && <Tabs value={language} onChange={(_, value: Language) => { setLanguage(value); }}
           aria-label="Nyelv" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           {competition.languages.map(each => <Tab key={each} value={each} label={LANGUAGE_NAMES[each]}/>)}

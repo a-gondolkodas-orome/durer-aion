@@ -4,7 +4,7 @@
 //
 //   npm run bank:from-bundle -- <bundle.json> <bank-name> <competition id>...
 //
-// README § In the database, and back into code says when to run it. It checks
+// docs/COMPETITIONS.md § In the database, and back into code says when to run it. It checks
 // none of the rules: registered, the bank is validated as every bank is, by
 // the registry suite and the server at start. So Node runs it as it is,
 // stripping its types, and it imports nothing at run time but Node's own.

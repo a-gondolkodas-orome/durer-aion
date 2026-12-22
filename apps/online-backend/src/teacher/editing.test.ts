@@ -18,7 +18,8 @@ import { copyIdFor } from "../server/problem_copy";
 import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
 import { HUNGARIAN_ONLY_ERROR, NO_ADVANCING_POINTS_ERROR, NO_FINISH_MESSAGE_ERROR, NO_STRATEGY_ERROR, OTHER_KIND_ONLY_ERROR, TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
-import { teacherAuthor, teacherAuthorName } from "./model";
+import { PracticeLinkModel, teacherAuthor, teacherAuthorName } from "./model";
+import type { PracticeLinkView, PracticeSetView } from "./practice";
 import type { ImageUploads } from "../server/image_upload";
 import { configureTeacherAccounts } from "./routes";
 
@@ -119,8 +120,8 @@ async function annaWithCompetition() {
   return anna;
 }
 
-it("asks for a teacher's session on every teacher route but the login and logout", async () => {
-  const open = ["/teacher/login", "/teacher/logout"];
+it("asks for a teacher's session on every teacher route but the login, the logout and a practice link", async () => {
+  const open = ["/teacher/login", "/teacher/logout", "/teacher/practice/:token"];
   const teacherRoutes = router.stack.filter(layer => layer.path.startsWith("/teacher/") && !open.includes(layer.path));
   expect(teacherRoutes.length).toBeGreaterThan(10);
   for (const layer of teacherRoutes) {
@@ -347,5 +348,78 @@ describe("a problem's own page", () => {
     expect((await bela.request("PUT", `/teacher/problems/${A_PROBLEM}`, changed)).status).toBe(404);
     expect((await bela.request("DELETE", `/teacher/problems/${A_PROBLEM}`)).status).toBe(404);
     expect((await ProblemModel.findByPk(A_PROBLEM))?.body.answer).toBe(8);
+  });
+});
+
+describe("a practice link", () => {
+  const LINK = `/teacher/competitions/${A_COMPETITION}/practice-link`;
+  /** As a student opens it, with no session. */
+  const open = async (token: string | null) => await fetch(url(`/teacher/practice/${token}`));
+
+  it("opens the relay with its answers to anyone, once its teacher turns practice on", async () => {
+    const anna = await annaWithCompetition();
+    expect(await anna.json("GET", LINK)).toEqual({ token: null });
+    expect(await anna.json("GET", "/teacher/competitions")).toEqual([expect.objectContaining({ id: A_COMPETITION, practiceToken: null })]);
+    const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
+    expect(token).toMatch(/^[\w-]{22}$/);
+    expect(await anna.json("GET", LINK)).toEqual({ token });
+    expect(await anna.json("GET", "/teacher/competitions")).toEqual([expect.objectContaining({ id: A_COMPETITION, practiceToken: token })]);
+    // On already, it keeps the link the students have.
+    expect(await anna.json("PUT", LINK)).toEqual({ token });
+
+    const response = await open(token);
+    expect(response.status).toBe(200);
+    expect(await response.json() as PracticeSetView).toEqual({
+      competition: {
+        id: A_COMPETITION, languages: ["hu"], byOrganisers: false,
+        relay: { durationMinutes: 60, problemPoints: [3] },
+        metadata: { kind: "other", label: { hu: "Próba" } },
+      },
+      problems: [{ problemText: { hu: "Mennyi $3 + 4$?" }, answer: 7, points: 3, url: { hu: "" } }],
+    });
+  });
+
+  it("opens nothing once turned off, and turned on again is a new link", async () => {
+    const anna = await annaWithCompetition();
+    const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
+    expect(await anna.json("DELETE", LINK)).toEqual({ token: null });
+    const closed = await open(token);
+    expect(closed.status).toBe(404);
+    expect(await closed.json()).toMatchObject({ code: "UNKNOWN_PRACTICE_LINK" });
+    const again = await anna.json<PracticeLinkView>("PUT", LINK);
+    expect(again.token).not.toBe(token);
+    expect((await open(again.token)).status).toBe(200);
+    expect((await open(token)).status).toBe(404);
+  });
+
+  it("is only the competition's own teacher's to see and turn on or off", async () => {
+    const anna = await annaWithCompetition();
+    const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
+    const bela = await teacher("Béla");
+    for (const method of ["GET", "PUT", "DELETE"]) {
+      expect((await bela.request(method, LINK)).status, method).toBe(404);
+      expect((await anna.request(method, `/teacher/competitions/${ORGANISERS_COMPETITION}/practice-link`)).status, method).toBe(404);
+    }
+    expect((await open(token)).status).toBe(200);
+    expect(await PracticeLinkModel.count()).toBe(1);
+  });
+
+  it("goes with its competition: one made anew under the same id starts with practice off", async () => {
+    const anna = await annaWithCompetition();
+    const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
+    expect(await anna.json("DELETE", `/teacher/competitions/${A_COMPETITION}`)).toMatchObject({ deleted: true });
+    expect((await open(token)).status).toBe(404);
+    await anna.json("POST", "/teacher/competitions", { competition: competition(A_COMPETITION, A_PROBLEM) });
+    expect(await anna.json("GET", LINK)).toEqual({ token: null });
+    expect((await open(token)).status).toBe(404);
+  });
+
+  it("opens nothing once its teacher is revoked", async () => {
+    const anna = await annaWithCompetition();
+    const { token } = await anna.json<PracticeLinkView>("PUT", LINK);
+    const id = anna.author.replace("teacher:", "");
+    const revoked = await fetch(url(`/team/admin/teachers/${id}/revoke`), { method: "POST", headers: admin });
+    expect(revoked.status).toBe(200);
+    expect((await open(token)).status).toBe(404);
   });
 });
