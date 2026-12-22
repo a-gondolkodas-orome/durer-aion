@@ -53,5 +53,3 @@ __pycache__
 
 # The TLS snippet docs/DEPLOYMENT.md § 8 mounts into nginx: same, one host's certificate.
 /nginx-tls.conf
-# aws cloudformation package output, docs/DEPLOYMENT.md § The backup round's endpoint
-*.packaged.yaml

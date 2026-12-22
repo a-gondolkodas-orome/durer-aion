@@ -4,6 +4,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export interface TeamClaim {
   teamId: string;
   competitionId: string;
+  /** The round's name (teams_file.ts): the folder the team's uploads go to. */
+  round: string;
   /** Milliseconds since the epoch. */
   expiresAt: number;
 }
@@ -15,7 +17,7 @@ const mac = (secret: string, payload: string) =>
  * the page may read but not change. */
 export function issueToken(secret: string, claim: TeamClaim): string {
   const payload = Buffer.from(JSON.stringify(
-    { t: claim.teamId, c: claim.competitionId, e: claim.expiresAt })).toString('base64url');
+    { t: claim.teamId, c: claim.competitionId, r: claim.round, e: claim.expiresAt })).toString('base64url');
   return `${payload}.${mac(secret, payload).toString('base64url')}`;
 }
 
@@ -35,8 +37,8 @@ export function verifyToken(secret: string, token: string, now: number): TeamCla
     return null;
   }
   if (typeof claim !== 'object' || claim === null) return null;
-  const { t, c, e } = claim as Record<string, unknown>;
-  if (typeof t !== 'string' || typeof c !== 'string' || typeof e !== 'number') return null;
+  const { t, c, r, e } = claim as Record<string, unknown>;
+  if (typeof t !== 'string' || typeof c !== 'string' || typeof r !== 'string' || typeof e !== 'number') return null;
   if (!(now < e)) return null;
-  return { teamId: t, competitionId: c, expiresAt: e };
+  return { teamId: t, competitionId: c, round: r, expiresAt: e };
 }

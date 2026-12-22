@@ -3,7 +3,7 @@ import { cachedTeams, type FetchTeams } from './teams_cache.ts';
 import type { TeamsFile } from './teams_file.ts';
 
 const fileWith = (teamId: string): TeamsFile =>
-  ({ version: 1, teams: { [codeHash('p'.repeat(32), '111-2222-333')]: { teamId, teamName: 'Egy', competitionId: 'c-1' } } });
+  ({ version: 1, round: { name: 'r', window: { opensAt: '2026-11-20T15:00+01:00', closesAt: '2026-11-20T19:00+01:00' } }, teams: { [codeHash('p'.repeat(32), '111-2222-333')]: { teamId, teamName: 'Egy', competitionId: 'c-1' } } });
 const stored = (teamId: string, etag: string) => ({ text: JSON.stringify(fileWith(teamId)), etag });
 const teamIdOf = (file: TeamsFile) => Object.values(file.teams)[0].teamId;
 

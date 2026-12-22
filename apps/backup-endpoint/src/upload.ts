@@ -12,7 +12,7 @@ export interface UploadDeps {
   store: ObjectStore;
   now: () => number;
   log: Log;
-  /** Files written per team by this instance. Each instance counts on its own,
+  /** Files written per team and round by this instance. Each instance counts on its own,
    * so the cap a team meets is this function's reserved concurrency times
    * `maxFilesPerTeam` at the most. */
   counts: Map<string, number>;
@@ -25,7 +25,7 @@ const NAME = /^[A-Za-z0-9_.-]{1,200}$/;
 const envelope = (maxFileBytes: number) => 2 * maxFileBytes + 4096;
 
 /** `POST {token, name, content}` → `{receivedAt}`, the file written under the
- * token's team at `<folder>/<teamId>/<receivedAt>_<name>`. */
+ * token's round and team at `uploads/<round>/<teamId>/<receivedAt>_<name>`. */
 export function makeUpload({ config, store, now, log, counts }: UploadDeps) {
   return async (event: UrlEvent): Promise<UrlResult> => {
     const read = readJsonObject(event, envelope(config.maxFileBytes));
@@ -44,7 +44,8 @@ export function makeUpload({ config, store, now, log, counts }: UploadDeps) {
       log({ event: 'upload', outcome: 'bad-token' });
       return refuse(401, 'BAD_TOKEN');
     }
-    const { teamId } = claim;
+    const { teamId, round } = claim;
+    const folder = `uploads/${round}/${teamId}`;
     if (!NAME.test(name)) {
       log({ event: 'upload', outcome: 'bad-name', teamId });
       return refuse(400, 'BAD_NAME');
@@ -54,19 +55,19 @@ export function makeUpload({ config, store, now, log, counts }: UploadDeps) {
       log({ event: 'upload', outcome: 'too-large', teamId, bytes });
       return refuse(413, 'TOO_LARGE');
     }
-    const count = counts.get(teamId) ?? 0;
+    const count = counts.get(folder) ?? 0;
     if (count >= config.maxFilesPerTeam) {
       log({ event: 'upload', outcome: 'team-cap', teamId });
       return refuse(429, 'TEAM_CAP');
     }
     // Taken before the write, so concurrent uploads cannot pass the cap together,
     // and given back when nothing was written, so a retried failure costs nothing.
-    counts.set(teamId, count + 1);
-    const release = () => { counts.set(teamId, (counts.get(teamId) ?? 1) - 1); };
+    counts.set(folder, count + 1);
+    const release = () => { counts.set(folder, (counts.get(folder) ?? 1) - 1); };
 
     const receivedAt = new Date(at).toISOString();
     // No `:` in the key, which a Windows download cannot name a file with.
-    const key = `${config.folder}/${teamId}/${receivedAt.replace(/:/g, '')}_${name}`;
+    const key = `${folder}/${receivedAt.replace(/:/g, '')}_${name}`;
     let written: 'written' | 'exists';
     try {
       written = await store.putNew(key, content, { 'received-at': receivedAt });

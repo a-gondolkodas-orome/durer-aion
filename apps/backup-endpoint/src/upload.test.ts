@@ -4,10 +4,10 @@ import { issueToken } from './token.ts';
 import { makeUpload, type ObjectStore } from './upload.ts';
 
 const config: UploadConfig = {
-  bucket: 'bucket', folder: '2026-online', tokenSecret: 's'.repeat(32), maxFileBytes: 100, maxFilesPerTeam: 3,
+  bucket: 'bucket', tokenSecret: 's'.repeat(32), maxFileBytes: 100, maxFilesPerTeam: 3,
 };
 const now = Date.parse('2026-11-20T15:30:00.123Z');
-const token = issueToken(config.tokenSecret, { teamId: 'id-1', competitionId: 'comp-1', expiresAt: now + 1 });
+const token = issueToken(config.tokenSecret, { teamId: 'id-1', competitionId: 'comp-1', round: '2026-online', expiresAt: now + 1 });
 
 function setup() {
   const objects = new Map<string, { body: string, metadata: Record<string, string> }>();
@@ -31,20 +31,20 @@ describe('upload', () => {
     const result = await upload(file());
     expect(result.statusCode).toBe(201);
     expect(JSON.parse(result.body)).toEqual({ receivedAt: '2026-11-20T15:30:00.123Z' });
-    expect([...objects]).toEqual([['2026-online/id-1/2026-11-20T153000.123Z_relay_3_42.json',
+    expect([...objects]).toEqual([['uploads/2026-online/id-1/2026-11-20T153000.123Z_relay_3_42.json',
       { body: '{"G":1}', metadata: { 'received-at': '2026-11-20T15:30:00.123Z' } }]]);
   });
 
   it('writes under the token\'s team whatever team the body names', async () => {
     const { upload, objects } = setup();
     await upload(file({ teamId: 'id-2', folder: 'config' }));
-    expect([...objects.keys()]).toEqual([expect.stringMatching(/^2026-online\/id-1\//)]);
+    expect([...objects.keys()]).toEqual([expect.stringMatching(/^uploads\/2026-online\/id-1\//)]);
   });
 
   it('refuses a missing, forged or expired token before anything else', async () => {
     const { upload, store } = setup();
-    const otherSecret = issueToken('t'.repeat(32), { teamId: 'id-1', competitionId: 'comp-1', expiresAt: now + 1 });
-    const expired = issueToken(config.tokenSecret, { teamId: 'id-1', competitionId: 'comp-1', expiresAt: now });
+    const otherSecret = issueToken('t'.repeat(32), { teamId: 'id-1', competitionId: 'comp-1', round: '2026-online', expiresAt: now + 1 });
+    const expired = issueToken(config.tokenSecret, { teamId: 'id-1', competitionId: 'comp-1', round: '2026-online', expiresAt: now });
     for (const bad of ['', otherSecret, expired]) {
       const result = await upload(file({ token: bad, name: '../../config/teams.json' }));
       expect(result.statusCode).toBe(401);

@@ -683,29 +683,97 @@ docker compose --env-file=.env.docker exec backend bash   # a shell in one
 
 # The backup round's endpoint
 
-If the live server fails, the round is played on the backup page: the dry run
-built for the round, served from the year's private repo. A team logs in there
-with its join code, and the page uploads its answers and moves as it plays.
-The page bundles no codes. Two Lambda functions, set up once per round from
-[`infra/backup-endpoint.yaml`](../infra/backup-endpoint.yaml), check the codes
-and take the uploads into a private bucket. Their code is
-`apps/backup-endpoint`. Rehearsals get a stack of their own, with test teams
-only.
+If the live server fails, or never comes up, the round is played on the backup page:
+the dry run built for the round, served from the year's private repo. A team logs in there
+with its join code, and the page uploads its answers and moves as it plays. The page
+bundles no codes: two Lambda functions check them and take the uploads into a private
+bucket. Their code is `apps/backup-endpoint`, their stack
+[`infra/backup-endpoint.yaml`](../infra/backup-endpoint.yaml).
+
+**The backup needs nothing of the live server**, neither its database nor its machine. Both
+are given the same team list, completed with codes on an organiser's machine.
+
+The stack is set up once and kept from year to year; idle, it costs next to nothing. A
+round is one file in its bucket, `config/teams.json`, which one command writes.
+
+## Setting it up, once
+
+You need the AWS CLI, version 2, signed in to the account with a region set, and a checkout
+after `npm ci`. The account needs 112 of unreserved Lambda concurrency (*Service Quotas* →
+*AWS Lambda* → *Concurrent executions*): 12 for the functions, and AWS keeps 100. A new
+account starts lower, and an increase can take days.
+
+```bash
+npm run backup:setup -- --page-origin https://<owner>.github.io --budget-email <address> --budget-usd 20
+```
+
+`--budget-usd` is what the **whole account** may cost in a month before uploads are switched
+off, so set it above what the account spends otherwise. The command says which account and
+region it is about to use, and waits for a yes. It prints the two function URLs, which the
+backup page is built with. It makes the two secrets itself, and only the stack holds them.
+
+Run it again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
+is retiring is the usual reason. An argument left out keeps its value.
+
+## Before each round
+
+1. **Check that the backup page has the round's competitions**
+   ([`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into code*, *Into the
+   dry run*). The next step refuses a team of any other.
+2. **Give the round its teams**, from the registration list, in the format of
+   [`ADMIN.md`](ADMIN.md#importing-teams):
+
+   ```bash
+   npm run backup:teams -- scripts/<list>.csv --round 2026-online --opens 2026-11-20T15:00+01:00 --closes 2026-11-20T19:00+01:00
+   ```
+
+   It writes `scripts/2026-online-teams.tsv`, the list completed with IDs and codes, uploads
+   the round to the backup, and checks that both functions answer. If the upload fails, run it
+   again: the codes stay.
+3. **Import `scripts/2026-online-teams.tsv` on the live server** (§ 7), not the original
+   list, for which the server would make other codes.
+4. **Keep that file** where the organisers can reach it, but never in git: it holds every
+   join code. Made again on another machine without it, the list would get new codes; the
+   command refuses those once the round is uploaded.
+5. **Log in on the backup page** with a testing code, up to a minute after the upload.
+
+`--opens` and `--closes` are when a team may log in to the backup, so cover the whole
+round. A row's own `Opens At` and `Closes At` replace them for that team, as they do on the
+live server: a testing code with a wide window works before the round too.
+
+**A late registration or a changed window**: run step 2 again with the changed list, or one
+holding only the new teams, then step 3. A team added only on the live server is unknown to
+the backup.
+
+**A rehearsal** is a round of its own, with test teams. `--reference` takes the reference
+competitions, which `scripts/test.tsv` is for:
+
+```bash
+npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2026-11-01T00:00+01:00 --closes 2026-11-08T00:00+01:00
+```
+
+The bucket holds one round at a time: the next one's teams replace these, and the
+uploads of each stay in a folder of their own.
+
+## How it answers
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; outside `RoundStart`–`RoundEnd`, 403 at once | 2 |
-| `<stack>-upload` | `POST {token, name, content}`; writes `<Folder>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
 concurrency is throttled and not billed, and the login function cannot slow
 uploads down. The limits and the token lifetime are stack parameters.
 
+A login function reads a replaced `teams.json` within a minute. One it cannot read leaves it
+on the file it read before, and logs `reload-failed`.
+
 **Guessing codes.** Each wrong code holds one of the login function's two
 instances for half a second, so at most about 4 guesses a second reach it,
 from everyone together: over a 4-hour round, roughly a 0.6 % chance of hitting
 some team's code for every 1,000 teams. Raising `LoginConcurrency` raises that
-in proportion. One address, or one IPv6 /64, gets `WrongCodesPerIp` wrong codes
+in proportion, and so does a longer window. One address, or one IPv6 /64, gets `WrongCodesPerIp` wrong codes
 in 10 minutes, after which its logins are answered at once with 429 and no
 wait, so a script on one machine cannot keep both instances asleep. A school
 behind one address shares that allowance; raise it if a school's typos lock it
@@ -713,76 +781,6 @@ out. Each instance counts in its own memory, and a new instance starts from
 nothing, so an address may get a few times the allowance; many addresses at
 once are bounded only by the concurrency above. The log names a limited address
 by a keyed hash (`source-limited`), never the address.
-
-**What it needs.** The AWS CLI, signed in to the account, and the account's
-Lambda concurrency limit at 112 or more, since AWS keeps 100 unreserved
-(*Service Quotas* → *AWS Lambda* → *Concurrent executions*; a new account
-starts lower). Also an S3 bucket of yours for the function code, where
-`aws cloudformation package` puts it.
-
-## Setting it up
-
-1. Generate the two secrets and keep them in the organisers' password manager:
-   one for `Pepper`, one for `TokenSecret`.
-
-   ```bash
-   openssl rand -base64 32
-   ```
-
-2. Build the functions and package the template:
-
-   ```bash
-   npx turbo build --filter=backup-endpoint
-   ```
-
-   ```bash
-   aws cloudformation package --template-file infra/backup-endpoint.yaml --s3-bucket <code bucket> --output-template-file backup-endpoint.packaged.yaml
-   ```
-
-3. In the CloudFormation console, **Create stack** from
-   `backup-endpoint.packaged.yaml`, named for the round, such as
-   `durer-backup-2026`. The console keeps the secrets out of your shell history.
-   `PageOrigin` is the backup page's origin, `https://<owner>.github.io`;
-   `Folder` is where uploads go, such as `2026-online`; `RoundStart` and
-   `RoundEnd` carry a time zone, such as `2026-11-20T15:00+01:00`. Acknowledge
-   that it creates IAM roles.
-4. The stack's outputs are the bucket and the two function URLs the page is
-   built with.
-5. The teams. Export them from the live database, naming every competition
-   of the round by its id (the admin page's **Versenyek** tab lists them):
-
-   ```bash
-   npm run -s teams:export -- <competition id> <competition id> > scripts/<round>-backup.tsv
-   ```
-
-   It prints each competition's team count, and refuses a competition with no
-   team, most likely a mistyped id; check the counts against the admin page.
-   Not an import's `.tsv.export`: that holds only the teams that import added.
-   Then, with the stack's `Pepper`:
-
-   ```bash
-   read -rs BACKUP_PEPPER && export BACKUP_PEPPER
-   ```
-
-   ```bash
-   npm run -s backup:teams -- scripts/<round>-backup.tsv > scripts/<round>-backup.tsv.json
-   ```
-
-   `-s` keeps npm's own `> script` lines out of the redirected file, which would
-   otherwise open the TSV and the JSON and break both.
-
-   ```bash
-   aws s3 cp scripts/<round>-backup.tsv.json s3://<bucket>/config/teams.json
-   ```
-
-   The TSV holds every join code; the JSON holds only their keyed hashes, but
-   names every team. `scripts/*.tsv*` keeps both out of git and the images.
-   Upload the real one only after the rehearsal, close to the round, and again
-   after a late registration. A login function reads the file again at most a minute after
-   it changes, with nothing else to do; log in with a test team's code to check.
-   Until a first `teams.json` is uploaded, logins answer 503 `TEAMS_UNAVAILABLE`.
-   A replacement that cannot be read leaves the functions on the file they read
-   before, and logs `reload-failed`.
 
 ## Stopping it
 
@@ -792,27 +790,27 @@ starts lower). Also an S3 bucket of yours for the function code, where
   aws lambda put-function-concurrency --function-name <stack>-upload --reserved-concurrent-executions 0
   ```
 
-  The same with `<stack>-login`, and 10 or 2 to start them again. A stack update
-  sets them back to the stack's parameters.
+  The same with `<stack>-login`, and 10 or 2 to start them again.
 - **By the budget:** when the account's costs this month pass `BudgetUsd`, an
   action attaches the `UploadsOff` policy to the upload role, and the
-  organiser on `BudgetEmail` hears about it. Costs are the whole account's, so
-  set `BudgetUsd` above what the account spends otherwise. To undo it, reset
+  organiser on `BudgetEmail` hears about it. To undo it, reset
   the action in the Budgets console, or detach the policy from the role.
 
-**New addresses.** If the URLs are flooded, change `UrlGeneration` (`g1` to `g2`)
-in a stack update. Both URLs are replaced by new random ones; build and deploy
-the page again with them.
+The stack is `durer-backup` unless `--stack` names another. `backup:teams` says when either
+switch is still on from an earlier round.
+
+**New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
+(then `g3`) replaces both with new random ones; build and deploy the page again with them.
 
 **The uploads.** Each file has a `received-at` metadata entry, the time the
 function took it.
 
 ```bash
-aws s3 sync s3://<bucket>/<Folder>/ uploads/
+aws s3 sync s3://<bucket>/uploads/<round>/ uploads/
 ```
 
 **Tear down.** Deleting the stack keeps the bucket and what is in it. Empty and
-delete the bucket by hand once the results are final.
+delete the bucket by hand, and the `<stack>-code-…` one.
 
 # Deploying the dry run for testers in the year's private repo
 
@@ -820,7 +818,7 @@ Either use `npm run deploy` or the `dry-run-deploy` GitHub Action, there is
 no automatic deploy partly because the site's only protection is that its `github.io`
 URL is unguessable.
 
-It serves the round its build names in `rehearsed-round.ts`. A round made on
+It serves the round its build names in `round-banks.ts`. A round made on
 the admin page gets there as a bank: [`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into
 code*, *Into the dry run*.
 

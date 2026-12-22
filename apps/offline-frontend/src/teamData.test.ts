@@ -1,12 +1,12 @@
 import { createRegistry } from "problem-bank";
 import { judgeProblems } from "game/relay-judge";
-import { referenceBanks, rehearsedRoundBanks } from "./rehearsed-round";
+import { referenceBanks, rehearsedRoundBanks } from "./round-banks";
 import { referenceTeams } from "./reference-teams";
 import { teamData } from "./teamData";
 
 // A test team whose competition its build's round does not have could not log
 // in, and one whose relay names a problem the round's banks lack could not
-// start it. The two builds' rounds are rehearsed-round.ts's.
+// start it. The two builds' rounds are round-banks.ts's.
 describe.each([
   ["the rehearsed round", teamData, rehearsedRoundBanks],
   ["the reference competitions", referenceTeams, referenceBanks],

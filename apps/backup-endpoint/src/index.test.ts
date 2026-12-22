@@ -5,7 +5,6 @@ describe('the Lambda entries', () => {
     const write = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     vi.stubEnv('BUCKET', 'bucket');
     vi.stubEnv('TOKEN_SECRET', 'short-secret');
-    vi.stubEnv('FOLDER', '2026-online');
     try {
       const event = { requestContext: { http: { method: 'POST' } }, body: '{}' };
       for (const handler of [login, upload]) {

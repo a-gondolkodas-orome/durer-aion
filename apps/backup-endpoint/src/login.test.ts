@@ -7,10 +7,20 @@ import { verifyToken } from './token.ts';
 
 const config: LoginConfig = {
   bucket: 'bucket', teamsKey: 'config/teams.json', pepper: 'p'.repeat(32), tokenSecret: 's'.repeat(32),
-  roundStart: 1_000_000, roundEnd: 2_000_000_000, tokenTtlMs: 12 * 3600_000, wrongCodesPerIp: 3,
+  tokenTtlMs: 12 * 3600_000, wrongCodesPerIp: 3,
 };
 const team = { teamId: 'id-1', teamName: 'Egy', competitionId: 'comp-1' };
-const teams: TeamsFile = { version: 1, teams: { [codeHash(config.pepper, '111-2222-333')]: team } };
+const at = (ms: number) => new Date(ms).toISOString();
+const teams: TeamsFile = {
+  version: 1,
+  round: { name: '2026-online', window: { opensAt: at(1_000_000), closesAt: at(2_000_000_000) } },
+  teams: {
+    [codeHash(config.pepper, '111-2222-333')]: team,
+    [codeHash(config.pepper, '000-0000-000')]: { teamId: 'id-t', teamName: 'Teszt', competitionId: 'comp-1', window: { opensAt: at(0) } },
+    [codeHash(config.pepper, '444-5555-666')]:
+      { teamId: 'id-l', teamName: 'Késő', competitionId: 'comp-1', window: { opensAt: at(3_000_000_000), closesAt: at(4_000_000_000) } },
+  },
+};
 
 function setup(start = 1_500_000) {
   let now = start;
@@ -33,7 +43,7 @@ describe('login', () => {
     const body = JSON.parse(result.body) as Record<string, unknown>;
     expect(body).toMatchObject({ ...team, expiresAt: 1_500_000 + config.tokenTtlMs });
     expect(verifyToken(config.tokenSecret, body.token as string, 1_500_000))
-      .toEqual({ teamId: 'id-1', competitionId: 'comp-1', expiresAt: 1_500_000 + config.tokenTtlMs });
+      .toEqual({ teamId: 'id-1', competitionId: 'comp-1', round: '2026-online', expiresAt: 1_500_000 + config.tokenTtlMs });
     expect(sleep).not.toHaveBeenCalled();
   });
 
@@ -47,13 +57,30 @@ describe('login', () => {
     }
   });
 
-  it('refuses at once outside the round, without reading the teams', async () => {
-    for (const now of [999_999, 2_000_000_001]) {
-      const { login, sleep, loadTeams } = setup(now);
-      expect((await login(post({ code: '111-2222-333' }))).statusCode).toBe(403);
-      expect(sleep).not.toHaveBeenCalled();
-      expect(loadTeams).not.toHaveBeenCalled();
+  it('refuses a right code outside the round exactly as a wrong one', async () => {
+    for (const now of [999_999, 2_000_000_000]) {
+      for (const code of ['111-2222-333', '999-9999-999', 'nonsense']) {
+        const { login, sleep } = setup(now);
+        const result = await login(post({ code }));
+        expect(result.statusCode).toBe(403);
+        expect(JSON.parse(result.body)).toEqual({ error: 'ROUND_CLOSED' });
+        expect(sleep).toHaveBeenCalledWith(WRONG_CODE_DELAY_MS);
+      }
     }
+  });
+
+  it('lets a team in by its own window, in place of the round\'s', async () => {
+    const early = setup(500);
+    expect((await early.login(post({ code: '000-0000-000' }))).statusCode).toBe(200);
+    expect((await setup().login(post({ code: '444-5555-666' }))).statusCode).toBe(403);
+    expect((await setup(3_000_000_000).login(post({ code: '444-5555-666' }))).statusCode).toBe(200);
+  });
+
+  it('counts no try made before the round against its source', async () => {
+    const { login, advance } = setup(999_990);
+    for (let i = 0; i < 5; i++) await login(post({ code: '111-2222-333' }));
+    advance(10);
+    expect((await login(post({ code: '111-2222-333' }))).statusCode).toBe(200);
   });
 
   it('answers 503 while teams.json cannot be read, naming no code', async () => {
@@ -65,12 +92,6 @@ describe('login', () => {
     expect(log).toHaveBeenCalledWith({ event: 'login', outcome: 'teams-unavailable', error: 'NoSuchKey' });
     expect(JSON.stringify(log.mock.calls)).not.toContain('111-2222-333');
     expect(sleep).not.toHaveBeenCalled();
-  });
-
-  it('reads no teams for a malformed code', async () => {
-    const { login, loadTeams } = setup();
-    await login(post({ code: 'nonsense' }));
-    expect(loadTeams).not.toHaveBeenCalled();
   });
 
   it('refuses what is not a POST of {code}', async () => {

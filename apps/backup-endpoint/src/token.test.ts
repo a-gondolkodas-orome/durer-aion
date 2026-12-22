@@ -1,7 +1,7 @@
 import { issueToken, verifyToken } from './token.ts';
 
 const secret = 's'.repeat(32);
-const claim = { teamId: 'team-1', competitionId: 'comp-1', expiresAt: 10_000 };
+const claim = { teamId: 'team-1', competitionId: 'comp-1', round: '2026-online', expiresAt: 10_000 };
 
 describe('team tokens', () => {
   it('carry their claim until they expire', () => {

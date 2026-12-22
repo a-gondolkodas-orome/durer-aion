@@ -3,7 +3,7 @@ import { codeHash, normaliseCode } from './codes.ts';
 import type { LoginConfig } from './config.ts';
 import { json, readJsonObject, refuse, type Log, type UrlEvent, type UrlResult } from './http.ts';
 import { ipLimiter, sourceKey } from './ip_limiter.ts';
-import type { TeamsFile } from './teams_file.ts';
+import { isOpen, type TeamsFile } from './teams_file.ts';
 import { issueToken } from './token.ts';
 
 /** How long a wrong code waits for its answer: with the function's reserved
@@ -39,11 +39,6 @@ export function makeLogin({ config, loadTeams, now, sleep, log }: LoginDeps) {
 
   return async (event: UrlEvent): Promise<UrlResult> => {
     const at = now();
-    // Before the body is read, so outside the round a guess costs nothing.
-    if (at < config.roundStart || at > config.roundEnd) {
-      log({ event: 'login', outcome: 'closed' });
-      return refuse(403, 'ROUND_CLOSED');
-    }
     const source = sourceKey(event.requestContext.http.sourceIp ?? '');
     const blockedMs = limiter.blockedFor(source, at);
     if (blockedMs > 0) {
@@ -60,19 +55,24 @@ export function makeLogin({ config, loadTeams, now, sleep, log }: LoginDeps) {
     const { code } = read.body;
     if (typeof code !== 'string') return refuse(400, 'BAD_BODY');
 
+    let file: TeamsFile;
+    try {
+      file = await loadTeams();
+    } catch (error) {
+      // Before teams.json is uploaded, or while the bucket cannot be read: an
+      // answer the page can read, not the function URL's bare 502.
+      log({ event: 'login', outcome: 'teams-unavailable', error: error instanceof Error ? error.name : 'unknown' });
+      return refuse(503, 'TEAMS_UNAVAILABLE');
+    }
     const normalised = normaliseCode(code);
-    let team: TeamsFile['teams'][string] | undefined;
-    if (normalised !== null) {
-      let teams: TeamsFile;
-      try {
-        teams = await loadTeams();
-      } catch (error) {
-        // Before teams.json is uploaded, or while the bucket cannot be read: an
-        // answer the page can read, not the function URL's bare 502.
-        log({ event: 'login', outcome: 'teams-unavailable', error: error instanceof Error ? error.name : 'unknown' });
-        return refuse(503, 'TEAMS_UNAVAILABLE');
-      }
-      team = teams.teams[codeHash(config.pepper, normalised)];
+    const team = normalised === null ? undefined : file.teams[codeHash(config.pepper, normalised)];
+    if (!isOpen(team?.window ?? file.round.window, at)) {
+      // The same answer and wait for a right code and a wrong one, so outside the
+      // round nothing says which it was. Not counted against the source: a school
+      // trying its codes early must not start the round locked out.
+      await sleep(WRONG_CODE_DELAY_MS);
+      log({ event: 'login', outcome: 'closed' });
+      return refuse(403, 'ROUND_CLOSED');
     }
     if (team === undefined) {
       // A malformed code waits like a wrong one, so the answer's timing says nothing about its form.
@@ -85,8 +85,9 @@ export function makeLogin({ config, loadTeams, now, sleep, log }: LoginDeps) {
     }
 
     const expiresAt = at + config.tokenTtlMs;
-    const token = issueToken(config.tokenSecret, { teamId: team.teamId, competitionId: team.competitionId, expiresAt });
+    const token = issueToken(config.tokenSecret, { teamId: team.teamId, competitionId: team.competitionId, round: file.round.name, expiresAt });
     log({ event: 'login', outcome: 'ok', teamId: team.teamId });
-    return json(200, { ...team, token, expiresAt });
+    const { teamId, teamName, competitionId } = team;
+    return json(200, { teamId, teamName, competitionId, token, expiresAt });
   };
 }

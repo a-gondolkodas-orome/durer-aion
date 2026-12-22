@@ -95,7 +95,7 @@ the round, or to have it at hand should the live server fail.
 
 1. **Export** the database and **make the bank**, as steps 1 and 2 above. It need not be
    registered in `all.ts`.
-2. **Point the dry run at it.** List it in `rehearsedRoundBanks` (`rehearsed-round.ts`),
+2. **Point the dry run at it.** List it in `rehearsedRoundBanks` (`round-banks.ts`),
    beside the bank of every problem its relays reuse from code, which the bundle does not
    carry. Give each competition a test team in `teamData.ts`. `npm run check` fails if a
    relay names a problem none of the listed banks holds.

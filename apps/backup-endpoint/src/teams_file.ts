@@ -1,93 +1,89 @@
-import { codeHash, normaliseCode } from './codes.ts';
+import { codeHash } from './codes.ts';
+
+/** When a team may log in: from `opensAt` until `closesAt`, or on without one.
+ * ISO 8601 with an offset, as the live round's start windows are. */
+export interface LoginWindow {
+  opensAt: string;
+  closesAt?: string;
+}
 
 /** What the login function knows of a team. */
 export interface TeamRecord {
   teamId: string;
   teamName: string;
   competitionId: string;
+  /** The team's own window, in place of the round's: a testing code, or a team
+   * writing the round late. */
+  window?: LoginWindow;
 }
 
-/** `config/teams.json`: the round's teams keyed by `codeHash` of their join code. */
+export interface Round {
+  /** Names the round, and the folder its uploads go to. */
+  name: string;
+  window: LoginWindow & { closesAt: string };
+}
+
+/** `config/teams.json`: everything the endpoint knows of a round, so that a new
+ * round replaces this file and nothing else. The teams are keyed by `codeHash`
+ * of their join code. */
 export interface TeamsFile {
   version: 1;
+  round: Round;
   teams: Record<string, TeamRecord>;
 }
 
-// A team id and a competition id become part of an S3 key and of the scoring
-// script's folder names, so they are held to what is safe in both: never all
-// dots, which a folder name would read as `.` or `..`.
+// A round's name, a team id and a competition id become part of an S3 key and
+// of the scoring script's folder names, so they are held to what is safe in
+// both: never all dots, which a folder name would read as `.` or `..`.
 const ID = /^(?!\.+$)[A-Za-z0-9_.-]{1,100}$/;
 const HASH = /^[0-9a-f]{64}$/;
+
+export const isId = (value: unknown): value is string => typeof value === 'string' && ID.test(value);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+// With an offset, so a window does not depend on the time zone of what reads it.
+export const isInstant = (value: unknown): value is string =>
+  typeof value === 'string' && /T.*(Z|[+-][0-9]{2}:[0-9]{2})$/.test(value) && !Number.isNaN(Date.parse(value));
+
+function isWindow(value: unknown): value is LoginWindow {
+  if (!isRecord(value) || !isInstant(value.opensAt)) return false;
+  if (value.closesAt === undefined) return true;
+  return isInstant(value.closesAt) && Date.parse(value.opensAt) < Date.parse(value.closesAt);
+}
+
+const isRound = (value: unknown): value is Round =>
+  isRecord(value) && isId(value.name) && isWindow(value.window) && value.window.closesAt !== undefined;
+
+export const isOpen = ({ opensAt, closesAt }: LoginWindow, now: number): boolean =>
+  Date.parse(opensAt) <= now && (closesAt === undefined || now < Date.parse(closesAt));
+
 /** teams.json as the login function reads it; throws if it is not one. */
 export function parseTeamsFile(text: string): TeamsFile {
   const file: unknown = JSON.parse(text);
-  if (!isRecord(file) || file.version !== 1 || !isRecord(file.teams)) {
+  if (!isRecord(file) || file.version !== 1 || !isRound(file.round) || !isRecord(file.teams)) {
     throw new Error('teams.json is not a version 1 teams file.');
   }
   const teams: Record<string, TeamRecord> = {};
   for (const [hash, team] of Object.entries(file.teams)) {
-    if (!HASH.test(hash) || !isRecord(team)
-      || typeof team.teamId !== 'string' || !ID.test(team.teamId)
-      || typeof team.teamName !== 'string'
-      || typeof team.competitionId !== 'string' || !ID.test(team.competitionId)) {
+    if (!HASH.test(hash) || !isRecord(team) || !isId(team.teamId) || !isId(team.competitionId)
+      || typeof team.teamName !== 'string' || (team.window !== undefined && !isWindow(team.window))) {
       throw new Error('teams.json holds an entry that is not a team.');
     }
-    teams[hash] = { teamId: team.teamId, teamName: team.teamName, competitionId: team.competitionId };
+    teams[hash] = {
+      teamId: team.teamId, teamName: team.teamName, competitionId: team.competitionId,
+      ...(team.window !== undefined && { window: team.window }),
+    };
   }
-  return { version: 1, teams };
+  return { version: 1, round: file.round, teams };
 }
 
-const COLUMNS = { teamName: 'Teamname', competitionId: 'Competition', teamId: 'ID', code: 'Login Code' } as const;
-
-/** teams.json from the TSV `npm run teams:export` writes from the database: every
- * row needs the team's ID, its Login Code and a competition id rather than a
- * name. An import's `.tsv.export` reads the same, but holds only the teams that
- * import added, so it is not what to build from. The messages are the organisers', so Hungarian, and
- * name a row by its line, never by its code. */
-export function buildTeamsFile(tsv: string, pepper: string): { file: TeamsFile, errors: string[] } {
-  const lines = tsv.replace(/\r/g, '').split('\n');
-  const header = lines[0].split('\t').map(cell => cell.trim().toLowerCase());
-  const position = Object.fromEntries(Object.entries(COLUMNS).map(
-    ([key, name]) => [key, header.indexOf(name.toLowerCase())])) as Record<keyof typeof COLUMNS, number>;
-  const missing = Object.entries(COLUMNS).filter(([key]) => position[key as keyof typeof COLUMNS] < 0)
-    .map(([, name]) => name);
-  if (missing.length > 0) {
-    return { file: { version: 1, teams: {} }, errors: [`Az első sorból, a fejlécből hiányzik: ${missing.join(', ')}.`] };
-  }
-
-  const teams: Record<string, TeamRecord> = {};
-  const errors: string[] = [];
-  const teamIds = new Set<string>();
-  lines.slice(1).forEach((line, index) => {
-    if (line.trim() === '') return;
-    const where = `${index + 2}. sor`;
-    const cells = line.split('\t');
-    const cell = (key: keyof typeof COLUMNS) => (cells[position[key]] ?? '').trim();
-    const code = normaliseCode(cell('code'));
-    const team = { teamId: cell('teamId'), teamName: cell('teamName'), competitionId: cell('competitionId') };
-    if (code === null) {
-      errors.push(`${where}: a Login Code nem 111-2222-333 alakú. Az npm run teams:export kimenete kell, abban van a kód.`);
-    } else if (!ID.test(team.teamId)) {
-      errors.push(`${where}: az ID hiányzik vagy nem azonosító. Az npm run teams:export kimenete kell, abban van az ID.`);
-    } else if (!ID.test(team.competitionId)) {
-      errors.push(`${where}: a Competition nem verseny-azonosító. Az npm run teams:export kimenetében az azonosító van.`);
-    } else if (team.teamName === '') {
-      errors.push(`${where}: a Teamname üres.`);
-    } else {
-      const hash = codeHash(pepper, code);
-      if (hash in teams) {
-        errors.push(`${where}: ez a belépőkód egy korábbi sorban is szerepel.`);
-      } else if (teamIds.has(team.teamId)) {
-        errors.push(`${where}: ez az ID egy korábbi sorban is szerepel.`);
-      } else {
-        teams[hash] = team;
-        teamIds.add(team.teamId);
-      }
-    }
-  });
-  return { file: { version: 1, teams }, errors };
+/** teams.json of `teams`, read back as the login function will read it, so
+ * what it would refuse is refused before it is uploaded. */
+export function buildTeamsFile(round: Round, teams: readonly (TeamRecord & { joinCode: string })[], pepper: string): TeamsFile {
+  return parseTeamsFile(JSON.stringify({
+    version: 1, round,
+    teams: Object.fromEntries(teams.map(({ joinCode, ...team }) => [codeHash(pepper, joinCode), team])),
+  }));
 }

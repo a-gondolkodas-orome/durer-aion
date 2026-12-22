@@ -2,34 +2,24 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   The backup round's login and upload endpoint (#717): a private bucket and two
   Lambda function URLs. docs/DEPLOYMENT.md, section "The backup round's endpoint",
-  is the walkthrough. Deploy it with `aws cloudformation package` first, which
-  uploads the built function code and rewrites the Code paths below.
+  is the walkthrough. `npm run backup:setup` deploys it, once: a round is the
+  bucket's config/teams.json, so a new one changes nothing here.
 
 Parameters:
   PageOrigin:
     Type: String
     Description: The backup page's origin, the only one CORS allows, such as https://example.github.io
     AllowedPattern: '^https://[A-Za-z0-9.-]+(:[0-9]+)?$'
-  Folder:
-    Type: String
-    Description: Where uploads go in the bucket, such as 2026-online. Not config.
-    AllowedPattern: '^[A-Za-z0-9_-][A-Za-z0-9_.-]*$'
-  RoundStart:
-    Type: String
-    Description: When logins open, with a time zone, such as 2026-11-20T15:00+01:00
-  RoundEnd:
-    Type: String
-    Description: When logins close, with a time zone
   Pepper:
     Type: String
     NoEcho: true
     MinLength: 32
-    Description: Keys teams.json by the hashed join codes; give the same to npm run backup:teams. openssl rand -base64 32
+    Description: Keys teams.json by the hashed join codes. npm run backup:setup generates it, and backup:teams reads it from the login function.
   TokenSecret:
     Type: String
     NoEcho: true
     MinLength: 32
-    Description: Signs the team tokens. openssl rand -base64 32
+    Description: Signs the team tokens. npm run backup:setup generates it.
   TokenTtlHours:
     Type: Number
     Default: 12
@@ -158,16 +148,16 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: s3:PutObject
-                Resource: !Sub '${Bucket.Arn}/${Folder}/*'
+                Resource: !Sub '${Bucket.Arn}/uploads/*'
 
   LoginFunction:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: !Sub '${AWS::StackName}-login'
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       Handler: index.login
-      Code: ../apps/backup-endpoint/dist
+      Code: ../apps/backup-endpoint/dist/lambda
       Role: !GetAtt LoginRole.Arn
       MemorySize: 256
       Timeout: 10
@@ -179,8 +169,6 @@ Resources:
           BUCKET: !Ref Bucket
           PEPPER: !Ref Pepper
           TOKEN_SECRET: !Ref TokenSecret
-          ROUND_START: !Ref RoundStart
-          ROUND_END: !Ref RoundEnd
           TOKEN_TTL_HOURS: !Ref TokenTtlHours
           WRONG_CODES_PER_IP: !Ref WrongCodesPerIp
 
@@ -188,10 +176,10 @@ Resources:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: !Sub '${AWS::StackName}-upload'
-      Runtime: nodejs22.x
+      Runtime: nodejs24.x
       Architectures: [arm64]
       Handler: index.upload
-      Code: ../apps/backup-endpoint/dist
+      Code: ../apps/backup-endpoint/dist/lambda
       Role: !GetAtt UploadRole.Arn
       MemorySize: 256
       Timeout: 10
@@ -201,7 +189,6 @@ Resources:
       Environment:
         Variables:
           BUCKET: !Ref Bucket
-          FOLDER: !Ref Folder
           TOKEN_SECRET: !Ref TokenSecret
           MAX_FILE_BYTES: !Ref MaxFileBytes
           MAX_FILES_PER_TEAM: !Ref MaxFilesPerTeam
@@ -362,6 +349,10 @@ Resources:
 Outputs:
   BucketName:
     Value: !Ref Bucket
+  LoginFunction:
+    Value: !Ref LoginFunction
+  UploadFunction:
+    Value: !Ref UploadFunction
   LoginUrl:
     Description: The page's VITE_BACKUP_LOGIN_URL
     Value: !GetAtt LoginUrl.FunctionUrl

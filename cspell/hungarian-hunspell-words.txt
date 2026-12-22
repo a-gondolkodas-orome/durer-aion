@@ -55,6 +55,7 @@ azonosítók
 beágyazott
 beállíthatók
 beállította
+beállítva
 becsomagolni
 bedobálta
 bedobnunk
@@ -237,6 +238,7 @@ elfújt
 elhagyhatók
 elhagynák
 elhaladni
+elhárult
 elhasználni
 elhatározta
 elhatározták
@@ -454,6 +456,7 @@ fordulhatnak
 forgatásával
 forgathatja
 Földimádók
+frissítése
 fújásnál
 függően
 gondolhattak
@@ -838,6 +841,7 @@ labdázást
 lapszomszédosak
 látogathatja
 lavírozást
+leállította
 leaszfaltozni
 lebilincselni
 lebontott
@@ -935,6 +939,7 @@ letörölt
 letörölte
 letöröltem
 letörölve
+létrehozása
 létrehozhatóak
 leutánozni
 leülni
@@ -1033,6 +1038,7 @@ megkapja
 megkapjátok
 megkapjuk
 megkapni
+megkapta
 megkérdezte
 megkérdeztük
 megkérdeztünk
@@ -1284,6 +1290,7 @@ oszthatót
 palacsintázni
 Paraméterezzétek
 párbajozást
+párhuzamossága
 paritásúak
 párjait
 párok
