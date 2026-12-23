@@ -57,7 +57,7 @@ export function CompetitionCard(props: { competitionId: string, onImported: () =
       <Typography component="h3" id="competition-card-title" sx={{ fontSize: '17px', fontWeight: 600 }}>Verseny</Typography>
       <Typography sx={{ fontSize: '14px' }}>
         <b>Te is látod az eredményeket.</b> Minden résztvevő, akár egy diák, akár egy csapat, saját belépőkódot kap, és
-        egyszer játszhatja végig a feladatsort. Akkor kezdhetik el, amikor megkapják tőled a kódot.
+        egyszer próbálkozhat a feladatsorral. Akkor kezdhetik el, amikor megkapják tőled a kódot.
       </Typography>
       {practice != null && practice.token !== null && <Typography role="note" sx={{ fontSize: '14px', color: WARNING }}>
         A gyakorlás be van kapcsolva: akinél ott van a linkje, előre megnézheti a feladatokat és a válaszokat. A verseny

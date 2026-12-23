@@ -77,7 +77,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const back = competitionId === undefined ? paths.problems : paths.competition(competitionId);
   const opener = data.uses.find(use => use.competitionId === competitionId) ?? data.uses[0];
   const broken = (url: string) => url !== '' && loads[url] === false;
-  const brokenImages = brokenImageWarnings(form.content, broken);
+  const brokenImages = brokenImageWarnings(form.content, broken, teacher);
   const read = problemFromForm(form, data.problem);
   const answerError = 'answerError' in read && (attempted || form.answer.trim() !== '') ? read.answerError : undefined;
 
@@ -199,7 +199,8 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
           ))}
         </Box>}
       <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.
+        {teacher ? 'A javítás azokra érvényes, akik ezután kezdik el a feladatsort.'
+          : 'A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.'}
       </Typography>
     </Card>
   );
@@ -261,7 +262,8 @@ function ReviewStep(props: {
   onBack: () => void, onSave: () => void,
 }) {
   const { errors, warnings } = props.result;
-  const changes = problemChanges(props.before, props.after);
+  const { teacher } = useAdminArea();
+  const changes = problemChanges(props.before, props.after, teacher);
   return (
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>

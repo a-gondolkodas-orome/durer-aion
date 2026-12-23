@@ -1081,6 +1081,8 @@ Megnyert
 megnyerte
 megnyomásakor
 megoldani
+megoldhatja
+megoldhatják
 megoldjátok
 megoldóak
 megoldók
@@ -1497,8 +1499,6 @@ végezhetünk
 végiggondolni
 végighaladni
 végighaladva
-végigjátszhatja
-végigjátszhatják
 végigkérdezi
 végignézve
 végigpróbálni

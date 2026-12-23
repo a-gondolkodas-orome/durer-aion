@@ -15,8 +15,8 @@ export function TeacherGuide({ open }: { open: boolean }) {
       <Box component="summary" sx={{ cursor: 'pointer', fontSize: '17px', fontWeight: 600 }}>Hogyan működik?</Box>
       <Stack component="ol" sx={{ margin: 0, paddingLeft: '20px', paddingTop: '12px', gap: '12px' }}>
         <Typography component="li" sx={stepSx}>
-          <b>Írj feladatokat,</b> vagy válassz a szervezőkéi közül, például egy korábbi Dürer-versenyről. Minden feladat
-          válasza egy egész szám.
+          <b>Írj feladatokat,</b> vagy válassz a szervezőkéi közül, például egy korábbi Dürer-versenyről. Minden feladatra
+          a válasz egy egész szám.
         </Typography>
         <Typography component="li" sx={stepSx}>
           <b>Állíts össze belőlük egy feladatsort.</b> Ez egy váltó: a diákok egymás után kapják meg a feladatokat,
@@ -26,12 +26,12 @@ export function TeacherGuide({ open }: { open: boolean }) {
           <b>Oszd meg a diákjaiddal,</b> kétféleképpen:
           <Stack component="ul" sx={{ margin: 0, paddingLeft: '20px', paddingTop: '6px', gap: '6px' }}>
             <li>
-              <b>Gyakorlás</b> (ezzel érdemes kezdeni): egyetlen linket küldesz el. Bármikor, akárhányszor játszható, a
+              <b>Gyakorlás</b> (ezzel érdemes kezdeni): egyetlen linket küldesz el. Bármikor, akárhányszor megoldható, a
               diák a saját böngészőjében látja a pontjait, te nem.
             </li>
             <li>
-              <b>Verseny:</b> megadod a résztvevők nevét, mindegyikük belépőkódot kap, és egyszer játszhat. Az
-              eredményeket te is látod.
+              <b>Verseny:</b> megadod a résztvevők nevét, mindegyikük belépőkódot kap, és egyszer próbálkozhat a
+              feladatsorral. Az eredményeket te is látod.
             </li>
           </Stack>
         </Box>

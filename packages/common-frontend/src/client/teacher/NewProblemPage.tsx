@@ -55,7 +55,7 @@ export function NewProblemPage() {
   const read = problemFromForm(form.problem, { id: `${random}--${slug}`, answer: 0, content: {} });
   const textless = content.hu.problemText.trim() === '';
   const answerError = 'answerError' in read && (attempted || answer.trim() !== '') ? read.answerError : undefined;
-  const brokenImages = brokenImageWarnings(content, url => url !== '' && loads[url] === false);
+  const brokenImages = brokenImageWarnings(content, url => url !== '' && loads[url] === false, true);
   const blocked = 'answerError' in read || slug === '' || textless;
   // What the last press was told, still true of the form: a change clears it.
   const warned = report !== null && report.errors.length === 0;
