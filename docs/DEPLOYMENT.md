@@ -596,12 +596,12 @@ Steps 0 to 10 above, with these differences:
 - **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
   too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
   the TLS overlay `.env.docker` names in `COMPOSE_FILE`. The gate's check is the same.
-- **7.** No team import yet: teachers' teams are the next phase of #573.
+- **7.** Nothing to import: teachers add their own participants, and the organisers' import
+  does not reach their competitions.
 - **8.** `tanar.durerinfo.hu` in place of `verseny.durerinfo.hu`.
 
-Once it is up, organisers issue each teacher a link on the **Tanárok** tab, where they also
-rotate and revoke one. To remove what a revoked teacher wrote, `npm run teacher:purge`
-(`apps/online-backend/src/teacher/README.md`). At teardown the database goes with the
+Once it is up, organisers give each teacher a link and look after them as
+[`ADMIN.md`](ADMIN.md#teachers) says, removing a teacher's data included. At teardown the database goes with the
 machine, but the teachers' images stay in the bucket, under `teacher/`. A
 set worth keeping goes to the relay practice site first
 ([`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link)).
