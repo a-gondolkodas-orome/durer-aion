@@ -35,3 +35,15 @@ export function teamTableColumn(cell: string): TeamTableColumn | undefined {
   return TEAM_TABLE_COLUMNS.find(column =>
     key === headerKey(column) || key === headerKey(ENGLISH_NAMES[column] ?? column));
 }
+
+/** Tells Excel the file is UTF-8. Read as anything else, the header's accents
+ *  come out garbled, and the import refuses the file once saved again. */
+const BYTE_ORDER_MARK = '\uFEFF';
+
+/** A file of teams for people to keep, which the import takes back: `rows`
+ *  under the columns of `header`. */
+export function teamTableFile(
+  header: readonly TeamTableColumn[], rows: readonly (readonly (string | null | undefined)[])[],
+): string {
+  return BYTE_ORDER_MARK + [header, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
+}

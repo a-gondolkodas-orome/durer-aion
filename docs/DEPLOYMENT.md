@@ -315,7 +315,7 @@ CRLF line endings. The shell empties its target before the import starts, so nev
 redirect over a file you still need. The admin page's upload does the same job
 through the browser, and its download has every team's code.
 
-Each row's `Competition` column names its team's competition, such as
+Each row's `Verseny` column names its team's competition, such as
 `20 online C`, or its id, so one file holds every competition of the round. The
 admin page's **Versenyek** tab lists the competitions with what to write.
 

@@ -10,7 +10,7 @@ import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
 import { TeamsRepository } from './db';
 import { OTHER_IMPORT_MAX_LENGTH, type TeamModel } from './model';
-import { namesCompetition, TEAM_TABLE_COLUMNS, teamTableCell, teamTableColumn, validateStartWindow } from 'schemas';
+import { namesCompetition, TEAM_TABLE_COLUMNS, teamTableColumn, teamTableFile, validateStartWindow } from 'schemas';
 import type { CompetitionConfig, CompetitionSource, StartWindow, TeamTableColumn } from 'schemas';
 
 // Each row names the competition its team enters, by id or by edition, round
@@ -329,12 +329,11 @@ export async function import_teams_from_file_locally(
   }
   // stderr, like the row messages above: stdout is the export alone.
   console.error(`Összesen ${successful} résztvevő került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
-  export_table.unshift([...TEAM_TABLE_COLUMNS]);
   // The export goes to stdout, and the caller's shell writes it to a file
   // (DEPLOYMENT.md § 7). So the file is the host user's own, whatever uid the
   // container runs as. Waits for the write, because the caller exits as soon as
   // this returns, and a write to a pipe is asynchronous.
-  const text = `${export_table.map(row => row.map(teamTableCell).join('\t')).join('\n')}\n`;
+  const text = teamTableFile(TEAM_TABLE_COLUMNS, export_table);
   await new Promise<void>((resolve, reject) => {
     process.stdout.write(text, error => { if (error) reject(error); else resolve(); });
   });

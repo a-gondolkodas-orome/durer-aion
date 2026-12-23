@@ -856,7 +856,7 @@ describe('import_teams_from_file', () => {
 
   // The caller's shell redirects stdout into the export file, so nothing but
   // the export may reach it (#784).
-  it('writes the export alone to stdout, header first', async () => {
+  it('writes the export alone to stdout, as UTF-8 Excel recognises, header first', async () => {
     tsv(['Test Team', C, '', '', '', '', '']);
     const stdout = vi.spyOn(process.stdout, 'write')
       .mockImplementation(((_: string, done: (error?: Error | null) => void) => { done(); return true; }) as typeof process.stdout.write);
@@ -865,7 +865,7 @@ describe('import_teams_from_file', () => {
     await import_teams_from_file_locally(teams, 'dummy_file.tsv', registry.competitionSource);
 
     expect(stdout).toHaveBeenCalledTimes(1);
-    expect(String(stdout.mock.calls[0][0])).toMatch(/^Név\tVerseny\t[^\n]*\nTest Team\t[^\n]*\n$/);
+    expect(String(stdout.mock.calls[0][0])).toMatch(/^\uFEFFNév\tVerseny\t[^\n]*\nTest Team\t[^\n]*\n$/);
     expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/^Összesen 1 résztvevő került be/));
   });
 });
