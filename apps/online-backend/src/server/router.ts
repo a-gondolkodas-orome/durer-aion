@@ -304,7 +304,7 @@ export function configureTeamsRouter(
 
   /**
    * The competitions the server knows, for the admin page to list with the
-   * ids the import's Competition column takes: each one's id and metadata,
+   * ids the import's Verseny column takes: each one's id and metadata,
    * nothing of its problems, and its start window — the one in force, and
    * the one its config gives, which the admin page's replaces — and whether
    * it is held in the code or in the database, or in both (`StoredIn`).

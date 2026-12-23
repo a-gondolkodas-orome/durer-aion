@@ -315,7 +315,7 @@ CRLF line endings. The shell empties its target before the import starts, so nev
 redirect over a file you still need. The admin page's upload does the same job
 through the browser, and its download has every team's code.
 
-Each row's `Competition` column names its team's competition, such as
+Each row's `Verseny` column names its team's competition, such as
 `20 online C`, or its id, so one file holds every competition of the round. The
 admin page's **Versenyek** tab lists the competitions with what to write.
 
@@ -324,7 +324,7 @@ competition's teams may start their matches (*Indítási ablak*), and set the
 round's window on the competition's edit page, which the column links to, if
 it has none: without one, a team can start at any time. A competition held in
 code keeps its config there, and its window alone can be changed. Give a testing code a wide window of its own, such as 2001
-to 2099, in the TSV's `Opens At` and `Closes At` columns, so it can play before
+to 2099, in the TSV's `Indítás ettől` and `Indítás eddig` columns, so it can play before
 and after the round; a team writing the round late gets its own day the same
 way. [`ADMIN.md`](ADMIN.md) § *Start windows* says how the windows combine.
 
