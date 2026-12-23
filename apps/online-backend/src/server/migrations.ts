@@ -19,7 +19,10 @@ export interface Migration {
 export const migrations: Migration[] = [
   {
     name: '2026-12-23-teachers-last-used-on',
-    sql: 'ALTER TABLE IF EXISTS "Teachers" ADD COLUMN IF NOT EXISTS "lastUsedOn" DATE DEFAULT NULL',
+    sql: `
+      ALTER TABLE IF EXISTS "Teachers"
+        ADD COLUMN IF NOT EXISTS "lastUsedOn" DATE DEFAULT NULL
+    `,
   },
 ];
 
