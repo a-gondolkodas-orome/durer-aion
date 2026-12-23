@@ -140,7 +140,6 @@
     "teamstate",
     "teamstates",
     "tictactoe",
-    "TIMESTAMPTZ",
     "timeto",
     "tname",
     "tris",
@@ -154,7 +153,6 @@
     "uncompletable",
     "unconfigured",
     "unlinted",
-    "unlog",
     "unmemoised",
     "unparseable",
     "unsplittable",
@@ -169,7 +167,6 @@
     "workerpool",
     "worktree",
     "wrongid",
-    "xact",
     "xlink",
     "xors",
     "yearidx"

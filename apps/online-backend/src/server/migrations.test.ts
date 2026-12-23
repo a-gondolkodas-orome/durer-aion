@@ -30,7 +30,7 @@ afterEach(() => {
 
 const sequelize = () => database.teams.sequelize;
 const select = async (sql: string) => await sequelize().query(sql, { type: QueryTypes.SELECT });
-const recorded = async () => await select('SELECT "name" FROM "Migrations" ORDER BY "name"');
+const recorded = async () => await select('SELECT "name" FROM "SequelizeMeta" ORDER BY "name"');
 const PROBLEM = `INSERT INTO "Problems" ("id", "body", "createdAt", "updatedAt") VALUES ('a--b', '{}', now(), now())`;
 
 describe('migrate', () => {
@@ -47,14 +47,17 @@ describe('migrate', () => {
     expect(logged.mock.calls).toEqual([['database migrated: 1-add'], ['database migrated: 2-fill']]);
   });
 
-  it('leaves the database as it was when one of them fails', async () => {
+  it('undoes the whole of one that fails, and goes on from there once it is fixed', async () => {
     await startFrom(sequelize(), FIRST_SCHEMA);
-    const before = await schemaOf(sequelize());
+    await sequelize().query(PROBLEM);
 
-    await expect(migrate(sequelize(), [ADD, { name: '2-broken', sql: 'ALTER TABLE "Nincs" ADD COLUMN "x" INTEGER' }]))
-      .rejects.toThrow(/2-broken/);
+    await expect(migrate(sequelize(), [ADD, { ...FILL, sql: `${FILL.sql}; ALTER TABLE "Nincs" ADD COLUMN "x" INTEGER` }]))
+      .rejects.toThrow(/2-fill/);
+    expect(await select('SELECT "difficulty" FROM "Problems"')).toEqual([{ difficulty: null }]);
+    expect(await recorded()).toEqual([{ name: '1-add' }]);
 
-    expect(await schemaOf(sequelize())).toEqual(before);
+    await migrate(sequelize(), [ADD, FILL]);
+    expect(await select('SELECT "difficulty" FROM "Problems"')).toEqual([{ difficulty: 3 }]);
   });
 
   it('only records them in a fresh database, whose tables sync() is about to create', async () => {

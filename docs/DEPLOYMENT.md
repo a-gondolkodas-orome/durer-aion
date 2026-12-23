@@ -561,10 +561,10 @@ On a TLS host this needs the `COMPOSE_FILE` line from step 8 first, or it would 
 site off https. A change to `nginx-tls.conf` alone is the reload in step 8.
 
 A release that changes the database's tables does so as the backend starts, and its log has
-a line `database migrated:` for each change. If one fails, all of them are undone and the
-backend does not start: `npm run stack:logs` says why, and the previous release still runs on
-the data. **There is no undo for one that succeeded**, so take a backup first where the data
-matters:
+a line `database migrated:` for each change. If one fails, that one is undone and the backend
+does not start: `npm run stack:logs` says why, and once it is fixed the next start goes on
+from there. **There is no undo for one that succeeded**, so take a backup first where the
+data matters:
 
 ```bash
 docker compose --env-file=.env.docker exec -T postgres pg_dump -U postgres -Fc postgres > durer-$(date +%F).dump
