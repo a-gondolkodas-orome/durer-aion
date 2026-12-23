@@ -188,7 +188,8 @@ Optional, and commented out in the samples:
 - `TEACHER_ACCOUNTS=on`, in the backend's file only: teachers' own competitions, at `/tanar`
   ([its README](../apps/online-backend/src/teacher/README.md)). No docker stack reads it from
   `.env.docker`; a teacher server is `npm run stack:teacher`
-  ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)).
+  ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)). Its login page, which speaks of the
+  participant's teacher, is a build setting: `VITE_TEACHER_SERVER=on npm run dev:online`.
 
 `BOT_FAILURE=stall`, in no sample, makes a match wait when the bot's strategy fails, instead
 of playing a random legal move for it ([`ARCHITECTURE.md`](ARCHITECTURE.md#how-the-bot-gets-its-turn)).

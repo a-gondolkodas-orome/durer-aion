@@ -107,6 +107,7 @@
       "online": "Online round"
     },
     "subtitle": "Online round",
+    "subtitleTeacher": "Teachers' problem sets",
     "titleOfEdition": "Dürer Competition #{{edition}}",
     "titlePlain": "Dürer Competition",
     "relayPractise": "Practising relays"
@@ -124,6 +125,12 @@
     "greeting": "Dear Competitor!",
     "loginButton": "Log in",
     "loginInstruction": "To log in, check your emails and enter the code you find there here:",
+    "teacher": {
+      "fallback": "If you have no code, or it doesn't work, ask your teacher.",
+      "greeting": "Dear Participant!",
+      "loginInstruction": "Enter the login code your teacher gave you:",
+      "title": "Log in to your teacher's problem set here."
+    },
     "relayPractise": "Practise relay tasks",
     "relayPractiseDescription": "Try relay problem sets here, such as those of past competitions. Choose a set to begin. The clock starts when you press the button.",
     "competitionType": {
