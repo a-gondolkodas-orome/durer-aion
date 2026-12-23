@@ -1,7 +1,7 @@
 import { Box, Button, Link, TextField, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Language } from 'schemas';
 import { randomIdPart } from 'schemas';
 import { useTeacherRepo } from '../client-repo-context';
@@ -25,6 +25,9 @@ import { useErrorMessage } from '../utils/error-message';
 /** The points the preview shows, a new relay entry's: a problem has none of its own. */
 const PREVIEW_POINTS = '3';
 
+/** How long a save waits for the preview's image, before it counts as one that does not load. */
+const PICTURE_WAIT_MS = 5000;
+
 export function NewProblemPage() {
   const repo = useTeacherRepo();
   const errorMessage = useErrorMessage();
@@ -36,9 +39,13 @@ export function NewProblemPage() {
   // Whether Mentés has been pressed: from then on an empty field is an error too.
   const [attempted, setAttempted] = useState(false);
   const [report, setReport] = useState<ProblemWriteResultDto | null>(null);
+  // While a save runs the fields are locked: what is typed then would be in neither the check nor the save.
   const [busy, setBusy] = useState(false);
-  // Whether each image URL loaded in the preview.
+  // Whether each image URL loaded in the preview; the ref is for a save under
+  // way, which reads what has loaded since its press.
   const [loads, setLoads] = useState<Record<string, boolean>>({});
+  const latestLoads = useRef(loads);
+  const pictureSettled = useRef<(() => void) | undefined>(undefined);
   const { uploader, uploading } = useImageUpload();
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const leaving = useLeaveWarning(dirty);
@@ -63,6 +70,24 @@ export function NewProblemPage() {
     } } }));
   };
 
+  const onPictureLoad = (url: string, loaded: boolean) => {
+    latestLoads.current = { ...latestLoads.current, [url]: loaded };
+    setLoads(latestLoads.current);
+    pictureSettled.current?.();
+  };
+  /// Whether the preview shows the image at `url`, once it has loaded or failed to.
+  const pictureLoads = async (url: string) => {
+    if (url === '') return true;
+    if (!(url in latestLoads.current)) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(() => { onPictureLoad(url, false); }, PICTURE_WAIT_MS);
+        pictureSettled.current = () => { clearTimeout(timer); resolve(); };
+      });
+      pictureSettled.current = undefined;
+    }
+    return latestLoads.current[url];
+  };
+
   const save = async () => {
     setAttempted(true);
     if ('answerError' in read || blocked) return;
@@ -70,21 +95,24 @@ export function NewProblemPage() {
     try {
       if (!warned) {
         const checked = await repo.createProblem(read.problem, { dryRun: true });
-        if (checked.errors.length > 0 || checked.warnings.length > 0 || brokenImages.length > 0) {
+        if (checked.errors.length > 0 || checked.warnings.length > 0
+          || !await pictureLoads(content.hu.imageUrl.trim())) {
           setReport(checked);
+          setBusy(false);
           return;
         }
       }
       const result = await repo.createProblem(read.problem, { dryRun: false });
       if (!result.written) {
         setReport(result);
+        setBusy(false);
         return;
       }
+      // Still busy: the page is being left.
       leaving.current = true;
       window.location.assign(`${paths.problems}&${SAVED_PARAM}=1`);
     } catch (e: unknown) {
       enqueueSnackbar(errorMessage(e), { variant: 'error' });
-    } finally {
       setBusy(false);
     }
   };
@@ -98,9 +126,9 @@ export function NewProblemPage() {
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>Új feladat</Typography>
       <Card title="Név és válasz">
         <Stack sx={{ flexDirection: 'row', gap: '16px', flexWrap: 'wrap' }}>
-          <ProblemNameField value={form.slug} error={attempted && slug === ''}
+          <ProblemNameField value={form.slug} error={attempted && slug === ''} disabled={busy}
             onChange={(name) => { change(current => ({ ...current, slug: name })); }}/>
-          <TextField label="Válasz" value={answer} sx={{ width: '200px' }} error={answerError !== undefined}
+          <TextField label="Válasz" value={answer} sx={{ width: '200px' }} error={answerError !== undefined} disabled={busy}
             helperText={answerError ?? ANSWER_HINT}
             onChange={(event) => {
               const typed = event.target.value;
@@ -109,8 +137,8 @@ export function NewProblemPage() {
         </Stack>
       </Card>
       <ProblemContentCards content={content} onChange={updateContent} serial={1} points={Number(PREVIEW_POINTS)}
-        broken={url => url !== '' && loads[url] === false} uploader={uploader}
-        onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}/>
+        broken={url => url !== '' && loads[url] === false} uploader={uploader} disabled={busy}
+        onPictureLoad={onPictureLoad}/>
       {report !== null && <ReviewMessages errors={report.errors} warnings={[...report.warnings, ...brokenImages]}/>}
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" href={paths.problems}>Mégse</Button>

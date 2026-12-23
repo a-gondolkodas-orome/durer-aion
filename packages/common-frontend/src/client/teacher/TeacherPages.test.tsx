@@ -353,6 +353,37 @@ test('shows what the server says of a new problem before saving it', async () =>
   expect(repo.createProblem).toHaveBeenLastCalledWith(expect.anything(), { dryRun: false });
 });
 
+test('locks a new problem\'s fields while it is being saved', async () => {
+  vi.stubGlobal('location', { ...window.location, assign });
+  renderPage({ newProblem: true });
+  await fillNewProblem();
+  let answer: (report: ProblemWriteResultDto) => void = () => undefined;
+  repo.createProblem.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  const fields = () => ['A feladat rövid neve', 'Válasz', /^Szöveg/, /^Kép címe/].map(name => screen.getByRole('textbox', { name }));
+  await waitFor(() => { for (const field of fields()) expect(field).toBeDisabled(); });
+  answer({ written: false, errors: [], warnings: [], startedTeams: 0, uses: [] });
+  await waitFor(() => { expect(assign).toHaveBeenCalled(); });
+  // Nor after it, while the browser leaves the page.
+  for (const field of fields()) expect(field).toBeDisabled();
+});
+
+test('waits for a new problem\'s image, and warns of one that does not load', async () => {
+  vi.stubGlobal('location', { ...window.location, assign });
+  renderPage({ newProblem: true });
+  await fillNewProblem();
+  fireEvent.change(screen.getByRole('textbox', { name: /^Kép címe/ }), { target: { value: 'https://durerinfo.hu/nincs.png' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  await waitFor(() => { expect(repo.createProblem).toHaveBeenCalledTimes(1); });
+  await act(async () => { await Promise.resolve(); });
+  expect(repo.createProblem).not.toHaveBeenCalledWith(expect.anything(), { dryRun: false });
+  fireEvent.error(screen.getByRole('img'));
+  expect(await screen.findByText(/^A kép nem töltődik be a böngészőben \(magyar\)/)).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('button', { name: 'Mentés így is' }));
+  await waitFor(() => { expect(assign).toHaveBeenCalled(); });
+  expect(repo.createProblem).toHaveBeenLastCalledWith(expect.anything(), { dryRun: false });
+});
+
 test('shows a start window stored earlier, which the next save removes', async () => {
   const startWindow = { opensAt: '2026-11-20T15:00+01:00' };
   repo.getCompetition.mockResolvedValue({ ...competition, startWindow, configStartWindow: startWindow, competition: { ...config, startWindow } });

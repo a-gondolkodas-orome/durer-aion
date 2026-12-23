@@ -234,6 +234,19 @@ describe("a problem in no relay yet", () => {
     expect((await (await teacher("Béla")).request("GET", `/teacher/problems/${A_PROBLEM}`)).status).toBe(404);
   });
 
+  it("is found by its name as typed, which only its slug keeps", async () => {
+    const anna = await teacher("Anna");
+    const id = "bbbbbbbbbb--haromszog-terulete";
+    expect(await anna.json("POST", "/teacher/problems", { problem: fresh(id) })).toMatchObject({ written: true });
+    const found = async (q: string) =>
+      (await anna.json<ProblemSearchView>("GET", `/teacher/problems?owner=own&q=${encodeURIComponent(q)}`))
+        .problems.map(({ problem }) => problem.id);
+    expect(await found("Háromszög területe")).toEqual([id]);
+    expect(await found("háromszög t")).toEqual([id]);
+    expect(await found("Háromszög kerülete")).toEqual([]);
+    expect(await found("???")).toEqual([]);
+  });
+
   it("is refused where it breaks the rules or its id is taken, whoever holds it", async () => {
     const anna = await annaWithCompetition();
     const refusals: [unknown, RegExp][] = [
