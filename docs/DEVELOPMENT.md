@@ -26,7 +26,7 @@ Only one of the last two runs at a time, since the postgres of each binds port 5
 Only the database is in a container. Three terminals:
 
 ```bash
-npm run db:up       # postgres; stopping it discards the data
+npm run db:up       # postgres; its data survives stopping it
 npm run dev:server  # backend on :8000
 npm run dev:online  # frontend on :5173
 ```
@@ -34,6 +34,8 @@ npm run dev:online  # frontend on :5173
 Then, once, `npm run teams:import:local`, and open `http://localhost:5173`. Vite proxies the
 backend's routes in nginx's place; `apps/online-frontend/vite.config.ts` and `nginx.conf`
 carry the same map.
+
+To start the database over, stop it and run `docker volume rm durer-aion-dev-db`.
 
 ### The docker stack
 
@@ -62,6 +64,26 @@ When something is wrong:
 no reloading, and postgres closed to the host. Try it before a competition, and before
 merging a change to the `Dockerfile`, nginx or the routes. It does not create the env files;
 `npm run setup` does. [`DEPLOYMENT.md`](DEPLOYMENT.md) is the walkthrough for a real server.
+
+## Changing the database
+
+The backend creates a missing table from its model as it starts, but changes an existing one
+only by a *migration*. A new table needs none. For any other change to a model's columns or
+constraints:
+
+1. Change the model.
+2. Add the SQL that does the same to an existing table, last in `migrations.ts`, named by
+   the date and what it does. For a teacher table, write `ALTER TABLE IF EXISTS`: a server
+   without teacher accounts has none.
+3. Run `npm test`. A suite brings the oldest schema up to date and compares it with a fresh
+   one, so it fails on a changed model with no migration.
+
+Your data is migrated at the backend's next start. **Never edit a merged migration**: a
+database that has had it does not run it again.
+
+There are no down migrations. After switching to an older branch, a column it does not know
+does no harm if it may be empty. So rename or remove a column in two releases: first add the
+new one and use it, then drop the old.
 
 ## The other sites
 
@@ -188,7 +210,8 @@ Optional, and commented out in the samples:
 - `TEACHER_ACCOUNTS=on`, in the backend's file only: teachers' own competitions, at `/tanar`
   ([its README](../apps/online-backend/src/teacher/README.md)). No docker stack reads it from
   `.env.docker`; a teacher server is `npm run stack:teacher`
-  ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)).
+  ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)). Its login page, which speaks of the
+  participant's teacher, is a build setting: `VITE_TEACHER_SERVER=on npm run dev:online`.
 
 `BOT_FAILURE=stall`, in no sample, makes a match wait when the bot's strategy fails, instead
 of playing a random legal move for it ([`ARCHITECTURE.md`](ARCHITECTURE.md#how-the-bot-gets-its-turn)).

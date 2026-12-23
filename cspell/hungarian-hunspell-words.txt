@@ -908,6 +908,7 @@ lenyelte
 lenyírni
 leosztva
 leparkettázták
+léphetsz
 léphettek
 lepontozza
 lerajzolni
@@ -1421,6 +1422,8 @@ találkozások
 találkozásokat
 tanácskozást
 tanárod
+tanárodnak
+tanárodtól
 tányérok
 tárolásúak
 tárolóba

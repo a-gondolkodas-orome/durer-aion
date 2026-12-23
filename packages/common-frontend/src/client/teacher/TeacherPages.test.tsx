@@ -67,7 +67,7 @@ const team = (teamName: string, joinCode: string, relayMatch: TeamModelDto['rela
 const imported: TeamImportResultDto = {
   successful: 1, existing: 0, updated: 0, failed: 1,
   export_table: [['Gauss', ID, '', '', 'id-k2', 'kod-2', '', '', '']],
-  logs: { sev: ['error'], value: ['2. sor: hiányzik a név (Teamname).'] },
+  logs: { sev: ['error'], value: ['2. sor: hiányzik a név.'] },
 };
 const clean: CompetitionWriteResultDto = { written: false, errors: [], warnings: [], startedTeams: 0 };
 
@@ -256,7 +256,7 @@ test('adds the participants typed to the set, then lists them with their codes',
   expect(screen.getByRole('status')).toHaveTextContent(/^2 résztvevő hozzáadva\.$/);
   expect(names).toHaveValue('');
   const [file] = repo.importTeams.mock.calls[0];
-  expect(await readFile(file)).toBe(`Teamname\tCompetition\nEuler\t${ID}\nGauss Carl\t${ID}\n`);
+  expect(await readFile(file)).toBe(`Név\tVerseny\nEuler\t${ID}\nGauss Carl\t${ID}\n`);
 });
 
 test('keeps the names typed where one was refused, saying why', async () => {
@@ -265,7 +265,7 @@ test('keeps the names typed where one was refused, saying why', async () => {
   const names = await screen.findByRole('textbox', { name: 'A résztvevők neve, soronként egy' });
   fireEvent.change(names, { target: { value: 'Euler\nGauss' } });
   fireEvent.click(screen.getByRole('button', { name: 'Résztvevők hozzáadása' }));
-  expect(await screen.findByText('2. sor: hiányzik a név (Teamname).')).toBeInTheDocument();
+  expect(await screen.findByText('2. sor: hiányzik a név.')).toBeInTheDocument();
   expect(names).toHaveValue('Euler\nGauss');
 });
 
@@ -629,7 +629,7 @@ test('imports a file through the teacher\'s route, then lists the teams again', 
   window.history.replaceState(null, '', '/tanar?tab=participants');
   renderPage();
   await screen.findByRole('table', { name: 'Résztvevők' });
-  const file = new File(['Teamname\tCompetition\nGauss\t' + ID + '\n'], 'csapatok.tsv');
+  const file = new File(['Név\tVerseny\nGauss\t' + ID + '\n'], 'csapatok.tsv');
   fireEvent.change(screen.getByTestId('importTeamsFile'), { target: { files: [file] } });
   repo.getTeams.mockResolvedValue([
     team('Euler', 'kod-1', { state: 'NOT STARTED' }), team('Gauss', 'kod-2', { state: 'NOT STARTED' }),
@@ -637,7 +637,7 @@ test('imports a file through the teacher\'s route, then lists the teams again', 
   fireEvent.click(screen.getByRole('button', { name: 'Importálás indítása' }));
   expect(await screen.findByTestId('importTeamsSummary')).toHaveTextContent('1 résztvevő importálva, 1 sor hibás.');
   expect(repo.importTeams).toHaveBeenCalledWith(file);
-  expect(screen.getByText('2. sor: hiányzik a név (Teamname).')).toBeInTheDocument();
+  expect(screen.getByText('2. sor: hiányzik a név.')).toBeInTheDocument();
   expect(await within(screen.getByRole('table', { name: 'Résztvevők' })).findByText('kod-2')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Az importáltak belépőkódjainak letöltése' })).toBeInTheDocument();
 });

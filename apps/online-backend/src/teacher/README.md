@@ -104,7 +104,10 @@ The module is built to be removed whole. Nothing outside it imports it but
 4. Delete the `/teacher/` proxy entries in `nginx.conf` and
    `apps/online-frontend/vite.config.ts`; `docker-compose.teacher.yml`,
    `scripts/teacher-stack.mjs` and its test, and the `stack:teacher` script;
-   `TEACHER_ACCOUNTS` in the backend's `.env.sample` and `turbo.json`; and
+   `TEACHER_ACCOUNTS` in the backend's `.env.sample` and `turbo.json`;
+   `VITE_TEACHER_SERVER` in the root's `turbo.json`, `App.tsx` and
+   `vite-env.d.ts`, with the `teacherServer` it sets in `Main.tsx`, `Login.tsx`
+   and `competition-heading.ts` and their texts; and
    DEPLOYMENT.md § *A teacher server*.
 5. Delete the `TEACHER_*`, `UNKNOWN_TEACHER_LINK` and
    `UNKNOWN_PRACTICE_LINK` codes from `api-error.ts`, `i18n-error.ts` and

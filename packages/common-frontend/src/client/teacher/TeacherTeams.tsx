@@ -151,8 +151,8 @@ export function ExpiryNote() {
 function TeacherImportHelp() {
   return (
     <Typography sx={{ fontSize: 14 }}>
-      CSV vagy tabulátorral tagolt fájl, az első sora a fejléc, benne a <b>Teamname</b> oszlop, a résztvevő neve, és
-      a <b>Competition</b> oszlop, a feladatsor azonosítója a Feladatsorok fülről. A többi oszlop kimarad. A hibás sorok
+      CSV vagy tabulátorral tagolt fájl, az első sora a fejléc, benne a <b>Név</b> oszlop, a résztvevő neve, és
+      a <b>Verseny</b> oszlop, a feladatsor azonosítója a Feladatsorok fülről. A többi oszlop kimarad. A hibás sorok
       kimaradnak, a többi bekerül.
     </Typography>
   );
