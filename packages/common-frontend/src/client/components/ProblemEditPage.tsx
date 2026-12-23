@@ -199,7 +199,8 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
           ))}
         </Box>}
       <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.
+        {teacher ? 'A javítás azokra érvényes, akik ezután kezdik el a feladatsort.'
+          : 'A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.'}
       </Typography>
     </Card>
   );

@@ -27,7 +27,7 @@ export function usePracticeSwitch(changed: (competitionId: string, link: Practic
     turnOn: (competitionId: string, name?: string): ConfirmDialogInterface => ({
       title: 'Gyakorlás bekapcsolása',
       facts: name === undefined ? undefined : [{ label: 'Feladatsor', value: name }],
-      description: 'A linkkel bárki, belépőkód nélkül, bármikor végigjátszhatja a váltót, és ügyeskedve a válaszokat is '
+      description: 'A linkkel bárki, belépőkód nélkül, bármikor megoldhatja a feladatsort, és ügyeskedve a válaszokat is '
         + 'megnézheti. Ha ezzel a feladatsorral versenyt is tartasz, csak a verseny után kapcsold be.',
       confirmLabel: 'Bekapcsolás',
       confirm: () => change(competitionId, repo.turnPracticeOn(competitionId)),

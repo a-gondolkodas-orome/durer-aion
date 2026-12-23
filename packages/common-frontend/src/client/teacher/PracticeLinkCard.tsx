@@ -34,7 +34,7 @@ export function PracticeLinkCard(props: { competitionId: string, confirmFirst: b
       </Stack>
       <Typography sx={{ fontSize: '14px' }}>
         <b>Egyetlen linket küldesz el, mást nem kell beállítanod.</b> A diákok belépőkód nélkül, bármikor, akárhányszor
-        végigjátszhatják a feladatsort. A pontjaikat a saját böngészőjükben látják, te nem.
+        megoldhatják a feladatsort. A pontjaikat a saját böngészőjükben látják, te nem.
       </Typography>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data?.token === null && <>
