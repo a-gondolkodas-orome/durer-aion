@@ -5,7 +5,7 @@ password `ADMIN_CREDENTIALS` from `.env.docker`. They are in Hungarian.
 
 | page | what it is |
 | --- | --- |
-| `/admin` | the teams, the **Versenyek** tab (competitions) and the **Import/export** tab |
+| `/admin` | the teams, the **Versenyek** tab (competitions) and the **Import/export** tab; on a teacher server, the **Tanárok** tab ([*Teachers*](#teachers)) |
 | `/admin/<teamId>` | one team |
 | `/admin/competition/<competitionId>` | one competition, with its relay's problems and answers |
 | `/admin/competition/new` | a new competition |
@@ -101,6 +101,78 @@ The test teams in `scripts/test.tsv` cover the cases:
 | `006-0000-000` | strategy game only | not open yet |
 | `007-0000-000` | relay only | closed |
 | `008-0000-000` | full round | open |
+
+## Teachers
+
+On a teacher server ([`DEPLOYMENT.md`](DEPLOYMENT.md#a-teacher-server)) teachers build relays
+of their own at `/tanar`, and share them with their students. The **Tanárok** tab, which no
+other server has, is where you let them in.
+
+### Links
+
+- **A new teacher:** type their name and press **Tanár hozzáadása**, then send them the link
+  it shows. The link is their login, and is shown only this once. Ask them to keep your
+  message: a week after their last visit they need the link again, and a bookmark of the
+  page does not log them in.
+- **A lost link, or one that went astray:** **Új link** gives another. The old one stops
+  working at once, wherever the teacher is logged in.
+- **A teacher who should no longer have access:** **Visszavonás**, which cannot be undone.
+  Their practice links stop working, but **their join codes do not**: participants can still
+  log in and start until the teacher's data is [removed](#removing-a-teachers-data).
+
+The tab holds no contact details, so keep a list of the teachers' addresses yourself. It
+accepts the same name twice: add the school, say, to tell two teachers apart.
+
+### What teachers do themselves
+
+They write problems, or use yours as copies of their own, put them together into a set, and
+share it in one of two ways:
+
+| | practice (*gyakorlás*) | competition (*verseny*) |
+| --- | --- | --- |
+| students need | one link | a join code each, from the teacher |
+| tries | any number | one |
+| the teacher sees results | no | yes |
+
+A practice link gives the answers to anyone who looks for them, so a set used as a
+competition should be opened for practice only afterwards.
+
+Participants last three months from their last import or relay, and teachers are told to
+download the results before that. Expired ones leave the teacher's list at once, but are
+deleted, codes and results included, only when a teacher next imports participants or
+deletes a set.
+
+### Publishing a teacher's set
+
+With the teacher's consent, a set of theirs can join the public relay practice site, opened
+by a link of its own. To find it, tick **Tanárok versenyeinek mutatása** on the **Versenyek**
+tab; its page has the download. [`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link)
+has the steps.
+
+### Removing a teacher's data
+
+This deletes the teacher, their sets and problems, and their participants with their results,
+for good. It runs on the server, from the checkout.
+
+1. **Revoke** the teacher on the **Tanárok** tab.
+2. **Find their id.** This lists every teacher and removes nothing; that it calls some not
+   revoked does not matter here:
+
+   ```bash
+   npm run teacher:purge -- --all --dry-run
+   ```
+
+3. **Look at what would go:**
+
+   ```bash
+   npm run teacher:purge -- <teacher id> --dry-run
+   ```
+
+4. **Remove it**, with the same command without `--dry-run`. Never leave `--all` in it: that
+   removes every teacher.
+
+Their uploaded images stay, and the command names the folder. Delete it in the S3 console
+only once no set on the relay practice site uses an image from it.
 
 ## The scoring pull
 
