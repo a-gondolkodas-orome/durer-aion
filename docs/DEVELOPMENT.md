@@ -73,8 +73,9 @@ constraints:
 
 1. Change the model.
 2. Add the SQL that does the same to an existing table, last in `migrations.ts`, named by
-   the date and what it does. For a teacher table, write `ALTER TABLE IF EXISTS`: a server
-   without teacher accounts has none.
+   the date and what it does. Make it harmless to run twice (`ADD COLUMN IF NOT EXISTS`):
+   a crash at the wrong moment repeats it. For a teacher table, write
+   `ALTER TABLE IF EXISTS`: a server without teacher accounts has none.
 3. Run `npm test`. A suite brings the oldest schema up to date and compares it with a fresh
    one, so it fails on a changed model with no migration.
 

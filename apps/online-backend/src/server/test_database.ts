@@ -32,7 +32,9 @@ export async function startTestDatabase() {
     teams,
     /** Empties the teams, the competition windows and the matches, for a test that starts from nothing. */
     async reset() {
-      await db.sequelize.truncate();
+      // Not the record of the migrations: the tables still are as they left them.
+      const models = Object.values(db.sequelize.models).filter(model => model.tableName !== 'SequelizeMeta');
+      await Promise.all(models.map(model => model.truncate()));
     },
     async stop() {
       await db.sequelize.close();
