@@ -13,7 +13,7 @@ import { useErrorMessage } from '../utils/error-message';
 
 // The teacher's own problems (#573), the Feladataim tab of their /tanar page:
 // those they wrote and their copies of the organisers', each opening its
-// editor. A new one is written in the relay it is first used in.
+// editor, with the button writing a new one (NewProblemPage.tsx).
 
 /** The search waits for the typing to pause. */
 const SEARCH_DELAY_MS = 300;
@@ -34,11 +34,11 @@ export function TeacherProblems() {
   return (
     <Stack sx={{ gap: '16px' }} data-testid="teacherProblems">
       <Typography sx={{ fontSize: 14 }}>
-        Itt azok a feladatok vannak, amelyeket te írtál, vagy a szervezőkéi közül átvettél. Új feladatot egy feladatsor
-        készítésekor vagy szerkesztésekor írhatsz, a „+ Új feladat” gombbal; utána más feladatsorokban is használhatod.
+        Itt azok a feladatok vannak, amelyeket te írtál, vagy a szervezőkéi közül átvettél. Egy feladatsorba a
+        szerkesztésekor kerülnek, a „+ Meglévő feladat” gombbal; egy feladat több feladatsorban is lehet.
       </Typography>
       <Stack sx={{ flexDirection: 'row' }}>
-        <Button variant="outlined" href={paths.newCompetition}>Új feladatsor készítése</Button>
+        <Button variant="contained" href={paths.newProblem}>+ Új feladat</Button>
       </Stack>
       <TextField size="small" label="Keresés név vagy szöveg szerint" value={typed} sx={{ maxWidth: '400px' }}
         onChange={(event) => { setTyped(event.target.value); }}/>

@@ -17,12 +17,12 @@ import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPag
 import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import {
-  type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, suggestedSlug,
+  type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, shortSlug, suggestedSlug,
 } from './competition-form';
 import { Loading } from './Loading';
 import { brokenImageWarnings } from './ProblemContentCards';
 import { RelayEditor, type RelayEntriesUpdate } from './RelayEditor';
-import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relayFromForm } from './relay-form';
+import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relayFromForm, withSlugsOfNames } from './relay-form';
 
 // A competition's edit page, /admin/competition/:id/edit: its settings and its
 // relay's problems (RelayEditor.tsx), then a review of what the server says
@@ -132,7 +132,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
   // the settings (`suggestedSlug`) while its field is empty.
   const [random] = useState(randomIdPart);
   const [typedSlug, setTypedSlug] = useState('');
-  const idSlug = typedSlug.trim() || suggestedSlug(form) || (teacher ? TEACHER_SLUG : '');
+  const idSlug = teacher ? shortSlug(form.label.hu) || TEACHER_SLUG : typedSlug.trim() || suggestedSlug(form);
   const id = creating ? `${random}--${idSlug}` : data.id;
   // Whether each image URL of a new problem loaded in its preview.
   const [loads, setLoads] = useState<Record<string, boolean>>({});
@@ -144,7 +144,8 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
 
   // What the form reads as, every render, so an error shows as it is typed.
   // A relay turned off takes the problems it would have brought with it.
-  const relayRead = form.hasRelay ? relayFromForm(relay) : { problems: [], created: [] };
+  const relayAsRead = teacher ? withSlugsOfNames(relay) : relay;
+  const relayRead = form.hasRelay ? relayFromForm(relayAsRead) : { problems: [], created: [] };
   const read = competitionFromForm(form, { ...data.competition, id }, 'errors' in relayRead ? [] : relayRead.problems);
   const slugError = !creating ? undefined : idSlug === '' ? NO_SLUG : ENTITY_SLUG_PATTERN.test(idSlug) ? undefined : SLUG_RULE;
   const untitled = teacher && form.label.hu.trim() === '';
@@ -219,7 +220,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
         relay={relay} setRelay={setRelay} relayErrors={relayErrors} broken={broken}
         onPictureLoad={(url, loaded) => { setLoads(current => ({ ...current, [url]: loaded })); }}
         onNext={() => { void toReview(); }}/>
-      : <ReviewStep review={review} relay={relay} data={data} busy={busy}
+      : <ReviewStep review={review} relay={relayAsRead} data={data} busy={busy}
         brokenImages={relay.flatMap((entry, index) => entry.created === undefined ? []
           : brokenImageWarnings(entry.created.problem.content, broken, teacher, `A váltó ${index + 1}. feladata: `))}
         onBack={() => { setReview(null); }} onSave={() => { void save(); }}/>}

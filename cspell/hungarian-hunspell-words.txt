@@ -491,7 +491,6 @@ hasonlóságot
 használatosak
 használhatja
 használhatjuk
-használhatod
 használhattok
 használhatunk
 hatszöget
@@ -548,6 +547,7 @@ hússzorosánál
 húzhatod
 húzhatunk
 importálása
+importálásához
 importálásuk
 importálhatod
 indítása
@@ -557,7 +557,6 @@ indulása
 indulásakor
 indulhattak
 ingadozások
-írhatsz
 írhattunk
 írhatunk
 ismerők
@@ -611,7 +610,6 @@ kerülhetnek
 kerülhettek
 késése
 késésétől
-készítése
 készíthetne
 készíthetnek
 kétágyas
@@ -1133,6 +1131,7 @@ megszorozza
 megszorozzák
 megszorozzuk
 megszületett
+megszünteti
 megszüntetni
 megtalálja
 megtaláljuk

@@ -42,12 +42,14 @@ export function isTeacherPath(pathname: string): boolean {
 /// `/admin/competition/<id>` a competition's page, `/admin/competition/<id>/edit`
 /// its edit page, `/admin/problem/<problemId>` a problem's editor, with
 /// `?competition=<id>` the competition it was opened from,
+/// `/tanar/problem/new` the page writing a new problem, a teacher's alone,
 /// `/admin/<teamId>` a team's, anything else the tabs.
 export function adminPath(pathname: string, search = ''):
-  { teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true } {
+  { teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true, newProblem?: true } {
   const [, , first, second, third] = pathname.split('/');
   if (first === 'problem') {
     if (!second) return {};
+    if (second === 'new') return { newProblem: true };
     const from = new URLSearchParams(search).get(FROM_COMPETITION_PARAM);
     return { problemId: decodeURIComponent(second), ...(from && { competitionId: from }) };
   }

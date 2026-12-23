@@ -20,6 +20,7 @@ import { useCompetitions } from '../hooks/user-hooks';
 import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
 import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
+import { NewProblemPage } from './NewProblemPage';
 import { Notice } from './Notice';
 import { PracticeLinkCell } from './PracticeLinkCell';
 import { usePracticeSwitch } from './practice-switch';
@@ -37,7 +38,7 @@ import { TeacherTeams } from './TeacherTeams';
 
 /** What the address opens, as `adminPath` in Main.tsx reads it. */
 export interface TeacherPath {
-  competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
+  competitionId?: string, edit?: true, problemId?: string, newCompetition?: true, newProblem?: true,
 }
 
 export function TeacherPages(props: TeacherPath) {
@@ -95,6 +96,7 @@ function useTeacherAccount(teacher: TeacherDto | null): HeaderAccount | null {
 /// The page the address opens, laid out as the admin page's.
 function TeacherRoute(path: TeacherPath) {
   if (path.newCompetition) return <NewCompetitionPage/>;
+  if (path.newProblem) return <NewProblemPage/>;
   if (path.problemId !== undefined) return <ProblemEditPage competitionId={path.competitionId} problemId={path.problemId}/>;
   if (path.competitionId !== undefined) {
     return path.edit ? <CompetitionEditPage competitionId={path.competitionId}/>
