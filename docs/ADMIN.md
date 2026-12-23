@@ -139,22 +139,12 @@ download the results before that. Expired ones leave the teacher's list at once,
 deleted, codes and results included, only when a teacher next imports participants or
 deletes a set.
 
-### What they will ask you for
+### Publishing a teacher's set
 
-A teacher's participants are on the first tab with everyone else's, and open the same way.
-Only organisers can:
-
-- **give more time**, while a relay is running: *Idő hozzáadása*;
-- **let a participant start again**, after a trial run or a broken one: **Váltó reset**. The
-  points so far no longer count.
-
-**Nobody can delete a participant**, and a set that has any cannot be deleted. A mistyped name
-stays until it expires; the teacher adds the right one beside it.
-
-To see teachers' sets, tick **Tanárok versenyeinek mutatása** on the **Versenyek** tab. You
-can read them, not change them. Your team import and the export of the database leave them
-out. [`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link) says how one gets onto the
-relay practice site.
+With the teacher's consent, a set of theirs can join the public relay practice site, opened
+by a link of its own. To find it, tick **Tanárok versenyeinek mutatása** on the **Versenyek**
+tab; its page has the download. [`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link)
+has the steps.
 
 ### Removing a teacher's data
 
