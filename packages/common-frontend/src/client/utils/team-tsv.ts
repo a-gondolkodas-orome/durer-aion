@@ -1,19 +1,19 @@
-import { teamTableCell } from 'schemas';
+import { TEAM_TABLE_COLUMNS, teamTableCell, type TeamTableColumn } from 'schemas';
 import type { TeamModelDto } from '../dto/TeamStateDto';
 
-// The importer's columns, in its order (`COLUMNS` in the backend's
-// team_import.ts), so a file written here goes back in through the import.
-const TEAM_TSV_HEADER = ['Teamname', 'Competition', 'Email', 'Other', 'ID', 'Login Code', 'Credentials', 'Opens At', 'Closes At'];
+// What each file written here is headed with, so that it goes back in through
+// the import.
+const JOIN_CODES_HEADER: readonly TeamTableColumn[] = ['Név', 'Verseny', 'Belépőkód'];
 
 /** Rows in the importer's column order, with its header, as one file. */
 export function teamsTsv(rows: readonly (readonly (string | null | undefined)[])[]): string {
-  return [TEAM_TSV_HEADER, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
+  return [TEAM_TABLE_COLUMNS, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
 }
 
 /** A teacher's file of join codes (#573): the columns their import reads,
  *  which take it back as the same teams, and the code to hand out. */
 export function joinCodesTsv(rows: readonly (readonly [string, string | undefined, string | undefined])[]): string {
-  return [['Teamname', 'Competition', 'Login Code'], ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
+  return [JOIN_CODES_HEADER, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
 }
 
 /** A row of the importer's export, `teamsTsv`'s columns, as `joinCodesTsv`'s. */

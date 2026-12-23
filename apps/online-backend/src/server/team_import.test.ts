@@ -4,7 +4,7 @@ import { TeamsRepository } from './db';
 import { OTHER_IMPORT_MAX_LENGTH, TeamModel } from './model';
 import { import_teams_from_file, import_teams_from_file_locally } from './team_import';
 import { createRegistry } from 'problem-bank';
-import { teamTableCell } from 'schemas';
+import { TEAM_TABLE_COLUMNS, teamTableCell } from 'schemas';
 import { readFileSync } from 'fs';
 import type { Mock, MockInstance } from 'vitest';
 
@@ -167,6 +167,7 @@ describe('import_teams_from_file', () => {
       ['semicolon', `Teamname;Competition;Email\r\nAlpha;${C};a@b.hu\r\n`],
       // Excel for Mac's "CSV (Macintosh)" ends its lines in a bare carriage return.
       ['comma, with old Mac line endings', `Teamname,Competition,Email\rAlpha,${C},a@b.hu\r`],
+      ['semicolon, with a Hungarian header', `Név;Verseny;Email\nAlpha;${C};a@b.hu\n`],
       ['tab, with the header in another case and order', `email\tCOMPETITION\tteamname\na@b.hu\t${C}\tAlpha\n`],
     ])('separated by %s', async (_, file) => {
       holds(file);
@@ -331,6 +332,25 @@ describe('import_teams_from_file', () => {
       expect(result.export_table[0].slice(0, 4)).toEqual(['Test Team', C, 'test@example.com', 'Some Info']);
     });
 
+    it('by its Hungarian name as by its English one, every column', async () => {
+      const row = ['Test Team', C, 'test@example.com', 'Some Info', TEAM_ID, JOIN_CODE, CREDENTIALS, '2026-11-21T15:00+01:00', '2026-11-21T21:30+01:00'];
+      holds(`${TEAM_TABLE_COLUMNS.join('\t')}\n${row.join('\t')}\n`);
+
+      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
+
+      expect(result.logs.value).toEqual([]);
+      expect(result.export_table).toEqual([row]);
+    });
+
+    it('refuses a header naming a column in both languages, quoting both', async () => {
+      holds(`Teamname\tCompetition\tNév\nA\t${C}\tB\n`);
+
+      const result = await import_teams_from_file(teams, 'dummy_file.tsv', registry.competitionSource);
+
+      expect(create).not.toHaveBeenCalled();
+      expect(result.logs.value).toContain('Egy résztvevő sem került be. Ugyanaz az oszlop többször is szerepel a fejlécben: Teamname, Név.');
+    });
+
     it('ignores a column it does not know, saying so once', async () => {
       holds(`Teamname\tSchool\tCompetition\tCategory\tPhone\nA\tRadnóti\t${C}\tC\t1\nB\tPetőfi\t${D}\tD\t2\n`);
 
@@ -351,7 +371,7 @@ describe('import_teams_from_file', () => {
       expect(result.successful).toBe(0);
       expect(create).not.toHaveBeenCalled();
       expect(result.logs.value[0]).toBe('Egy résztvevő sem került be. Az első sornak a fejlécnek kell lennie, '
-        + 'benne legalább a Teamname és a Competition oszloppal; ebből hiányzik: Teamname, Competition.');
+        + 'benne legalább a Név és a Verseny oszloppal; ebből hiányzik: Név, Verseny.');
     });
 
     it('refuses a header that names a column twice', async () => {
@@ -361,7 +381,7 @@ describe('import_teams_from_file', () => {
 
       expect(result.successful).toBe(0);
       expect(create).not.toHaveBeenCalled();
-      expect(result.logs.value).toContain('Egy résztvevő sem került be. A fejléc többször is tartalmazza: Email.');
+      expect(result.logs.value).toContain('Egy résztvevő sem került be. Ugyanaz az oszlop többször is szerepel a fejlécben: Email, email.');
     });
   });
 
@@ -390,7 +410,7 @@ describe('import_teams_from_file', () => {
     });
 
     it.each([
-      ['none', '', '2. sor (Alpha): hiányzik a verseny (Competition): az azonosítója vagy a neve, például 20 online C.'],
+      ['none', '', '2. sor (Alpha): hiányzik a verseny: az azonosítója vagy a neve, például 20 online C.'],
       ['one the registry does not have', 'nosuchcomp--x',
         '2. sor (Alpha): Nincs ilyen verseny: „nosuchcomp--x”. Az azonosítója vagy a neve kell, például: 20 online C.'],
       ['a name no competition has', '99 online B',
@@ -495,13 +515,13 @@ describe('import_teams_from_file', () => {
       });
 
     it.each([
-      ['a Closes At alone', ['A', C, '', CLOSES], '2. sor (A): a Closes At csak Opens At-tel együtt adható meg.'],
+      ['a Closes At alone', ['A', C, '', CLOSES], '2. sor (A): az Indítás eddig csak az Indítás ettől mezővel együtt adható meg.'],
       ['a time with no offset', ['A', C, '2026-11-21T15:00', ''],
-        '2. sor (A): az Opens At („2026-11-21T15:00”) és a Closes At („”) időpont kell legyen időzónával, '
-          + 'például 2026-11-20T15:00+01:00, és a Closes At az Opens At után.'],
+        '2. sor (A): az Indítás ettől („2026-11-21T15:00”) és az Indítás eddig („”) időpont kell legyen időzónával, '
+          + 'például 2026-11-20T15:00+01:00, és az Indítás eddig az Indítás ettől után.'],
       ['a window closing before it opens', ['A', C, CLOSES, OPENS],
-        `2. sor (A): az Opens At („${CLOSES}”) és a Closes At („${OPENS}”) időpont kell legyen időzónával, `
-          + 'például 2026-11-20T15:00+01:00, és a Closes At az Opens At után.'],
+        `2. sor (A): az Indítás ettől („${CLOSES}”) és az Indítás eddig („${OPENS}”) időpont kell legyen időzónával, `
+          + 'például 2026-11-20T15:00+01:00, és az Indítás eddig az Indítás ettől után.'],
     ])('fails a row with %s, and goes on', async (_, row, message) => {
       withWindow(row, ['B', C, '', '']);
 
@@ -517,7 +537,7 @@ describe('import_teams_from_file', () => {
       ['a login code in the wrong format', ['Bad', C, '', 'x', '', 'ABC-123-XYZ', ''], '2. sor (Bad): a belépőkód nem 111-2222-333 alakú.'],
       ['a team id that is not a UUID', ['Bad', C, '', 'x', 'custom-id', '', ''], '2. sor (Bad): az ID nem érvényes UUIDv4.'],
       ['credentials that are not a UUID', ['Bad', C, '', 'x', '', '', 'not-a-uuid'], '2. sor (Bad): a Credentials nem érvényes UUID.'],
-      ['a team name over 255 characters', ['B'.repeat(256), C, '', 'x', '', '', ''], `2. sor (${'B'.repeat(256)}): a név (Teamname) túl hosszú (legfeljebb 255 karakter).`],
+      ['a team name over 255 characters', ['B'.repeat(256), C, '', 'x', '', '', ''], `2. sor (${'B'.repeat(256)}): a név túl hosszú (legfeljebb 255 karakter).`],
       ['an email over 255 characters', ['Bad', C, 'e'.repeat(256), 'x', '', '', ''], '2. sor (Bad): az Email túl hosszú (legfeljebb 255 karakter).'],
     ])('%s', async (_, row, message) => {
       tsv(row, ['Good', C, '', 'x', '', '', '']);
@@ -539,7 +559,7 @@ describe('import_teams_from_file', () => {
     expect(result.failed).toBe(1);
     expect(create).not.toHaveBeenCalled();
     expect(result.logs.value).toEqual(
-      [`2. sor (Test Team): az Other túl hosszú (${OTHER_IMPORT_MAX_LENGTH + 1} karakter, legfeljebb ${OTHER_IMPORT_MAX_LENGTH}).`]);
+      [`2. sor (Test Team): az Egyéb túl hosszú (${OTHER_IMPORT_MAX_LENGTH + 1} karakter, legfeljebb ${OTHER_IMPORT_MAX_LENGTH}).`]);
   });
 
   // One line per problem, each naming where it is: the admin page lists them
@@ -551,7 +571,7 @@ describe('import_teams_from_file', () => {
 
     expect(result.logs.value).toEqual([
       '3. sor (Bravo): a belépőkód nem 111-2222-333 alakú.',
-      '4. sor: hiányzik a név (Teamname).',
+      '4. sor: hiányzik a név.',
     ]);
     expect(result.logs.sev).toEqual(['error', 'error']);
   });
@@ -845,7 +865,7 @@ describe('import_teams_from_file', () => {
     await import_teams_from_file_locally(teams, 'dummy_file.tsv', registry.competitionSource);
 
     expect(stdout).toHaveBeenCalledTimes(1);
-    expect(String(stdout.mock.calls[0][0])).toMatch(/^Teamname\tCompetition\t[^\n]*\nTest Team\t[^\n]*\n$/);
+    expect(String(stdout.mock.calls[0][0])).toMatch(/^Név\tVerseny\t[^\n]*\nTest Team\t[^\n]*\n$/);
     expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/^Összesen 1 résztvevő került be/));
   });
 });

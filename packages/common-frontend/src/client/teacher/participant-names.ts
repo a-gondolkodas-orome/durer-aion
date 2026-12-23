@@ -1,4 +1,4 @@
-import { teamTableCell } from 'schemas';
+import { teamTableCell, type TeamTableColumn } from 'schemas';
 
 // The names a teacher types for a set's competition (#573), one per line, as
 // the file the teacher's team import takes.
@@ -10,8 +10,10 @@ export function readNames(text: string): { names: string[], repeated: string[] }
   return { names, repeated: [...new Set(names.filter((name, index) => names.indexOf(name) !== index))] };
 }
 
+const HEADER: readonly TeamTableColumn[] = ['Név', 'Verseny'];
+
 /** The import's file, putting each name in the competition. */
 export function namesTsv(names: readonly string[], competitionId: string): string {
-  return [['Teamname', 'Competition'], ...names.map(name => [name, competitionId])]
+  return [HEADER, ...names.map(name => [name, competitionId])]
     .map(row => row.join('\t')).join('\n') + '\n';
 }

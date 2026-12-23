@@ -38,16 +38,17 @@ Upload the list on the **Import/export** tab, or run the import on the server
 ([`DEPLOYMENT.md`](DEPLOYMENT.md#7-import-the-teams)); `npm run teams:import` loads the test
 teams into the local stack, and writes them with their codes to `scripts/test.tsv.export`. One file can hold every competition of a round.
 
-The first line is a header; columns come in any order, and unknown ones are ignored.
+The first line is a header; columns come in any order, and unknown ones are ignored. The
+English names of the columns, in brackets, work too; an export writes the Hungarian ones.
 
 | column | required | what it holds |
 | --- | --- | --- |
-| `Teamname` | yes | unique within its competition |
-| `Competition` | yes | a name such as `20 online C`, or the competition's id; the **Versenyek** tab lists what to write |
+| `Név` (`Teamname`) | yes | unique within its competition |
+| `Verseny` (`Competition`) | yes | a name such as `20 online C`, or the competition's id; the **Versenyek** tab lists what to write |
 | `Email` | | |
-| `Opens At`, `Closes At` | | the team's own [start window](#start-windows) |
-| `Other` | | notes; the admin page's resets write here too |
-| `ID`, `Login Code`, `Credentials` | | generated when left out |
+| `Indítás ettől`, `Indítás eddig` (`Opens At`, `Closes At`) | | the team's own [start window](#start-windows) |
+| `Egyéb` (`Other`) | | notes; the admin page's resets write here too |
+| `ID`, `Belépőkód` (`Login Code`), `Credentials` | | generated when left out |
 
 A file without a proper header is refused whole. A row with an unknown competition fails on
 its own, and the rest go in.
@@ -55,10 +56,11 @@ its own, and the rest go in.
 **Importing again.** A row whose team is already in its competition updates that team, so
 the same list can be corrected or extended and imported again:
 
-- `Email`, `Opens At` and `Closes At` are overwritten, and **a blank cell clears them**.
+- `Email`, `Indítás ettől` and `Indítás eddig` are overwritten, and **a blank cell clears
+  them**.
 - A column the file leaves out is left as it is; the two window columns count as one.
-- `Other` is never overwritten.
-- A row whose `ID`, `Login Code` or `Credentials` is not that team's fails.
+- `Egyéb` is never overwritten.
+- A row whose `ID`, `Belépőkód` or `Credentials` is not that team's fails.
 
 **File format.** From a spreadsheet, **save as CSV**. An `.xlsx` is refused, and a
 spreadsheet's tab-delimited save ("Unicode text") puts quotes around some cells that would
@@ -78,8 +80,8 @@ ID is its session cookie's value. The team list's own CSV has neither.
 A start window says when a team may *start* a match; a match started inside it runs its
 full time. It is judged by the server's clock.
 
-1. The **team's own** window wins: `Opens At` and `Closes At` in the import, in ISO 8601
-   with an offset, such as `2026-11-20T15:00+01:00`. `Closes At` is optional.
+1. The **team's own** window wins: `Indítás ettől` and `Indítás eddig` in the import, in
+   ISO 8601 with an offset, such as `2026-11-20T15:00+01:00`. `Indítás eddig` is optional.
 2. Otherwise the **competition's**, set on its edit page, which the window column of the
    **Versenyek** tab links to. For a competition held in code, the page stores a window that
    replaces the code's; setting the code's window again removes it.
