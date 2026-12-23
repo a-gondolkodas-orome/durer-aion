@@ -24,9 +24,14 @@ const ENGLISH_NAMES: Partial<Record<TeamTableColumn, string>> = {
   'Indítás eddig': 'Closes At',
 };
 
-/** The column a header's cell names, in either language and whatever its case. */
+/** A header without its case and accents: `Nev` is typed for `Név`, and an
+ *  accent may be a character of its own, which looks the same. */
+const headerKey = (name: string) => name.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** The column a header's cell names, in either language, whatever its case and
+ *  with or without its accents. */
 export function teamTableColumn(cell: string): TeamTableColumn | undefined {
-  const name = cell.trim().toLowerCase();
+  const key = headerKey(cell);
   return TEAM_TABLE_COLUMNS.find(column =>
-    name === column.toLowerCase() || name === ENGLISH_NAMES[column]?.toLowerCase());
+    key === headerKey(column) || key === headerKey(ENGLISH_NAMES[column] ?? column));
 }

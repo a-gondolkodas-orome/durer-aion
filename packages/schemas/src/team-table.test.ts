@@ -20,6 +20,12 @@ describe('teamTableColumn', () => {
     expect(ENGLISH.map(teamTableColumn)).toEqual(TEAM_TABLE_COLUMNS);
   });
 
+  it('without its accents, or with each a character of its own', () => {
+    expect(['nev', 'Nev', 'Név'.normalize('NFD')].map(teamTableColumn)).toEqual(['Név', 'Név', 'Név']);
+    expect(['Egyeb', 'Belepokod', 'inditas ettol', 'Inditas eddig'].map(teamTableColumn))
+      .toEqual(['Egyéb', 'Belépőkód', 'Indítás ettől', 'Indítás eddig']);
+  });
+
   it('whatever the case and the padding, and no other name', () => {
     expect(teamTableColumn(' BELÉPŐKÓD ')).toBe('Belépőkód');
     expect(teamTableColumn('login code')).toBe('Belépőkód');
