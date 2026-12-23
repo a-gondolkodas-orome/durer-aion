@@ -452,15 +452,17 @@ test('uploads an image to the teacher\'s own folder, and offers none on an organ
     problem: problem(SAJAT, 'Saját kérdés?'), storedIn: 'database', uses: [], startedTeams: 0, owner: 'own',
   });
   const view = renderPage({ problemId: SAJAT });
-  await screen.findByRole('button', { name: 'Kép feltöltése, magyar' });
+  await screen.findByRole('button', { name: 'Kép feltöltése' });
   // A teacher's competitions are Hungarian alone, so their problems are too.
   expect(screen.queryByRole('region', { name: /angol/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('textbox', { name: /angol/ })).not.toBeInTheDocument();
+  expect(screen.queryByText(/magyar/i)).not.toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: /^Kép címe/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Kép eltávolítása' })).not.toBeInTheDocument();
   const file = new File([new Uint8Array(10)], 'abra.png', { type: 'image/png' });
   fireEvent.change(screen.getByTestId('image-file-hu'), { target: { files: [file] } });
-  await waitFor(() => {
-    expect(screen.getByRole('textbox', { name: 'Kép címe, magyar (nem kötelező)' })).toHaveValue(UPLOADED);
-  });
+  const preview = screen.getByRole('region', { name: 'Így látja a résztvevő' });
+  await waitFor(() => { expect(preview.querySelector('img')).toHaveAttribute('src', UPLOADED); });
   expect(repo.uploadImage).toHaveBeenCalledWith(file);
   view.unmount();
 
@@ -469,7 +471,28 @@ test('uploads an image to the teacher\'s own folder, and offers none on an organ
   });
   renderPage({ problemId: SZERVEZOI });
   await screen.findByRole('note');
-  expect(screen.queryByRole('button', { name: 'Kép feltöltése, magyar' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Kép feltöltése' })).not.toBeInTheDocument();
+});
+
+test('removes a problem\'s image, a hidden language\'s included, which would show in its place', async () => {
+  const imageUrl = 'https://durerinfo.hu/kocka.png';
+  repo.getProblem.mockResolvedValue({
+    problem: { id: SAJAT, answer: 1, content: { hu: { problemText: 'Kérdés?', imageUrl }, en: { problemText: 'Question?', imageUrl } } },
+    storedIn: 'database', uses: [], startedTeams: 0, owner: 'own',
+  });
+  repo.saveProblem.mockResolvedValue({ written: false, errors: [], warnings: [], uses: [], startedTeams: 0 } as never);
+  renderPage({ problemId: SAJAT });
+  const preview = await screen.findByRole('region', { name: 'Így látja a résztvevő' });
+  expect(preview.querySelector('img')).toHaveAttribute('src', imageUrl);
+  fireEvent.click(screen.getByRole('button', { name: 'Kép eltávolítása' }));
+  expect(preview.querySelector('img')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Tovább: ellenőrzés' }));
+  await waitFor(() => { expect(repo.saveProblem).toHaveBeenCalled(); });
+  const [saved] = repo.saveProblem.mock.calls[0] as unknown as [{ content: unknown }];
+  expect(saved.content).toEqual({ hu: { problemText: 'Kérdés?' }, en: { problemText: 'Question?' } });
+  // The review names the language of neither text nor image.
+  const changes = await screen.findByRole('region', { name: 'Változások' });
+  expect(within(changes).getByText('Kép')).toBeInTheDocument();
 });
 
 test('offers the header no account until a teacher is logged in, and its logout ends the session', async () => {

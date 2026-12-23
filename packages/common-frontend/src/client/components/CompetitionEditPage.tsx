@@ -221,7 +221,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
         onNext={() => { void toReview(); }}/>
       : <ReviewStep review={review} relay={relay} data={data} busy={busy}
         brokenImages={relay.flatMap((entry, index) => entry.created === undefined ? []
-          : brokenImageWarnings(entry.created.problem.content, broken, `A váltó ${index + 1}. feladata: `))}
+          : brokenImageWarnings(entry.created.problem.content, broken, teacher, `A váltó ${index + 1}. feladata: `))}
         onBack={() => { setReview(null); }} onSave={() => { void save(); }}/>}
   </>;
 }
