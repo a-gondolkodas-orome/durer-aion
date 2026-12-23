@@ -35,11 +35,11 @@ function print({ purged, errors, teachers, competitions, problems, teams, matche
   }
 }
 
-const { db, teams } = getDb();
+const { teams } = getDb();
 
-// Syncs the tables as the server does at start, so a database a server has
+// Migrates and syncs the tables as the server does at start, so a database a server has
 // never opened is one with nothing to purge rather than an error.
-db.connect().then(() => purgeTeachers(teams, target, { dryRun })).then(async (report) => {
+teams.connect().then(() => purgeTeachers(teams, target, { dryRun })).then(async (report) => {
   print(report);
   await teams.sequelize.close();
   exit(report.errors.length > 0 ? 1 : 0);

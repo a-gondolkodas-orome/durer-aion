@@ -67,10 +67,10 @@ describe('import_teams_from_file', () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(sequelize, 'sync').mockResolvedValue(sequelize);
     live = [];
     vi.spyOn(TeamModel, 'findAll').mockImplementation(async () => live);
     teams = new TeamsRepository({ sequelize } as unknown as PostgresStore);
+    vi.spyOn(teams, 'connect').mockResolvedValue(undefined);
     const names = new Set<string>();
     create = vi.spyOn(TeamModel, 'create').mockImplementation((async (values: TeamModel) => {
       const team = await TeamModel.build(values).validate();
