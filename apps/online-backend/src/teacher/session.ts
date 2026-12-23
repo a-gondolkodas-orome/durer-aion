@@ -1,6 +1,7 @@
 import type * as Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import { createHash, randomBytes } from "node:crypto";
+import { Op } from "sequelize";
 import { writeRefusal } from "../server/api_error";
 import type { attemptLimiter } from "../server/rate_limit";
 import { teacherAuthor, TeacherModel } from "./model";
@@ -37,6 +38,17 @@ export function hashToken(token: string): string {
 export async function teacherOfToken(token: string): Promise<TeacherModel | null> {
   const teacher = await TeacherModel.findOne({ where: { tokenHash: hashToken(token) } });
   return teacher === null || teacher.revokedAt !== null ? null : teacher;
+}
+
+/** Records that the teacher uses their pages today, for the organisers' list.
+ *  One write per teacher per day: the condition is in the update too, for the
+ *  several requests a page sends at once. */
+export async function noteUse(teacher: TeacherModel): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10);
+  if (teacher.lastUsedOn === today) return;
+  await TeacherModel.update({ lastUsedOn: today }, {
+    where: { id: teacher.id, revokedAt: null, lastUsedOn: { [Op.or]: [null, { [Op.ne]: today }] } },
+  });
 }
 
 export function setTeacherCookie(ctx: Server.AppCtx, token: string) {
@@ -85,6 +97,7 @@ export function requireTeacher(attempts: ReturnType<typeof attemptLimiter>): Rou
       return;
     }
     await attempts.refund(ctx);
+    await noteUse(teacher);
     ctx.state.teacher = teacher;
     setTeacherCookie(ctx, token);
     await next();

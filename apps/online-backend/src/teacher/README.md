@@ -25,7 +25,9 @@ it in this package's `.env`.
 ## What is here
 
 - `model.ts` — the `Teachers` and `TeacherPracticeLinks` tables, created by
-  the module itself, and `teacherAuthor`, the `createdBy` a teacher's rows carry
+  the module itself, and `teacherAuthor`, the `createdBy` a teacher's rows carry.
+  A teacher is a name and the day they last opened their pages; contact
+  details are deliberately not stored, so the organisers keep their own list
 - `session.ts` — the link's token, its hash and the session cookie
 - `routes.ts` — the switch, the organisers' `/team/admin/teachers` routes
   (issue, rotate, revoke) and the teacher's own `/teacher` ones (login,

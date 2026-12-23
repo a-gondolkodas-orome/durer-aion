@@ -14,6 +14,9 @@ export class TeacherModel extends Model<
    *  shown once, when it is issued, and stored nowhere. */
   declare tokenHash: string;
   declare revokedAt: Date | null;
+  /** The UTC day the teacher last opened their own pages, `YYYY-MM-DD`
+   *  (`noteUse` in `session.ts`); null for one who never has. */
+  declare lastUsedOn: string | null;
 
   declare readonly createdAt: Date;
   declare readonly updatedAt: Date;
@@ -24,6 +27,7 @@ const teacherAttributes: ModelAttributes<TeacherModel, InferAttributes<TeacherMo
   name: { type: DataTypes.STRING, allowNull: false },
   tokenHash: { type: DataTypes.STRING, allowNull: false, unique: true },
   revokedAt: { type: DataTypes.DATE, allowNull: true, defaultValue: null },
+  lastUsedOn: { type: DataTypes.DATEONLY, allowNull: true, defaultValue: null },
 };
 
 /** The link a teacher's competition is practised by (`practice.ts`): one row

@@ -942,7 +942,7 @@ test('the team list\'s CSV holds no login secret', async () => {
 
 describe('the Tanárok tab (#573)', () => {
   const anna = { id: '0b8e7c1a-1d2e-4f3a-9b4c-5d6e7f8a9b0c', name: 'Kiss Anna', revoked: false,
-    createdAt: '2026-12-01T10:00:00.000Z' };
+    lastUsedOn: null, createdAt: '2026-12-01T10:00:00.000Z' };
 
   test('is not there on a server without teacher accounts', async () => {
     vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
@@ -974,6 +974,18 @@ describe('the Tanárok tab (#573)', () => {
     expect(screen.getByRole('dialog', { name: 'Kiss Anna linkje' })).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Kész' }));
     await waitFor(() => { expect(screen.queryByRole('dialog', { name: 'Kiss Anna linkje' })).not.toBeInTheDocument(); });
+  });
+
+  test('says when each teacher last came, or that they never did', async () => {
+    vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
+    vi.spyOn(repo, 'getTeachers').mockResolvedValue([anna,
+      { ...anna, id: '1b8e7c1a-1d2e-4f3a-9b4c-5d6e7f8a9b0c', name: 'Nagy Bence', lastUsedOn: '2026-12-20' }]);
+    window.history.replaceState(null, '', '/admin?tab=teachers');
+    renderAdmin();
+    const table = await screen.findByRole('table', { name: 'Tanárok' });
+    expect(within(table).getByRole('columnheader', { name: 'Tanár utoljára itt járt' })).toBeInTheDocument();
+    expect(within(table).getByRole('row', { name: /Kiss Anna/ })).toHaveTextContent('még nem lépett be');
+    expect(within(table).getByRole('row', { name: /Nagy Bence/ })).toHaveTextContent('2026. 12. 20.');
   });
 
   test('rotates and revokes a teacher only once confirmed', async () => {
