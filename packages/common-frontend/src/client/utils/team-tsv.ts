@@ -5,15 +5,19 @@ import type { TeamModelDto } from '../dto/TeamStateDto';
 // the import.
 const JOIN_CODES_HEADER: readonly TeamTableColumn[] = ['Név', 'Verseny', 'Belépőkód'];
 
+/** Tells Excel the file is UTF-8. Read as anything else, the header's accents
+ *  come out garbled, and the import refuses the file once saved again. */
+const BYTE_ORDER_MARK = '\uFEFF';
+
 /** Rows in the importer's column order, with its header, as one file. */
 export function teamsTsv(rows: readonly (readonly (string | null | undefined)[])[]): string {
-  return [TEAM_TABLE_COLUMNS, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
+  return BYTE_ORDER_MARK + [TEAM_TABLE_COLUMNS, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
 }
 
 /** A teacher's file of join codes (#573): the columns their import reads,
  *  which take it back as the same teams, and the code to hand out. */
 export function joinCodesTsv(rows: readonly (readonly [string, string | undefined, string | undefined])[]): string {
-  return [JOIN_CODES_HEADER, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
+  return BYTE_ORDER_MARK + [JOIN_CODES_HEADER, ...rows].map(row => row.map(teamTableCell).join('\t')).join('\n') + '\n';
 }
 
 /** A row of the importer's export, `teamsTsv`'s columns, as `joinCodesTsv`'s. */
