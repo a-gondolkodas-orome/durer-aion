@@ -29,13 +29,13 @@ import { teacherAuthorOf, type TeacherState } from "./session";
 export const TEACHER_COMPETITION_LIMIT = 200;
 export const TEACHER_PROBLEM_LIMIT = 5000;
 
-const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
+const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} feladatsorod lehet.`;
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
-export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú versenyt készíthet: a Dürer fordulói a szervezőkéi.';
-export const NO_STRATEGY_ERROR = 'Tanár versenyében csak váltó lehet, stratégiás játék nem.';
-export const HUNGARIAN_ONLY_ERROR = 'Tanár versenye csak magyar nyelvű lehet.';
-export const NO_ADVANCING_POINTS_ERROR = 'Tanár versenyének nincs továbbjutási pontszáma.';
-export const NO_FINISH_MESSAGE_ERROR = 'Tanár versenyének nincs záróüzenete.';
+export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú feladatsort készíthet: a Dürer fordulói a szervezőkéi.';
+export const NO_STRATEGY_ERROR = 'Tanár feladatsorában csak váltó lehet, stratégiás játék nem.';
+export const HUNGARIAN_ONLY_ERROR = 'Tanár feladatsora csak magyar nyelvű lehet.';
+export const NO_ADVANCING_POINTS_ERROR = 'Tanár feladatsorának nincs továbbjutási pontszáma.';
+export const NO_FINISH_MESSAGE_ERROR = 'Tanár feladatsorának nincs záróüzenete.';
 
 /** Why a teacher may not write the competition a change brings: a teacher's
  *  is a Hungarian relay of the Egyéb kind, never a Dürer round nor one with a

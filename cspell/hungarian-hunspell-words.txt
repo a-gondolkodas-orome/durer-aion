@@ -4,6 +4,7 @@
 abbahagyása
 abbahagyhatod
 adagokban
+adhatsz
 adhattok
 adhatunk
 Ajtóstól
@@ -88,6 +89,7 @@ beírandó
 beírni
 beírt
 beírta
+beírva
 bejelentkezhettek
 bejelölgetni
 bejutásra
@@ -95,7 +97,6 @@ Bekapcsolás
 bekapcsolása
 bekapcsolod
 bekapcsoltról
-Bekapcsolva
 bekarikázott
 bekarikázva
 bekarikázza
@@ -150,6 +151,7 @@ bizonyítást
 bonthatjuk
 böngészőben
 böngészőjében
+böngészőjükben
 böngészőkben
 bújhatnak
 búskomoran
@@ -282,7 +284,6 @@ elkezdi
 elkezdik
 elkezdte
 elkezdtek
-elküldöd
 elküldte
 elmondják
 elmondta
@@ -490,6 +491,7 @@ hasonlóságot
 használatosak
 használhatja
 használhatjuk
+használhatod
 használhattok
 használhatunk
 hatszöget
@@ -548,7 +550,6 @@ húzhatunk
 importálása
 importálásuk
 importálhatod
-importálhatsz
 indítása
 indíthatja
 indíthatjátok
@@ -610,9 +611,9 @@ kerülhetnek
 kerülhettek
 késése
 késésétől
+készítése
 készíthetne
 készíthetnek
-készíthetsz
 kétágyas
 kételemű
 kétfejű
@@ -635,6 +636,7 @@ keveredést
 kezdésnél
 kezdéssel
 kezdheti
+kezdhetik
 Kezdhetjük
 kezdhettek
 kezdőbetűssel
@@ -711,7 +713,6 @@ kijelzőt
 kijutni
 kikapcsolta
 kikapcsoltra
-Kikapcsolva
 kikeveréséhez
 kiköpte
 kikötötte
@@ -859,6 +860,7 @@ lefoglalva
 legalacsonyabb
 legegyenlőbben
 legegyszerűbb
+legegyszerűbben
 legépelhető
 legépelhetők
 legfiatalabb
@@ -966,6 +968,7 @@ maradhatnak
 marsiak
 másolása
 megadni
+megadod
 megadta
 megadva
 megakadályozni
@@ -1031,6 +1034,7 @@ megkaphatjátok
 megkaphatók
 megkaphattam
 megkapja
+megkapják
 megkapjátok
 megkapjuk
 megkapni
@@ -1068,6 +1072,7 @@ megmondjuk
 megmondta
 megmozdulnának
 megmutatják
+megnézhetők
 megnézni
 megnézte
 megnézze
@@ -1078,6 +1083,8 @@ Megnyert
 megnyerte
 megnyomásakor
 megoldani
+megoldhatja
+megoldhatják
 megoldjátok
 megoldóak
 megoldók
@@ -1086,6 +1093,7 @@ megoldott
 megoldottak
 megoldottnak
 megoldva
+Megosztás
 megosztják
 megparancsolja
 megpenészedett
@@ -1154,6 +1162,7 @@ mélysége
 mélységét
 mentése
 mentésig
+mentéssel
 mennyiséget
 mérésen
 mérésre
@@ -1480,7 +1489,6 @@ válaszolhatsz
 választhatja
 választhatják
 választhatjuk
-választhatsz
 valószínűsége
 valószínűséget
 valószínűségét
@@ -1492,7 +1500,6 @@ végezhetünk
 végiggondolni
 végighaladni
 végighaladva
-végigjátszhatja
 végigkérdezi
 végignézve
 végigpróbálni

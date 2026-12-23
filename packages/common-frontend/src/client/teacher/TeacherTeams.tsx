@@ -41,13 +41,14 @@ function ResultsToolbar() {
 
 /// The participants with their results: the relay's score and each problem's
 /// points, one column per problem of the longest relay among them, blank
-/// before a relay ends.
-function ParticipantsGrid(props: { teams: TeamModelDto[], titles: ReadonlyMap<string, string> }) {
+/// before a relay ends. `titles` name the sets, where the list holds more
+/// than one's participants.
+export function ParticipantsGrid(props: { teams: TeamModelDto[], titles?: ReadonlyMap<string, string> }) {
   const results = (team: TeamModelDto) => team.relayMatch.state === 'FINISHED' ? team.relayMatch : undefined;
   const problemCount = Math.max(0, ...props.teams.map(team => results(team)?.relayResults?.length ?? 0));
   const columns: GridColDef[] = [
     { field: 'teamName', headerName: 'Név', width: 200 },
-    { field: 'competition', headerName: 'Verseny', width: 180 },
+    ...props.titles === undefined ? [] : [{ field: 'competition', headerName: 'Feladatsor', width: 180 }],
     {
       field: 'joinCode', headerName: 'Belépőkód', width: 140, disableExport: true,
       renderCell: ({ value }: { value?: string }) => <Box component="span" sx={{ fontFamily: 'monospace' }}>{value}</Box>,
@@ -61,7 +62,7 @@ function ParticipantsGrid(props: { teams: TeamModelDto[], titles: ReadonlyMap<st
   const rows = props.teams.map(team => ({
     id: team.teamId,
     teamName: team.teamName,
-    competition: props.titles.get(team.competitionId ?? '') ?? team.competitionId,
+    competition: props.titles?.get(team.competitionId ?? '') ?? team.competitionId,
     joinCode: team.joinCode,
     relay: RELAY_STATE[team.relayMatch.state],
     score: results(team)?.score ?? null,
@@ -96,8 +97,13 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
   return (
     <Stack sx={{ gap: '16px' }} data-testid="teacherTeams">
       {props.competitions.length === 0 ? <Typography sx={{ color: MUTED }}>
-        Résztvevőket a saját versenyeidbe importálhatsz: előbb készíts egy versenyt.
+        Itt a versenyeid résztvevőit látod, a belépőkódjaikkal és az eredményeikkel. Előbb készíts egy feladatsort, aztán
+        a saját oldalán, a Verseny résznél add hozzá a résztvevőket.
       </Typography> : <>
+        <Typography sx={{ fontSize: 14 }}>
+          Résztvevőket a legegyszerűbben a feladatsor saját oldalán adhatsz hozzá, a nevüket beírva. Egyszerre több
+          feladatsorhoz fájlból is importálhatod őket:
+        </Typography>
         <TeamImport importTeams={file => repo.importTeams(file)} onImported={() => { void mutate(); }}
           codesFile={rows => joinCodesTsv(rows.map(joinCodesOfExport))}>
           <TeacherImportHelp/>
@@ -107,14 +113,7 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
         {teams === undefined && error === undefined && <Loading/>}
         {teams !== undefined && teams.length === 0 && <Typography sx={{ color: MUTED }}>Még nincs résztvevő.</Typography>}
         {teams !== undefined && teams.length > 0 && <>
-          <Stack sx={{ flexDirection: 'row' }}>
-            <Button
-              variant="outlined"
-              onClick={() => { download(joinCodesFileName(), joinCodesTsv(teams.map(team => [team.teamName, team.competitionId, team.joinCode])), TSV); }}
-            >
-              {`Mind a(z) ${teams.length} résztvevő letöltése belépőkódokkal`}
-            </Button>
-          </Stack>
+          <JoinCodesDownload teams={teams}/>
           <ParticipantsGrid teams={teams} titles={titles}/>
         </>}
       </>}
@@ -122,9 +121,23 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
   );
 }
 
+/// The file of the teams' join codes, for the teacher to hand out.
+export function JoinCodesDownload({ teams }: { teams: TeamModelDto[] }) {
+  return (
+    <Stack sx={{ flexDirection: 'row' }}>
+      <Button
+        variant="outlined"
+        onClick={() => { download(joinCodesFileName(), joinCodesTsv(teams.map(team => [team.teamName, team.competitionId, team.joinCode])), TSV); }}
+      >
+        {`Mind a(z) ${teams.length} résztvevő letöltése belépőkódokkal`}
+      </Button>
+    </Stack>
+  );
+}
+
 /// That a team lasts three months from its last use (#961): beside the list rather than in the
 /// import's help, since it is about what the teacher keeps, not the file.
-function ExpiryNote() {
+export function ExpiryNote() {
   return (
     <Typography sx={{ fontSize: 14 }}>
       <b>A résztvevők a legutóbbi importálásuk, illetve az utolsó váltójuk után három hónappal eltűnnek</b>, belépőkódjukkal és eredményeikkel együtt: ami
@@ -139,7 +152,7 @@ function TeacherImportHelp() {
   return (
     <Typography sx={{ fontSize: 14 }}>
       CSV vagy tabulátorral tagolt fájl, az első sora a fejléc, benne a <b>Teamname</b> oszlop, a résztvevő neve, és
-      a <b>Competition</b> oszlop, a verseny azonosítója a Versenyek fülről. A többi oszlop kimarad. A hibás sorok
+      a <b>Competition</b> oszlop, a feladatsor azonosítója a Feladatsorok fülről. A többi oszlop kimarad. A hibás sorok
       kimaradnak, a többi bekerül.
     </Typography>
   );

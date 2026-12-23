@@ -6,7 +6,12 @@ decisions are on #573; this folder is the backend of it, and
 `packages/common-frontend/src/client/teacher/` the pages: the teacher's own at
 `/tanar`, which reuse the admin page's editors (`admin-area.ts`), the
 organisers' Tanárok tab, and the page a practice link opens,
-`/gyakorlo/<token>`. An organiser takes a teacher's set to the relay practice site
+`/gyakorlo/<token>`. Teachers have no background in the Dürer, so their pages explain
+themselves (#967): what the code calls a competition is a *feladatsor* there, which the
+teacher shares as *gyakorlás*, the link that needs nothing more and is offered first, or
+as a *verseny*, whose participants each get a join code (`SharingSection.tsx`). Their
+editor sets no start window, and removes one stored earlier, though the server still
+takes one. An organiser takes a teacher's set to the relay practice site
 by docs/COMPETITIONS.md § *A teacher's set, by its link*.
 
 **Only a server built from the public repo's `main` turns this on**, with
@@ -90,7 +95,7 @@ The module is built to be removed whole. Nothing outside it imports it but
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
    app's `App.tsx`, `PracticeApp.tsx` with its test, its branch in `index.tsx`,
    its line in `tracking.ts` and its block in `eslint.config.mjs`, the
-   `afterSettings` of `CompetitionPage.tsx`, the two `teacher/` exports in
+   `beforeSettings` and `afterSettings` of `CompetitionPage.tsx`, the two `teacher/` exports in
    `client/index.ts`, and the `TeacherClientRepository` and the teacher methods
    of `AdminClientRepository` in `api-repository-interface.ts`.
 4. Delete the `/teacher/` proxy entries in `nginx.conf` and
