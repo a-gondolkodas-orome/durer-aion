@@ -22,8 +22,8 @@ all — see *Deploying the dry run for testers in the year's private repo* at th
 
 The frontend is not in any image: nginx bind-mounts `apps/online-frontend/dist` from the
 host and `stack:prod` runs `npm run build` to fill it, which is why the machine needs the
-Node toolchain and not just docker. The schema has no migrations — `sequelize.sync()`
-creates it on first boot.
+Node toolchain and not just docker. The backend creates the tables on first boot, and changes
+them when a release needs it ([*Changing the database*](DEVELOPMENT.md#changing-the-database)).
 
 ## Live competition vs. test drive
 
@@ -560,9 +560,15 @@ npm run stack:prod
 On a TLS host this needs the `COMPOSE_FILE` line from step 8 first, or it would drop the
 site off https. A change to `nginx-tls.conf` alone is the reload in step 8.
 
-There are no DB migrations, so **a release
-that changed a column needs the change applied by hand**, or the volume dropped
-(`npm run stack:down -- --volumes`, then import the teams again) if the data is expendable.
+A release that changes the database's tables does so as the backend starts, and its log has
+a line `database migrated:` for each change. If one fails, all of them are undone and the
+backend does not start: `npm run stack:logs` says why, and the previous release still runs on
+the data. **There is no undo for one that succeeded**, so take a backup first where the data
+matters:
+
+```bash
+docker compose --env-file=.env.docker exec -T postgres pg_dump -U postgres -Fc postgres > durer-$(date +%F).dump
+```
 
 ## 10. Tear down
 

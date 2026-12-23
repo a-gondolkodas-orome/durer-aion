@@ -24,8 +24,8 @@ export async function startTestDatabase() {
     pool: { max: 1, acquire: 1_000 },
   });
   const teams = new TeamsRepository(db);
-  // Syncs every model on this Sequelize, the teams' tables included.
-  await db.connect();
+  // Syncs every model on this Sequelize, the matches' table included.
+  await teams.connect();
   return {
     /** boardgame.io's match store, on the same connection as the teams. */
     db,
