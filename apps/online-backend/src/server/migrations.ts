@@ -14,7 +14,12 @@ export interface Migration {
 }
 
 /** Every migration, in the order they run; a new one goes last. */
-export const migrations: Migration[] = [];
+export const migrations: Migration[] = [
+  {
+    name: '2026-12-23-teachers-last-used-on',
+    sql: 'ALTER TABLE IF EXISTS "Teachers" ADD COLUMN "lastUsedOn" DATE DEFAULT NULL',
+  },
+];
 
 /** Held while migrating, by a number no other lock of this database has: the
  *  server, the team import and the teacher purge are processes of their own. */
