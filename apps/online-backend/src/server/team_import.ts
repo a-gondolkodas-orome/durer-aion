@@ -10,19 +10,15 @@ import { randomInt, randomUUID } from 'crypto';
 import { ValidationError, ValidationErrorItem } from 'sequelize';
 import { TeamsRepository } from './db';
 import { OTHER_IMPORT_MAX_LENGTH, type TeamModel } from './model';
-import { namesCompetition, teamTableCell, validateStartWindow } from 'schemas';
-import type { CompetitionConfig, CompetitionSource, StartWindow } from 'schemas';
+import { namesCompetition, TEAM_TABLE_COLUMNS, teamTableColumn, teamTableFile, validateStartWindow } from 'schemas';
+import type { CompetitionConfig, CompetitionSource, StartWindow, TeamTableColumn } from 'schemas';
 
-// The importer's columns, in the order the export writes them. A file may hold
-// them in any order: each is found by its header, whatever its case. Each row
-// names the competition its team enters, by id or by edition, round and
-// category (`20 online C`), so one file holds a whole round's teams, every
+// Each row names the competition its team enters, by id or by edition, round
+// and category (`20 online C`), so one file holds a whole round's teams, every
 // category's competition at once.
-const COLUMNS = ["Teamname", "Competition", "Email", "Other", "ID", "Login Code", "Credentials", "Opens At", "Closes At"] as const;
-type Column = typeof COLUMNS[number];
-const REQUIRED: readonly Column[] = ["Teamname", "Competition"];
+const REQUIRED: readonly TeamTableColumn[] = ["Név", "Verseny"];
 
-/** The competition of `competitions` a row's `Competition` cell names, by its
+/** The competition of `competitions` a row's `Verseny` cell names, by its
  * id or by edition, round and category, or the reason it names none. */
 export function competitionToImportInto(
   cell: string, competitions: readonly CompetitionConfig[],
@@ -38,22 +34,20 @@ export function competitionToImportInto(
   return { refused: `Nincs ilyen verseny: „${text}”. Az azonosítója vagy a neve kell, például: 20 online C.` };
 }
 
-/** The team's own start window from a row's `Opens At` and `Closes At`
- * cells: none when both are blank, else the window or the reason it is not one. */
+/** The team's own start window from a row's `Indítás ettől` and
+ * `Indítás eddig` cells: none when both are blank, else the window or the reason it is not one. */
 export function readStartWindow(opensAt: string, closesAt: string): StartWindow | undefined | { refused: string } {
   if (opensAt === '' && closesAt === '') return undefined;
   if (opensAt === '') {
-    return { refused: 'a Closes At csak Opens At-tel együtt adható meg.' };
+    return { refused: 'az Indítás eddig csak az Indítás ettől mezővel együtt adható meg.' };
   }
   const window: StartWindow = { opensAt, ...(closesAt !== '' && { closesAt }) };
   if (validateStartWindow(window).length > 0) {
-    return { refused: `az Opens At („${opensAt}”) és a Closes At („${closesAt}”) időpont kell legyen időzónával, `
-      + 'például 2026-11-20T15:00+01:00, és a Closes At az Opens At után.' };
+    return { refused: `az Indítás ettől („${opensAt}”) és az Indítás eddig („${closesAt}”) időpont kell legyen időzónával, `
+      + 'például 2026-11-20T15:00+01:00, és az Indítás eddig az Indítás ettől után.' };
   }
   return window;
 }
-
-const headerKey = (cell: string) => cell.trim().toLowerCase();
 
 // What separates the columns, which the header says: a tab, as the export and
 // a spreadsheet's tab-delimited text have it; a semicolon, as Excel's CSV has
@@ -167,7 +161,7 @@ function headerCells(firstLine: string, separator: Separator): string[] {
 /** The separator whose split of the header names the most known columns; with
  *  none named, the first that splits it at all. */
 function separatorOf(firstLine: string): Separator | undefined {
-  const known = (cells: string[]) => cells.filter(cell => COLUMNS.some(name => headerKey(name) === headerKey(cell))).length;
+  const known = (cells: string[]) => cells.filter(cell => teamTableColumn(cell) !== undefined).length;
   const split = SEPARATORS.map(separator => ({ separator, cells: headerCells(firstLine, separator) }))
     .filter(({ cells }) => cells.length > 1);
   return split.reduce<typeof split[number] | undefined>(
@@ -221,26 +215,28 @@ function tableOf(separator: Separator, records: Records) {
   return { separator, header: header?.cells ?? [], rows: body };
 }
 
-/** Where each known column is in the file, or the reason the header cannot be
- * read. A column the header does not name reads as blank. */
-/** The columns of `header` the import reads, of `columns`, and the ones it does not know. */
-function readHeader(header: string[], columns: readonly Column[]):
-  { positions: Partial<Record<Column, number>>, unknown: string[] } | { refused: string } {
-  const positions: Partial<Record<Column, number>> = {};
+/** Where each of `columns` is in the file and the header cells naming none of
+ * them, or the reason the header cannot be read. A column the header does not
+ * name reads as blank. */
+function readHeader(header: string[], columns: readonly TeamTableColumn[]):
+  { positions: Partial<Record<TeamTableColumn, number>>, unknown: string[] } | { refused: string } {
+  const positions: Partial<Record<TeamTableColumn, number>> = {};
   const unknown: string[] = [];
+  const twice = new Set<TeamTableColumn>();
   header.forEach((cell, index) => {
-    const column = columns.find(name => headerKey(name) === headerKey(cell));
-    if (column === undefined) {
+    const column = teamTableColumn(cell);
+    if (column === undefined || !columns.includes(column)) {
       if (cell.trim() !== '') unknown.push(cell.trim());
     } else if (positions[column] !== undefined) {
-      positions[column] = -1;
+      twice.add(column);
     } else {
       positions[column] = index;
     }
   });
-  const twice = COLUMNS.filter(column => positions[column] === -1);
-  if (twice.length > 0) {
-    return { refused: `A fejléc többször is tartalmazza: ${twice.join(', ')}.` };
+  if (twice.size > 0) {
+    // As the file has them: one may be the Hungarian name and one the English.
+    const cells = header.filter(cell => [...twice].some(column => column === teamTableColumn(cell)));
+    return { refused: `Ugyanaz az oszlop többször is szerepel a fejlécben: ${cells.map(cell => cell.trim()).join(', ')}.` };
   }
   const missing = REQUIRED.filter(column => positions[column] === undefined);
   if (missing.length > 0) {
@@ -268,7 +264,7 @@ const UNIQUE_TEXT: Record<string, string> = {
   credentials: 'már van ilyen Credentials-ű résztvevő',
 };
 const INVALID_TEXT: Record<string, string> = {
-  teamName: 'a név (Teamname) túl hosszú (legfeljebb 255 karakter)',
+  teamName: 'a név túl hosszú (legfeljebb 255 karakter)',
   teamId: 'az ID nem érvényes UUIDv4',
   joinCode: 'a belépőkód nem 111-2222-333 alakú',
   credentials: 'a Credentials nem érvényes UUID',
@@ -333,12 +329,11 @@ export async function import_teams_from_file_locally(
   }
   // stderr, like the row messages above: stdout is the export alone.
   console.error(`Összesen ${successful} résztvevő került be, ${existing} már szerepelt (${updated} frissült), ${failed} sor hibás.`);
-  export_table.unshift([...COLUMNS]);
   // The export goes to stdout, and the caller's shell writes it to a file
   // (DEPLOYMENT.md § 7). So the file is the host user's own, whatever uid the
   // container runs as. Waits for the write, because the caller exits as soon as
   // this returns, and a write to a pipe is asynchronous.
-  const text = `${export_table.map(row => row.map(teamTableCell).join('\t')).join('\n')}\n`;
+  const text = teamTableFile(TEAM_TABLE_COLUMNS, export_table);
   await new Promise<void>((resolve, reject) => {
     process.stdout.write(text, error => { if (error) reject(error); else resolve(); });
   });
@@ -346,8 +341,8 @@ export async function import_teams_from_file_locally(
 
 /** What an importer other than the organisers may not do. */
 export interface ImportLimits {
-  /** Only the Teamname and Competition columns are read, and any other is
-   *  left out without a word. A new team's ID, Login Code and Credentials are
+  /** Only the Név and Verseny columns are read, and any other is
+   *  left out without a word. A new team's ID, Belépőkód and Credentials are
    *  then the server's to make, so no one picks another team's secrets or
    *  probes for one that is taken, and a team already there is left as it is.
    *  The export's Credentials column is left blank: they are the team's own
@@ -393,15 +388,15 @@ export async function import_teams_from_file(
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
   const { separator, header } = table;
-  const read = readHeader(header, nameAndCompetitionOnly ? REQUIRED : COLUMNS);
+  const read = readHeader(header, nameAndCompetitionOnly ? REQUIRED : TEAM_TABLE_COLUMNS);
   if ('refused' in read) {
     onerror(`Egy résztvevő sem került be. ${read.refused}`);
     onerror(`A fájl első sora: ${header.map(cell => cell.trim()).join(', ')}`);
     onerror(nameAndCompetitionOnly
-      ? 'Oszlopok, tetszőleges sorrendben: Teamname és Competition, a verseny azonosítója; a többi kimarad.'
-      : 'Oszlopok, tetszőleges sorrendben: Teamname és Competition (kötelező, a Competition a verseny '
-      + 'neve, például 20 online C, vagy az azonosítója); Email, Other, ID, Login Code, Credentials, Opens At és Closes At (elhagyható; '
-      + 'az ID-t, a Login Code-ot és a Credentials-t ilyenkor a szerver generálja, az Opens At és a Closes At a résztvevő '
+      ? 'Oszlopok, tetszőleges sorrendben: Név és Verseny, a verseny azonosítója; a többi kimarad.'
+      : 'Oszlopok, tetszőleges sorrendben: Név és Verseny (kötelező, a Verseny a verseny '
+      + 'neve, például 20 online C, vagy az azonosítója); Email, Egyéb, ID, Belépőkód, Credentials, Indítás ettől és Indítás eddig (elhagyható; '
+      + 'az ID-t, a Belépőkódot és a Credentials-t ilyenkor a szerver generálja, az Indítás ettől és az Indítás eddig a résztvevő '
       + 'saját indítási ablaka a versenyé helyett).');
     return { successful: 0, existing: 0, updated: 0, failed: 0, export_table, logs };
   }
@@ -442,34 +437,34 @@ export async function import_teams_from_file(
     }
     // Trim: a cell may be padded. A column the
     // header leaves out, or a row ending before it, reads as blank, so a team
-    // with no Email or Other is stored with empty strings.
-    const cell = (column: Column) => {
+    // with no Email or Egyéb is stored with empty strings.
+    const cell = (column: TeamTableColumn) => {
       const position = positions[column];
       return position === undefined ? '' : (row[position] ?? '').trim();
     };
-    if (separator.separator === '\t' && COLUMNS.some(column => looksSpreadsheetQuoted(cell(column)))) {
+    if (separator.separator === '\t' && TEAM_TABLE_COLUMNS.some(column => looksSpreadsheetQuoted(cell(column)))) {
       quotedLines.push(line);
     }
-    const teamname = cell("Teamname");
-    const competitionId = cell("Competition");
+    const teamname = cell("Név");
+    const competitionId = cell("Verseny");
     const email = cell("Email");
-    const other = cell("Other");
-    const readWindow = readStartWindow(cell("Opens At"), cell("Closes At"));
+    const other = cell("Egyéb");
+    const readWindow = readStartWindow(cell("Indítás ettől"), cell("Indítás eddig"));
     const startWindow = readWindow !== undefined && 'refused' in readWindow ? undefined : readWindow;
     // Every problem names the line and the team, so each stands on its own.
     const where = teamname === '' ? `${line}. sor` : `${line}. sor (${teamname})`;
     let ok = true;
     let teamId = cell("ID");
-    let login_code = cell("Login Code");
+    let login_code = cell("Belépőkód");
     let credentials = cell("Credentials");
     if (teamname === "") {
-      onerror(`${where}: hiányzik a név (Teamname).`);
+      onerror(`${where}: hiányzik a név.`);
       ok = false;
     }
 
     let into: ReturnType<typeof competitionToImportInto> | null = null;
     if (competitionId === "") {
-      onerror(`${where}: hiányzik a verseny (Competition): az azonosítója vagy a neve, például 20 online C.`);
+      onerror(`${where}: hiányzik a verseny: az azonosítója vagy a neve, például 20 online C.`);
       ok = false;
     } else {
       into = competitionToImportInto(competitionId, competitions);
@@ -487,7 +482,7 @@ export async function import_teams_from_file(
     // Stricter than the column, on purpose: the admin routes append an audit
     // trail to this field, and `model.ts` says what the gap is for.
     if (other.length > OTHER_IMPORT_MAX_LENGTH) {
-      onerror(`${where}: az Other túl hosszú (${other.length} karakter, legfeljebb ${OTHER_IMPORT_MAX_LENGTH}).`);
+      onerror(`${where}: az Egyéb túl hosszú (${other.length} karakter, legfeljebb ${OTHER_IMPORT_MAX_LENGTH}).`);
       ok = false;
     }
 
@@ -506,7 +501,7 @@ export async function import_teams_from_file(
         failed++;
         continue;
       }
-      const windowInFile = positions["Opens At"] !== undefined || positions["Closes At"] !== undefined;
+      const windowInFile = positions["Indítás ettől"] !== undefined || positions["Indítás eddig"] !== undefined;
       const changes = changesTo(there, {
         email: positions.Email === undefined ? undefined : email,
         startWindow: windowInFile ? startWindow ?? null : undefined,

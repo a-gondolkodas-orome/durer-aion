@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, type BoardClientProps, GameBoard } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, type BoardClientProps, GameBoard } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { DuckSvg } from './rubber-duck-svg';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -73,7 +73,7 @@ const StepDescription = () => {
 // Test variant covers both sub-games: a 4 × 6 or a 4 × 7 board.
 const testStartBoards: Board[] = [startBoard(4, 6), startBoard(4, 7)];
 
-export const ChessDucks = strategyGameFactory({
+export const chessDucksConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -103,4 +103,4 @@ export const ChessDucks = strategyGameFactory({
       label: t => t('chess-ducks:variant.4x7')
     }
   ]
-});
+};

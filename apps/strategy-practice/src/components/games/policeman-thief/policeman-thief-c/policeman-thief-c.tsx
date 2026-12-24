@@ -1,6 +1,6 @@
 
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, type Ctx, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, type Ctx, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { POLICE, generateStartBoard, moves, type Board } from './gameplay';
 import { BoardClient } from './board-client';
@@ -23,7 +23,7 @@ const StepDescription = ({ board, ctx }: { board: Board; ctx: Ctx }) => {
   return t('step.c.moveThief', { count: 3 - board.thiefMoveCount });
 };
 
-export const PolicemanthiefC = strategyGameFactory({
+export const policemanthiefCConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('policeman-thief:role.police'), t => t('policeman-thief:role.thief')],
@@ -45,4 +45,4 @@ export const PolicemanthiefC = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

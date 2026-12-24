@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type BoardClientProps,
@@ -121,7 +121,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="primeExponentials.rule" />;
 };
 
-export const PrimeExponentials = strategyGameFactory({
+export const primeExponentialsConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -141,4 +141,4 @@ export const PrimeExponentials = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

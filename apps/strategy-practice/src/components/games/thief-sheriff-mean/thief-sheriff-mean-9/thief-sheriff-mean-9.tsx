@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
-import { startBoard } from '../gameplay';
+import { startBoard, type Board } from '../gameplay';
 import { makeBoardClient } from '../board-client';
 import { moves, CARD_COUNT } from './gameplay';
 
@@ -17,7 +17,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const ThiefSheriffMean9 = strategyGameFactory({
+export const thiefSheriffMean9Config: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('thief-sheriff-mean:role.sheriff'), t => t('thief-sheriff-mean:role.thief')],
@@ -29,4 +29,4 @@ export const ThiefSheriffMean9 = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, startBoards: [startBoard], label: fullVariantLabel, isDefault: true }
   ]
-});
+};

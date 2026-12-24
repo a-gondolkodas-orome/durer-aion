@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { range, isEqual } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { isCovered, moves, BOARDSIZE, type Board, type Field } from './gameplay';
@@ -139,7 +139,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const DominoesOnChessboard = strategyGameFactory({
+export const dominoesOnChessboardConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -156,4 +156,4 @@ export const DominoesOnChessboard = strategyGameFactory({
       notAlwaysOptimal: true
     }
   ]
-});
+};

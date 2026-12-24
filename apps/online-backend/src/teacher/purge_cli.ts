@@ -30,15 +30,16 @@ function print({ purged, errors, teachers, competitions, problems, teams, matche
   }
   console.log(purged ? 'Removed all of the above.' : 'Dry run: nothing was removed.');
   if (imageFolders.length > 0) {
-    console.log(`Their images stay in the bucket, which no server key may delete from; delete these folders in the S3 console:${list(imageFolders)}`);
+    console.log(`Their images stay in the bucket, which no server key may delete from:${list(imageFolders)}`);
+    console.log('Warning: a set on the relay practice site may still show images from these folders. Delete one in the S3 console only once no published set uses it.');
   }
 }
 
-const { db, teams } = getDb();
+const { teams } = getDb();
 
-// Syncs the tables as the server does at start, so a database a server has
+// Migrates and syncs the tables as the server does at start, so a database a server has
 // never opened is one with nothing to purge rather than an error.
-db.connect().then(() => purgeTeachers(teams, target, { dryRun })).then(async (report) => {
+teams.connect().then(() => purgeTeachers(teams, target, { dryRun })).then(async (report) => {
   print(report);
   await teams.sequelize.close();
   exit(report.errors.length > 0 ? 1 : 0);

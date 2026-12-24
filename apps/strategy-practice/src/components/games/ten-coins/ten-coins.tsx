@@ -1,6 +1,6 @@
 import { range } from 'lodash';
 import {
-  strategyGameFactory, testVariantLabel, type BoardClientProps, type StrategyArgs, GameBoard
+  type StrategyGameConfig, testVariantLabel, type BoardClientProps, type StrategyArgs, GameBoard
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
 import {
@@ -120,7 +120,7 @@ const Rule = ({ maxValue }: { maxValue?: number }) => {
     : <Trans t={t} i18nKey="rule.withMax" values={{ maxValue }} />;
 };
 
-export const TenCoins = strategyGameFactory({
+export const tenCoinsConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -150,4 +150,4 @@ export const TenCoins = strategyGameFactory({
       label: t => t('ten-coins:variant.fiveValues')
     }
   ]
-});
+};

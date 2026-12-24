@@ -1,9 +1,9 @@
 import { sample } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel } from 'strategy-game-factory';
 import { BoardClient, StepDescription } from './board-client';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
-import { moves } from './gameplay';
+import { moves, type Board, type TurnState } from './gameplay';
 import { generateStartBoard as generateSingleBoard } from './single/gameplay';
 import { generateStartBoard as generateMultipleBoard } from './multiple/gameplay';
 
@@ -17,7 +17,7 @@ const Rule = ({ variant }: { variant: 'generic' | 'single' | 'multiple' }) => {
 // Test variant covers both sub-games: a single rectangle or several rectangles.
 const generateTestStartBoard = () => sample([generateSingleBoard, generateMultipleBoard])();
 
-export const RemoveRowOrColumn = strategyGameFactory({
+export const removeRowOrColumnConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule variant="generic" />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -44,4 +44,4 @@ export const RemoveRowOrColumn = strategyGameFactory({
       label: t => t('remove-row-or-column:variant.multiple')
     }
   ]
-});
+};

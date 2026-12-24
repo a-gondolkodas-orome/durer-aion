@@ -24,15 +24,17 @@ export async function startTestDatabase() {
     pool: { max: 1, acquire: 1_000 },
   });
   const teams = new TeamsRepository(db);
-  // Syncs every model on this Sequelize, the teams' tables included.
-  await db.connect();
+  // Syncs every model on this Sequelize, the matches' table included.
+  await teams.connect();
   return {
     /** boardgame.io's match store, on the same connection as the teams. */
     db,
     teams,
     /** Empties the teams, the competition windows and the matches, for a test that starts from nothing. */
     async reset() {
-      await db.sequelize.truncate();
+      // Not the record of the migrations: the tables still are as they left them.
+      const models = Object.values(db.sequelize.models).filter(model => model.tableName !== 'SequelizeMeta');
+      await Promise.all(models.map(model => model.truncate()));
     },
     async stop() {
       await db.sequelize.close();

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel, type StrategyArgs } from 'strategy-game-factory';
+import {
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type StrategyArgs
+} from 'strategy-game-factory';
 import { BoardClient } from './board-client';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
 import { markOf, moves, startBoardOFirst, startBoardXFirst, type Board, type TurnState } from './gameplay';
@@ -21,7 +23,7 @@ const StepDescription = ({ board, ctx }: Pick<StrategyArgs<Board, TurnState>, 'b
   return ctx.turnState?.xsPlaced === 1 ? t('step.secondX') : t('step.firstX');
 };
 
-const makeGame = (rule: ReactNode, startBoard: Board) => strategyGameFactory({
+const makeConfig = (rule: ReactNode, startBoard: Board): StrategyGameConfig<Board, TurnState> => ({
   presentation: {
     rule,
     getPlayerStepDescription: ({ board, ctx }) => <StepDescription board={board} ctx={ctx} />
@@ -39,5 +41,5 @@ const makeGame = (rule: ReactNode, startBoard: Board) => strategyGameFactory({
   ]
 });
 
-export const TwoXsOneO = makeGame(<RuleXFirst />, startBoardXFirst);
-export const TwoXsOneODE = makeGame(<RuleOFirst />, startBoardOFirst);
+export const twoXsOneOConfig = makeConfig(<RuleXFirst />, startBoardXFirst);
+export const twoXsOneODEConfig = makeConfig(<RuleOFirst />, startBoardOFirst);

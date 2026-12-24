@@ -26,7 +26,8 @@ function App() {
           value={clientRepository}>
           <AdminRepoProvider value={clientRepository}>
             <TeacherRepoProvider value={teacherRepository}>
-              <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}/>
+              <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}
+                teacherServer={import.meta.env.VITE_TEACHER_SERVER === 'on'}/>
             </TeacherRepoProvider>
           </AdminRepoProvider>
         </ClientRepoProvider>

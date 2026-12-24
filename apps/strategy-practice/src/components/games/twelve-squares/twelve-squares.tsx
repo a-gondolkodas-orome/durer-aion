@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, type Ctx, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, type Ctx, GameBoard
 } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { ChessBishopSvg } from '../chess-bishops/chess-bishop-svg';
@@ -58,7 +58,7 @@ const StepDescription = ({ ctx }: { ctx: Ctx }) => {
   return ctx.currentPlayer === 0 ? t('step.left') : t('step.right');
 };
 
-export const TwelveSquares = strategyGameFactory({
+export const twelveSquaresConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -74,4 +74,4 @@ export const TwelveSquares = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

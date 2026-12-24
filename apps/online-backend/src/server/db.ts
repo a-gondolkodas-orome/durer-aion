@@ -1,6 +1,7 @@
 import { PostgresStore } from 'bgio-postgres';
 import { env } from 'process';
 import type { GameType, StartWindow } from 'schemas';
+import { migrate } from './migrations';
 import {
   competitionAttributes,
   CompetitionModel,
@@ -40,7 +41,10 @@ export class TeamsRepository {
       tableName: "ImageUploads",
     });
   }
+  /** Brings the tables to what the models say: changes those that exist, then
+   *  creates the missing ones. */
   async connect() {
+    await migrate(this.sequelize);
     await this.sequelize.sync();
   }
   async listTeams(): Promise<TeamModel[] | null> {
