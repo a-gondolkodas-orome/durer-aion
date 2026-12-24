@@ -183,6 +183,8 @@ export interface TeacherAccountDto {
   id: string;
   name: string;
   revoked: boolean;
+  /** The day they last opened their own pages, `YYYY-MM-DD`; null for never. */
+  lastUsedOn: string | null;
   createdAt: string;
 }
 

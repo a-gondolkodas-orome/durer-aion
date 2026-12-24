@@ -41,6 +41,7 @@
     "conrelid",
     "constraintdef",
     "creds",
+    "DATEONLY",
     "dearmor",
     "deltalog",
     "deprioritized",

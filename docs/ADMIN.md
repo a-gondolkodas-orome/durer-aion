@@ -119,6 +119,8 @@ other server has, is where you let them in.
 - **A teacher who should no longer have access:** **Visszavonás**, which cannot be undone.
   Their practice links stop working, but **their join codes do not**: participants can still
   log in and start until the teacher's data is [removed](#removing-a-teachers-data).
+- **Who still comes:** **Tanár utoljára itt járt** is the last day the teacher used the site,
+  their students' visits not counted.
 
 The tab holds no contact details, so keep a list of the teachers' addresses yourself. It
 accepts the same name twice: add the school, say, to tell two teachers apart.

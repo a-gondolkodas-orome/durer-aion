@@ -16,7 +16,15 @@ export interface Migration {
 }
 
 /** Every migration, in the order they run; a new one goes last. */
-export const migrations: Migration[] = [];
+export const migrations: Migration[] = [
+  {
+    name: '2026-12-23-teachers-last-used-on',
+    sql: `
+      ALTER TABLE IF EXISTS "Teachers"
+        ADD COLUMN IF NOT EXISTS "lastUsedOn" DATE DEFAULT NULL
+    `,
+  },
+];
 
 /**
  * Runs the migrations this database has not had, and records them in its

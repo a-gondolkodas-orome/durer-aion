@@ -15,7 +15,7 @@ import { configureTeacherPractice } from "./practice";
 import { configureTeacherTeams } from "./teams";
 import { isTeacherId, openTeacherTables, TeacherModel } from "./model";
 import {
-  clearTeacherCookie, hashToken, newToken, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
+  clearTeacherCookie, hashToken, newToken, noteUse, requireTeacher, setTeacherCookie, teacherOfToken, type TeacherState,
 } from "./session";
 
 /** Wrong teacher tokens allowed one client per quarter hour, at login and in
@@ -41,11 +41,13 @@ export interface TeacherView {
   id: string;
   name: string;
   revoked: boolean;
+  /** The day the teacher last opened their own pages, `YYYY-MM-DD`; null for never. */
+  lastUsedOn: string | null;
   createdAt: string;
 }
 
-function teacherView({ id, name, revokedAt, createdAt }: TeacherModel): TeacherView {
-  return { id, name, revoked: revokedAt !== null, createdAt: createdAt.toISOString() };
+function teacherView({ id, name, revokedAt, lastUsedOn, createdAt }: TeacherModel): TeacherView {
+  return { id, name, revoked: revokedAt !== null, lastUsedOn, createdAt: createdAt.toISOString() };
 }
 
 /** Creates the module's tables and adds the teacher accounts' routes: the
@@ -130,6 +132,7 @@ export async function configureTeacherAccounts(
     if (typeof token !== "string") refuse(ctx, 400, "TEACHER_INVALID_BODY", "Expected { token: string }.");
     const teacher = await teacherOfToken(token)
       ?? refuse(ctx, 404, "UNKNOWN_TEACHER_LINK", "No teacher has this link.");
+    await noteUse(teacher);
     setTeacherCookie(ctx, token);
     ctx.body = { id: teacher.id, name: teacher.name };
   });

@@ -103,6 +103,8 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
               <TableRow>
                 <TableCell>Név</TableCell>
                 <TableCell>Hozzáadva</TableCell>
+                {/* The teacher's own visits: their students' do not count. */}
+                <TableCell>Tanár utoljára itt járt</TableCell>
                 <TableCell>Állapot</TableCell>
                 <TableCell/>
               </TableRow>
@@ -112,6 +114,8 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
                 <TableRow key={teacher.id}>
                   <TableCell>{teacher.name}</TableCell>
                   <TableCell>{new Date(teacher.createdAt).toLocaleDateString('hu-HU')}</TableCell>
+                  <TableCell>{teacher.lastUsedOn === null ? 'még nem lépett be'
+                    : new Date(teacher.lastUsedOn).toLocaleDateString('hu-HU', { timeZone: 'UTC' })}</TableCell>
                   <TableCell>{teacher.revoked ? 'visszavonva' : 'aktív'}</TableCell>
                   <TableCell>
                     {!teacher.revoked && <Stack sx={{ flexDirection: 'row', gap: '8px', justifyContent: 'flex-end' }}>
