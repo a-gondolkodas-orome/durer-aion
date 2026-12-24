@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { ALLOWED, COLORED, FORBIDDEN, moves, triangles, type Board } from './gameplay';
@@ -100,7 +100,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const TriangleColoring = strategyGameFactory({
+export const triangleColoringConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -116,4 +116,4 @@ export const TriangleColoring = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

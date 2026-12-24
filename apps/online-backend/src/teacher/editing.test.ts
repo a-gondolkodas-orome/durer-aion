@@ -219,6 +219,55 @@ describe("competitions", () => {
   });
 });
 
+describe("a problem in no relay yet", () => {
+  it("is created as the teacher's, listed and used by their relay, and seen by no other teacher", async () => {
+    const anna = await teacher("Anna");
+    expect(await anna.json("POST", "/teacher/problems?dryRun=1", { problem: fresh(A_PROBLEM) }))
+      .toEqual({ written: false, errors: [], warnings: [], startedTeams: 0, uses: [] });
+    expect(await ProblemModel.findByPk(A_PROBLEM)).toBeNull();
+    expect(await anna.json("POST", "/teacher/problems", { problem: fresh(A_PROBLEM) })).toMatchObject({ written: true, errors: [] });
+    expect((await ProblemModel.findByPk(A_PROBLEM))?.createdBy).toBe(anna.author);
+    const own = await anna.json<ProblemSearchView>("GET", "/teacher/problems?owner=own");
+    expect(own.problems).toEqual([expect.objectContaining({ problem: fresh(A_PROBLEM), uses: [] })]);
+    expect(await anna.json("POST", "/teacher/competitions", { competition: competition(A_COMPETITION, A_PROBLEM) }))
+      .toMatchObject({ written: true });
+    expect((await (await teacher("Béla")).request("GET", `/teacher/problems/${A_PROBLEM}`)).status).toBe(404);
+  });
+
+  it("is found by its name as typed, which only its slug keeps", async () => {
+    const anna = await teacher("Anna");
+    const id = "bbbbbbbbbb--haromszog-terulete";
+    expect(await anna.json("POST", "/teacher/problems", { problem: fresh(id) })).toMatchObject({ written: true });
+    const found = async (q: string) =>
+      (await anna.json<ProblemSearchView>("GET", `/teacher/problems?owner=own&q=${encodeURIComponent(q)}`))
+        .problems.map(({ problem }) => problem.id);
+    expect(await found("Háromszög területe")).toEqual([id]);
+    expect(await found("háromszög t")).toEqual([id]);
+    expect(await found("Háromszög kerülete")).toEqual([]);
+    expect(await found("???")).toEqual([]);
+  });
+
+  it("is refused where it breaks the rules or its id is taken, whoever holds it", async () => {
+    const anna = await annaWithCompetition();
+    const refusals: [unknown, RegExp][] = [
+      [{ problem: { ...fresh("bbbbbbbbbb--uj"), answer: 10_000 } }, /9999/],
+      [{ problem: { ...fresh("bbbbbbbbbb--uj"), content: {} } }, /bbbbbbbbbb--uj/],
+      [{ problem: fresh("rossz azonosito") }, /rossz azonosito/],
+      [{ problem: fresh(A_PROBLEM) }, /adatbázisban már egy feladaté/],
+      [{ problem: fresh(ORGANISERS_COMPETITION) }, /már egy versenyé/],
+      [{ problem: fresh(IN_CODE) }, /kódban már egy feladaté/],
+      [{}, /azonosítója nem szöveg/],
+    ];
+    const before = await ProblemModel.count();
+    for (const [body, error] of refusals) {
+      const report = await anna.json<CompetitionWriteReport>("POST", "/teacher/problems", body);
+      expect(report.written).toBe(false);
+      expect(report.errors.join(" ")).toMatch(error);
+    }
+    expect(await ProblemModel.count()).toBe(before);
+  });
+});
+
 describe("an organiser's problem", () => {
   it("is used as the teacher's own copy, one per teacher, which a relay then names", async () => {
     const anna = await teacher("Anna");
@@ -260,6 +309,8 @@ describe("an organiser's problem", () => {
     expect(await anna.json("POST", "/teacher/problems/own", { copyOf: IN_CODE }))
       .toEqual({ created: false, errors: [expect.stringContaining(`${TEACHER_PROBLEM_LIMIT}`)] });
     expect(await anna.json("POST", "/teacher/problems/own", { copyOf: PAROS })).toMatchObject({ problem: made.problem });
+    expect(await anna.json("POST", "/teacher/problems", { problem: fresh(A_PROBLEM) }))
+      .toMatchObject({ written: false, errors: [expect.stringContaining(`${TEACHER_PROBLEM_LIMIT}`)] });
   });
 });
 

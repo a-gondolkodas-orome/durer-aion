@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory } from 'strategy-game-factory';
+import type { StrategyGameConfig } from 'strategy-game-factory';
 import { BoardClient, getPlayerStepDescription } from '../pebble-pile';
-import {  } from '../gameplay';
+import type { Board } from '../gameplay';
 import { generateStartBoard, moves } from './gameplay';
 import { smartBotStrategy } from './bot-strategy';
 
@@ -10,7 +10,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="threeMore.rule" />;
 };
 
-export const ThreeMore = strategyGameFactory({
+export const threeMoreConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription
@@ -18,4 +18,4 @@ export const ThreeMore = strategyGameFactory({
   BoardClient,
   gameplay: { moves },
   variants: [{ botStrategy: smartBotStrategy, generateStartBoard }]
-});
+};

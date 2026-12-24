@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel, type StrategyArgs } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel, type StrategyArgs } from 'strategy-game-factory';
 import { generateStartBoard, moves, type Board, type TurnState } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
@@ -16,7 +16,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="rule" />;
 };
 
-export const SixFieldsCircle = strategyGameFactory({
+export const sixFieldsCircleConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription ctx={ctx} />
@@ -35,4 +35,4 @@ export const SixFieldsCircle = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

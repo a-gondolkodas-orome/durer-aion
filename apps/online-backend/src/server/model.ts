@@ -227,8 +227,7 @@ export const competitionWindowAttributes: ModelAttributes<
  *  the rest of the entity as JSON, which is validated as it is read rather than
  *  constrained here (database_sources.ts). `createdBy` is who wrote the row,
  *  null for the organisers, and only its writer changes it (`WriteOptions`,
- *  #573). It is a column already because `sync()` creates a missing table but
- *  never adds a column to an existing one (#663). */
+ *  #573). */
 function entityAttributes<M extends Model>() {
   return {
     id: {

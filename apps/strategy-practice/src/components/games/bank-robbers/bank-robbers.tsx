@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
@@ -78,7 +78,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const BankRobbers = strategyGameFactory({
+export const bankRobbersConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -89,4 +89,4 @@ export const BankRobbers = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

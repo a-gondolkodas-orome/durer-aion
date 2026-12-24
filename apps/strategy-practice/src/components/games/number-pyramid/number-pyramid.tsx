@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
-import { generateStartBoard, moves, type TurnState } from './gameplay';
+import { generateStartBoard, moves, type TurnState, type Board } from './gameplay';
 import { BoardClient } from './board-client';
 
 const Rule = () => {
@@ -15,7 +15,7 @@ const StepDescription = ({ turnState }: { turnState: TurnState | null }) => {
   return t('step.first');
 };
 
-export const NumberPyramid = strategyGameFactory({
+export const numberPyramidConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ ctx }) => <StepDescription turnState={ctx.turnState} />
@@ -34,4 +34,4 @@ export const NumberPyramid = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

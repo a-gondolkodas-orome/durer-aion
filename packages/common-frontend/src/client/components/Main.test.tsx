@@ -51,9 +51,9 @@ const outerTheme = { palette: { primary: { main: '#11009E', contrastText: '#fff'
 // `Header` reads the client repository off context, so `Main` cannot render
 // outside a provider — same as in the apps. The admin repository is the online
 // app's alone; `{ admin: false }` renders as the local apps do.
-const renderMain = (options: { admin: boolean, teacher?: boolean } = { admin: true }) => {
+const renderMain = (options: { admin: boolean, teacher?: boolean, teacherServer?: boolean } = { admin: true }) => {
   const repo = new MockClientRepository();
-  const page = <Main gitCommitHash="0123456789abcdef" />;
+  const page = <Main gitCommitHash="0123456789abcdef" teacherServer={options.teacherServer} />;
   // `Main` only asks whether a teacher repository is there, never calls it.
   const main = options.teacher === true
     ? <TeacherRepoProvider value={{} as TeacherClientRepository}>{page}</TeacherRepoProvider> : page;
@@ -80,6 +80,21 @@ test('main renders login if team is not logged in', () => {
   expect(getByTestId("loginRoot")).toBeInTheDocument();
   // The code field is named by its label, not only by the example inside it.
   expect(getByRole('textbox')).toHaveAccessibleName();
+});
+
+// The participants of a teacher's competition were welcomed to the Dürer's
+// online round and sent to their emails for a code their teacher hands out.
+test('the login page of a teacher server names the teacher, not the online round', () => {
+  const { container } = renderMain({ admin: true, teacherServer: true });
+  expect(container).toHaveTextContent('amelyet a tanárodtól kaptál');
+  expect(container).toHaveTextContent('szólj a tanárodnak');
+  expect(container).not.toHaveTextContent(/online forduló|email/i);
+});
+
+test('any other login page is the online round\'s', () => {
+  const { container } = renderMain();
+  expect(container).toHaveTextContent('Üdvözlünk a Dürer Verseny online fordulójának felületén.');
+  expect(container).not.toHaveTextContent(/tanár/i);
 });
 
 test('main renders chooser if team is in HOME state', () => {
@@ -293,6 +308,7 @@ test.each([
 test('a teacher\'s pages are laid out as the admin page\'s', () => {
   expect(adminPath('/tanar/competition/aqvco71pta--csomag-teljes/edit'))
     .toEqual({ competitionId: 'aqvco71pta--csomag-teljes', edit: true });
+  expect(adminPath('/tanar/problem/new')).toEqual({ newProblem: true });
 });
 
 test('a problem\'s editor takes the competition it was opened from as a query parameter', () => {

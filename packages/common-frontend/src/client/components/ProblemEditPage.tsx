@@ -9,7 +9,7 @@ import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSavePr
 import { useErrorMessage } from '../utils/error-message';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import { SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
-import { useAdminPaths } from './admin-area';
+import { useAdminArea, useAdminPaths } from './admin-area';
 import { DeleteButton } from './DeleteButton';
 import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { type DiffPart, wordDiff } from '../utils/word-diff';
@@ -60,6 +60,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const deleteProblem = useDeleteProblem();
   const { enqueueSnackbar } = useSnackbar();
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   const [initial] = useState(() => problemForm(data.problem));
   const [form, setForm] = useState(() => readDraft(data.problem.id, initial) ?? initial);
   useEffect(() => { dropDraft(data.problem.id); }, [data.problem.id]);
@@ -73,10 +74,10 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   const [loads, setLoads] = useState<Record<string, boolean>>({});
   const dirty = !saved && JSON.stringify(form) !== JSON.stringify(initial);
   const leaving = useLeaveWarning(dirty);
-  const back = competitionId === undefined ? paths.competitions : paths.competition(competitionId);
+  const back = competitionId === undefined ? paths.problems : paths.competition(competitionId);
   const opener = data.uses.find(use => use.competitionId === competitionId) ?? data.uses[0];
   const broken = (url: string) => url !== '' && loads[url] === false;
-  const brokenImages = brokenImageWarnings(form.content, broken);
+  const brokenImages = brokenImageWarnings(form.content, broken, teacher);
   const read = problemFromForm(form, data.problem);
   const answerError = 'answerError' in read && (attempted || form.answer.trim() !== '') ? read.answerError : undefined;
 
@@ -122,7 +123,8 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
   return <>
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={paths.competitions}>Versenyek</Link>
+        {teacher && competitionId === undefined ? <Link href={paths.problems}>Feladataim</Link>
+          : <Link href={paths.competitions}>{teacher ? 'Feladatsorok' : 'Versenyek'}</Link>}
         {competitionId !== undefined && <>{' › '}<Link href={back}>{title}</Link></>} › {slug(data.problem.id)}
       </Box>
       {dirty && <Box sx={{ marginLeft: 'auto', fontSize: '13px', color: WARNING }}>● Mentetlen változások</Box>}
@@ -140,7 +142,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
           }}/>}
         {/* Not over an unsaved change, which leaving the page would warn about */}
         {!readOnly(data) && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
-          warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a versenyek használják: ${
+          warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a ${teacher ? 'feladatsorok' : 'versenyek'} használják: ${
             data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
           remove={() => deleteProblem(data.problem.id)} after={back}/>}
       </Stack>
@@ -185,8 +187,9 @@ function RelaySteps(props: { competitionId: string, problemId: string, onStep: (
 
 function Uses({ uses }: { uses: ProblemUseDto[] }) {
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   return (
-    <Card title="Ezekre a versenyekre hat ki">
+    <Card title={`Ezekre a ${teacher ? 'feladatsorokra' : 'versenyekre'} hat ki`}>
       {uses.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Egy váltó sem használja.</Typography>
         : <Box component="ul" sx={{ margin: 0, paddingLeft: '20px', fontSize: '14px' }}>
           {uses.map(use => (
@@ -196,7 +199,8 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
           ))}
         </Box>}
       <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.
+        {teacher ? 'A javítás azokra érvényes, akik ezután kezdik el a feladatsort.'
+          : 'A javítás az ezután induló meccsekre érvényes: egy meccs indulásakor kapja meg a feladatait.'}
       </Typography>
     </Card>
   );
@@ -258,7 +262,8 @@ function ReviewStep(props: {
   onBack: () => void, onSave: () => void,
 }) {
   const { errors, warnings } = props.result;
-  const changes = problemChanges(props.before, props.after);
+  const { teacher } = useAdminArea();
+  const changes = problemChanges(props.before, props.after, teacher);
   return (
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>

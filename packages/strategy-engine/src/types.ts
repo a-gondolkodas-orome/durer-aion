@@ -131,8 +131,8 @@ export type BotMove<TMoves extends string | AnyMoves = string> =
 // half-made selection back.
 export type BotStrategy<TBoard, TMoves extends string | AnyMoves = string> =
   (args: StrategyArgs<TBoard>) => BotMove<TMoves> | BotMove<TMoves>[]
-// Annotating these props is what pins TTurnState for the whole game: the
-// factory infers the rest of the config from it.
+// A game with mid-turn state names its TTurnState here and on its
+// `StrategyGameConfig`, which checks the two against each other.
 export type BoardClientProps<TBoard, TTurnState = unknown> =
   StrategyArgs<TBoard, TTurnState> & {
     moves: ClientGameMoves<TBoard, TTurnState>

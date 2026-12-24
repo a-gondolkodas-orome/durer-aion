@@ -15,7 +15,7 @@ import type { ImageUploads } from "../server/image_upload";
 import { addImageRoutes } from "../server/image_upload_route";
 import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor, ownProblemFor } from "../server/problem_copy";
-import { adminProblemView, deleteProblem, writeProblem } from "../server/problem_edit";
+import { adminProblemView, createProblem, deleteProblem, writeProblem } from "../server/problem_edit";
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
@@ -29,13 +29,13 @@ import { teacherAuthorOf, type TeacherState } from "./session";
 export const TEACHER_COMPETITION_LIMIT = 200;
 export const TEACHER_PROBLEM_LIMIT = 5000;
 
-const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} versenyed lehet.`;
+const competitionLimitError = `Legfeljebb ${TEACHER_COMPETITION_LIMIT} feladatsorod lehet.`;
 const problemLimitError = `Legfeljebb ${TEACHER_PROBLEM_LIMIT} feladatod lehet, másolatokkal együtt.`;
-export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú versenyt készíthet: a Dürer fordulói a szervezőkéi.';
-export const NO_STRATEGY_ERROR = 'Tanár versenyében csak váltó lehet, stratégiás játék nem.';
-export const HUNGARIAN_ONLY_ERROR = 'Tanár versenye csak magyar nyelvű lehet.';
-export const NO_ADVANCING_POINTS_ERROR = 'Tanár versenyének nincs továbbjutási pontszáma.';
-export const NO_FINISH_MESSAGE_ERROR = 'Tanár versenyének nincs záróüzenete.';
+export const OTHER_KIND_ONLY_ERROR = 'Tanár csak Egyéb fajtájú feladatsort készíthet: a Dürer fordulói a szervezőkéi.';
+export const NO_STRATEGY_ERROR = 'Tanár feladatsorában csak váltó lehet, stratégiás játék nem.';
+export const HUNGARIAN_ONLY_ERROR = 'Tanár feladatsora csak magyar nyelvű lehet.';
+export const NO_ADVANCING_POINTS_ERROR = 'Tanár feladatsorának nincs továbbjutási pontszáma.';
+export const NO_FINISH_MESSAGE_ERROR = 'Tanár feladatsorának nincs záróüzenete.';
 
 /** Why a teacher may not write the competition a change brings: a teacher's
  *  is a Hungarian relay of the Egyéb kind, never a Dürer round nor one with a
@@ -176,6 +176,14 @@ export function configureTeacherEditing(
     const owner: ProblemOwner | undefined = ctx.query.owner === "own" || ctx.query.owner === "organisers" ? ctx.query.owner : undefined;
     ctx.body = await searchProblems({ q: text(ctx.query.q), competition, owner }, sources, teacherAuthorOf(ctx))
       ?? refuse(ctx, 404, "COMPETITION_NOT_FOUND", `No competition with id ${competition}.`);
+  });
+
+  /** A new problem of the teacher's, in no relay yet, as `{ problem }`. */
+  router.post("/teacher/problems", apiErrorBody, teacherSession, requireJson, koaBody(), async (ctx) => {
+    const createdBy = teacherAuthorOf(ctx);
+    ctx.body = await ownProblemCount(createdBy) >= TEACHER_PROBLEM_LIMIT
+      ? { ...refused([problemLimitError]), uses: [] }
+      : await createProblem(teams, ctx.request.body, sources, { dryRun: readDryRun(ctx), createdBy });
   });
 
   /** The problem the teacher uses in place of `{ copyOf }`: their own as it

@@ -1,7 +1,7 @@
 import { range, isEqual } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
+  type StrategyGameConfig, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { boardSize, generateStartBoard, isTarget, moves, type Board, type Field } from './gameplay';
@@ -64,7 +64,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const RookToCorner = strategyGameFactory({
+export const rookToCornerConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -75,4 +75,4 @@ export const RookToCorner = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { generateEmptyBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
@@ -16,7 +16,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const ModifiedMill = strategyGameFactory({
+export const modifiedMillConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -39,4 +39,4 @@ export const ModifiedMill = strategyGameFactory({
       notAlwaysOptimal: true
     }
   ]
-});
+};

@@ -14,7 +14,9 @@ import { useErrorMessage } from '../utils/error-message';
 // A problem's text and image in each language, its LaTeX beside what a team
 // sees: the problem editor's, and the relay editor's for a problem it creates.
 // With `uploader`, an image can be uploaded instead of its URL typed: by the
-// button, dropped on the card, or pasted into it (#825).
+// button, dropped on the card, or pasted into it (#825). A teacher only uploads:
+// their problems are Hungarian alone, so nothing names the language either, and
+// they have no address of an image on `IMAGE_HOSTS` to type.
 
 interface ContentCardsProps {
   content: Record<Language, ContentForm>, onChange: (language: Language, change: Partial<ContentForm>) => void,
@@ -41,9 +43,12 @@ export function ProblemContentCards(props: ContentCardsProps) {
 
 function LanguageCard(props: ContentCardsProps & { language: Language, draft: Problem }) {
   const { content, language, draft, uploader } = props;
+  const { teacher } = useAdminArea();
   const { problemText, imageUrl } = content[language];
   const broken = props.broken(imageUrl.trim());
   const name = LANGUAGE_NAMES[language];
+  /** What a label ends in, to name its language. */
+  const inLanguage = teacher ? '' : `, ${name}`;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
@@ -69,6 +74,12 @@ function LanguageCard(props: ContentCardsProps & { language: Language, draft: Pr
     }
   };
 
+  // From every language: a team is shown another one's image where its own has none (`localizeProblem`).
+  const removeImage = () => {
+    setError(undefined);
+    for (const each of LANGUAGES) if (content[each].imageUrl !== '') props.onChange(each, { imageUrl: '' });
+  };
+
   // A dropped image, or one pasted rather than text, is uploaded.
   const takeImage = (event: DragEvent | ClipboardEvent, files: FileList) => {
     const file = [...files].find(each => each.type.startsWith('image/'));
@@ -83,22 +94,27 @@ function LanguageCard(props: ContentCardsProps & { language: Language, draft: Pr
   };
 
   return (
-    <Card title={name[0].toUpperCase() + name.slice(1)}>
+    <Card title={teacher ? 'A feladat szövege' : name[0].toUpperCase() + name.slice(1)}>
       <Box sx={{ display: 'grid', gap: '24px', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}
         {...dropAndPaste}>
         <Stack sx={{ gap: '16px' }}>
-          <TextField multiline minRows={6} label={`${FIELD_NAMES.problemText}, ${name}`} value={problemText}
+          <TextField multiline minRows={6} label={`${FIELD_NAMES.problemText}${inLanguage}`} value={problemText}
             disabled={props.disabled} slotProps={{ htmlInput: { style: { fontFamily: 'monospace' } } }}
-            helperText={hasContent(content[language]) ? ' ' : 'Üresen ezen a nyelven a másik nyelv szövege látszik.'}
+            helperText={teacher || hasContent(content[language]) ? ' ' : 'Üresen ezen a nyelven a másik nyelv szövege látszik.'}
             onChange={(event) => { props.onChange(language, { problemText: event.target.value }); }}/>
-          <TextField label={`${FIELD_NAMES.imageUrl}, ${name} (nem kötelező)`} value={imageUrl} disabled={props.disabled}
+          {!teacher && <TextField label={`${FIELD_NAMES.imageUrl}, ${name} (nem kötelező)`} value={imageUrl} disabled={props.disabled}
             placeholder="https://durerinfo.hu/…" slotProps={{ inputLabel: { shrink: true } }}
             error={broken} helperText={broken ? 'A kép nem töltődik be a böngészőben.' : ' '}
-            onChange={(event) => { props.onChange(language, { imageUrl: event.target.value }); }}/>
+            onChange={(event) => { props.onChange(language, { imageUrl: event.target.value }); }}/>}
+          {teacher && broken && <Typography role="alert" sx={{ fontSize: '13px' }} color="error">
+            A kép nem töltődik be a böngészőben.
+          </Typography>}
           {uploader !== undefined && <UploadControls language={language} busy={busy} error={error}
             onFile={(file) => { void upload(file); }}/>}
+          {teacher && props.disabled !== true && imageUrl.trim() !== '' && <Button size="small" color="error"
+            sx={{ alignSelf: 'flex-start' }} disabled={busy} onClick={removeImage}>Kép eltávolítása</Button>}
         </Stack>
-        <Stack aria-label={`Így látja a résztvevő, ${name}`} role="region" sx={{ border: `1px solid ${BORDER}`,
+        <Stack aria-label={`Így látja a résztvevő${inLanguage}`} role="region" sx={{ border: `1px solid ${BORDER}`,
           borderRadius: '10px', padding: '22px', gap: '12px', minWidth: 0 }}>
           <Typography sx={{ fontSize: '13px', color: MUTED }}>Így látja a résztvevő</Typography>
           {Object.keys(draft.content).length === 0 ? <Typography sx={{ fontSize: '14px' }}>Nincs szövege.</Typography>
@@ -114,12 +130,13 @@ const ACCEPTED = 'image/png,image/jpeg,image/webp,image/svg+xml';
 
 function UploadControls(props: { language: Language, busy: boolean, error: unknown, onFile: (file: File) => void }) {
   const errorMessage = useErrorMessage();
+  const { teacher } = useAdminArea();
   const input = useRef<HTMLInputElement>(null);
   return (
     <Stack sx={{ gap: '4px' }}>
       <Button variant="outlined" size="small" sx={{ alignSelf: 'flex-start' }} disabled={props.busy}
         onClick={() => { input.current?.click(); }}>
-        {props.busy ? 'Feltöltés…' : `Kép feltöltése, ${LANGUAGE_NAMES[props.language]}`}
+        {props.busy ? 'Feltöltés…' : teacher ? 'Kép feltöltése' : `Kép feltöltése, ${LANGUAGE_NAMES[props.language]}`}
       </Button>
       <input ref={input} type="file" accept={ACCEPTED} hidden data-testid={`image-file-${props.language}`}
         onChange={(event) => {
@@ -128,8 +145,9 @@ function UploadControls(props: { language: Language, busy: boolean, error: unkno
           if (file !== undefined) props.onFile(file);
         }}/>
       <Typography sx={{ fontSize: '12px', color: MUTED }}>
-        PNG, JPEG, WebP vagy SVG. Ide is húzhatod, vagy beillesztheted (Ctrl+V). A címe a többi, kép nélküli nyelvhez
-        is bekerül, a mentésig csak az űrlapba.
+        PNG, JPEG, WebP vagy SVG. Ide is húzhatod, vagy beillesztheted (Ctrl+V). {teacher
+          ? 'A feladatba a mentéssel kerül be.'
+          : 'A címe a többi, kép nélküli nyelvhez is bekerül, a mentésig csak az űrlapba.'}
       </Typography>
       {props.error !== undefined && <Typography role="alert" sx={{ fontSize: '13px' }} color="error">
         {errorMessage(props.error)}
@@ -149,11 +167,12 @@ function Preview(props: {
   );
 }
 
-/** The warnings for images that failed to load in the preview, one per language. */
+/** The warnings for images that failed to load in the preview, one per language,
+ *  which a teacher's do not name. */
 export function brokenImageWarnings(content: Record<Language, ContentForm>, broken: (url: string) => boolean,
-  where = ''): string[] {
+  teacher: boolean, where = ''): string[] {
   return LANGUAGES.flatMap((language) => {
     const url = content[language].imageUrl.trim();
-    return broken(url) ? [`${where}A kép nem töltődik be a böngészőben (${LANGUAGE_NAMES[language]}): ${url}`] : [];
+    return broken(url) ? [`${where}A kép nem töltődik be a böngészőben${teacher ? '.' : ` (${LANGUAGE_NAMES[language]}): ${url}`}`] : [];
   });
 }

@@ -1,7 +1,7 @@
 import type { CompetitionConfig, Language, Problem } from 'schemas';
 import { answerRangeErrors, isRecord, problemImageWarnings, problemShapeErrors, validateProblem } from 'schemas';
 import type { Transaction } from 'sequelize';
-import { type DeleteReport, mayChange, notYoursError, startedTeams, type WriteOptions } from './competition_edit';
+import { type DeleteReport, mayChange, notYoursError, startedTeams, takenInDatabase, type WriteOptions } from './competition_edit';
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
@@ -134,6 +134,35 @@ export async function writeProblem(
     if (errors.length > 0 || dryRun) return report(errors, warnings);
     const { id, ...body } = after;
     await ProblemModel.update({ body }, { where: { id }, transaction });
+    return report([], warnings, true);
+  });
+}
+
+/** Creates the problem `value` holds, as `{ problem }`, in the database, used
+ *  by no relay yet; or, if it breaks the rules or its id is taken, does not.
+ *  With `dryRun`, says what it would do and writes nothing. A problem a relay
+ *  brings is written with it instead (`createCompetition`). */
+export async function createProblem(
+  teams: TeamsRepository, value: unknown, sources: Sources, { dryRun, createdBy }: WriteOptions,
+): Promise<ProblemWriteReport> {
+  const report = (errors: string[], warnings: string[] = [], written = false) =>
+    ({ written, errors, warnings, startedTeams: 0, uses: [] });
+  const problemId = isRecord(value) && isRecord(value.problem) ? value.problem.id : undefined;
+  if (typeof problemId !== 'string') return report(['A kérésben a feladat azonosítója nem szöveg.']);
+  const read = readProblemBody(problemId, value);
+  if ('errors' in read) return report(read.errors);
+  const { problem } = read;
+  const errors = [
+    ...validateProblem(problem), ...answerRangeErrors(problem),
+    ...sources.problems.has(problemId) || sources.competitions.has(problemId)
+      ? [`feladat ${problemId}: ez az azonosító a kódban már egy ${sources.problems.has(problemId) ? 'feladaté' : 'versenyé'}`] : [],
+  ];
+  return await teams.sequelize.transaction(async (transaction) => {
+    const allErrors = [...errors, ...await takenInDatabase('feladat', [problemId], transaction)];
+    const warnings = problemImageWarnings(problem);
+    if (allErrors.length > 0 || dryRun) return report(allErrors, warnings);
+    const { id, ...body } = problem;
+    await ProblemModel.create({ id, body, createdBy }, { transaction });
     return report([], warnings, true);
   });
 }
