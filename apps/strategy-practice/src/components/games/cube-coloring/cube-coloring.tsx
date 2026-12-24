@@ -2,7 +2,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { range, map } from 'lodash';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { startBoard, edges, moves, type Board } from './gameplay';
@@ -148,7 +148,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const CubeColoring = strategyGameFactory({
+export const cubeColoringConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -159,4 +159,4 @@ export const CubeColoring = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, startBoards: [startBoard], label: fullVariantLabel, isDefault: true }
   ]
-});
+};

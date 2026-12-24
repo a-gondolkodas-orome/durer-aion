@@ -45,15 +45,15 @@ describe('bank-from-bundle.ts', () => {
     expect(written).not.toContain(TELJES);
     expect(printed).toContain("  import * as csomagProba from './banks/csomag-proba';");
     expect(printed).toContain('  csomagProba,  (in the banks list)');
-    expect(printed).toContain(`  "${VALTO}",  (in listedIds)`);
+    expect(printed).toContain(`  "${VALTO}",  (in listedIds, or in unlistedIds`);
   });
 
   // practice-sets.ts throws on a listed competition with no relay.
   it('lists only the competitions with a relay', () => {
     withBundle(bundle => { delete bundle.competitions[TELJES].relay; });
     const printed = writeBank(bundlePath, 'csomag-proba', [VALTO, TELJES], directory);
-    expect(printed).not.toContain(`"${TELJES}",  (in listedIds)`);
-    expect(printed).toContain(`Not in listedIds, having no relay: ${TELJES}`);
+    expect(printed).not.toContain(`"${TELJES}",  (in listedIds`);
+    expect(printed).toContain(`In neither, having no relay: ${TELJES}`);
   });
 
   it('refuses to write over a bank', () => {

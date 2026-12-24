@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
+  type StrategyGameConfig, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
 import { generateStartBoard, generateTestStartBoard, moves, type Board } from './gameplay';
@@ -46,7 +46,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const PairsOfNumbers = strategyGameFactory({
+export const pairsOfNumbersConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -66,4 +66,4 @@ export const PairsOfNumbers = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

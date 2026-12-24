@@ -72,6 +72,11 @@ export class RealTeacherRepository implements TeacherClientRepository {
     return await request(api => api.get<AdminProblemDto>(url));
   }
 
+  async createProblem(problem: Problem, { dryRun }: { dryRun: boolean }): Promise<ProblemWriteResultDto> {
+    const url = urlcat('/teacher/problems', { ...(dryRun && { dryRun: 1 }) });
+    return await request(api => api.post<ProblemWriteResultDto>(url, { problem }));
+  }
+
   async saveProblem(problem: Problem, { dryRun }: { dryRun: boolean }): Promise<ProblemWriteResultDto> {
     const url = urlcat('/teacher/problems/:problemId', { problemId: problem.id, ...(dryRun && { dryRun: 1 }) });
     return await request(api => api.put<ProblemWriteResultDto>(url, { problem }));

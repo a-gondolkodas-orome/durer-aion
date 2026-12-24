@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from 'react';
 import { range, random } from 'lodash';
 import {
-  strategyGameFactory, type BoardClientProps, type Ctx, GameBoard, useHoverPreview,
+  type StrategyGameConfig, type BoardClientProps, type Ctx, GameBoard, useHoverPreview,
   testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
@@ -189,7 +189,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="rule" />;
 };
 
-export const PileUnion = strategyGameFactory({
+export const pileUnionConfig: StrategyGameConfig<Board, TurnState> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board, ctx }) => <StepDescription board={board} ctx={ctx} />
@@ -211,4 +211,4 @@ export const PileUnion = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

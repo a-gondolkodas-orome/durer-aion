@@ -1,4 +1,4 @@
-import { copyEntry, move, newEntry, pickedEntries, relayForm, relayFromForm } from './relay-form';
+import { copyEntry, move, newEntry, pickedEntries, relayForm, relayFromForm, slugOfName, withSlugsOfNames } from './relay-form';
 
 const relay = { durationMinutes: 30, problems: [{ problemId: 'aaaaaaaaaa--egy', points: 3 }, { problemId: 'bbbbbbbbbb--ketto', points: 4 }] };
 
@@ -22,6 +22,25 @@ test('names a new problem by its slug after the random part, which stays', () =>
     problems: [{ problemId: 'cccccccccc--harom', points: 2 }],
     created: [{ id: 'cccccccccc--harom', answer: 7, content: { hu: { problemText: 'Mennyi?' } } }],
   });
+});
+
+test.each([
+  ['Háromszög területe', 'haromszog-terulete'],
+  ['  Őrült  ÚT, 2. rész! ', 'orult-ut-2-resz'],
+  ['haromszog-terulete', 'haromszog-terulete'],
+  ['???', 'feladat'],
+  ['  ', ''],
+  [`${'a'.repeat(59)} b`, 'a'.repeat(59)],
+])('makes the slug of a name typed as any text: %s', (name, slug) => {
+  expect(slugOfName(name)).toBe(slug);
+});
+
+test('reads a new problem\'s name as its slug, leaving held ones', () => {
+  const [held] = relayForm(relay);
+  const entry = newEntry('2', 'cccccccccc');
+  if (entry.created === undefined) throw new Error('A new entry creates a problem');
+  const named = { ...entry, created: { ...entry.created, slug: 'Két kör' } };
+  expect(withSlugsOfNames([held, named])).toEqual([held, { ...named, created: { ...named.created, slug: 'ket-kor' } }]);
 });
 
 test('copies a problem whole, hints included, under a new id with the same slug', () => {

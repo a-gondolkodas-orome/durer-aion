@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { practiceSets } from './practice-sets';
 import { linkedSet, setInAddress, setSlug, showSetInAddress } from './set-link';
 
 const ONLINE_20_D = 'u4lw7pcca1--20-online-d';
@@ -18,7 +19,13 @@ describe('linkedSet', () => {
     expect(linkedSet(value)?.id).toBe(ONLINE_20_D);
   });
 
-  it('finds nothing for a set the site does not list', () => {
+  it('finds the reference relay, which the selector does not list', () => {
+    const id = '49tbhzl1jz--minta-valto';
+    expect(linkedSet('minta-valto')?.id).toBe(id);
+    expect(practiceSets.map(set => set.id)).not.toContain(id);
+  });
+
+  it('finds nothing for a set the site does not have', () => {
     expect(linkedSet('99-online-z')).toBeUndefined();
   });
 });

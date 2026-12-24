@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
 import { BoardClient } from './board-client';
 import { PLY_CAP, RED, countColor, generateStartBoard, moves, targetCounts, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -27,7 +27,7 @@ const StepDescription = ({ board, ctx }: { board: Board; ctx: Ctx }) => {
   });
 };
 
-export const RecolouringDiscs = strategyGameFactory({
+export const recolouringDiscsConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board, ctx }) => <StepDescription board={board} ctx={ctx} />
@@ -46,4 +46,4 @@ export const RecolouringDiscs = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

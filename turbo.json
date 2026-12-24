@@ -27,6 +27,9 @@
     // Set, the dry run is the backup round's page (backup-build.ts).
     "VITE_BACKUP_LOGIN_URL",
     "VITE_BACKUP_UPLOAD_URL",
+    // `on` in a teacher server's build (teacher-stack.mjs), whose login page
+    // speaks of the participant's teacher.
+    "VITE_TEACHER_SERVER",
     // Set by the four frontends' vite configs from `git rev-parse HEAD` when
     // it is unset, which is every local build — so locally they share one hash
     // bucket, and a restored bundle names the commit that first built these

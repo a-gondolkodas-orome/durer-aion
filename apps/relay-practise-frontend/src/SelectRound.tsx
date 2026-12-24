@@ -24,18 +24,22 @@ export default function SelectRelayRound() {
   const startRelay = useStartRelay();
 
   const language = isLanguage(i18n.resolvedLanguage) ? i18n.resolvedLanguage : 'hu';
-  const offered = setsIn(practiceSets, language);
 
-  // The set a link names (set-link.ts), read once: chosen if this language
-  // offers it, which index.tsx sees to for a link the page opened with.
+  // The set a link names (set-link.ts), read once: chosen if it is held in
+  // this language, which index.tsx sees to for a link the page opened with.
   const [link] = useState(() => {
     const named = setInAddress();
     const found = named === null ? undefined : linkedSet(named);
+    const set = found === undefined ? undefined : setsIn([found], language).at(0);
     return {
       unknown: named !== null && found === undefined,
-      set: offered.find(({ id }) => id === found?.id),
+      set,
+      heldElsewhere: set === undefined ? found : undefined,
     };
   });
+  // An unlisted set is offered to whoever opened its link, and to no one else.
+  const offered = setsIn(practiceSets, language);
+  if (link.set !== undefined && !offered.includes(link.set)) offered.push(link.set);
   const linkedRound = link.set?.metadata.kind === 'competition' ? link.set.metadata : undefined;
 
   // `year` and `other` hold a competition id: the past round picked by its
@@ -96,9 +100,13 @@ export default function SelectRelayRound() {
 
   const id = other !== '' ? other : year;
 
+  // A linked set not held in this language stays in the address while nothing
+  // is chosen, for the switch back: no menu offers an unlisted one.
+  const shownId = id !== '' ? id : link.heldElsewhere?.id ?? null;
+
   useEffect(() => {
-    showSetInAddress(id === '' ? null : id);
-  }, [id]);
+    showSetInAddress(shownId);
+  }, [shownId]);
 
   const handleProceed = async () => {
     try {
