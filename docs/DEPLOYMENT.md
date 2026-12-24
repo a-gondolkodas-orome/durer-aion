@@ -746,7 +746,7 @@ is retiring is the usual reason. An argument left out keeps its value.
 5. **Log in on the backup page** with a testing code, up to a minute after the upload.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Opens At` and `Closes At` replace them for that team, as they do on the
+round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
 live server: a testing code with a wide window works before the round too.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
