@@ -9,30 +9,18 @@ root has its own `AGENTS.md`, which owns the monorepo-wide conventions.
 ## Adding a new game
 
 Follow the steps in [README.md § Adding a new
-game](../../README.md#adding-a-new-game). Use `strategyGameFactory` (see
-`strategy-game-factory.tsx`) — copy a similar existing game as a starting point.
-
-## Two game shapes
-
-A game reaches the router in one of two shapes, and both are live. Most export the
-component `strategyGameFactory(...)` returns, which the barrel re-exports.
-`remove-divisor-multiple` and `stones-remove-one-not-twice-from-left` instead export
-a `StrategyGameConfig` object and leave the factory call to the barrel. Nothing
-downstream can tell the difference — the barrel is where the two meet.
-
-They came out of the shelved boardgame.io replacement, whose competition server was
-to consume the config without the React wrapping. That consumer is gone, so which
-shape everything should settle on is open:
-[#517](https://github.com/a-gondolkodas-orome/durer-aion/issues/517). Until it is
-decided, follow whichever shape the game you are editing already uses, and a new
-game the steps in README.md § Adding a new game.
+game](../../README.md#adding-a-new-game) — copy a similar existing game as a
+starting point. A game exports a `StrategyGameConfig` object and never calls
+`strategyGameFactory` itself: `games/index.ts` makes the page.
 
 ## strategyGameFactory API
 
-Required params: `presentation`, `BoardClient`, `gameplay`, `variants`.
+A `StrategyGameConfig` has four required fields: `presentation`, `BoardClient`,
+`gameplay`, `variants`.
 
 ```typescript
-strategyGameFactory({
+// <game>.tsx — `StrategyGameConfig<Board, TurnState>` for a game that pins its turn state
+export const myGameConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule,                      // rules text shown in collapsible section: <Rule /> calling useTranslation('<game>')
     roleLabels?,               // optional: [t => t('<game>:role.a'), t => t('<game>:role.b')] — defaults to "1st/2nd player"
@@ -44,7 +32,10 @@ strategyGameFactory({
     endOfTurnMove?,            // optional move name auto-executed after moves with autoEndOfTurn: true
   },
   variants,                    // see below
-})
+};
+
+// games/index.ts — the page, under the game's `gameList` key
+export const MyGame = strategyGameFactory(myGameConfig);
 ```
 
 ### Variants
@@ -268,16 +259,16 @@ export interface TurnState { firstSelectedPile: number }
 ```
 
 ```tsx
-// board-client.tsx — annotating the props is what pins the whole game
+// board-client.tsx
 const BoardClient = ({ ctx, setTurnState }: BoardClientProps<Board, TurnState>) => {
   const { turnState } = ctx;   // TurnState | null, no cast
 ```
 
-The factory infers `TTurnState` from the config, so the game file's
+The config's annotation, `StrategyGameConfig<Board, TurnState>`, is what pins it
+for the whole game, and every part is checked against that: the game file's
 `getPlayerStepDescription` takes `StrategyArgs<Board, TurnState>`, the moves
 object says `satisfies MoveDefs<Board, TurnState>` and each `apply` returns
-`MoveOutcome<Board, TurnState>` — name it at all of them, since inference reads
-every one of those sites and a leftover bare `Ctx` contradicts the rest. A test
+`MoveOutcome<Board, TurnState>`. A test
 that builds a ctx names it too: `makeCtx<TurnState>({ … })`. Games with no
 mid-turn state say nothing and keep compiling.
 

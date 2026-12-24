@@ -2,15 +2,15 @@ import { strategyGames } from 'game/strategy';
 import { validateRegistry } from 'problem-bank';
 import { inLanguage, LANGUAGES } from 'schemas';
 import { setsIn } from './menu';
-import { loadProblemSet, practiceSets, registry } from './practice-sets';
+import { loadProblemSet, practiceSets, registry, servedSets } from './practice-sets';
 import { setSlug } from './set-link';
 
 it('serves a valid registry', () => {
   expect(validateRegistry(registry, strategyGames)).toEqual([]);
 });
 
-it('lists each set once', () => {
-  expect(new Set(practiceSets.map(({ id }) => id)).size).toBe(practiceSets.length);
+it('serves each set once, listed or not', () => {
+  expect(new Set(servedSets.map(({ id }) => id)).size).toBe(servedSets.length);
 });
 
 // Two listed past rounds with the same edition, round and category could not
@@ -24,7 +24,7 @@ it('lists each past round once', () => {
 
 // A link names a set by its slug (set-link.ts), which must name one set only.
 it("tells each set apart by its slug", () => {
-  expect(new Set(practiceSets.map(({ id }) => setSlug(id))).size).toBe(practiceSets.length);
+  expect(new Set(servedSets.map(({ id }) => setSlug(id))).size).toBe(servedSets.length);
 });
 
 // The chooser lists a language's sets only, so a language with none would

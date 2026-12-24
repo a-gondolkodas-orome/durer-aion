@@ -22,8 +22,8 @@ all — see *Deploying the dry run for testers in the year's private repo* at th
 
 The frontend is not in any image: nginx bind-mounts `apps/online-frontend/dist` from the
 host and `stack:prod` runs `npm run build` to fill it, which is why the machine needs the
-Node toolchain and not just docker. The schema has no migrations — `sequelize.sync()`
-creates it on first boot.
+Node toolchain and not just docker. The backend creates the tables on first boot, and changes
+them when a release needs it ([*Changing the database*](DEVELOPMENT.md#changing-the-database)).
 
 ## Live competition vs. test drive
 
@@ -315,7 +315,7 @@ CRLF line endings. The shell empties its target before the import starts, so nev
 redirect over a file you still need. The admin page's upload does the same job
 through the browser, and its download has every team's code.
 
-Each row's `Competition` column names its team's competition, such as
+Each row's `Verseny` column names its team's competition, such as
 `20 online C`, or its id, so one file holds every competition of the round. The
 admin page's **Versenyek** tab lists the competitions with what to write.
 
@@ -324,7 +324,7 @@ competition's teams may start their matches (*Indítási ablak*), and set the
 round's window on the competition's edit page, which the column links to, if
 it has none: without one, a team can start at any time. A competition held in
 code keeps its config there, and its window alone can be changed. Give a testing code a wide window of its own, such as 2001
-to 2099, in the TSV's `Opens At` and `Closes At` columns, so it can play before
+to 2099, in the TSV's `Indítás ettől` and `Indítás eddig` columns, so it can play before
 and after the round; a team writing the round late gets its own day the same
 way. [`ADMIN.md`](ADMIN.md) § *Start windows* says how the windows combine.
 
@@ -560,9 +560,15 @@ npm run stack:prod
 On a TLS host this needs the `COMPOSE_FILE` line from step 8 first, or it would drop the
 site off https. A change to `nginx-tls.conf` alone is the reload in step 8.
 
-There are no DB migrations, so **a release
-that changed a column needs the change applied by hand**, or the volume dropped
-(`npm run stack:down -- --volumes`, then import the teams again) if the data is expendable.
+A release that changes the database's tables does so as the backend starts, and its log has
+a line `database migrated:` for each change. If one fails, that one is undone and the backend
+does not start: `npm run stack:logs` says why, and once it is fixed the next start goes on
+from there. **There is no undo for one that succeeded**, so take a backup first where the
+data matters:
+
+```bash
+docker compose --env-file=.env.docker exec -T postgres pg_dump -U postgres -Fc postgres > durer-$(date +%F).dump
+```
 
 ## 10. Tear down
 
@@ -596,13 +602,15 @@ Steps 0 to 10 above, with these differences:
 - **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
   too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
   the TLS overlay `.env.docker` names in `COMPOSE_FILE`. The gate's check is the same.
-- **7.** No team import yet: teachers' teams are the next phase of #573.
+- **7.** Nothing to import: teachers add their own participants, and the organisers' import
+  does not reach their competitions.
 - **8.** `tanar.durerinfo.hu` in place of `verseny.durerinfo.hu`.
 
-Once it is up, organisers issue each teacher a link on the **Tanárok** tab, where they also
-rotate and revoke one. To remove what a revoked teacher wrote, `npm run teacher:purge`
-(`apps/online-backend/src/teacher/README.md`). At teardown the database goes with the
-machine, but the teachers' images stay in the bucket, under `teacher/`.
+Once it is up, organisers give each teacher a link and look after them as
+[`ADMIN.md`](ADMIN.md#teachers) says, removing a teacher's data included. At teardown the database goes with the
+machine, but the teachers' images stay in the bucket, under `teacher/`. A
+set worth keeping goes to the relay practice site first
+([`COMPETITIONS.md`](COMPETITIONS.md#a-teachers-set-by-its-link)).
 
 ## Image uploads
 
@@ -746,7 +754,7 @@ is retiring is the usual reason. An argument left out keeps its value.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
 round. The page does not stop a team logged in before `--closes` from starting a match after
-it, but the scoring leaves that match out. A row's own `Opens At` and `Closes At` replace them for that team, as they do on the
+it, but the scoring leaves that match out. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
 live server: a testing code with a wide window works before the round too.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one

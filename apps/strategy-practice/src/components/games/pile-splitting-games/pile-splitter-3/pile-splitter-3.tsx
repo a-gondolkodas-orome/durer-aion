@@ -1,8 +1,8 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { BoardClient } from '../board-client';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
-import { generateStartBoard, moves } from './gameplay';
+import { generateStartBoard, moves, type Board } from './gameplay';
 
 const Rule = () => {
   const { t } = useTranslation('pile-splitting-games');
@@ -14,7 +14,7 @@ const StepDescription = () => {
   return t('step.three');
 };
 
-export const PileSplitter3 = strategyGameFactory({
+export const pileSplitter3Config: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -25,4 +25,4 @@ export const PileSplitter3 = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

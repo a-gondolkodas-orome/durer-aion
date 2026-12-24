@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { range, isEqual } from 'lodash';
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type Ctx,
@@ -147,7 +147,7 @@ const StepDescription = ({ ctx }: { ctx: Ctx }) => {
   return ctx.currentPlayer === 0 ? t('step.vertical') : t('step.horizontal');
 };
 
-export const Dominoes4x4 = strategyGameFactory({
+export const dominoes4x4Config: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('dominoes-4x4:role.vertical'), t => t('dominoes-4x4:role.horizontal')],
@@ -164,4 +164,4 @@ export const Dominoes4x4 = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

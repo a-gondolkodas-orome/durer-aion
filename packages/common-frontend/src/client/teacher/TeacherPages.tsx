@@ -12,19 +12,21 @@ import { CompetitionPageLink, CopyableText, competitionTitle } from '../componen
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
-import { BORDER, MUTED } from '../components/adminStyles';
+import { BORDER } from '../components/adminStyles';
 import { Loading } from '../components/Loading';
 import { ProblemEditPage } from '../components/ProblemEditPage';
 import type { TeacherDto } from '../dto/TeamStateDto';
 import { useCompetitions } from '../hooks/user-hooks';
 import { I18nError, errorMessage as messageOf } from '../utils/i18n-error';
 import { useErrorMessage } from '../utils/error-message';
-import { windowText } from '../utils/window-time';
 import { panelProps, tabFromUrl, tabProps, tabToUrl } from '../components/url-tab';
+import { NewProblemPage } from './NewProblemPage';
 import { Notice } from './Notice';
-import { PracticeLinkCard } from './PracticeLinkCard';
 import { PracticeLinkCell } from './PracticeLinkCell';
 import { usePracticeSwitch } from './practice-switch';
+import { SharingSection } from './SharingSection';
+import { TeacherGuide } from './TeacherGuide';
+import { TeacherProblems } from './TeacherProblems';
 import { teacherSession } from './teacher-session';
 import { TeacherTeams } from './TeacherTeams';
 
@@ -36,7 +38,7 @@ import { TeacherTeams } from './TeacherTeams';
 
 /** What the address opens, as `adminPath` in Main.tsx reads it. */
 export interface TeacherPath {
-  competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
+  competitionId?: string, edit?: true, problemId?: string, newCompetition?: true, newProblem?: true,
 }
 
 export function TeacherPages(props: TeacherPath) {
@@ -94,20 +96,21 @@ function useTeacherAccount(teacher: TeacherDto | null): HeaderAccount | null {
 /// The page the address opens, laid out as the admin page's.
 function TeacherRoute(path: TeacherPath) {
   if (path.newCompetition) return <NewCompetitionPage/>;
+  if (path.newProblem) return <NewProblemPage/>;
   if (path.problemId !== undefined) return <ProblemEditPage competitionId={path.competitionId} problemId={path.problemId}/>;
   if (path.competitionId !== undefined) {
     return path.edit ? <CompetitionEditPage competitionId={path.competitionId}/>
       : <CompetitionPage competitionId={path.competitionId}
-        afterSettings={<PracticeLinkCard competitionId={path.competitionId}/>}/>;
+        beforeSettings={<SharingSection competitionId={path.competitionId}/>}/>;
   }
   return <TeacherHome/>;
 }
 
-const TABS = ['competitions', 'participants'] as const;
+const TABS = ['competitions', 'problems', 'participants'] as const;
 type TeacherTab = typeof TABS[number];
 
-/// The admin page's tabs, fewer: the teacher's competitions, with the button
-/// making a new one, and their teams.
+/// The teacher's competitions, with what can be done here and the button making
+/// a new one, their problems, and their teams.
 function TeacherHome() {
   useSavedNotice();
   const errorMessage = useErrorMessage();
@@ -128,26 +131,23 @@ function TeacherHome() {
         onChange={(_, value: TeacherTab) => { setTab(value); tabToUrl(TABS, value); }}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab label="Versenyek" {...tabProps('teacher', 'competitions')}/>
+        <Tab label="Feladatsorok" {...tabProps('teacher', 'competitions')}/>
+        <Tab label="Feladataim" {...tabProps('teacher', 'problems')}/>
         <Tab label="Résztvevők" {...tabProps('teacher', 'participants')}/>
       </Tabs>
       <Stack {...panelProps('teacher', 'competitions', tab)}>
         <Stack sx={{ padding: '10px', gap: '16px' }}>
+          <TeacherGuide open={data.length === 0}/>
           <Stack sx={{ flexDirection: 'row' }}>
-            <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
+            <Button variant="contained" href={paths.newCompetition}>+ Új feladatsor</Button>
           </Stack>
-          {data.length === 0 && <Typography sx={{ color: MUTED }}>
-            Még nincs versenyed. Az Új verseny gombbal készíthetsz egyet: a váltójába saját feladatokat írhatsz, vagy a
-            szervezőkéi közül választhatsz, amelyek a saját másolatodként kerülnek bele.
-          </Typography>}
           {data.length > 0 &&
             <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
-              <Table size="small" aria-label="Versenyeim">
+              <Table size="small" aria-label="Feladatsoraim">
                 <TableHead>
                   <TableRow>
-                    <TableCell>Verseny</TableCell>
+                    <TableCell>Feladatsor</TableCell>
                     <TableCell>Azonosító</TableCell>
-                    <TableCell>Indítási ablak</TableCell>
                     <TableCell>Gyakorlás</TableCell>
                   </TableRow>
                 </TableHead>
@@ -161,7 +161,6 @@ function TeacherHome() {
                         </Stack>
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
-                      <TableCell>{windowText(each.startWindow ?? null)}</TableCell>
                       <TableCell>
                         <PracticeLinkCell name={competitionTitle(each)} token={each.practiceToken ?? null}
                           onTurnOn={() => { setConfirmDialog(turnOn(each.id, competitionTitle(each))); }}/>
@@ -172,6 +171,9 @@ function TeacherHome() {
               </Table>
             </Box>}
         </Stack>
+      </Stack>
+      <Stack {...panelProps('teacher', 'problems', tab)}>
+        <Stack sx={{ padding: '10px' }}><TeacherProblems/></Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'participants', tab)}>
         <Stack sx={{ padding: '10px' }}><TeacherTeams competitions={data}/></Stack>

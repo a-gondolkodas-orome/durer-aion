@@ -1,7 +1,7 @@
 import { range, random } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { moves, type Board, type Piece } from './gameplay';
@@ -104,7 +104,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const AddReduceDouble = strategyGameFactory({
+export const addReduceDoubleConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -124,4 +124,4 @@ export const AddReduceDouble = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

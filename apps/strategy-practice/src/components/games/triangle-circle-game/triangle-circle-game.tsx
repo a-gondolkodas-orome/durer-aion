@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
 import { BoardClient } from './board-client';
-import { LINE, startBoard, moves } from './gameplay';
+import { LINE, startBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './strategy/bot-strategy';
 
 const Rule = () => {
@@ -14,7 +14,7 @@ const StepDescription = ({ ctx }: { ctx: Ctx }) => {
   return ctx.currentPlayer === LINE ? t('step.line') : t('step.circle');
 };
 
-export const TriangleCircleGame = strategyGameFactory({
+export const triangleCircleGameConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('triangle-circle-game:role.line'), t => t('triangle-circle-game:role.circle')],
@@ -41,4 +41,4 @@ export const TriangleCircleGame = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

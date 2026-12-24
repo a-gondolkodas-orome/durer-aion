@@ -1,5 +1,5 @@
 import type { CompetitionConfig } from 'schemas';
-import { teamTableCell } from 'schemas';
+import { TEAM_TABLE_COLUMNS, teamTableFile } from 'schemas';
 import { import_teams_from_file } from '../../../online-backend/src/server/team_import';
 import type { TeamModel } from '../../../online-backend/src/server/model';
 import type { Round, TeamRecord, TeamsFile } from '../teams_file.ts';
@@ -39,15 +39,12 @@ export async function completeTeams(
   return teams.teams;
 }
 
-const COLUMNS = ['Teamname', 'Competition', 'Email', 'Other', 'ID', 'Login Code', 'Credentials', 'Opens At', 'Closes At'];
-
 /** The completed list, as the live import's own export writes one. */
 export function completedList(teams: readonly TeamModel[]): string {
-  const rows = teams.map(team => [
+  return teamTableFile(TEAM_TABLE_COLUMNS, teams.map(team => [
     team.teamName, team.competitionId, team.email, team.other, team.teamId, team.joinCode, team.credentials,
     team.startOpensAt, team.startClosesAt,
-  ].map(teamTableCell));
-  return `${[COLUMNS, ...rows].map(row => row.join('\t')).join('\n')}\n`;
+  ]));
 }
 
 export function teamRecords(teams: readonly TeamModel[]): (TeamRecord & { joinCode: string })[] {

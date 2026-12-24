@@ -425,11 +425,11 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
 
   expect(await screen.findByText('Alpha')).toBeVisible();
   expect(screen.getByText('Hozzáadás')).toBeVisible();
-  expect(screen.getByText('Verseny')).not.toBeVisible();
+  expect(screen.getByText('még nem kezdte el')).not.toBeVisible();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Statisztika' }));
 
-  expect(screen.getByText('Verseny')).toBeVisible();
+  expect(screen.getByText('még nem kezdte el')).toBeVisible();
   expect(screen.getByText('Alpha')).not.toBeVisible();
   expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
@@ -475,7 +475,7 @@ test('the tab named in the URL is the one that opens', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
-  expect(await screen.findByText('Verseny')).toBeVisible();
+  expect(await screen.findByText('még nem kezdte el')).toBeVisible();
   expect(screen.getByRole('tab', { name: 'Statisztika' })).toHaveAttribute('aria-selected', 'true');
 });
 
@@ -509,7 +509,7 @@ const alphaCodes = ['Alpha', COMPETITION_C, 'a@b.com', 'x', 'id-a', '111-2222-33
 /** Picks a file on the import tab and starts the import. */
 const importFile = async (name = 'teams.tsv') => {
   fireEvent.click(await screen.findByRole('tab', { name: 'Import/export' }));
-  const file = new File(['Teamname\tCompetition\n'], name);
+  const file = new File(['Név\tVerseny\n'], name);
   fireEvent.change(screen.getByTestId('importTeamsFile'), { target: { files: [file] } });
   fireEvent.click(screen.getByText('Importálás indítása'));
   return file;
@@ -544,10 +544,10 @@ test('the import tab uploads the picked file, and saves the join codes when aske
   fireEvent.click(screen.getByText('Az importáltak belépőkódjainak letöltése'));
 
   await waitFor(() => { expect(saved).toHaveLength(1); });
-  expect(saved[0]).toBe(`Teamname\tCompetition\tEmail\tOther\tID\tLogin Code\tCredentials\tOpens At\tCloses At\n${alphaCodes.join('\t')}\n`);
+  expect(saved[0]).toBe(`Név\tVerseny\tEmail\tEgyéb\tID\tBelépőkód\tCredentials\tIndítás ettől\tIndítás eddig\n${alphaCodes.join('\t')}\n`);
 });
 
-// The Competition column takes a name or an id, so the page lists what to
+// The Verseny column takes a name or an id, so the page lists what to
 // write for each competition, to copy.
 test('the competitions tab lists the competitions newest first, with what to import them as', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
@@ -593,7 +593,7 @@ test('the import/export tab exports what the database holds as one bundle file',
     .toHaveProperty('download', expect.stringMatching(/^durer-competitions-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json$/));
 });
 
-// The import's help names the tab with what its Competition column takes.
+// The import's help names the tab with what its Verseny column takes.
 test('the import tab links to the competitions tab', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);
   renderAdmin();
@@ -679,7 +679,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
     failed: 1,
     logs: {
       sev: ['warn', 'error'],
-      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a név (Teamname).'],
+      value: ['Ezeket az oszlopokat nem ismerjük, kimaradnak: School', '2. sor (Bravo): hiányzik a név.'],
     },
   }));
   const saved = savedDownloads();
@@ -687,7 +687,7 @@ test('the import tab lists the server\'s errors and warnings', async () => {
 
   await importFile();
 
-  expect(await screen.findByText('2. sor (Bravo): hiányzik a név (Teamname).')).toBeInTheDocument();
+  expect(await screen.findByText('2. sor (Bravo): hiányzik a név.')).toBeInTheDocument();
   expect(screen.getByText('Ezeket az oszlopokat nem ismerjük, kimaradnak: School')).toBeInTheDocument();
   // Nothing went in, so there is nothing to save.
   expect(screen.getByText('0 résztvevő importálva, 1 sor hibás.')).toBeInTheDocument();
@@ -915,7 +915,7 @@ test('the list points to the export, which downloads every team with its join co
 
   await waitFor(() => { expect(saved).toHaveLength(1); });
   expect(saved[0]).toBe([
-    'Teamname\tCompetition\tEmail\tOther\tID\tLogin Code\tCredentials\tOpens At\tCloses At',
+    'Név\tVerseny\tEmail\tEgyéb\tID\tBelépőkód\tCredentials\tIndítás ettől\tIndítás eddig',
     // A tab in a cell would shift every column after it.
     `Alpha\t${COMPETITION_C}\ta@b.com\tRadnóti Budapest\t${alpha.teamId}\t111-2222-333\tcredentials\t\t`,
     `Bare\t${COMPETITION_C}\t\t\t2f9e1c9a-4e5b-4d0f-9a2b-3c4d5e6f7a8b\t444-5555-666\tcredentials\t\t`,

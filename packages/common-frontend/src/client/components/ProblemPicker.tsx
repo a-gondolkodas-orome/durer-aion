@@ -126,7 +126,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       <Typography sx={{ fontSize: '13px', color: MUTED }}>
         {teacher
           ? 'A saját feladataid és a szervezőké. A szervezői feladat a saját másolatodként kerül a váltóba: azt '
-            + 'szerkesztheted, és a javításod csak a te versenyeidre hat ki.'
+            + 'szerkesztheted, és a javításod csak a te feladatsoraidra hat ki.'
           : 'Az adatbázisban és a kódban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat, '
             + 'amely használja. A kódban tárolt nem szerkeszthető, a Másolat szerkeszthető példányt készít belőle.'}
       </Typography>
@@ -135,7 +135,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
       <Stack sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap' }}>
         <TextField size="small" label="Keresés azonosító, név vagy szöveg szerint" value={typed} autoFocus
           sx={{ flex: '1 1 260px' }} onChange={(event) => { setTyped(event.target.value); }}/>
-        <TextField select size="small" label="Verseny" value={competition} sx={{ flex: '1 1 220px' }}
+        <TextField select size="small" label={teacher ? 'Feladatsor' : 'Verseny'} value={competition} sx={{ flex: '1 1 220px' }}
           onChange={(event) => {
             setCompetition(event.target.value);
             if (event.target.value !== '') setStored('any');
@@ -144,8 +144,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
           {/* A select's options are its children alone, so the groups are a flat list. */}
           {teacher
             ? [
-              ...pickerGroup('Saját versenyeim', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers !== true), props.competitionId),
-              ...pickerGroup('Szervezők versenyei', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers === true), props.competitionId),
+              ...pickerGroup('Saját feladatsoraim', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers !== true), props.competitionId),
+              ...pickerGroup('Szervezők feladatsorai', (competitions ?? []).filter(({ byOrganisers }) => byOrganisers === true), props.competitionId),
             ]
             : (competitions ?? []).map(each => (
               <MenuItem key={each.id} value={each.id}>
@@ -239,7 +239,7 @@ function pickerGroup(heading: string, competitions: CompetitionSummaryDto[], cur
   return [
     <ListSubheader key={heading}>{heading}</ListSubheader>,
     ...[...competitions].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
-      <MenuItem key={each.id} value={each.id}>{competitionTitle(each)}{each.id === current ? ' (ez a verseny)' : ''}</MenuItem>
+      <MenuItem key={each.id} value={each.id}>{competitionTitle(each)}{each.id === current ? ' (ez a feladatsor)' : ''}</MenuItem>
     )),
   ];
 }

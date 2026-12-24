@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory } from 'strategy-game-factory';
-import { startBoard, moves } from './gameplay';
+import type { StrategyGameConfig } from 'strategy-game-factory';
+import { startBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
 
@@ -14,7 +14,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const FiveConnectedFields = strategyGameFactory({
+export const fiveConnectedFieldsConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -22,4 +22,4 @@ export const FiveConnectedFields = strategyGameFactory({
   BoardClient,
   gameplay: { moves },
   variants: [{ botStrategy: smartBotStrategy, startBoards: [startBoard] }]
-});
+};

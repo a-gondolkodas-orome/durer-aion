@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, type BoardClientProps, GameBoard } from 'strategy-game-factory';
+import { type StrategyGameConfig, type BoardClientProps, GameBoard } from 'strategy-game-factory';
 import { isLosing, moves, target, type Board } from './gameplay';
 import { smartBotStrategy } from './bot-strategy';
 
@@ -38,7 +38,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return board === 0 ? t('incrementOrDouble.step.first') : t('incrementOrDouble.step.next');
 };
 
-export const IncrementOrDouble = strategyGameFactory({
+export const incrementOrDoubleConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board }) => <StepDescription board={board} />
@@ -46,4 +46,4 @@ export const IncrementOrDouble = strategyGameFactory({
   BoardClient,
   gameplay: { moves },
   variants: [{ botStrategy: smartBotStrategy, startBoards: [0] }]
-});
+};

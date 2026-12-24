@@ -11,13 +11,18 @@ export interface AdminArea {
   base: '/admin' | '/tanar';
   /** Where its competitions are listed. */
   competitionsPath: string;
+  /** Where a problem's editor goes back to when no competition opened it. */
+  problemsPath: string;
   /** Whether it is a teacher's, who reads the organisers' problems and uses
-   *  them as their own copies. */
+   *  them as their own copies. A competition is a "feladatsor" there: a teacher
+   *  shares one for practice or as a competition, so "verseny" names only the
+   *  second (SharingSection.tsx). */
   teacher: boolean;
 }
 
-export const ORGANISERS_AREA: AdminArea = { base: '/admin', competitionsPath: '/admin?tab=competitions', teacher: false };
-export const TEACHER_AREA: AdminArea = { base: '/tanar', competitionsPath: '/tanar', teacher: true };
+export const ORGANISERS_AREA: AdminArea = { base: '/admin', competitionsPath: '/admin?tab=competitions',
+  problemsPath: '/admin?tab=competitions', teacher: false };
+export const TEACHER_AREA: AdminArea = { base: '/tanar', competitionsPath: '/tanar', problemsPath: '/tanar?tab=problems', teacher: true };
 
 const AdminAreaContext = createContext<AdminArea>(ORGANISERS_AREA);
 export const AdminAreaProvider = AdminAreaContext.Provider;
@@ -25,8 +30,11 @@ export const useAdminArea = (): AdminArea => useContext(AdminAreaContext);
 
 export interface AdminPaths {
   competitions: string;
+  problems: string;
   /** Where a new competition is made (`NewCompetitionPage`). */
   newCompetition: string;
+  /** Where a teacher writes a problem in no relay yet (NewProblemPage.tsx). */
+  newProblem: string;
   /** A competition's own page (CompetitionPage.tsx). */
   competition(competitionId: string): string;
   /** A competition's edit page (CompetitionEditPage.tsx). */
@@ -35,11 +43,13 @@ export interface AdminPaths {
   problemEdit(problemId: string, competitionId?: string): string;
 }
 
-export function adminPaths({ base, competitionsPath }: AdminArea): AdminPaths {
+export function adminPaths({ base, competitionsPath, problemsPath }: AdminArea): AdminPaths {
   const competition = (competitionId: string) => `${base}/competition/${encodeURIComponent(competitionId)}`;
   return {
     competitions: competitionsPath,
+    problems: problemsPath,
     newCompetition: `${base}/competition/new`,
+    newProblem: `${base}/problem/new`,
     competition,
     competitionEdit: competitionId => `${competition(competitionId)}/edit`,
     problemEdit: (problemId, competitionId) => {
