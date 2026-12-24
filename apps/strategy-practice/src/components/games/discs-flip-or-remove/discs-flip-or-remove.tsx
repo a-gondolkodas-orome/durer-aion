@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, testVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
+  type StrategyGameConfig, testVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
 } from 'strategy-game-factory';
 import { range, isEqual } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
@@ -89,7 +89,7 @@ const Rule = ({ maxDiscs }: { maxDiscs?: number }) => {
   return <Trans t={t} i18nKey="rule.bounded" values={{ maxDiscs }} />;
 };
 
-export const DiscsFlipOrRemove = strategyGameFactory({
+export const discsFlipOrRemoveConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -116,4 +116,4 @@ export const DiscsFlipOrRemove = strategyGameFactory({
       label: t => t('discs-flip-or-remove:variant.tenDiscs')
     }
   ]
-});
+};

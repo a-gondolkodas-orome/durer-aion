@@ -1,4 +1,4 @@
-import type { Ctx, MoveOutcome } from 'strategy-engine';
+import type { Ctx, MoveOutcome } from 'strategy-game-factory';
 
 export interface Board { piles: [number, number], leftRestriction: [boolean, boolean] }
 

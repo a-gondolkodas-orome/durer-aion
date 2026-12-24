@@ -20,7 +20,7 @@ export const ROUND_NAMES: Record<Extract<CompetitionMetadata, { kind: 'competiti
 
 interface CompetitionRow {
   id: string;
-  /// What the import's Competition column takes: the name where the
+  /// What the import's Verseny column takes: the name where the
   /// competition has one, the id otherwise.
   importAs: string;
   edition: number | null;
@@ -104,7 +104,7 @@ export function competitionTitle({ id, metadata }: Pick<CompetitionSummaryDto, '
 }
 
 /// Every registered competition, newest edition first, with what the import's
-/// Competition column takes for it, to copy, and its start window, with a
+/// Verseny column takes for it, to copy, and its start window, with a
 /// link to change it on the competition's edit page; above it, the button
 /// making a new one. Practice sets and the like, `other`, are shown on asking:
 /// there is one admin password, so this tidies the list, and hides nothing
@@ -152,8 +152,8 @@ export function CompetitionTable(props: {
             },
             {
               field: 'importAs',
-              headerName: 'Competition',
-              description: 'Ezt kell a résztvevő sorában a Competition oszlopba írni. Az azonosító is jó.',
+              headerName: 'Verseny',
+              description: 'Ezt kell a résztvevő sorában a Verseny oszlopba írni. Az azonosító is jó.',
               width: 230,
               renderCell: ({ row }: { row: CompetitionRow }) => <CopyableText text={row.importAs}/>,
             },

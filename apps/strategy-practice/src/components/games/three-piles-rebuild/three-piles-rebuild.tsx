@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useDeferredMove,
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useDeferredMove,
   useMoveScopedState
 } from 'strategy-game-factory';
 import { Trans, useTranslation } from 'react-i18next';
@@ -173,7 +173,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="rule" />;
 };
 
-export const ThreePilesRebuild = strategyGameFactory({
+export const threePilesRebuildConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -193,4 +193,4 @@ export const ThreePilesRebuild = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

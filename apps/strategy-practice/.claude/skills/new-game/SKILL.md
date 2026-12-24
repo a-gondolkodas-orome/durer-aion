@@ -112,16 +112,11 @@ Read the chosen reference file in full before writing anything.
 ### 4. Create the game files
 Create `src/components/games/<game-name>/gameplay.ts` (board type, start boards,
 moves), `<game-name>.tsx` (rule and step description components, variants,
-factory call) and its text in `src/locales/{hu,en}/<game-name>.json`; the
-README's i18n section says how a game reads it. Two shapes are in use: most games export the component
-`strategyGameFactory(...)` returns, and `remove-divisor-multiple` and
-`stones-remove-one-not-twice-from-left` export a `StrategyGameConfig` object
-instead, leaving the factory call to the barrel. Which shape everything should
-settle on is open —
-[#517](https://github.com/a-gondolkodas-orome/durer-aion/issues/517) — so copy
-whichever your Step 3 reference game uses rather than mixing the two. Which file
-holds what — and why `gameplay.ts` must stay React-free — is in [AGENTS.md §
-Files in a game folder](../../../AGENTS.md#files-in-a-game-folder); the contract
+the exported `StrategyGameConfig`) and its text in
+`src/locales/{hu,en}/<game-name>.json`; the README's i18n section says how a game
+reads it. The game file does not call `strategyGameFactory` — the barrel does, in
+Step 5. Which file holds what — and why `gameplay.ts` must stay React-free — is in
+[AGENTS.md § Files in a game folder](../../../AGENTS.md#files-in-a-game-folder); the contract
 you are implementing — `moves`/`apply`/`validate`, `isAllowed`, the bot
 contract, `ctx`, `setTurnState`, `useDeferredMove` — is in
 [src/components/AGENTS.md § strategyGameFactory
@@ -150,12 +145,9 @@ of them:
   asks for, with no selection UI to build (`two-xs-one-o`, `coins-in-3-piles`)
 
 ### 5. Export the game, then wire it into `src/components/games/index.ts`
-Add one line to the app's barrel keyed by the game's `gameList` key, keeping
+Add the game to the app's barrel, keyed by the game's `gameList` key, keeping
 alphabetical order — by character code, so `TwoTimesTwo` comes before
-`TwoXsOneO`. A game exporting a component is re-exported directly —
-`export { YourGame } from './path/...'`, aliasing if the export name differs;
-one
-exporting a config becomes a page here instead —
+`TwoXsOneO`: import the config, and make the page from it —
 `export const YourGame = strategyGameFactory(yourGameConfig);`.
 The route is the key, and the router in `src/components/app/app.tsx` derives it
 from `gameList` automatically — no edit is needed there.

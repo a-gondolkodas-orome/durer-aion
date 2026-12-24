@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type BoardClientProps,
@@ -72,7 +72,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="takePowerOfTwo.rule" />;
 };
 
-export const TakePowerOfTwo = strategyGameFactory({
+export const takePowerOfTwoConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -87,4 +87,4 @@ export const TakePowerOfTwo = strategyGameFactory({
     },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

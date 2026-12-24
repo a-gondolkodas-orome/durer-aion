@@ -42,12 +42,14 @@ export function isTeacherPath(pathname: string): boolean {
 /// `/admin/competition/<id>` a competition's page, `/admin/competition/<id>/edit`
 /// its edit page, `/admin/problem/<problemId>` a problem's editor, with
 /// `?competition=<id>` the competition it was opened from,
+/// `/tanar/problem/new` the page writing a new problem, a teacher's alone,
 /// `/admin/<teamId>` a team's, anything else the tabs.
 export function adminPath(pathname: string, search = ''):
-  { teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true } {
+  { teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true, newProblem?: true } {
   const [, , first, second, third] = pathname.split('/');
   if (first === 'problem') {
     if (!second) return {};
+    if (second === 'new') return { newProblem: true };
     const from = new URLSearchParams(search).get(FROM_COMPETITION_PARAM);
     return { problemId: decodeURIComponent(second), ...(from && { competitionId: from }) };
   }
@@ -59,7 +61,9 @@ export function adminPath(pathname: string, search = ''):
   return first ? { teamId: first } : {};
 }
 
-export function Main(props: { gitCommitHash: string }) {
+/// `teacherServer`: the site is a teacher server's (#573), whose participants
+/// come from their teacher and not from a round of the Dürer.
+export function Main(props: { gitCommitHash: string, teacherServer?: boolean }) {
   const teamState = useTeamState();
   // Only the online app provides an admin repository, and a teacher one;
   // elsewhere `/admin` and `/tanar` are just paths, and the team's own pages
@@ -93,7 +97,7 @@ export function Main(props: { gitCommitHash: string }) {
   const { t } = useTranslation();
   // The admin pages are no round of the Dürer's, so the subtitle names whose they are.
   const heading = admin ? { title: t('header.titlePlain'), subtitle: teacher ? 'Tanári oldal' : 'Admin felület' }
-    : competitionHeading(teamState?.competition, language, t);
+    : competitionHeading(teamState?.competition, language, t, props.teacherServer);
   // The dry run's tab keeps its own title, which says it is a rehearsal.
   const online = useClientRepo().version === "ONLINE";
   useEffect(() => {
@@ -142,7 +146,7 @@ export function Main(props: { gitCommitHash: string }) {
               : <Admin {...adminPath(window.location.pathname, window.location.search)}/>}
           </React.Suspense> : <>
             {/* `undefined`, not yet known, renders nothing: see the store */}
-            {teamState === null && <LoginLayout><Login /></LoginLayout>}
+            {teamState === null && <LoginLayout><Login teacherServer={props.teacherServer}/></LoginLayout>}
             {teamState && teamState.pageState === "DISCLAIMER" && (
               <Disclaimer teamName={teamState.teamName} competition={teamState.competition}
                 startWindow={teamState.startWindow}/>

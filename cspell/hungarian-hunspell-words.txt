@@ -4,6 +4,7 @@
 abbahagyása
 abbahagyhatod
 adagokban
+adhatsz
 adhattok
 adhatunk
 Ajtóstól
@@ -88,6 +89,7 @@ beírandó
 beírni
 beírt
 beírta
+beírva
 bejelentkezhettek
 bejelölgetni
 bejutásra
@@ -95,7 +97,6 @@ Bekapcsolás
 bekapcsolása
 bekapcsolod
 bekapcsoltról
-Bekapcsolva
 bekarikázott
 bekarikázva
 bekarikázza
@@ -150,6 +151,7 @@ bizonyítást
 bonthatjuk
 böngészőben
 böngészőjében
+böngészőjükben
 böngészőkben
 bújhatnak
 búskomoran
@@ -282,7 +284,6 @@ elkezdi
 elkezdik
 elkezdte
 elkezdtek
-elküldöd
 elküldte
 elmondják
 elmondta
@@ -546,9 +547,9 @@ hússzorosánál
 húzhatod
 húzhatunk
 importálása
+importálásához
 importálásuk
 importálhatod
-importálhatsz
 indítása
 indíthatja
 indíthatjátok
@@ -556,7 +557,6 @@ indulása
 indulásakor
 indulhattak
 ingadozások
-írhatsz
 írhattunk
 írhatunk
 ismerők
@@ -612,7 +612,6 @@ késése
 késésétől
 készíthetne
 készíthetnek
-készíthetsz
 kétágyas
 kételemű
 kétfejű
@@ -635,6 +634,7 @@ keveredést
 kezdésnél
 kezdéssel
 kezdheti
+kezdhetik
 Kezdhetjük
 kezdhettek
 kezdőbetűssel
@@ -711,7 +711,6 @@ kijelzőt
 kijutni
 kikapcsolta
 kikapcsoltra
-Kikapcsolva
 kikeveréséhez
 kiköpte
 kikötötte
@@ -859,6 +858,7 @@ lefoglalva
 legalacsonyabb
 legegyenlőbben
 legegyszerűbb
+legegyszerűbben
 legépelhető
 legépelhetők
 legfiatalabb
@@ -908,6 +908,7 @@ lenyelte
 lenyírni
 leosztva
 leparkettázták
+léphetsz
 léphettek
 lepontozza
 lerajzolni
@@ -924,6 +925,7 @@ leszúrni
 leszúrt
 letaszítják
 létezését
+letöltött
 letörli
 letörni
 letörölhetjük
@@ -965,6 +967,7 @@ maradhatnak
 marsiak
 másolása
 megadni
+megadod
 megadta
 megadva
 megakadályozni
@@ -1030,6 +1033,7 @@ megkaphatjátok
 megkaphatók
 megkaphattam
 megkapja
+megkapják
 megkapjátok
 megkapjuk
 megkapni
@@ -1067,6 +1071,7 @@ megmondjuk
 megmondta
 megmozdulnának
 megmutatják
+megnézhetők
 megnézni
 megnézte
 megnézze
@@ -1075,7 +1080,10 @@ megnöveljük
 megnövelni
 Megnyert
 megnyerte
+megnyomásakor
 megoldani
+megoldhatja
+megoldhatják
 megoldjátok
 megoldóak
 megoldók
@@ -1084,6 +1092,7 @@ megoldott
 megoldottak
 megoldottnak
 megoldva
+Megosztás
 megosztják
 megparancsolja
 megpenészedett
@@ -1123,6 +1132,7 @@ megszorozza
 megszorozzák
 megszorozzuk
 megszületett
+megszünteti
 megszüntetni
 megtalálja
 megtaláljuk
@@ -1152,6 +1162,7 @@ mélysége
 mélységét
 mentése
 mentésig
+mentéssel
 mennyiséget
 mérésen
 mérésre
@@ -1299,6 +1310,7 @@ pontszerűnek
 pozitívat
 Prímesen
 Próbálgasd
+próbálhattok
 rábízta
 ráférjen
 ragasztásnál
@@ -1410,6 +1422,8 @@ találkozások
 találkozásokat
 tanácskozást
 tanárod
+tanárodnak
+tanárodtól
 tányérok
 tárolásúak
 tárolóba
@@ -1477,7 +1491,6 @@ válaszolhatsz
 választhatja
 választhatják
 választhatjuk
-választhatsz
 valószínűsége
 valószínűséget
 valószínűségét
@@ -1489,7 +1502,6 @@ végezhetünk
 végiggondolni
 végighaladni
 végighaladva
-végigjátszhatja
 végigkérdezi
 végignézve
 végigpróbálni
