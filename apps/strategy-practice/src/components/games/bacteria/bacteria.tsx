@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { range } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, GameBoard, type BoardClientProps, type Ctx
+  type StrategyGameConfig, testVariantLabel, GameBoard, type BoardClientProps, type Ctx
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import {
@@ -211,7 +211,7 @@ const Rule = ({ goals }: { goals: 'any' | 'adjacent' | 'scattered' }) => {
   return <Trans t={t} i18nKey="rule.any" />;
 };
 
-export const Bacteria = strategyGameFactory({
+export const bacteriaConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule goals="any" />,
     roleLabels: [t => t('bacteria:role.attacker'), t => t('bacteria:role.defender')],
@@ -239,4 +239,4 @@ export const Bacteria = strategyGameFactory({
       label: t => t('bacteria:variant.scattered')
     }
   ]
-});
+};

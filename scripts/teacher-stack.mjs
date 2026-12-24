@@ -16,6 +16,10 @@ import { repoNameFromRemote } from './deploy-dry-run.mjs';
 const PUBLIC_REPO = 'a-gondolkodas-orome/durer-aion';
 export const TEACHER_OVERLAY = 'docker/docker-compose.teacher.yml';
 
+/** What the frontend's build is told: its login page is before any join code, so
+ *  the build is how it knows its participants come from a teacher. */
+export const FRONTEND_ENV = { VITE_TEACHER_SERVER: 'on' };
+
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ENV_FILE = '.env.docker';
 
@@ -60,6 +64,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log(`compose files: ${COMPOSE_FILE}`);
 
   // turbo with the node running this, as deploy-dry-run.mjs does, for the reason it gives.
-  run(process.execPath, [createRequire(import.meta.url).resolve('turbo/bin/turbo'), 'build', '--filter=online-frontend']);
+  run(process.execPath, [createRequire(import.meta.url).resolve('turbo/bin/turbo'), 'build', '--filter=online-frontend'], FRONTEND_ENV);
   run('docker', ['compose', `--env-file=${ENV_FILE}`, 'up', '--build', '--wait'], { COMPOSE_FILE });
 }

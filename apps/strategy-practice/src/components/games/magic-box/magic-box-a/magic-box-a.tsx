@@ -1,7 +1,7 @@
 import { range } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
+  type StrategyGameConfig, type BoardClientProps, GameBoard, testVariantLabel, fullVariantLabel
 } from 'strategy-game-factory';
 import { generateEmptyBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -35,7 +35,7 @@ const StepDescription = () => {
   return t('step.a');
 };
 
-export const MagicBox = strategyGameFactory({
+export const magicBoxConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -51,4 +51,4 @@ export const MagicBox = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

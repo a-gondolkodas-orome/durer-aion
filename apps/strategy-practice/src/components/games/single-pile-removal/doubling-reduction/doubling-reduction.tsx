@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { BoardClient, getPlayerStepDescription } from '../pebble-pile';
-import {  } from '../gameplay';
+import type { Board } from '../gameplay';
 import { generateStartBoard, generateTestStartBoard, moves } from './gameplay';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
 
@@ -10,7 +10,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="doublingReduction.rule" />;
 };
 
-export const DoublingReduction = strategyGameFactory({
+export const doublingReductionConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription
@@ -30,4 +30,4 @@ export const DoublingReduction = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

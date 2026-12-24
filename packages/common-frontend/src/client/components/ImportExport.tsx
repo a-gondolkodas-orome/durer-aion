@@ -72,28 +72,28 @@ function ImportHelp(props: { onOpenCompetitions: () => void }) {
       </span>
       <span>Kötelező oszlopok:</span>
       <ul>
-        <li><b>Teamname</b>: a résztvevő neve, egy csapaté vagy egy diáké</li>
+        <li><b>Név</b>: a résztvevő neve, egy csapaté vagy egy diáké</li>
         <li>
-          <b>Competition</b>: a résztvevő versenye, a{' '}
+          <b>Verseny</b>: a résztvevő versenye, a{' '}
           <Link component="button" variant="inherit" onClick={props.onOpenCompetitions} sx={{ verticalAlign: 'baseline' }}>
             Versenyek fül
           </Link>{' '}
           szerint, például 20 online C
-          <InfoTip label="Competition">
+          <InfoTip label="Verseny">
             A verseny neve vagy azonosítója. Soronként más lehet, így egy fájlban több verseny résztvevői is lehetnek.
           </InfoTip>
         </li>
       </ul>
       <span>Elhagyható vagy üresen hagyható oszlopok:</span>
       <ul>
-        <li><b>Email</b>, <b>Other</b></li>
+        <li><b>Email</b>, <b>Egyéb</b></li>
         <li>
-          <b>ID</b>, <b>Login Code</b>, <b>Credentials</b>: üresen a szerver generálja
+          <b>ID</b>, <b>Belépőkód</b>, <b>Credentials</b>: üresen a szerver generálja
         </li>
         <li>
-          <b>Opens At</b>, <b>Closes At</b>: a résztvevő saját indítási ablaka a versenyé helyett
-          <InfoTip label="Opens At, Closes At">
-            Időzónás időpont, például 2026-11-20T15:00+01:00; a Closes At elhagyható. Tesztkódnak tág ablak való, például
+          <b>Indítás ettől</b>, <b>Indítás eddig</b>: a résztvevő saját indítási ablaka a versenyé helyett
+          <InfoTip label="Indítás ettől, Indítás eddig">
+            Időzónás időpont, például 2026-11-20T15:00+01:00; az Indítás eddig elhagyható. Tesztkódnak tág ablak való, például
             2001-től 2099-ig, egy később író résztvevőnek a saját napja. Csak azt korlátozza, mikor kezdhet játékot: az elkezdett játék
             végig fut.
           </InfoTip>

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel, type Ctx } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { makeBoardClient } from '../board-client';
 import { type Board } from '../gameplay';
@@ -20,7 +20,7 @@ const StepDescription = ({ board, ctx }: { board: Board; ctx: Ctx }) => {
     : <Trans t={t} i18nKey="step.shark.once" />;
 };
 
-export const SharkChase5 = strategyGameFactory({
+export const sharkChase5Config: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('shark-chase:role.researcher'), t => t('shark-chase:role.shark')],
@@ -32,4 +32,4 @@ export const SharkChase5 = strategyGameFactory({
     { botStrategy: randomBotStrategy, label: testVariantLabel },
     { botStrategy: smartBotStrategy, startBoards: [startBoard], label: fullVariantLabel, isDefault: true }
   ]
-});
+};

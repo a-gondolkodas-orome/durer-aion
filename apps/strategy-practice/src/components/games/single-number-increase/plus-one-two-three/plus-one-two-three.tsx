@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, type BoardClientProps, GameBoard } from 'strategy-game-factory';
+import { type StrategyGameConfig, type BoardClientProps, GameBoard } from 'strategy-game-factory';
 import { range } from 'lodash';
 import { maxStep, moves, target, type Board } from './gameplay';
 import { smartBotStrategy } from './bot-strategy';
@@ -38,7 +38,7 @@ const StepDescription = () => {
   return t('plusOneTwoThree.step');
 };
 
-export const PlusOneTwoThree = strategyGameFactory({
+export const plusOneTwoThreeConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -46,4 +46,4 @@ export const PlusOneTwoThree = strategyGameFactory({
   BoardClient,
   gameplay: { moves },
   variants: [{ botStrategy: smartBotStrategy, startBoards: [0] }]
-});
+};

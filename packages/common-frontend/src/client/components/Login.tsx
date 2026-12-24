@@ -30,7 +30,9 @@ import { useErrorMessage } from '../utils/error-message';
 
 const idMask = [/\d/, /\d/,  /\d/, "-", /\d/, /\d/, /\d/, /\d/, "-", /\d/, /\d/, /\d/ ];
 
-export function Login() {
+/// On a teacher server (#573) the code comes from the participant's teacher, who
+/// is also the one to ask for help: no email, and no round of the Dürer.
+export function Login({ teacherServer = false }: { teacherServer?: boolean }) {
   const errorMessage = useErrorMessage();
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
@@ -47,7 +49,7 @@ export function Login() {
         fontWeight: 600,
         color: theme.palette.primary.main,
       }}>
-        {t('login.greeting')}
+        {teacherServer ? t('login.teacher.greeting') : t('login.greeting')}
       </Stack>
       <Stack component="h1" sx={{
         margin: '6px 0 0',
@@ -56,7 +58,8 @@ export function Login() {
         lineHeight: 1.2,
         letterSpacing: '-0.01em',
       }}>
-        {t('login.beforeTitle')}{t('header.titlePlain')}{t('login.afterTitle')}
+        {teacherServer ? t('login.teacher.title')
+          : <>{t('login.beforeTitle')}{t('header.titlePlain')}{t('login.afterTitle')}</>}
       </Stack>
       <Stack sx={{
         marginTop: '12px',
@@ -64,7 +67,7 @@ export function Login() {
         lineHeight: 1.5,
         color: cardTokens(theme).bodyText,
       }}>
-        {t('login.loginInstruction')}
+        {teacherServer ? t('login.teacher.loginInstruction') : t('login.loginInstruction')}
       </Stack>
       <Stack sx={{ mt: 3 }}>
         <Form initialValues={{ joinCode: '' }}
@@ -150,7 +153,7 @@ export function Login() {
           xs: "20px",
           sm: "40px"
         } }}>
-        {t('login.fallback')}
+        {teacherServer ? t('login.teacher.fallback') : t('login.fallback')}
       </Stack>
     </Stack>
   )

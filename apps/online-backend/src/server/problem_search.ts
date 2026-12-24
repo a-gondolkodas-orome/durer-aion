@@ -65,6 +65,10 @@ const slugOf = (id: string) => id.split('--').slice(1).join('--');
 /** Lower case without accents: a slug has none, and `paros` is to find `páros`. */
 const folded = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** `text`, already folded, as a slug writes it: a problem named "Két kör" is
+ *  stored as `ket-kor` alone, and is to be found by its name. */
+const asSlug = (text: string) => text.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 /** What a search matches against: the id, and the problem's text in every
  *  language it has. Read defensively, as a stored body is unvalidated. */
 function searchedText({ id, body }: { id: string, body: object }): string[] {
@@ -77,8 +81,8 @@ function searchedText({ id, body }: { id: string, body: object }): string[] {
 }
 
 /** The problems, the database's and the code's, whose id or text, in any language, holds `q`,
- *  ignoring case and accents, with `stored` among those stored so only, and, with
- *  `competition`, which that competition's relay uses: in its relay's order
+ *  ignoring case and accents, and in the id's slug what parts its words, with
+ *  `stored` among those stored so only, and, with `competition`, which that competition's relay uses: in its relay's order
  *  then, by slug otherwise. Everything as stored, unvalidated, as the problem
  *  editor reads it: the competition's save says what a broken one breaks.
  *  Undefined for a competition no one holds.
@@ -98,6 +102,8 @@ export async function searchProblems(
   if (competition !== undefined && filtered === undefined) return undefined;
   const uses = problemUses(visible);
   const needle = folded(q.trim());
+  // `--` parts an id, so a query with one is a piece of an id, not a name.
+  const slugNeedle = needle.includes('--') ? '' : asSlug(needle);
   // A relay's place for each problem, and for the viewer's copy of one the
   // place of its source, which the copy appears in place of.
   const positions = new Map<string, number>();
@@ -128,7 +134,8 @@ export async function searchProblems(
   const found = candidates
     .filter(({ id }) => viewer === null || own.has(id) || !own.has(copyIdFor(viewer, id)))
     .filter(({ id }) => viewer === null || ownerWanted === undefined || ownerOf(id) === ownerWanted)
-    .filter(row => searchedText(row).some(text => folded(text).includes(needle)))
+    .filter(row => searchedText(row).some(text => folded(text).includes(needle))
+      || (slugNeedle !== '' && slugOf(row.id).includes(slugNeedle)))
     .filter(({ id }) => competition === undefined || order(id) !== undefined)
     .sort((a, b) => competition === undefined
       ? Number(!own.has(a.id)) - Number(!own.has(b.id))

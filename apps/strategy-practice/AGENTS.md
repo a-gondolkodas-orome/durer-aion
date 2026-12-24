@@ -36,13 +36,9 @@ and reconciling the two would be a rewrite, so both configs stay.
 ## Architecture
 
 Every game lives under `src/components/games/`, one folder per game, registered
-in `gameList.ts`. Two of them — `remove-divisor-multiple` and
-`stones-remove-one-not-twice-from-left` — export a `StrategyGameConfig` object
-rather than a component, turned into a page by `strategyGameFactory` at its one
-export site in `src/components/games/index.ts`. Which shape everything should
-settle on is open
-([#517](https://github.com/a-gondolkodas-orome/durer-aion/issues/517)); the
-folder layout below is the same either way.
+in `gameList.ts`. A game exports a `StrategyGameConfig` object — data plus
+functions — and `strategyGameFactory` turns it into a page at its one export site,
+the barrel `src/components/games/index.ts`.
 
 Shared infrastructure lives in `src/components/strategy-game-factory/`, a
 sibling of `games/`:
@@ -75,7 +71,7 @@ the committed file byte for byte, and so it verifies the table before writing
 | `start-boards.ts` | curated `startBoards` lists, once they outgrow `gameplay.ts` (`bacteria`) | **never** |
 | `bot-strategy.ts` | `smartBotStrategy`, `randomBotStrategy` and the search or characterisation behind them | never in practice |
 | `board-client.tsx` | `BoardClient` (split out once the JSX outgrows the game file) | yes |
-| `<game>.tsx` | `rule`, `getPlayerStepDescription`, `variants`, the `strategyGameFactory` call | yes |
+| `<game>.tsx` | `rule`, `getPlayerStepDescription`, `variants`, the exported `StrategyGameConfig` | yes |
 
 `gameplay.ts` is the **framework-free half of a game**: the same module a
 server-authoritative competition mode would validate moves with, so it has to

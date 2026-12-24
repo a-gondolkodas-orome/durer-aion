@@ -83,15 +83,15 @@ export function writeBank(bundlePath: string, name: string, ids: readonly Compet
   return [
     `Wrote ${path}: ${competitions.length} competitions, ${Object.keys(made.bank.problems).length} problems.`,
     '',
-    'Register it in packages/problem-bank/all.ts, which the live round serves:',
+    'Register it in packages/problem-bank/all.ts, which the live round serves, unless it is a teacher\'s set:',
     `  import * as ${as} from './banks/${name}';`,
     `  ${as},  (in the banks list)`,
     '',
     'To list it on the relay practice site once it is released, in apps/relay-practise-frontend/src/practice-sets.ts:',
     `  import * as ${as} from "problem-bank/banks/${name}";`,
     `  ${as},  (in the createRegistry list)`,
-    ...listed.map(id => `  "${id}",  (in listedIds)`),
-    ...unlisted.length > 0 ? [`Not in listedIds, having no relay: ${unlisted.join(', ')}`] : [],
+    ...listed.map(id => `  "${id}",  (in listedIds, or in unlistedIds to serve it by its link alone)`),
+    ...unlisted.length > 0 ? [`In neither, having no relay: ${unlisted.join(', ')}`] : [],
   ].join('\n');
 }
 
