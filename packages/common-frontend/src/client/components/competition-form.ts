@@ -129,6 +129,15 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
+/// How long a slug made of a teacher's text may be: an id is stored in 255
+/// characters, and a sentence can be pasted as a name.
+const SHORT_SLUG_LENGTH = 60;
+
+/// `slugify`, cut to a length an id and a list can hold.
+export function shortSlug(text: string): string {
+  return slugify(text).slice(0, SHORT_SLUG_LENGTH).replace(/-+$/, '');
+}
+
 /// The slug a new competition's id is offered, until the organiser types one:
 /// edition, round and category, as the bank files name theirs
 /// (`04-final-b`), or a practice set's label.

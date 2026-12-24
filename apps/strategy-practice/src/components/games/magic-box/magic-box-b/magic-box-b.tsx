@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { BoardClient } from './board-client';
 import { generateEmptyBoard, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -14,7 +14,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return board.pendingLine === null ? t('step.b.designate') : t('step.b.place');
 };
 
-export const MagicBoxB = strategyGameFactory({
+export const magicBoxBConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     // The engine always seats player 0 first, but here it is the *second*
@@ -37,4 +37,4 @@ export const MagicBoxB = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

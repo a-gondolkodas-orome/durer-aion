@@ -216,7 +216,7 @@ paths:
                   $ref: "#/components/schemas/TeamModel"
   /team/admin/competitions:
     get:
-      summary: The competitions teams can be imported into, whose ids the import's Competition column takes
+      summary: The competitions teams can be imported into, whose ids the import's Verseny column takes
       security:
       - basicAdminAuth: []
       tags:
@@ -964,7 +964,7 @@ paths:
     put:
       summary: Import teams from a TSV file
       description: |
-        This endpoint allows admins to upload a TSV file with team information. The file must be UTF-8 encoded, with a header naming its columns: "Teamname" and "Competition" (required; the competition the row's team enters, by its id or by edition, round and category such as "20 online C"), "Email", "Other", "ID", "Login Code", "Credentials", "Opens At" and "Closes At" (optional; the last two are the team's own start window, ISO 8601 with an offset, in place of its competition's).
+        This endpoint allows admins to upload a TSV file with team information. The file must be UTF-8 encoded, with a header naming its columns: "Név" and "Verseny" (required; the competition the row's team enters, by its id or by edition, round and category such as "20 online C"), "Email", "Egyéb", "ID", "Belépőkód", "Credentials", "Indítás ettől" and "Indítás eddig" (optional; the last two are the team's own start window, ISO 8601 with an offset, in place of its competition's). The English names "Teamname", "Competition", "Other", "Login Code", "Opens At" and "Closes At" are taken as well.
       security:
         - basicAdminAuth: []
       tags:

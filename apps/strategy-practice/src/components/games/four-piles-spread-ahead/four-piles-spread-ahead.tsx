@@ -1,7 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { range } from 'lodash';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard, useHoverPreview
 } from 'strategy-game-factory';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { generateStartBoard, generateTestStartBoard, moves, type Board, type Piece } from './gameplay';
@@ -130,7 +130,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const FourPilesSpreadAhead = strategyGameFactory({
+export const fourPilesSpreadAheadConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -145,4 +145,4 @@ export const FourPilesSpreadAhead = strategyGameFactory({
     },
     { botStrategy: smartBotStrategy, generateStartBoard, label: fullVariantLabel, isDefault: true }
   ]
-});
+};

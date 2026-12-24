@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory, type BoardClientProps, GameBoard, testVariantLabel
+  type StrategyGameConfig, type BoardClientProps, GameBoard, testVariantLabel
 } from 'strategy-game-factory';
 import { range, sum } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
@@ -45,7 +45,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const NumberCovering = strategyGameFactory({
+export const numberCoveringConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: () => <StepDescription />
@@ -72,4 +72,4 @@ export const NumberCovering = strategyGameFactory({
       label: t => t('number-covering:variant.ten')
     }
   ]
-});
+};

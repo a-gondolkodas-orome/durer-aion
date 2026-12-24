@@ -16,7 +16,7 @@ const ID_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 /** The id of `createdBy`'s copy of `sourceId`: its random part derived from
  *  the pair, so one writer has one copy of a source, which the primary key
  *  holds to, and the source's slug kept. Which source a copy is of is read
- *  back from the id alone, since `sync()` adds no column to a table (#663). */
+ *  back from the id alone: no column says it. */
 export function copyIdFor(createdBy: string, sourceId: string): string {
   const digest = createHash('sha256').update(`${createdBy}\n${sourceId}`).digest();
   const random = [...digest.subarray(0, 10)].map(byte => ID_ALPHABET[byte % ID_ALPHABET.length]).join('');

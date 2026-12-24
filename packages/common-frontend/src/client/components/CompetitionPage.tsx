@@ -15,7 +15,7 @@ import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
 import { BORDER, MUTED } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
-import { ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
+import { CopyableText, ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import { DeleteButton } from './DeleteButton';
 import { ExerciseTask } from './ExerciseTask';
@@ -49,28 +49,33 @@ function describeUse(use: ProblemUseDto): string {
   return `${competitionTitle({ id: use.competitionId, metadata: use.metadata })} · ${use.position}. · ${use.points} pont`;
 }
 
-/// `afterSettings` is what an area adds of its own between the settings and the relay.
-export function CompetitionPage(props: { competitionId: string, afterSettings?: ReactNode }) {
+/// `beforeSettings` and `afterSettings` are what an area adds of its own: under
+/// the title, and between the settings and the relay.
+export function CompetitionPage(props: { competitionId: string, beforeSettings?: ReactNode, afterSettings?: ReactNode }) {
   useSavedNotice();
   const errorMessage = useErrorMessage();
   const getCompetition = useCompetition();
   const paths = useAdminPaths();
+  const { teacher } = useAdminArea();
   const { data, error } = useSWR(['team/admin/competitions', props.competitionId],
     ([, id]) => getCompetition(id));
 
   return (
     <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
-        <Link href={paths.competitions}>Versenyek</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
+        <Link href={paths.competitions}>{teacher ? 'Feladatsorok' : 'Versenyek'}</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
-      {data !== undefined && <CompetitionDetails data={data} afterSettings={props.afterSettings}/>}
+      {data !== undefined && <CompetitionDetails data={data} beforeSettings={props.beforeSettings} afterSettings={props.afterSettings}/>}
     </Stack>
   );
 }
 
-function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto, afterSettings?: ReactNode }) {
+function CompetitionDetails({ data, beforeSettings, afterSettings }: {
+  data: AdminCompetitionDto, beforeSettings?: ReactNode, afterSettings?: ReactNode,
+}) {
+  const { teacher } = useAdminArea();
   const { competition } = data;
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
@@ -79,12 +84,17 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
       <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
-        {data.storedIn !== 'code' && <DeleteButton title="A verseny törlése" name={competitionTitle(data)}
+        {data.storedIn !== 'code' && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
           remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
         <Button variant="contained" href={paths.competitionEdit(data.id)}>Szerkesztés</Button>
       </Stack>
     </Stack>
-    <Settings data={data}/>
+    {beforeSettings}
+    {/* A teacher's are in the headings, but for a window stored earlier, which their editor removes. */}
+    {!teacher && <Settings data={data}/>}
+    {teacher && data.startWindow != null && <Typography role="note" sx={{ fontSize: '14px' }}>
+      Versenyként csak ekkor indítható: {windowText(data.startWindow)}. A szerkesztőoldalon egy mentés megszünteti ezt a korlátot.
+    </Typography>}
     {afterSettings}
     {competition.relay !== undefined && <>
       <Stack>
@@ -93,7 +103,7 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
         </Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED }}>
           Összesen {competition.relay.problems.reduce((sum, { points }) => sum + points, 0)} pont.
-          A „Használja” oszlop minden versenyt felsorol, amelyre a feladat javítása kihat.
+          A „Használja” oszlop minden {teacher ? 'feladatsort' : 'versenyt'} felsorol, amelyre a feladat javítása kihat.
         </Typography>
       </Stack>
       <RelayTable data={data}/>
@@ -109,18 +119,20 @@ function CompetitionDetails({ data, afterSettings }: { data: AdminCompetitionDto
         ))}
       </Stack>
     </>}
+    {teacher && <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: '6px', fontSize: '13px', color: MUTED }}>
+      Azonosító, a résztvevők fájlból importálásához: <CopyableText text={data.id}/>
+    </Stack>}
   </>;
 }
 
+/// The settings, on the organisers' page alone.
 function Settings({ data }: { data: AdminCompetitionDto }) {
   const { competition } = data;
   const { metadata } = competition;
   const windowSet = JSON.stringify(data.startWindow ?? null) !== JSON.stringify(data.configStartWindow ?? null);
-  // A teacher's competitions are all in the database, and none came by import.
-  const { teacher } = useAdminArea();
   const rows: [string, string][] = [
     ['Azonosító', competition.id],
-    ...teacher ? [] : [['Tárolás', STORAGE[data.storedIn]] satisfies [string, string]],
+    ['Tárolás', STORAGE[data.storedIn]],
     // Shown where anyone but the organisers wrote it: a teacher (#573).
     ...data.createdBy == null ? [] : [['Készítette', data.author ?? data.createdBy] satisfies [string, string]],
     ...(metadata.kind === 'competition' ? [
@@ -129,17 +141,14 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
       ['Kategória', metadata.category],
     ] satisfies [string, string][] : []),
     ...labelRows('Címke', metadata.label, competition),
-    // A teacher's is a Hungarian relay with neither of the last two (`teacherCompetitionErrors`).
-    ...teacher ? [] : [['Nyelvek', competition.languages.map(each => LANGUAGE_NAMES[each]).join(', ')] satisfies [string, string]],
+    ['Nyelvek', competition.languages.map(each => LANGUAGE_NAMES[each]).join(', ')],
     ['Váltó', competition.relay === undefined ? 'nincs'
       : `${competition.relay.problems.length} feladat · ${competition.relay.durationMinutes} perc`],
-    ...teacher ? [] : [['Stratégiás játék', competition.strategy === undefined ? 'nincs'
-      : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`] satisfies [string, string]],
+    ['Stratégiás játék', competition.strategy === undefined ? 'nincs'
+      : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`],
     ['Indítási ablak', `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`],
-    ...teacher ? [] : [
-      ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
-      ...labelRows('Befejező üzenet', competition.finishMessage, competition),
-    ] satisfies [string, string][],
+    ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
+    ...labelRows('Befejező üzenet', competition.finishMessage, competition),
   ];
   return (
     <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
@@ -172,16 +181,20 @@ function labelRows(name: string, label: Partial<Record<Language, string>> | unde
 function RelayTable({ data }: { data: AdminCompetitionDto }) {
   const { languages } = data.competition;
   const paths = useAdminPaths();
+  // A teacher's problems are all Hungarian (`teacherCompetitionErrors`).
+  const { teacher } = useAdminArea();
   return (
-    <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
-      <Table size="small" aria-label="A váltó feladatai" sx={{ minWidth: '900px' }}>
+    // Positioned, so that the last column's visually hidden heading scrolls with
+    // the table instead of widening the page on a phone.
+    <Box sx={{ position: 'relative', backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+      <Table size="small" aria-label="A váltó feladatai" sx={{ minWidth: teacher ? '700px' : '900px' }}>
         <TableHead>
           <TableRow>
             <TableCell>#</TableCell>
             <TableCell>Feladat</TableCell>
             <TableCell>Pont</TableCell>
             <TableCell>Válasz</TableCell>
-            <TableCell>Nyelvek</TableCell>
+            {!teacher && <TableCell>Nyelvek</TableCell>}
             <TableCell>Használja</TableCell>
             <TableCell><Box component="span" sx={visuallyHidden}>Szerkesztés</Box></TableCell>
           </TableRow>
@@ -204,14 +217,14 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
               </TableCell>
               <TableCell>{points}</TableCell>
               <TableCell>{problem.answer}</TableCell>
-              <TableCell>
+              {!teacher && <TableCell>
                 <Stack sx={{ flexDirection: 'row', gap: '4px', flexWrap: 'wrap' }}>
                   {languages.map(each => problem.content[each] === undefined
                     ? <Chip key={each} size="small" color="warning" label={`${each.toUpperCase()} hiányzik`}
                       title="Ezen a nyelven egy másik nyelv szövege jelenik meg"/>
                     : <Chip key={each} size="small" color="success" variant="outlined" label={each.toUpperCase()}/>)}
                 </Stack>
-              </TableCell>
+              </TableCell>}
               <TableCell sx={{ fontSize: '13px' }}>
                 {/* This competition's own uses unlinked: the page is already open */}
                 {uses.map(use => (

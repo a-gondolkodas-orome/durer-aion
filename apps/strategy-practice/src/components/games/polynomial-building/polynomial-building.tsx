@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
+import { type StrategyGameConfig, testVariantLabel, fullVariantLabel } from 'strategy-game-factory';
 import { COEFS, moves, type Board } from './gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
@@ -17,7 +17,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return t('step.oneOfRemaining', { coefs });
 };
 
-export const PolynomialBuilding = strategyGameFactory({
+export const polynomialBuildingConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [
@@ -40,4 +40,4 @@ export const PolynomialBuilding = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

@@ -1,5 +1,5 @@
 import {
-  strategyGameFactory,
+  type StrategyGameConfig,
   testVariantLabel,
   fullVariantLabel,
   type BoardClientProps,
@@ -66,7 +66,7 @@ const StepDescription = ({ board }: { board: Board }) => {
   return board % 2 === 1 ? t('take1OrHalve.step.odd') : t('take1OrHalve.step.even');
 };
 
-export const Take1OrHalve = strategyGameFactory({
+export const take1OrHalveConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board }) => <StepDescription board={board} />
@@ -86,4 +86,4 @@ export const Take1OrHalve = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

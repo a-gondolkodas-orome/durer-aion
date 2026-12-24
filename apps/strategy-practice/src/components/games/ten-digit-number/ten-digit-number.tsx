@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, type BoardClientProps, GameBoard
 } from 'strategy-game-factory';
 import { availableDigits, moves, totalDigits, type Board } from './gameplay';
 import { randomBotStrategy, smartBotStrategy } from './bot-strategy';
@@ -72,7 +72,7 @@ const StepDescription = () => {
   return t('step');
 };
 
-export const TenDigitNumber = strategyGameFactory({
+export const tenDigitNumberConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     roleLabels: [t => t('ten-digit-number:role.first'), t => t('ten-digit-number:role.second')],
@@ -92,4 +92,4 @@ export const TenDigitNumber = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

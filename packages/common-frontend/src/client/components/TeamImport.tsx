@@ -26,7 +26,6 @@ export function TeamImport(props: {
    *  rows as they are by default. */
   codesFile?: (rows: string[][]) => string,
 }) {
-  const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
   const errorMessage = useErrorMessage();
   const [file, setFile] = useState<File | null>(null);
@@ -69,9 +68,6 @@ export function TeamImport(props: {
     }
   };
 
-  const messages = result === null ? [] : result.logs.value
-    .map((value, index) => ({ value, sev: result.logs.sev[index] }));
-
   return (
     <>
       {props.children}
@@ -101,24 +97,32 @@ export function TeamImport(props: {
           {`${summary(result)}.`}
         </Stack>
       )}
-      {messages.length > 0 && (
-        <Stack sx={{ gap: '4px' }}>
-          <Stack sx={{ fontSize: 14 }}>Hibák és figyelmeztetések:</Stack>
-          <Stack
-            component="ul"
-            sx={{ margin: 0, maxHeight: '300px', overflowY: 'auto', fontFamily: 'monospace', fontSize: 13 }}
-          >
-            {messages.map((message, index) => (
-              <li
-                key={index}
-                style={{ color: message.sev === 'error' ? theme.palette.error.main : theme.palette.text.primary }}
-              >
-                {message.value}
-              </li>
-            ))}
-          </Stack>
-        </Stack>
-      )}
+      {result !== null && <ImportMessages result={result}/>}
     </>
+  );
+}
+
+/// What an import said of the rows, errors in red; nothing for a clean one.
+export function ImportMessages({ result }: { result: TeamImportResultDto }) {
+  const theme = useTheme();
+  const messages = result.logs.value.map((value, index) => ({ value, sev: result.logs.sev[index] }));
+  if (messages.length === 0) return null;
+  return (
+    <Stack sx={{ gap: '4px' }}>
+      <Stack sx={{ fontSize: 14 }}>Hibák és figyelmeztetések:</Stack>
+      <Stack
+        component="ul"
+        sx={{ margin: 0, maxHeight: '300px', overflowY: 'auto', fontFamily: 'monospace', fontSize: 13 }}
+      >
+        {messages.map((message, index) => (
+          <li
+            key={index}
+            style={{ color: message.sev === 'error' ? theme.palette.error.main : theme.palette.text.primary }}
+          >
+            {message.value}
+          </li>
+        ))}
+      </Stack>
+    </Stack>
   );
 }

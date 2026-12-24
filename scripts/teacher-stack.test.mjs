@@ -4,7 +4,7 @@
 // the teacher accounts on.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { composeFilesFor, refusalFor, TEACHER_OVERLAY } from './teacher-stack.mjs';
+import { composeFilesFor, FRONTEND_ENV, refusalFor, TEACHER_OVERLAY } from './teacher-stack.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 
@@ -36,6 +36,14 @@ describe('composeFilesFor', () => {
     expect(composeFilesFor(`COMPOSE_FILE=docker-compose.yml:${TEACHER_OVERLAY}:docker-compose.tls.yml\n`))
       .toBe(`docker-compose.yml:docker-compose.tls.yml:${TEACHER_OVERLAY}`);
     expect(composeFilesFor('#COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml\n')).toBe(`docker-compose.yml:${TEACHER_OVERLAY}`);
+  });
+});
+
+describe('the frontend build', () => {
+  it('is told of the teacher server by variables turbo passes on', () => {
+    const turbo = readFileSync(`${repoRoot}turbo.json`, 'utf8');
+    expect(FRONTEND_ENV).toStrictEqual({ VITE_TEACHER_SERVER: 'on' });
+    for (const name of Object.keys(FRONTEND_ENV)) expect(turbo).toMatch(new RegExp(`^\\s+"${name}",?$`, 'm'));
   });
 });
 

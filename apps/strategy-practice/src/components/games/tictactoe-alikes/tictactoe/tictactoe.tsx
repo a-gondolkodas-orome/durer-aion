@@ -1,7 +1,7 @@
 import { range } from 'lodash';
 import { Trans, useTranslation } from 'react-i18next';
 import {
-  strategyGameFactory, testVariantLabel, fullVariantLabel, GameBoard, type BoardClientProps, type StrategyArgs
+  type StrategyGameConfig, testVariantLabel, fullVariantLabel, GameBoard, type BoardClientProps, type StrategyArgs
 } from 'strategy-game-factory';
 import { generateEmptyTicTacToeBoard } from '../gameplay';
 import { smartBotStrategy, randomBotStrategy } from './bot-strategy';
@@ -66,7 +66,7 @@ const Rule = () => {
   return <Trans t={t} i18nKey="ticTacToe.rule" />;
 };
 
-export const TicTacToe = strategyGameFactory({
+export const ticTacToeConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule />,
     getPlayerStepDescription: ({ board, ctx }) => <StepDescription board={board} ctx={ctx} />
@@ -82,4 +82,4 @@ export const TicTacToe = strategyGameFactory({
       isDefault: true
     }
   ]
-});
+};

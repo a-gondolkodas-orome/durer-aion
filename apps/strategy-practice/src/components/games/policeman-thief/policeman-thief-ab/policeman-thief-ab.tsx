@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { strategyGameFactory, type Ctx } from 'strategy-game-factory';
+import type { StrategyGameConfig, Ctx } from 'strategy-game-factory';
 import { POLICE, generateStartBoardA, generateStartBoardB, moves, type Board } from './gameplay';
 import { smartBotStrategy } from './bot-strategy';
 import { BoardClient } from './board-client';
@@ -18,7 +18,7 @@ const StepDescription = ({ board, ctx }: { board: Board; ctx: Ctx }) => {
 // A and B are the same game; they differ only in the start position (in A the two
 // policemen always start on the same intersection, in B they may start apart) and
 // the corresponding rule wording. Exposed as two variants of one game.
-export const Policemanthief = strategyGameFactory({
+export const policemanthiefConfig: StrategyGameConfig<Board> = {
   presentation: {
     rule: <Rule variant="a" />,
     roleLabels: [t => t('policeman-thief:role.police'), t => t('policeman-thief:role.thief')],
@@ -40,4 +40,4 @@ export const Policemanthief = strategyGameFactory({
       label: t => t('policeman-thief:variant.apart')
     }
   ]
-});
+};
