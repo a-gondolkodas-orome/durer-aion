@@ -3,6 +3,8 @@
   "exclude": ["dist", "node_modules"],
   "compilerOptions": {
     // Typecheck only: tsdown builds everything here (tsdown.config.mts).
+    // `bundler`, because the command line bundles the backend's importer and the
+    // problem bank from source, whose imports name no extension.
     "module": "preserve",
     "moduleResolution": "bundler",
     "target": "ES2023",
@@ -11,6 +13,12 @@
     "strict": true,
     "isolatedModules": true,
     "noEmit": true,
+    // tsdown takes this map as its alias list, as the backend's does.
+    "paths": {
+      "schemas": ["../../packages/schemas/index.ts"],
+      "problem-bank": ["../../packages/problem-bank/index.ts"],
+      "problem-bank/banks/*": ["../../packages/problem-bank/banks/*.ts"]
+    },
     "skipLibCheck": true,
     "types": ["node", "vitest/globals"]
   }

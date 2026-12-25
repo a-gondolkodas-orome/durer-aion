@@ -1,26 +1,17 @@
 import { createRegistry } from "problem-bank";
-import * as rehearsedRound from "problem-bank/banks/edition-20-online";
-import * as reference from "problem-bank/banks/reference";
 import { judgeProblems } from "game/relay-judge";
 import type { Problem } from "game/relay-judge";
 import { publicCompetition } from "schemas";
 import type { CompetitionId, PublicCompetition } from "schemas";
 import { referenceTeams } from "./reference-teams";
+import { referenceBanks, rehearsedRoundBanks } from "./round-banks";
 import { teamData } from "./teamData";
 
-// The round the dry run rehearses, by its bank: the year's private repo names
-// this year's here, and its test teams in teamData.ts. A build with
+// The dry run serves the rehearsed round (round-banks.ts). A build with
 // VITE_DRY_RUN_ROUND=reference serves the reference competitions instead, at
 // /minta-verseny/ (scripts/assemble-site.mjs). The variable is inlined at build
 // time, so each build bundles one of the two only.
 export const servesReference = import.meta.env.VITE_DRY_RUN_ROUND === "reference";
-
-// Each build's banks. A round made from an exported bundle
-// (bank:from-bundle) holds none of the problems its relays reuse from code, so
-// the banks that do hold them are listed here beside it; teamData.test.ts
-// fails on a relay whose problem none of them has.
-export const rehearsedRoundBanks = [rehearsedRound];
-export const referenceBanks = [reference];
 
 const registry = createRegistry(servesReference ? referenceBanks : rehearsedRoundBanks);
 

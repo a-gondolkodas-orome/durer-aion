@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { AwsError, readStack, type Aws, type Stack } from './aws.ts';
+import { AwsError, readStack, readTeamsJson, switchedOff, type Aws, type Stack } from './aws.ts';
+import { probe } from './probe.ts';
 import { deploy, refusals } from './setup_stack.ts';
 
 const stack: Stack = {
@@ -32,6 +33,49 @@ describe('readStack', () => {
     const template = readFileSync(new URL('../../../../infra/backup-endpoint.yaml', import.meta.url), 'utf8');
     const outputs = template.slice(template.indexOf('\nOutputs:'));
     for (const key of ['BucketName', 'LoginUrl', 'UploadUrl', 'LoginFunction', 'UploadFunction']) expect(outputs).toContain(`\n  ${key}:\n`);
+  });
+});
+
+describe('readTeamsJson', () => {
+  it('is undefined before the first, rather than any failure to read', () => {
+    expect(readTeamsJson(fake({ 's3api list-objects-v2': () => '' }), stack)).toBeUndefined();
+    expect(() => readTeamsJson(fake({ 's3api list-objects-v2': fail('AccessDenied') }), stack)).toThrow('AccessDenied');
+    expect(readTeamsJson(fake({
+      's3api list-objects-v2': () => JSON.stringify({ Contents: [{ Key: 'config/teams.json' }] }), 's3 cp': () => '{}',
+    }), stack)).toBe('{}');
+  });
+});
+
+describe('switchedOff', () => {
+  const answers = (concurrency: string, policies: string[]) => fake({
+    'lambda get-function-concurrency': () => concurrency,
+    'lambda get-function-configuration': () => JSON.stringify({ Role: 'arn:aws:iam::1:role/b-UploadRole-X' }),
+    'iam list-attached-role-policies': args => {
+      expect(args).toContain('b-UploadRole-X');
+      return JSON.stringify({ AttachedPolicies: policies.map(PolicyName => ({ PolicyName })) });
+    },
+  });
+
+  it('finds either kill switch left on from an earlier round', () => {
+    expect(switchedOff(answers('{"ReservedConcurrentExecutions":2}', ['AWSLambdaBasicExecutionRole']), stack)).toEqual([]);
+    expect(switchedOff(answers('{"ReservedConcurrentExecutions":0}', []), stack)).toHaveLength(2);
+    expect(switchedOff(answers('', ['b-UploadsOff-Y']), stack)).toEqual([expect.stringContaining('UploadsOff')]);
+  });
+});
+
+describe('probe', () => {
+  const answering = (login: string, upload: string) => vi.fn((url: string | URL | Request) =>
+    Promise.resolve(new Response(JSON.stringify({ error: url === stack.loginUrl ? login : upload }), { status: 400 })));
+
+  it('takes the refusals of working functions as working', async () => {
+    expect(await probe(stack, answering('ROUND_CLOSED', 'BAD_TOKEN'))).toEqual([]);
+    expect(await probe(stack, answering('WRONG_CODE', 'BAD_TOKEN'))).toEqual([]);
+  });
+
+  it('reports any other answer, and none', async () => {
+    expect(await probe(stack, answering('TEAMS_UNAVAILABLE', 'CONFIG'))).toEqual([
+      expect.stringContaining('TEAMS_UNAVAILABLE'), expect.stringContaining('CONFIG')]);
+    expect(await probe(stack, () => Promise.reject(new Error('no route')))).toHaveLength(2);
   });
 });
 

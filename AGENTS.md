@@ -30,7 +30,7 @@ This is a **Turborepo monorepo** with npm workspaces:
 
 ```
 apps/
-  backup-endpoint/    # the backup round's login and upload Lambdas (#717), deployed from infra/, and the organisers' command that sets them up
+  backup-endpoint/    # the backup round's login and upload Lambdas (#717), deployed from infra/, and the organisers' two commands for them
   online-frontend/    # React frontend for multiplayer (Vite)
   online-backend/     # Node.js server with boardgame.io + Koa
   offline-frontend/   # the offline dry run, served at /proba-verseny/ (Vite)

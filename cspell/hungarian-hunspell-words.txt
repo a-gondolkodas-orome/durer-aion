@@ -240,6 +240,7 @@ elfújt
 elhagyhatók
 elhagynák
 elhaladni
+elhárult
 elhasználni
 elhatározta
 elhatározták
@@ -839,6 +840,7 @@ labdázást
 lapszomszédosak
 látogathatja
 lavírozást
+leállította
 leaszfaltozni
 lebilincselni
 lebontott
@@ -1040,6 +1042,7 @@ megkapják
 megkapjátok
 megkapjuk
 megkapni
+megkapta
 megkérdezte
 megkérdeztük
 megkérdeztünk

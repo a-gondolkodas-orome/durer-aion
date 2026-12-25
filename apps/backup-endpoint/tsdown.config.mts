@@ -25,12 +25,19 @@ export default defineConfig([
       onlyBundle: false,
     },
   },
-  // The organisers' commands, run from the checkout.
+  // The organisers' commands, run from the checkout: what npm installs stays
+  // external, the workspace's own source is bundled, as in the backend's build
+  // and for its reasons.
   {
     ...common,
-    entry: { setup: 'src/cli/setup.ts' },
+    entry: { setup: 'src/cli/setup.ts', teams: 'src/cli/teams.ts' },
     format: 'cjs',
     fixedExtension: false,
     outDir: 'dist/cli',
+    deps: {
+      neverBundle: true,
+      alwaysBundle: ['schemas', 'problem-bank', /^problem-bank\/banks\//],
+      resolveDepSubpath: false,
+    },
   },
 ])

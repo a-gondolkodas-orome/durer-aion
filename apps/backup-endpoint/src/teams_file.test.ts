@@ -1,16 +1,31 @@
-import { isOpen, parseTeamsFile, type Round } from './teams_file.ts';
+import { codeHash } from './codes.ts';
+import { buildTeamsFile, isOpen, parseTeamsFile, type Round } from './teams_file.ts';
 
+const pepper = 'p'.repeat(32);
 const round: Round = { name: '2026-online', window: { opensAt: '2026-11-20T15:00+01:00', closesAt: '2026-11-20T19:00+01:00' } };
 const team = { teamId: 'id-1', teamName: 'Egy', competitionId: 'c-1' };
 
-describe('parseTeamsFile', () => {
-  const hash = 'a'.repeat(64);
-
-  it('reads the round and its teams, a team\'s own window included', () => {
-    const file = { version: 1, round, teams: { [hash]: team, ['b'.repeat(64)]: { ...team, window: { opensAt: '2026-11-21T15:00+01:00' } } } };
+describe('buildTeamsFile', () => {
+  it('keys each team by its hashed code, and holds no code', () => {
+    const window = { opensAt: '2026-11-21T15:00+01:00' };
+    const file = buildTeamsFile(round, [
+      { ...team, joinCode: '111-2222-333' }, { ...team, teamId: 'id-2', joinCode: '444-5555-666', window },
+    ], pepper);
+    expect(file).toEqual({ version: 1, round, teams: {
+      [codeHash(pepper, '111-2222-333')]: team,
+      [codeHash(pepper, '444-5555-666')]: { ...team, teamId: 'id-2', window },
+    } });
+    expect(JSON.stringify(file)).not.toContain('2222');
     expect(parseTeamsFile(JSON.stringify(file))).toEqual(file);
   });
 
+  it('refuses what the login function would', () => {
+    expect(() => buildTeamsFile(round, [{ ...team, teamId: '../x', joinCode: '111-2222-333' }], pepper)).toThrow(/teams\.json/);
+  });
+});
+
+describe('parseTeamsFile', () => {
+  const hash = 'a'.repeat(64);
   it.each([
     ['no object', []],
     ['another version', { version: 2, round, teams: {} }],

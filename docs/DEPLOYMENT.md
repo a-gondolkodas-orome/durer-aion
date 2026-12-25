@@ -698,8 +698,11 @@ bundles no codes: two Lambda functions check them and take the uploads into a pr
 bucket. Their code is `apps/backup-endpoint`, their stack
 [`infra/backup-endpoint.yaml`](../infra/backup-endpoint.yaml).
 
+**The backup needs nothing of the live server**, neither its database nor its machine. Both
+are given the same team list, completed with codes on an organiser's machine.
+
 The stack is set up once and kept from year to year; idle, it costs next to nothing. A
-round is one file in its bucket, `config/teams.json`.
+round is one file in its bucket, `config/teams.json`, which one command writes.
 
 ## Setting it up, once
 
@@ -719,6 +722,46 @@ backup page is built with. It makes the two secrets itself, and only the stack h
 
 Run it again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
 is retiring is the usual reason. An argument left out keeps its value.
+
+## Before each round
+
+1. **Check that the backup page has the round's competitions**
+   ([`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into code*, *Into the
+   dry run*). The next step refuses a team of any other.
+2. **Give the round its teams**, from the registration list, in the format of
+   [`ADMIN.md`](ADMIN.md#importing-teams):
+
+   ```bash
+   npm run backup:teams -- scripts/<list>.csv --round 2026-online --opens 2026-11-20T15:00+01:00 --closes 2026-11-20T19:00+01:00
+   ```
+
+   It writes `scripts/2026-online-teams.tsv`, the list completed with IDs and codes, uploads
+   the round to the backup, and checks that both functions answer. If the upload fails, run it
+   again: the codes stay.
+3. **Import `scripts/2026-online-teams.tsv` on the live server** (§ 7), not the original
+   list, for which the server would make other codes.
+4. **Keep that file** where the organisers can reach it, but never in git: it holds every
+   join code. Made again on another machine without it, the list would get new codes; the
+   command refuses those once the round is uploaded.
+5. **Log in on the backup page** with a testing code, up to a minute after the upload.
+
+`--opens` and `--closes` are when a team may log in to the backup, so cover the whole
+round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
+live server: a testing code with a wide window works before the round too.
+
+**A late registration or a changed window**: run step 2 again with the changed list, or one
+holding only the new teams, then step 3. A team added only on the live server is unknown to
+the backup.
+
+**A rehearsal** is a round of its own, with test teams. `--reference` takes the reference
+competitions, which `scripts/test.tsv` is for:
+
+```bash
+npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2026-11-01T00:00+01:00 --closes 2026-11-08T00:00+01:00
+```
+
+The bucket holds one round at a time: the next one's teams replace these, and the
+uploads of each stay in a folder of their own.
 
 ## How it answers
 
@@ -755,8 +798,8 @@ stop can keep both instances asleep, and other teams from logging in.
   organiser on `BudgetEmail` hears about it. To undo it, reset
   the action in the Budgets console, or detach the policy from the role.
 
-The stack is `durer-backup` unless `--stack` names another. Check before a round that neither
-switch is still on from an earlier one.
+The stack is `durer-backup` unless `--stack` names another. `backup:teams` says when either
+switch is still on from an earlier round.
 
 **New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
 (then `g3`) replaces both with new random ones; build and deploy the page again with them.
