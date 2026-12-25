@@ -29,7 +29,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 
 /// Where a competition is held, and what that means for changing it.
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
-  code: 'kód (csak telepítéssel változik)',
+  code: 'kód (a beállításai csak telepítéssel változnak)',
   database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
