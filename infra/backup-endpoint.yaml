@@ -24,6 +24,11 @@ Parameters:
     Type: Number
     Default: 12
     MinValue: 1
+  WrongCodesPerIp:
+    Type: Number
+    Default: 20
+    MinValue: 1
+    Description: Wrong join codes one address (an IPv6 /64) may send in 10 minutes; past them its logins are refused until the 10 minutes end.
   MaxFileBytes:
     Type: Number
     Default: 262144
@@ -165,6 +170,7 @@ Resources:
           PEPPER: !Ref Pepper
           TOKEN_SECRET: !Ref TokenSecret
           TOKEN_TTL_HOURS: !Ref TokenTtlHours
+          WRONG_CODES_PER_IP: !Ref WrongCodesPerIp
 
   UploadFunction:
     Type: AWS::Lambda::Function
@@ -213,6 +219,8 @@ Resources:
         AllowOrigins: [!Ref PageOrigin]
         AllowMethods: [POST]
         AllowHeaders: [content-type]
+        # So the page can read how long a limited address waits.
+        ExposeHeaders: [retry-after]
         MaxAge: 3600
     DependsOn: LoginAlias
 
