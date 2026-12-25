@@ -1,38 +1,18 @@
 import type { Ctx } from "boardgame.io";
-import { I18nError, TeamModelDto } from "common-frontend/core";
+import type { TeamModelDto } from "common-frontend/core";
+import { servesBackup } from "./backup-endpoint";
 import { readPersistedLog } from "./bgio-log";
 import { readStoredTeamState } from "./stored-team-state";
+import { queueUpload } from "./upload-queue";
 
-
-let warnedAboutMissingBucket = false;
-
-// Uploading play data is a side channel for the organisers, not something a
-// team's move depends on — and `sendGameData` runs inside game reducers, so
-// throwing here breaks the round itself. Builds without a bucket configured
-// (the practice deploy) therefore drop the data and carry on; the
-// per-competition build sets the vars and uploads as before.
-function sendData(fileName: string, data: string) {
-  const bucketName = import.meta.env.VITE_S3_BUCKET_NAME;
-  const folder = import.meta.env.VITE_S3_FOLDER;
-  if (!bucketName || !folder) {
-    // Silence is the failure mode a competition deploy would notice too late,
-    // so say it once — on the console, where it costs a player nothing.
-    if (!warnedAboutMissingBucket) {
-      warnedAboutMissingBucket = true;
-      console.warn(
-        'VITE_S3_BUCKET_NAME / VITE_S3_FOLDER are unset: play data is not being uploaded.'
-      );
-    }
-    return;
-  }
-  const fd = new FormData();
-  fd.append('key', folder + '/' + fileName);
-  fd.append('file', data);
-  fd.append('Content-Type', 'text/plain; charset=utf-8');
-  fetch(
-    bucketName,
-    { method: 'POST', body: fd, mode: 'cors' }).then(res => console.log(res.status)
-  ).catch((e: unknown) => console.warn('play data upload failed', e));
+// Uploading play data is not something a team's move depends on, and
+// `sendGameData` runs inside game reducers, so nothing here may throw. Only the
+// backup page uploads (backup-endpoint.ts).
+function sendData(fileName: string, content: string, replaces?: string, team = readStoredTeamState()) {
+  if (!servesBackup() || !team?.teamId || !team.credentials) return;
+  // The function takes no other character in a name.
+  const name = fileName.replace(/[^A-Za-z0-9_.-]/g, "-");
+  queueUpload({ teamId: team.teamId, token: team.credentials, name, content, replaces });
 }
 
 const randomID = Math.floor(Math.random() * 900000) + 100000;
@@ -44,20 +24,8 @@ function now() {
   return result;
 }
 
-function getJoinCode(teamState?: TeamModelDto) {
-  if (teamState !== undefined) {
-    return teamState.joinCode;
-  }
-  const teamStateStorage = readStoredTeamState();
-  if (teamStateStorage === null) {
-    throw new I18nError('error.unexpected');
-  }
-  return teamStateStorage.joinCode;
-}
-
 export function sendDataLogin(teamState: TeamModelDto) {
-  const code = getJoinCode(teamState);
-  sendData(code + "_" + randomID + "_login_" + now(), "code");
+  sendData(randomID + "_login_" + now(), "", undefined, teamState);
 }
 
 export interface SendGameDataParams {
@@ -81,7 +49,8 @@ function sendStrategyStep(fileName: string, reported: object, logStorageKey?: st
   const state = JSON.parse(JSON.stringify(reported)) as object;
   setTimeout(() => {
     const log = logStorageKey === undefined ? undefined : readPersistedLog(logStorageKey);
-    sendData(fileName, JSON.stringify({ ...state, log }));
+    // The log holds every step so far, so the newest file stands in for one still waiting.
+    sendData(fileName, JSON.stringify({ ...state, log }), "stratstep");
   });
 }
 
@@ -89,20 +58,19 @@ function sendStrategyStep(fileName: string, reported: object, logStorageKey?: st
 /// live counterpart is a log the organisers can fetch from the server.
 export function sendGameData(params: SendGameDataParams, logStorageKey?: string) {
   const { component, phase, answer, G, ctx } = params;
-  const joinCode = getJoinCode();
   switch (phase) {
     case "start":
-      sendData(joinCode + "_" + randomID + "_" + component + "start_" + now(), "");
+      sendData(randomID + "_" + component + "start_" + now(), "");
       break;
     case "step":
       switch (component) {
         case "relay": {
           const problemNumber = G?.currentProblem;
-          sendData(joinCode + "_" + randomID + "_" + component + "_" + problemNumber + "_" + answer + "_" + now(), JSON.stringify({ G, ctx }));
+          sendData(randomID + "_" + component + "_" + problemNumber + "_" + answer + "_" + now(), JSON.stringify({ G, ctx }));
           break;
         }
         case "strategy":
-          sendStrategyStep(joinCode + "_" + randomID + "_stratstep_" + now(), { G, ctx }, logStorageKey);
+          sendStrategyStep(randomID + "_stratstep_" + now(), { G, ctx }, logStorageKey);
           break;
         default:
           break;
@@ -110,7 +78,7 @@ export function sendGameData(params: SendGameDataParams, logStorageKey?: string)
       break;
     case "end": {
       const points = G?.points;
-      sendData(joinCode + "_" + randomID + "_" + component + "end_" + points + "_" + now(), JSON.stringify({ G, ctx }));
+      sendData(randomID + "_" + component + "end_" + points + "_" + now(), JSON.stringify({ G, ctx }));
       break;
     }
     default:

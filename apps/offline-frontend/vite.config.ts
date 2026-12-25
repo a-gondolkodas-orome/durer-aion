@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { execSync } from 'child_process';
+import { backupBuild } from './src/backup-build';
 
 export default defineConfig(() => {
   // ||=, so a caller may set it and turbo can hash what the bundle will carry
@@ -14,7 +15,7 @@ export default defineConfig(() => {
     // three subpages move together (scripts/assemble-site.mjs). The dry run's own deploy sets it
     // too, to the private repo's name (scripts/deploy-dry-run.mjs).
     base: process.env.SITE_BASE || '/',
-    plugins: [react()],
+    plugins: [react(), backupBuild()],
     server: {
       // Vite binds loopback by default. In a dev container the browser reaches
       // it from outside the container's network namespace, where a

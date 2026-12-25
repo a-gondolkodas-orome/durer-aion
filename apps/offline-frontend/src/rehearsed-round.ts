@@ -15,8 +15,10 @@ export const servesReference = import.meta.env.VITE_DRY_RUN_ROUND === "reference
 
 const registry = createRegistry(servesReference ? referenceBanks : rehearsedRoundBanks);
 
-/// The test teams that may log in, each with its competition's id.
-export const dryRunTeams = servesReference ? referenceTeams : teamData;
+/// The test teams that may log in, each with its competition's id. The backup
+/// page has none: its bundle may hold no join code (vite.config.ts checks), so
+/// the condition is one the build can fold.
+export const dryRunTeams = import.meta.env.VITE_BACKUP_LOGIN_URL ? [] : servesReference ? referenceTeams : teamData;
 
 /// A competition of the round as the live round serves it to a team;
 /// undefined for an id the round does not have.

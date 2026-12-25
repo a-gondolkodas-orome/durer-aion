@@ -111,3 +111,37 @@ describe("the stored login", () => {
     expect(localStorage.getItem(lastActiveStorageKey())).toBe(String(NOW));
   });
 });
+
+describe("the backup page's login", () => {
+  const answer = (competitionId: string) => vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(Response.json(
+    { teamId: "team-1", teamName: "Valódi csapat", competitionId, token: "signed" }))));
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.stubEnv("VITE_BACKUP_LOGIN_URL", "https://login.example");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  test("keeps the team and token the login function answers", async () => {
+    answer(teamData[0].competitionId);
+
+    await new OfflineClientRepository().joinWithCode("123-4567-890");
+
+    expect(readStoredTeamState()).toMatchObject({
+      teamId: "team-1", teamName: "Valódi csapat", credentials: "signed", joinCode: "123-4567-890",
+      competition: { id: teamData[0].competitionId },
+    });
+  });
+
+  test("refuses a team whose competition this build does not have", async () => {
+    answer("aaaaaaaaaa--missing");
+
+    await expect(new OfflineClientRepository().joinWithCode("123-4567-890")).rejects.toThrow("error.competitionNotFound");
+
+    expect(readStoredTeamState()).toBeNull();
+  });
+});

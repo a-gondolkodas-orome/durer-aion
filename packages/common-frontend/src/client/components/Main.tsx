@@ -63,7 +63,8 @@ export function adminPath(pathname: string, search = ''):
 
 /// `teacherServer`: the site is a teacher server's (#573), whose participants
 /// come from their teacher and not from a round of the Dürer.
-export function Main(props: { gitCommitHash: string, teacherServer?: boolean }) {
+/// `children` is an app's own addition, inside the page's theme and snackbar provider.
+export function Main(props: { gitCommitHash: string, teacherServer?: boolean, children?: React.ReactNode }) {
   const teamState = useTeamState();
   // Only the online app provides an admin repository, and a teacher one;
   // elsewhere `/admin` and `/tanar` are just paths, and the team's own pages
@@ -167,6 +168,7 @@ export function Main(props: { gitCommitHash: string, teacherServer?: boolean }) 
           a team mid-round has the clock to read, not this */}
       <SiteFooter gitCommitHash={props.gitCommitHash} trackingNote={!admin && teamState === null}/>
       </HeaderAccountProvider></EndRoundProvider>
+      {props.children}
     </Layout>
   );
 }
