@@ -1,7 +1,17 @@
-// What the function reads from its environment. The round is not here but in the
-// team's token, so a new round changes no function. A message here names a variable, never its value, since it ends up in the function's log.
+// Each function reads only the variables it is given (infra/backup-endpoint.yaml):
+// the upload function holds no pepper. The round itself is in teams.json, not
+// here, so a new round changes no function. A message
+// here names a variable, never its value, since it ends up in the function's log.
 
 type Env = Record<string, string | undefined>;
+
+export interface LoginConfig {
+  bucket: string;
+  teamsKey: string;
+  pepper: string;
+  tokenSecret: string;
+  tokenTtlMs: number;
+}
 
 export interface UploadConfig {
   bucket: string;
@@ -12,6 +22,7 @@ export interface UploadConfig {
 
 /** The defaults #717 settled on; the stack sets them, so they can change without a build. */
 export const DEFAULTS = {
+  TOKEN_TTL_HOURS: 12,
   MAX_FILE_BYTES: 256 * 1024,
   MAX_FILES_PER_TEAM: 2000,
 };
@@ -38,6 +49,16 @@ function positive(env: Env, name: keyof typeof DEFAULTS): number {
   const number = Number(value);
   if (!Number.isFinite(number) || number <= 0) throw new Error(`${name} must be a positive number.`);
   return number;
+}
+
+export function readLoginConfig(env: Env): LoginConfig {
+  return {
+    bucket: required(env, 'BUCKET'),
+    teamsKey: env.TEAMS_KEY || 'config/teams.json',
+    pepper: secret(env, 'PEPPER'),
+    tokenSecret: secret(env, 'TOKEN_SECRET'),
+    tokenTtlMs: positive(env, 'TOKEN_TTL_HOURS') * 60 * 60 * 1000,
+  };
 }
 
 export function readUploadConfig(env: Env): UploadConfig {

@@ -1,5 +1,5 @@
-import { PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3';
-import { s3Store } from './s3.ts';
+import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3';
+import { s3Reader, s3Store } from './s3.ts';
 
 const failure = (httpStatusCode: number) => new S3ServiceException({
   name: 'PreconditionFailed', $fault: 'client', $metadata: { httpStatusCode },
@@ -20,5 +20,21 @@ describe('s3Store', () => {
     expect(await store.putNew('k', 'body', {})).toBe('exists');
     expect(await store.putNew('k', 'body', {})).toBe('exists');
     await expect(store.putNew('k', 'body', {})).rejects.toThrow();
+  });
+});
+
+describe('s3Reader', () => {
+  it('reads the object with its ETag, and says when it has not changed since', async () => {
+    const client = new S3Client({ region: 'eu-central-1' });
+    const send = vi.spyOn(client, 'send')
+      .mockResolvedValueOnce({ Body: { transformToString: () => Promise.resolve('{}') }, ETag: '"e1"' } as never)
+      .mockRejectedValueOnce(failure(304))
+      .mockRejectedValueOnce(failure(403));
+    const read = s3Reader(client, 'bucket', 'config/teams.json');
+    expect(await read(undefined)).toEqual({ text: '{}', etag: '"e1"' });
+    expect(await read('"e1"')).toBe('not-modified');
+    const [command] = send.mock.calls[1] as unknown as [GetObjectCommand];
+    expect(command.input).toEqual({ Bucket: 'bucket', Key: 'config/teams.json', IfNoneMatch: '"e1"' });
+    await expect(read('"e1"')).rejects.toThrow();
   });
 });
