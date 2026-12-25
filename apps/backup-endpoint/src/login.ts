@@ -6,9 +6,13 @@ import { ipLimiter, sourceKey } from './ip_limiter.ts';
 import { isOpen, type TeamsFile } from './teams_file.ts';
 import { issueToken } from './token.ts';
 
-/** How long a wrong code waits for its answer: with the function's reserved
- * concurrency, what bounds how fast codes can be guessed. */
+/** How long a wrong code past the free ones waits for its answer: with the
+ * function's reserved concurrency, what bounds how fast codes can be guessed. */
 export const WRONG_CODE_DELAY_MS = 500;
+
+/** Wrong codes of a source answered with no wait, in each window: a wait holds
+ * one of the few instances, so a typo would keep other teams from logging in. */
+export const FREE_WRONG_CODES = 3;
 
 /** The window `wrongCodesPerIp` counts in. Past the limit, a source's logins
  * are refused at once, right codes too: otherwise past the limit it could
@@ -76,10 +80,11 @@ export function makeLogin({ config, loadTeams, now, sleep, log }: LoginDeps) {
     }
     if (team === undefined) {
       // A malformed code waits like a wrong one, so the answer's timing says nothing about its form.
-      if (limiter.recordWrong(source, at)) {
+      const wrong = limiter.recordWrong(source, at);
+      if (wrong === config.wrongCodesPerIp) {
         log({ event: 'login', outcome: 'source-limited', source: sourceName(source) });
       }
-      await sleep(WRONG_CODE_DELAY_MS);
+      if (wrong > FREE_WRONG_CODES) await sleep(WRONG_CODE_DELAY_MS);
       log({ event: 'login', outcome: 'wrong-code' });
       return refuse(401, 'WRONG_CODE');
     }

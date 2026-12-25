@@ -1,13 +1,13 @@
 import { codeHash } from './codes.ts';
 import type { LoginConfig } from './config.ts';
 import type { UrlEvent } from './http.ts';
-import { WRONG_CODE_DELAY_MS, WRONG_CODE_WINDOW_MS, makeLogin } from './login.ts';
+import { FREE_WRONG_CODES, WRONG_CODE_DELAY_MS, WRONG_CODE_WINDOW_MS, makeLogin } from './login.ts';
 import type { TeamsFile } from './teams_file.ts';
 import { verifyToken } from './token.ts';
 
 const config: LoginConfig = {
   bucket: 'bucket', teamsKey: 'config/teams.json', pepper: 'p'.repeat(32), tokenSecret: 's'.repeat(32),
-  tokenTtlMs: 12 * 3600_000, wrongCodesPerIp: 3,
+  tokenTtlMs: 12 * 3600_000, wrongCodesPerIp: 5,
 };
 const team = { teamId: 'id-1', teamName: 'Egy', competitionId: 'comp-1' };
 const at = (ms: number) => new Date(ms).toISOString();
@@ -47,13 +47,21 @@ describe('login', () => {
     expect(sleep).not.toHaveBeenCalled();
   });
 
-  it('answers a wrong or malformed code with 401, after the delay', async () => {
+  it('answers a wrong or malformed code with 401, a source\'s first few at once and the rest after the delay', async () => {
     for (const code of ['999-9999-999', 'nonsense']) {
-      const { login, sleep } = setup();
-      const result = await login(post({ code }));
-      expect(result.statusCode).toBe(401);
-      expect(JSON.parse(result.body)).toEqual({ error: 'WRONG_CODE' });
-      expect(sleep).toHaveBeenCalledWith(WRONG_CODE_DELAY_MS);
+      const { login, sleep, advance } = setup();
+      const wrong = async () => {
+        const result = await login(post({ code }));
+        expect(result.statusCode).toBe(401);
+        expect(JSON.parse(result.body)).toEqual({ error: 'WRONG_CODE' });
+      };
+      for (let i = 0; i < FREE_WRONG_CODES; i++) await wrong();
+      expect(sleep).not.toHaveBeenCalled();
+      await wrong();
+      expect(sleep.mock.calls).toEqual([[WRONG_CODE_DELAY_MS]]);
+      advance(WRONG_CODE_WINDOW_MS);
+      await wrong();
+      expect(sleep).toHaveBeenCalledTimes(1);
     }
   });
 
@@ -122,7 +130,7 @@ describe('login', () => {
   describe('per source', () => {
     it('refuses a source past its wrong codes at once, right code too, until its window ends', async () => {
       const { login, sleep, loadTeams, advance } = setup();
-      for (let i = 0; i < 3; i++) expect((await login(from('198.51.100.7', '999-9999-999'))).statusCode).toBe(401);
+      for (let i = 0; i < 5; i++) expect((await login(from('198.51.100.7', '999-9999-999'))).statusCode).toBe(401);
       sleep.mockClear();
       loadTeams.mockClear();
       const refused = await login(from('198.51.100.7', '111-2222-333'));
@@ -142,24 +150,24 @@ describe('login', () => {
     it('lets right codes through and counts only wrong ones', async () => {
       const { login } = setup();
       for (let i = 0; i < 5; i++) expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(200);
-      for (const code of ['999-9999-999', 'nonsense']) await login(from('198.51.100.7', code));
+      for (const code of ['999-9999-999', 'nonsense', '1', '2']) await login(from('198.51.100.7', code));
       expect((await login(from('198.51.100.7', '111-2222-333'))).statusCode).toBe(200);
     });
 
     it('counts an IPv6 /64 as one source', async () => {
       const { login } = setup();
-      for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:db8:1:2:ffff::9']) await login(from(ip, '999-9999-999'));
+      for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:db8:1:2:ffff::9', '2001:db8:1:2::3', '2001:db8:1:2::4']) await login(from(ip, '999-9999-999'));
       expect((await login(from('2001:db8:1:2:abcd::1', '111-2222-333'))).statusCode).toBe(429);
       expect((await login(from('2001:db8:1:3::1', '111-2222-333'))).statusCode).toBe(200);
     });
 
     it('logs the source once, when it reaches the limit, by a name that is not its address', async () => {
       const { login, log } = setup();
-      for (let i = 0; i < 5; i++) await login(from('198.51.100.7', '999-9999-999'));
+      for (let i = 0; i < 7; i++) await login(from('198.51.100.7', '999-9999-999'));
       const limited = log.mock.calls.filter(([entry]) => (entry as { outcome: string }).outcome === 'source-limited');
       expect(limited).toEqual([[{ event: 'login', outcome: 'source-limited', source: expect.stringMatching(/^[0-9a-f]{12}$/) }]]);
       // Past the limit, a request writes nothing.
-      expect(log).toHaveBeenCalledTimes(4);
+      expect(log).toHaveBeenCalledTimes(6);
       expect(JSON.stringify(log.mock.calls)).not.toContain('198.51.100');
     });
   });

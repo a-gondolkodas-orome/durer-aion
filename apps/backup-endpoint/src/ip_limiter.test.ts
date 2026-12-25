@@ -24,14 +24,14 @@ describe('sourceKey', () => {
 describe('ipLimiter', () => {
   it('blocks a source from its limit to the end of its window', () => {
     const limiter = ipLimiter({ limit: 2, windowMs: 1000, maxSources: 10 });
-    expect(limiter.recordWrong('a', 0)).toBe(false);
+    expect(limiter.recordWrong('a', 0)).toBe(1);
     expect(limiter.blockedFor('a', 100)).toBe(0);
-    expect(limiter.recordWrong('a', 100)).toBe(true);
+    expect(limiter.recordWrong('a', 100)).toBe(2);
     expect(limiter.blockedFor('a', 400)).toBe(600);
     expect(limiter.blockedFor('b', 400)).toBe(0);
     expect(limiter.blockedFor('a', 1000)).toBe(0);
     // A new window starts from nothing.
-    expect(limiter.recordWrong('a', 1000)).toBe(false);
+    expect(limiter.recordWrong('a', 1000)).toBe(1);
   });
 
   it('holds no more than maxSources, dropping the oldest first', () => {
