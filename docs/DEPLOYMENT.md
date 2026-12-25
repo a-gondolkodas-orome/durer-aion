@@ -767,7 +767,7 @@ uploads of each stay in a folder of their own.
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code gets a 401, at once for the first 3 from an address in 10 minutes and after half a second from then on; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
@@ -777,18 +777,20 @@ uploads down. The limits and the token lifetime are stack parameters.
 A login function reads a replaced `teams.json` within a minute. One it cannot read leaves it
 on the file it read before, and logs `reload-failed`.
 
-**Guessing codes.** Each wrong code holds one of the login function's two
-instances for half a second, so at most about 4 guesses a second reach it,
-from everyone together: over a 4-hour round, roughly a 0.6 % chance of hitting
-some team's code for every 1,000 teams. Raising `LoginConcurrency` raises that
-in proportion, and so does a longer window. One address, or one IPv6 /64, gets `WrongCodesPerIp` wrong codes
-in 10 minutes, after which its logins are answered at once with 429 and no
-wait, so a script on one machine cannot keep both instances asleep. A school
-behind one address shares that allowance; raise it if a school's typos lock it
-out. Each instance counts in its own memory, and a new instance starts from
-nothing, so an address may get a few times the allowance; many addresses at
-once are bounded only by the concurrency above. The log names a limited address
-by a keyed hash (`source-limited`), never the address.
+**Guessing codes.** An address, or an IPv6 /64, gets its first 3 wrong codes in 10 minutes
+answered at once, so a typo holds up no other team. Each one after them holds one of the
+login function's two instances for half a second: at most about 4 guesses a second, from
+everyone together, which over a 4-hour round is roughly a 0.6 % chance of hitting some
+team's code for every 1,000 teams. The free ones come on top, so many addresses at once can
+guess faster: 1,000 of them add about as much again, or twice that. Raising
+`LoginConcurrency` raises both in proportion, and so does a longer window.
+
+Past `WrongCodesPerIp` wrong codes in the 10 minutes, an address's logins are answered at
+once with 429, so a script on one machine cannot keep both instances asleep. A school behind
+one address shares that allowance; raise it if a school's typos lock it out. Each instance
+counts in its own memory, and a new instance starts from nothing, so an address may get a
+few times the allowance. The log names a limited address by a keyed hash
+(`source-limited`), never the address.
 
 ## Stopping it
 
