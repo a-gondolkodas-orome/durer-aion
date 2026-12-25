@@ -182,9 +182,32 @@ it("saves the answer and the text once a team of a competition using the problem
   ]);
 });
 
-it("refuses a problem held in code, and one that changes the id", async () => {
-  expect((await report(registry.problems.get(IN_CODE), { id: IN_CODE })).errors)
-    .toEqual([`feladat ${IN_CODE}: a kódban tárolt feladat csak telepítéssel változik`]);
+it("saves a fix to a problem held in code as the database's copy, which is served until it is deleted (#997)", async () => {
+  const inCode = registry.problems.get(IN_CODE);
+  if (inCode === undefined) throw new Error(`No ${IN_CODE} in the registry`);
+  const served = async () => (await sources.problemSource.getProblems([IN_CODE])).get(IN_CODE);
+  const fixed = withText(inCode, "Elírás nélkül?");
+  const warnings = [expect.stringMatching(/^A kódban ettől eltérő változat van\..* vezesd át a kódba is/)];
+
+  expect((await view(IN_CODE)).inCode).toBeUndefined();
+  expect((await report({ ...fixed, answer: 1.5 }, { id: IN_CODE })).errors).toHaveLength(1);
+  expect(await report(fixed, { id: IN_CODE, dryRun: true })).toMatchObject({ written: false, errors: [], warnings });
+  expect(await storedBody(IN_CODE)).toBeUndefined();
+
+  expect(await report(fixed, { id: IN_CODE })).toMatchObject({ written: true, errors: [], warnings });
+  expect(await served()).toEqual(fixed);
+  expect((await ProblemModel.findByPk(IN_CODE))?.createdBy).toBeNull();
+  expect(await view(IN_CODE)).toMatchObject({ problem: fixed, storedIn: "database-overriding-code", inCode });
+
+  // The code's text typed back: nothing left to carry over.
+  expect(await report(inCode, { id: IN_CODE })).toMatchObject({ written: true, warnings: [] });
+
+  const deleted = await fetch(url(IN_CODE), { method: "DELETE", headers: admin });
+  expect(await deleted.json()).toEqual({ deleted: true, errors: [] });
+  expect(await served()).toEqual(inCode);
+});
+
+it("refuses a problem that changes the id", async () => {
   expect((await report({ ...shared, id: "zzzzzzzzzz--masik" })).errors)
     .toEqual([`feladat ${SHARED}: az azonosító nem változhat (a kérésben: zzzzzzzzzz--masik)`]);
 });

@@ -392,7 +392,7 @@ describe('composing the relay', () => {
     });
   });
 
-  test('adds a problem held in code, marked "kód", to be opened read-only or copied (#831)', async () => {
+  test('adds a problem held in code, marked "kód", to be edited or copied (#831)', async () => {
     const KORONGOK = 'k5g58wuf6h--minta-korongok';
     const korongok = { id: KORONGOK, answer: 7, content: { hu: { problemText: 'Hány korong van?' } } };
     const search = vi.spyOn(repo, 'searchProblems').mockImplementation(({ stored }) => Promise.resolve({
@@ -415,8 +415,7 @@ describe('composing the relay', () => {
     await waitFor(() => { expect(screen.queryByRole('dialog')).not.toBeInTheDocument(); });
 
     const added = within(relayList()).getByRole('listitem', { name: '3. feladat' });
-    expect(within(added).queryByRole('link', { name: 'Szerkesztés: 3. feladat' })).not.toBeInTheDocument();
-    expect(within(added).getByRole('link', { name: 'Megnyitás: 3. feladat' })).toBeInTheDocument();
+    expect(within(added).getByRole('link', { name: 'Szerkesztés: 3. feladat' })).toBeInTheDocument();
     click('Másolat: 3. feladat');
     expect(within(relayList()).getByText('másolat: minta-korongok')).toBeInTheDocument();
     expect(field('Név az azonosítóban')).toHaveValue('minta-korongok');

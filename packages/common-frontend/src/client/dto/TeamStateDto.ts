@@ -126,6 +126,9 @@ export interface CompetitionWriteResultDto {
 export interface AdminProblemDto {
   problem: Problem;
   storedIn: StoredInDto;
+  /// The code's copy, where the database holds one of the same id, which is
+  /// the one served: the same or not. Served to the organisers only.
+  inCode?: Problem;
   uses: ProblemUseDto[];
   startedTeams: number;
   /// Whose it is, served to a teacher only: one of the organisers' is theirs

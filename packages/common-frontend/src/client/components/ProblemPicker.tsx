@@ -20,8 +20,8 @@ import { ownPicks } from './own-picks';
 // The relay editor's picker: every problem held, the database's and the
 // code's, found by id or slug or by a competition using them, to add to this
 // relay by id. A problem added so is shared: a fix to it reaches every relay
-// using it. One held in code is marked "kód": it is added read-only, and the
-// relay editor's Másolat makes an editable copy of it. The search starts among
+// using it. One held in code is marked "kód". The relay editor's Másolat
+// makes a copy for its relay alone. The search starts among
 // the database's problems, what a relay most often reuses; the competition
 // filter widens it to both, as an in-code competition's problems are in code.
 //
@@ -128,7 +128,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
           ? 'A saját feladataid és a szervezőké. A szervezői feladat a saját másolatodként kerül a váltóba: azt '
             + 'szerkesztheted, és a javításod csak a te feladatsoraidra hat ki.'
           : 'Az adatbázisban és a kódban tárolt feladatok. A hozzáadott feladat közös: a javítása minden versenyre kihat, '
-            + 'amely használja. A kódban tárolt nem szerkeszthető, a Másolat szerkeszthető példányt készít belőle.'}
+            + 'amely használja. A Másolat olyan példányt készít belőle, amely csak ebben a váltóban szerepel.'}
       </Typography>
     </Stack>
     <Stack sx={{ padding: { xs: '16px', sm: '16px 24px' }, gap: '12px' }}>
@@ -191,7 +191,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
                       <Box component="span" sx={{ fontWeight: 500 }}>{name}</Box>
                       <Box component="span" sx={{ fontSize: '12px', color: MUTED, fontFamily: 'monospace' }}>{problem.id}</Box>
                       {!teacher && result.storedIn === 'code' && <Chip size="small" variant="outlined" label="kód"
-                        title="Kódban tárolt feladat: csak telepítéssel változik. A Másolat szerkeszthető példányt készít belőle."/>}
+                        title="Kódban tárolt feladat: a javítása ennek a szervernek az adatbázisába kerül."/>}
                       {result.owner === 'own' && <Chip size="small" color="primary" label="saját"/>}
                       {result.owner === 'organisers' && <Chip size="small" color="primary" variant="outlined" label="szervezői"
                         title="A szervezők feladata: a hozzáadás a saját másolatodat teszi a váltóba."/>}

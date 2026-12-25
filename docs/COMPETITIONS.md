@@ -15,10 +15,26 @@ It can live in two places:
 
 The database is wiped after a competition, so [export it](#exporting) first.
 
-**For an id both hold, the database's copy is served**, to every relay using it. The server
-logs each such id at start and warns if the copies differ; the **Versenyek** tab marks the
-competition *adatbázis, a kód helyett*. The code's copy is served again once the database's
-is deleted.
+### An id in both places
+
+It comes about when a round is banked before the database is wiped, or when a problem held in
+code is fixed on the admin page. Each id is looked up on its own, so a competition from code
+may use a problem from the database. **The database's copy wins, whichever is newer**: a
+deploy never undoes an organiser's fix, and a fix made only in code does not reach the teams.
+
+| where | the copy served |
+| --- | --- |
+| a live server, both hold the id | the database's |
+| a live server, once the database's is deleted or wiped | the code's, with no restart |
+| a match already started | the one it started with |
+| the relay practice site and the dry run | the code's, as last deployed |
+
+- **To see it:** the server logs each such id at start, and warns if the copies differ. The
+  **Versenyek** tab marks a competition that differs *adatbázis, a kód helyett*. A problem's
+  editor shows how its two copies differ.
+- **To serve the code's:** delete the database's copy on the admin page.
+- **To keep the database's:** carry it into the bank, and once that is deployed delete the
+  copy, which would hide the code's later fixes.
 
 ## In code
 
