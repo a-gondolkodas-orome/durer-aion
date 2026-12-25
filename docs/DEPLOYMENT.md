@@ -689,13 +689,95 @@ npm run stack:ps                                          # what is running
 docker compose --env-file=.env.docker exec backend bash   # a shell in one
 ```
 
+# The backup round's endpoint
+
+If the live server fails, or never comes up, the round is played on the backup page:
+the dry run built for the round, served from the year's private repo. A team logs in there
+with its join code, and the page uploads its answers and moves as it plays. The page
+bundles no codes: two Lambda functions check them and take the uploads into a private
+bucket. Their code is `apps/backup-endpoint`, their stack
+[`infra/backup-endpoint.yaml`](../infra/backup-endpoint.yaml).
+
+The stack is set up once and kept from year to year; idle, it costs next to nothing. A
+round is one file in its bucket, `config/teams.json`.
+
+## Setting it up, once
+
+You need the AWS CLI, version 2, signed in to the account with a region set, and a checkout
+after `npm ci`. The account needs 112 of unreserved Lambda concurrency (*Service Quotas* →
+*AWS Lambda* → *Concurrent executions*): 12 for the functions, and AWS keeps 100. A new
+account starts lower, and an increase can take days.
+
+```bash
+npm run backup:setup -- --page-origin https://<owner>.github.io --budget-email <address> --budget-usd 20
+```
+
+`--budget-usd` is what the **whole account** may cost in a month before uploads are switched
+off, so set it above what the account spends otherwise. The command says which account and
+region it is about to use, and waits for a yes. It prints the two function URLs, which the
+backup page is built with. It makes the two secrets itself, and only the stack holds them.
+
+Run it again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
+is retiring is the usual reason. An argument left out keeps its value.
+
+## How it answers
+
+| function | answers | reserved concurrency |
+| --- | --- | --- |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
+
+The function URLs are public: they are in the page. A request over the reserved
+concurrency is throttled and not billed, and the login function cannot slow
+uploads down. The limits and the token lifetime are stack parameters.
+
+A login function reads a replaced `teams.json` within a minute. One it cannot read leaves it
+on the file it read before, and logs `reload-failed`.
+
+**Guessing codes.** Each wrong code holds one of the login function's two
+instances for half a second, so at most about 4 guesses a second reach it,
+from everyone together: over a 4-hour round, roughly a 0.6 % chance of hitting
+some team's code for every 1,000 teams. Raising `LoginConcurrency` raises that
+in proportion, and so does a longer window. One machine sending wrong codes without a
+stop can keep both instances asleep, and other teams from logging in.
+
+## Stopping it
+
+- **At once, by hand:** reserved concurrency 0 refuses every call.
+
+  ```bash
+  aws lambda put-function-concurrency --function-name <stack>-upload --reserved-concurrent-executions 0
+  ```
+
+  The same with `<stack>-login`, and 10 or 2 to start them again.
+- **By the budget:** when the account's costs this month pass `BudgetUsd`, an
+  action attaches the `UploadsOff` policy to the upload role, and the
+  organiser on `BudgetEmail` hears about it. To undo it, reset
+  the action in the Budgets console, or detach the policy from the role.
+
+The stack is `durer-backup` unless `--stack` names another. Check before a round that neither
+switch is still on from an earlier one.
+
+**New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
+(then `g3`) replaces both with new random ones; build and deploy the page again with them.
+
+**The uploads.** Each file has a `received-at` metadata entry, the time the
+function took it.
+
+```bash
+aws s3 sync s3://<bucket>/uploads/<round>/ uploads/
+```
+
+**Tear down.** Deleting the stack keeps the bucket and what is in it. Empty and
+delete the bucket by hand, and the `<stack>-code-…` one.
+
 # Deploying the dry run for testers in the year's private repo
 
 Either use `npm run deploy` or the `dry-run-deploy` GitHub Action, there is
 no automatic deploy partly because the site's only protection is that its `github.io`
 URL is unguessable.
 
-It serves the round its build names in `rehearsed-round.ts`. A round made on
+It serves the round its build names in `round-banks.ts`. A round made on
 the admin page gets there as a bank: [`COMPETITIONS.md`](COMPETITIONS.md) § *In the database, and back into
 code*, *Into the dry run*.
 
