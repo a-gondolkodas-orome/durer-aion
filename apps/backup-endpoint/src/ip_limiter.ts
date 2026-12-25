@@ -64,16 +64,16 @@ export function ipLimiter({ limit, windowMs, maxSources }: IpLimiterOptions) {
       const window = current(key, now);
       return window !== undefined && window.count >= limit ? window.startedAt + windowMs - now : 0;
     },
-    /** Counts a wrong code from `key`; true when this one reaches the limit. */
-    recordWrong(key: string, now: number): boolean {
+    /** Counts a wrong code from `key`; which one of its window this is, from 1. */
+    recordWrong(key: string, now: number): number {
       const window = current(key, now);
       if (window !== undefined) {
         window.count++;
-        return window.count === limit;
+        return window.count;
       }
       makeRoom();
       windows.set(key, { count: 1, startedAt: now });
-      return limit === 1;
+      return 1;
     },
     get size() { return windows.size; },
   };
