@@ -5,7 +5,7 @@ import { type DeleteReport, mayChange, notYoursError, startedTeams, takenInDatab
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
-import { competitionsAsStored, storedInOf } from './database_sources';
+import { canonical, competitionsAsStored, storedInOf } from './database_sources';
 import type { StoredIn } from './competition_view';
 import { CompetitionModel, ProblemModel } from './model';
 import { hiddenCompetitions } from './problem_search';
@@ -19,6 +19,9 @@ type Sources = Pick<ContentSources, 'problems' | 'competitions'>;
 export interface AdminProblemView {
   problem: Problem;
   storedIn: StoredIn;
+  /** The code's copy, where the database holds one of the same id, which is
+   *  the one served: the same or not. Told to the organisers only. */
+  inCode?: Problem;
   uses: ProblemUse[];
   /** How many teams of the competitions using the problem have started a
    *  match, which an edit warns about. */
@@ -50,6 +53,7 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
     /** Who wrote it, a problem held in code being the organisers'. */
     owner: row?.createdBy ?? null,
     storedIn: storedInOf(sources.problems.get(problemId), row),
+    inCode: row === null ? undefined : sources.problems.get(problemId),
     using,
     uses: problemUses(using).get(problemId) ?? [],
     startedTeams: using.length === 0 ? 0 : await startedTeams(using.map(({ id }) => id), transaction),
@@ -67,7 +71,8 @@ export async function adminProblemView(
   const stored = await readStored(problemId, sources);
   if (stored === undefined) return undefined;
   if (viewer === null) {
-    return { problem: stored.problem, storedIn: stored.storedIn, uses: stored.uses, startedTeams: stored.startedTeams };
+    const { problem, storedIn, inCode, uses, startedTeams } = stored;
+    return { problem, storedIn, inCode, uses, startedTeams };
   }
   if (stored.owner !== null && stored.owner !== viewer) return undefined;
   const own = new Set((await CompetitionModel.findAll({ attributes: ['id'], where: { createdBy: viewer } })).map(({ id }) => id));
@@ -103,13 +108,24 @@ export function problemStartedWarnings(before: Problem, after: Problem, started:
   ];
 }
 
-/** Replaces a database problem with the one `value` holds, as `{ problem }`,
+/** What saving `after` means where the code holds the id as `inCode`: a
+ *  warning that the fix is this server's alone, until it is in code too. */
+function overridingCodeWarnings(after: Problem, inCode: Problem | undefined): string[] {
+  if (inCode === undefined || canonical(after) === canonical(inCode)) return [];
+  return ['A kódban ettől eltérő változat van. A javítás csak ennek a szervernek az adatbázisába kerül: vezesd át a kódba is, '
+    + 'különben az adatbázis törlésekor elvész, és a gyakorló oldalakra nem jut el.'];
+}
+
+/** Replaces a problem with the one `value` holds, as `{ problem }`,
  *  unless it breaks the rules or leaves a competition using it with no text
  *  in its languages; with `dryRun`, writes nothing. Undefined for an id no
  *  one holds. A started relay match holds its problems, answers included, in
  *  its setup data (`relaySetup`), so a change once teams have started is a
  *  warning, not a refusal: the teams may be testers, and the count says.
- *  Only its writer changes one (`mayChange`). */
+ *  Only its writer changes one (`mayChange`).
+ *
+ *  One held in code alone gets a copy in the database, which is served in its
+ *  place from then on, until the copy is deleted (`deleteProblem`). */
 export async function writeProblem(
   teams: TeamsRepository, problemId: string, value: unknown, sources: Sources,
   { dryRun, createdBy }: WriteOptions,
@@ -123,17 +139,20 @@ export async function writeProblem(
     if (!mayChange(stored.owner, createdBy)) {
       return createdBy === null ? report([notYoursError('feladat', problemId)]) : undefined;
     }
-    const where = `feladat ${problemId}`;
-    if (stored.storedIn === 'code') return report([`${where}: a kódban tárolt feladat csak telepítéssel változik`]);
 
     const read = readProblemBody(problemId, value);
     if ('errors' in read) return report(read.errors);
     const after = read.problem;
     const errors = [...validateProblem(after), ...answerRangeErrors(after), ...missingLanguageErrors(after, stored.using)];
-    const warnings = [...problemImageWarnings(after), ...problemStartedWarnings(stored.problem, after, started)];
+    const warnings = [
+      ...overridingCodeWarnings(after, sources.problems.get(problemId)),
+      ...problemImageWarnings(after), ...problemStartedWarnings(stored.problem, after, started),
+    ];
     if (errors.length > 0 || dryRun) return report(errors, warnings);
     const { id, ...body } = after;
-    await ProblemModel.update({ body }, { where: { id }, transaction });
+    // An upsert, as another organiser may have saved the first copy meanwhile.
+    if (stored.storedIn === 'code') await ProblemModel.upsert({ id, body, createdBy }, { transaction });
+    else await ProblemModel.update({ body }, { where: { id }, transaction });
     return report([], warnings, true);
   });
 }

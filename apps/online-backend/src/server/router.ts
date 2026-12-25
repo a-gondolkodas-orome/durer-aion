@@ -437,11 +437,11 @@ export function configureTeamsRouter(
   });
 
   /**
-   * Replace a problem held in the database: the body is `{ problem }`, the
-   * problem whole, its id the same. Written only if it keeps the rules, is
-   * still in a language of every competition using it, and, once a team of
-   * one of those has started a match, keeps its answer. The answer is the
-   * report either way; `?dryRun=1` writes nothing.
+   * Replace a problem: the body is `{ problem }`, the problem whole, its id
+   * the same. Written to the database only if it keeps the rules and is still
+   * in a language of every competition using it; one held in code gets a copy
+   * there, served in its place. The answer is the report either way;
+   * `?dryRun=1` writes nothing.
    *
    * @param {string} problemId - The id of the problem.
    */
@@ -453,7 +453,8 @@ export function configureTeamsRouter(
 
   /**
    * Delete a problem held in the database, while no relay uses it; one held
-   * in code is not deleted. The answer is the report either way
+   * in code is not deleted, but the database's copy of it is, used or not,
+   * and the code's is served again. The answer is the report either way
    * (`DeleteReport`); `?dryRun=1` deletes nothing.
    *
    * @param {string} problemId - The id of the problem.

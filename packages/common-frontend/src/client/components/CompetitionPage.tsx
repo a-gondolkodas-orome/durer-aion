@@ -1,7 +1,6 @@
 import { Box, Button, Chip, IconButton, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
 import Edit from '@mui/icons-material/Edit';
-import Visibility from '@mui/icons-material/Visibility';
 import Code from '@mui/icons-material/Code';
 import Storage from '@mui/icons-material/Storage';
 import { Stack } from '@mui/system';
@@ -30,7 +29,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 
 /// Where a competition is held, and what that means for changing it.
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
-  code: 'kód (csak telepítéssel változik)',
+  code: 'kód (a beállításai csak telepítéssel változnak)',
   database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
@@ -113,9 +112,9 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
           aria-label="Nyelv" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           {competition.languages.map(each => <Tab key={each} value={each} label={LANGUAGE_NAMES[each]}/>)}
         </Tabs>}
-        {data.relayProblems.map(({ problem, points, storedIn }, index) => (
+        {data.relayProblems.map(({ problem, points }, index) => (
           <ProblemPreview key={`${index}-${problem.id}`} problem={problem} points={points} serial={index + 1}
-            language={language} competitionId={data.id} storedIn={storedIn}/>
+            language={language} competitionId={data.id}/>
         ))}
       </Stack>
     </>}
@@ -234,7 +233,7 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
                   </Box>
                 ))}
               </TableCell>
-              <TableCell><ProblemEditLink competitionId={data.id} problemId={problem.id} storedIn={storedIn}/></TableCell>
+              <TableCell><ProblemEditLink competitionId={data.id} problemId={problem.id}/></TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -243,29 +242,27 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
   );
 }
 
-/// The link to a problem's editor, which shows one held in code read-only.
-function ProblemEditLink(props: { competitionId: string, problemId: string, storedIn: AdminCompetitionDto['storedIn'] }) {
-  const inCode = props.storedIn === 'code';
+/// The link to a problem's editor.
+function ProblemEditLink(props: { competitionId: string, problemId: string }) {
   const paths = useAdminPaths();
   return (
     <IconButton size="small" href={paths.problemEdit(props.problemId, props.competitionId)}
-      aria-label={`${inCode ? 'Megnyitás' : 'Szerkesztés'}: ${slug(props.problemId)}`}
-      title={inCode ? 'Megnyitás (kódban tárolt, nem szerkeszthető)' : 'Szerkesztés'}>
-      {inCode ? <Visibility fontSize="inherit"/> : <Edit fontSize="inherit"/>}
+      aria-label={`Szerkesztés: ${slug(props.problemId)}`}
+      title="Szerkesztés">
+      <Edit fontSize="inherit"/>
     </IconButton>
   );
 }
 
 function ProblemPreview(props: {
   problem: Problem, points: number, serial: number, language: Language, competitionId: string,
-  storedIn: AdminCompetitionDto['storedIn'],
 }) {
   const { problemText, imageUrl } = localizeProblem(props.problem, props.language);
   return (
     <Stack id={`feladat-${props.serial}`} sx={{ position: 'relative', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
       borderRadius: '10px', padding: '22px', gap: '12px' }}>
       <Box sx={{ position: 'absolute', top: '12px', right: '12px' }}>
-        <ProblemEditLink competitionId={props.competitionId} problemId={props.problem.id} storedIn={props.storedIn}/>
+        <ProblemEditLink competitionId={props.competitionId} problemId={props.problem.id}/>
       </Box>
       <ExerciseTask task={problemText} serial={props.serial} availablePoints={props.points} pictureUrl={imageUrl ?? null}
         language={props.language}/>
