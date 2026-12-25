@@ -753,7 +753,8 @@ is retiring is the usual reason. An argument left out keeps its value.
 5. **Log in on the backup page** with a testing code, up to a minute after the upload.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
+round. The page does not stop a team logged in before `--closes` from starting a match after
+it, but the scoring leaves that match out. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
 live server: a testing code with a wide window works before the round too.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
@@ -804,6 +805,41 @@ counts in its own memory, and a new instance starts from nothing, so an address 
 few times the allowance. The log names a limited address by a keyed hash
 (`source-limited`), never the address.
 
+## After the round
+
+Give the last uploads a few minutes, then, before the next round's `backup:teams`, on a machine with the round's completed list:
+
+```bash
+npm run backup:scores -- --round 2026-online
+```
+
+It downloads the uploads and writes `scripts/admin-output/backup-2026-online/`: a
+`durer-results-<year>-<competition id>.tsv` for each competition, in the columns of the live
+round's ([`ADMIN.md`](ADMIN.md#the-scoring-pull)), and `warnings.txt`. Run again, it takes what
+arrived since. A rehearsal with `--reference` is scored with it too. Run it from a checkout
+with the round's own problems, the one the page was built from.
+
+The relay is judged again from the team's answers. The strategy score is counted from the
+won and lost games the page reported: their moves are in the last `stratstep` file, for
+settling a dispute, and nothing checks them.
+
+**Evaluate every team with more than one match yourself.** They head `warnings.txt`, each match
+with its start, last step and points, a relay's for each problem too. A team can start again on another computer or after
+logging out, and then knows the problems. The results hold the first match started while the
+team could log in: right for a team that started over, too strict for one whose computer
+died, which usually shows as a short first match. Change the results by hand where another
+should count.
+
+The page runs in the team's browser, so read the other warnings too:
+
+- **an answer that arrived well after the time**: the network was down, or the computer's
+  clock was changed
+- **a page that showed another score** than its answers are worth
+- **uploads of a team not on the list**
+
+A team that played on both the live site and the backup is in both results; which counts is
+for you to decide.
+
 ## Stopping it
 
 - **At once, by hand:** reserved concurrency 0 refuses every call.
@@ -824,8 +860,8 @@ switch is still on from an earlier round.
 **New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
 (then `g3`) replaces both with new random ones; build and deploy the page again with them.
 
-**The uploads.** Each file has a `received-at` metadata entry, the time the
-function took it.
+**The uploads.** `backup:scores` downloads them; by hand, the command below. Each file has a
+`received-at` metadata entry, the time the function took it.
 
 ```bash
 aws s3 sync s3://<bucket>/uploads/<round>/ uploads/

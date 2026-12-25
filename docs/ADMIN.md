@@ -178,6 +178,8 @@ only once no set on the relay practice site uses an image from it.
 
 ## The scoring pull
 
+For a round played on the backup page, see [`DEPLOYMENT.md`](DEPLOYMENT.md#after-the-round).
+
 After the competition, `scripts/admin.py` downloads the results. Run it on your own machine,
 from a checkout, against the production site; it needs Python packages the server does not
 carry. It asks for the admin password.

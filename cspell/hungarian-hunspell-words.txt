@@ -23,6 +23,7 @@ alátámasztottuk
 áradásának
 aranyszínűre
 átalakítani
+átállított
 átdarabolást
 átfedés
 átfedéssel
@@ -207,6 +208,7 @@ elárulja
 Eláruljuk
 elárulta
 elárulták
+ELBÍRÁLNI
 elbújt
 elcsente
 elcserélni
@@ -437,6 +439,7 @@ felszolgálni
 feltehetjük
 feltehetünk
 Feltételezzük
+feltöltött
 feltűnt
 feltüntetett
 feltüntettük
@@ -1174,7 +1177,9 @@ mérésen
 mérésre
 mérést
 méretarányosak
+mérkőzése
 mérkőzésen
+mérkőzést
 módosíthatja
 mondhatták
 mondhatunk
