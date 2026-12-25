@@ -1,0 +1,50 @@
+// What the function reads from its environment. The round is not here but in the
+// team's token, so a new round changes no function. A message here names a variable, never its value, since it ends up in the function's log.
+
+type Env = Record<string, string | undefined>;
+
+export interface UploadConfig {
+  bucket: string;
+  tokenSecret: string;
+  maxFileBytes: number;
+  maxFilesPerTeam: number;
+}
+
+/** The defaults #717 settled on; the stack sets them, so they can change without a build. */
+export const DEFAULTS = {
+  MAX_FILE_BYTES: 256 * 1024,
+  MAX_FILES_PER_TEAM: 2000,
+};
+
+const MIN_SECRET_LENGTH = 32;
+
+function required(env: Env, name: string): string {
+  const value = env[name];
+  if (value === undefined || value === '') throw new Error(`${name} is not set.`);
+  return value;
+}
+
+function secret(env: Env, name: string): string {
+  const value = required(env, name);
+  if (value.length < MIN_SECRET_LENGTH) {
+    throw new Error(`${name} must be at least ${MIN_SECRET_LENGTH} characters.`);
+  }
+  return value;
+}
+
+function positive(env: Env, name: keyof typeof DEFAULTS): number {
+  const value = env[name];
+  if (value === undefined || value === '') return DEFAULTS[name];
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) throw new Error(`${name} must be a positive number.`);
+  return number;
+}
+
+export function readUploadConfig(env: Env): UploadConfig {
+  return {
+    bucket: required(env, 'BUCKET'),
+    tokenSecret: secret(env, 'TOKEN_SECRET'),
+    maxFileBytes: Math.floor(positive(env, 'MAX_FILE_BYTES')),
+    maxFilesPerTeam: Math.floor(positive(env, 'MAX_FILES_PER_TEAM')),
+  };
+}
