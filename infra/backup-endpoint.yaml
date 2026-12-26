@@ -22,7 +22,7 @@ Parameters:
     Description: Signs the team tokens. npm run backup:setup generates it.
   TokenTtlHours:
     Type: Number
-    Default: 12
+    Default: 48
     MinValue: 1
   WrongCodesPerIp:
     Type: Number

@@ -25,6 +25,9 @@ let failures = 0;
 let sending = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
+// Expired tokens of teams not logged in here: their files wait, letting others
+// past, until the team logs in again.
+const setAside = new Set<string>();
 
 // Read afresh each time: another tab may have changed it.
 function readQueue(): PendingUpload[] {
@@ -54,20 +57,26 @@ function setFailures(count: number) {
 
 /// Queues a file and starts sending. Never throws: it runs inside game reducers.
 export function queueUpload(upload: Omit<PendingUpload, "id">) {
-  const kept = readQueue().filter(({ token, replaces }) =>
+  const queue = readQueue().map(waiting =>
+    waiting.teamId === upload.teamId && setAside.has(waiting.token) ? renewed(waiting, upload.token) : waiting);
+  const kept = queue.filter(({ token, replaces }) =>
     upload.replaces === undefined || replaces !== upload.replaces || token !== upload.token);
   writeQueue([...kept, { ...upload, id: `${Date.now()}-${Math.random()}` }]);
   if (timer === undefined) void sendQueue();
 }
 
-/// A token lives 12 hours: a team still playing past it logs in again unseen.
+/// Under a later login's token the file is still its own match's, which no file
+/// of that login may replace.
+const renewed = (upload: PendingUpload, token: string): PendingUpload => ({ ...upload, token, replaces: undefined });
+
+/// A token expires: a team still playing past it logs in again unseen.
 /// False when that team is no longer logged in here, so nobody can.
 async function renewToken(teamId: string): Promise<boolean> {
   const team = readStoredTeamState();
   if (team?.teamId !== teamId || team.joinCode === undefined) return false;
   try {
     const { token } = await backupLogin(team.joinCode);
-    writeQueue(readQueue().map(upload => upload.teamId === teamId ? { ...upload, token } : upload));
+    writeQueue(readQueue().map(upload => upload.teamId === teamId ? renewed(upload, token) : upload));
     const now = readStoredTeamState();
     if (now?.teamId === teamId) localStorage.setItem(teamStateStorageKey(), JSON.stringify({ ...now, credentials: token }));
   } catch (error) {
@@ -82,8 +91,9 @@ async function sendQueue(): Promise<void> {
   clearTimeout(timer);
   timer = undefined;
   try {
-    for (let next = readQueue().at(0); next !== undefined; next = readQueue().at(0)) {
-      const { id, name, teamId } = next;
+    const first = () => readQueue().find(({ token }) => !setAside.has(token));
+    for (let next = first(); next !== undefined; next = first()) {
+      const { id, name, teamId, token } = next;
       const outcome = await backupUpload(next);
       if (outcome === "retry" || (outcome === "bad-token" && await renewToken(teamId))) {
         setFailures(failures + 1);
@@ -91,8 +101,12 @@ async function sendQueue(): Promise<void> {
         timer = setTimeout(() => void sendQueue(), wait);
         return;
       }
-      if (outcome !== "sent") console.warn(`upload given up (${outcome}): ${name}`);
-      writeQueue(readQueue().filter(upload => upload.id !== id));
+      if (outcome === "bad-token") {
+        setAside.add(token);
+      } else {
+        if (outcome === "refused") console.warn(`upload given up: ${name}`);
+        writeQueue(readQueue().filter(upload => upload.id !== id));
+      }
       setFailures(0);
     }
   } finally {
