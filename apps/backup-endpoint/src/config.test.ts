@@ -6,10 +6,10 @@ const login = {
 const upload = { BUCKET: 'bucket', TOKEN_SECRET: 's'.repeat(32) };
 
 describe('readLoginConfig', () => {
-  it('reads the 12 h token lifetime by default', () => {
+  it('reads the 48 h token lifetime by default', () => {
     const config = readLoginConfig(login);
     expect(config.tokenTtlMs).toBe(DEFAULTS.TOKEN_TTL_HOURS * 3600_000);
-    expect(DEFAULTS.TOKEN_TTL_HOURS).toBe(12);
+    expect(DEFAULTS.TOKEN_TTL_HOURS).toBe(48);
     expect(config.teamsKey).toBe('config/teams.json');
   });
 
