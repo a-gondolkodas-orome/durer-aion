@@ -27,10 +27,9 @@ import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relay
 // A competition's edit page, /admin/competition/:id/edit: its settings and its
 // relay's problems (RelayEditor.tsx), then a review of what the server says
 // of them, then Save. Nothing is written before Save, the new problems the
-// relay brings included, and the draft lives in this page alone. One held in
-// code changes only with a deploy, its start window aside: the same form
-// shows it, every field but the window's read-only, so a window is set in one
-// place for both. A new competition, /admin/competition/new, is made on the same
+// relay brings included, and the draft lives in this page alone. Saving one held in
+// code puts a copy of it in the database, unless only its start window changes,
+// which the server stores apart. A new competition, /admin/competition/new, is made on the same
 // page from an empty draft (`NewCompetitionPage`), its id's slug editable
 // until the save.
 
@@ -289,7 +288,8 @@ function SettingsStep(props: {
       onSubmit={(event) => { event.preventDefault(); if (canGoOn && !uploading) props.onNext(); }}>
       {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
-        A kódban tárolt verseny csak telepítéssel változik, az indítási ablaka kivételével: itt csak az módosítható.
+        Kódban tárolt verseny. Az indítási ablaka külön tárolódik; bármi más módosításával az egész verseny másolata kerül ennek
+        a szervernek az adatbázisába, és itt a kódban lévő helyett az lesz érvényes. Vezesd át a kódba is.
       </Typography>}
       {teacher && props.data.startWindow != null && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff',
         border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '16px 24px' }}>
@@ -299,14 +299,14 @@ function SettingsStep(props: {
       <Card title="Alapadatok">
         {!teacher && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
           <Box component="span" id="kind-label" sx={{ color: MUTED }}>Fajta</Box>
-          <ToggleButtonGroup exclusive size="small" color="primary" value={form.kind} aria-labelledby="kind-label" disabled={inCode}
+          <ToggleButtonGroup exclusive size="small" color="primary" value={form.kind} aria-labelledby="kind-label"
             onChange={(_, kind: SettingsForm['kind'] | null) => { if (kind !== null) update({ kind }); }}>
             <ToggleButton value="competition">Dürer-forduló</ToggleButton>
             <ToggleButton value="other">Egyéb</ToggleButton>
           </ToggleButtonGroup>
         </Stack>}
         {form.kind === 'competition' && <Box sx={fieldRow}>
-          <TextField select label="Kiadás" value={form.edition} disabled={inCode} error={fieldErrors.edition !== undefined}
+          <TextField select label="Kiadás" value={form.edition} error={fieldErrors.edition !== undefined}
             helperText={fieldErrors.edition === undefined ? ' ' : 'Válassz kiadást.'}
             onChange={(event) => { update({ edition: event.target.value }); }}>
             <MenuItem value="" disabled>Válassz</MenuItem>
@@ -314,16 +314,16 @@ function SettingsStep(props: {
               <MenuItem key={edition} value={String(edition)}>{edition}. ({editionSchoolYear(edition)})</MenuItem>
             ))}
           </TextField>
-          <TextField select label="Forduló" value={form.round} disabled={inCode}
+          <TextField select label="Forduló" value={form.round}
             onChange={(event) => { update({ round: event.target.value as SettingsForm['round'] }); }}>
             {ROUNDS.map(round => <MenuItem key={round} value={round}>{ROUND_NAMES[round]}</MenuItem>)}
           </TextField>
-          <TextField label="Kategória" value={form.category} disabled={inCode} helperText="A, B, C, D, E, akár C+, D+, E+"
+          <TextField label="Kategória" value={form.category} helperText="A, B, C, D, E, akár C+, D+, E+"
             onChange={(event) => { update({ category: event.target.value }); }}/>
         </Box>}
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {(teacher ? ['hu' as const] : LANGUAGES).map(language => (
-            <TextField key={language} value={form.label[language]} disabled={inCode}
+            <TextField key={language} value={form.label[language]}
               slotProps={{ inputLabel: { shrink: true } }}
               error={props.untitled} helperText={props.untitled ? 'Adj címet a feladatsornak.' : undefined}
               label={teacher ? 'A feladatsor címe' : `Címke, ${LANGUAGE_NAMES[language]}${form.kind === 'competition' ? ' (nem kötelező)' : ''}`}
@@ -336,7 +336,7 @@ function SettingsStep(props: {
             <FormGroup row>
               {LANGUAGES.map(language => (
                 <FormControlLabel key={language} label={LANGUAGE_NAMES[language]} control={
-                  <Checkbox checked={form.languages.includes(language)} disabled={inCode} onChange={(event) => {
+                  <Checkbox checked={form.languages.includes(language)} onChange={(event) => {
                     update({ languages: event.target.checked ? [...form.languages, language]
                       : form.languages.filter(each => each !== language) });
                   }}/>
@@ -359,31 +359,31 @@ function SettingsStep(props: {
 
       <Card title="Váltó" action={!teacher &&
         <FormControlLabel label="Van váltó" control={
-          <Checkbox checked={form.hasRelay} disabled={inCode} onChange={(event) => { update({ hasRelay: event.target.checked }); }}/>
+          <Checkbox checked={form.hasRelay} onChange={(event) => { update({ hasRelay: event.target.checked }); }}/>
         }/>
       }>
         {form.hasRelay && <>
           <Box sx={fieldRow}>
-            <TextField label="Időtartam (perc)" value={form.relayMinutes} disabled={inCode} error={fieldErrors.relayMinutes !== undefined}
+            <TextField label="Időtartam (perc)" value={form.relayMinutes} error={fieldErrors.relayMinutes !== undefined}
               helperText={fieldErrors.relayMinutes} onChange={(event) => { update({ relayMinutes: event.target.value }); }}/>
           </Box>
           <RelayEditor entries={props.relay} setEntries={props.setRelay} errors={props.relayErrors} data={props.data}
-            locked={inCode} broken={props.broken} onPictureLoad={props.onPictureLoad}
+            broken={props.broken} onPictureLoad={props.onPictureLoad}
             uploader={uploader}/>
         </>}
       </Card>
 
       {!teacher && <Card title="Stratégiás játék" action={
         <FormControlLabel label="Van stratégiás játék" control={
-          <Checkbox checked={form.hasStrategy} disabled={inCode} onChange={(event) => { update({ hasStrategy: event.target.checked }); }}/>
+          <Checkbox checked={form.hasStrategy} onChange={(event) => { update({ hasStrategy: event.target.checked }); }}/>
         }/>
       }>
         {form.hasStrategy && <Box sx={fieldRow}>
-          <TextField select label="Játék azonosítója" value={form.gameId} disabled={inCode} sx={{ gridColumn: { md: 'span 2' } }}
+          <TextField select label="Játék azonosítója" value={form.gameId} sx={{ gridColumn: { md: 'span 2' } }}
             onChange={(event) => { update({ gameId: event.target.value }); }}>
             {gameIds.map(id => <MenuItem key={id} value={id}>{id}</MenuItem>)}
           </TextField>
-          <TextField label="Időtartam (perc)" value={form.strategyMinutes} disabled={inCode} error={fieldErrors.strategyMinutes !== undefined}
+          <TextField label="Időtartam (perc)" value={form.strategyMinutes} error={fieldErrors.strategyMinutes !== undefined}
             helperText={fieldErrors.strategyMinutes}
             onChange={(event) => { update({ strategyMinutes: event.target.value }); }}/>
         </Box>}
@@ -402,7 +402,7 @@ function SettingsStep(props: {
             helperText="Üresen: a kezdete után bármikor."
             slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow('Indítás eddig', 'closesAt') } }}
             onChange={(event) => { update({ closesAt: event.target.value }); }}/>
-          <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints} disabled={inCode}
+          <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints}
             error={fieldErrors.advancingPoints !== undefined}
             helperText={fieldErrors.advancingPoints ?? 'A szabályok oldal írja ki, más nem dönt belőle.'}
             slotProps={{ inputLabel: { shrink: true } }}
@@ -413,7 +413,7 @@ function SettingsStep(props: {
         </Typography>}
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {LANGUAGES.map(language => (
-            <TextField key={language} multiline minRows={3} value={form.finishMessage[language]} disabled={inCode}
+            <TextField key={language} multiline minRows={3} value={form.finishMessage[language]}
               slotProps={{ inputLabel: { shrink: true } }}
               label={`Záróüzenet, ${LANGUAGE_NAMES[language]} (nem kötelező)`}
               placeholder={language === 'hu' ? 'Üres: az online forduló szokásos köszönete és az eredmények csütörtöki közzététele.'

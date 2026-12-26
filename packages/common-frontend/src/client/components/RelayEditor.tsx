@@ -34,7 +34,7 @@ export type RelayEntriesUpdate = (change: (entries: RelayEntryForm[]) => RelayEn
 
 export function RelayEditor(props: {
   entries: RelayEntryForm[], setEntries: RelayEntriesUpdate, errors: Record<string, EntryErrors>,
-  data: AdminCompetitionDto, locked: boolean, broken: (url: string) => boolean,
+  data: AdminCompetitionDto, broken: (url: string) => boolean,
   onPictureLoad: (url: string, loaded: boolean) => void,
   /** The form's (`useImageUpload`), for the problems the relay creates. */
   uploader?: ImageUploader,
@@ -65,7 +65,7 @@ export function RelayEditor(props: {
 
   return (
     <Stack sx={{ gap: '12px' }}>
-      {!props.locked && data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
+      {data.startedTeams > 0 && <Typography role="note" sx={{ fontSize: '14px' }}>
         {data.startedTeams} résztvevő már {teacher
           ? 'elkezdte ezt a feladatsort: aki már elkezdte, a régi változatot oldja meg'
           : 'elindított meccset ebben a versenyben: aki már indult, a régi feladatsort játssza'}, a változás csak az
@@ -105,16 +105,14 @@ export function RelayEditor(props: {
                   {(errors.slug ?? errors.answer) !== undefined && !opened &&
                     <Box sx={{ fontSize: '12px', color: DANGER }}>Javítsd a feladatot.</Box>}
                 </Stack>
-                <TextField size="small" label={`Pont, ${name}`} value={entry.points} disabled={props.locked}
+                <TextField size="small" label={`Pont, ${name}`} value={entry.points}
                   error={errors.points !== undefined} helperText={errors.points} sx={{ width: '130px' }}
                   onChange={(event) => { const points = event.target.value; replace(entry.key, each => ({ ...each, points })); }}/>
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center' }}>
-                  {!props.locked && <>
-                    <IconButton size="small" aria-label={`Feljebb: ${name}`} disabled={index === 0}
-                      onClick={() => { setEntries(current => move(current, index, -1)); }}><ArrowUpward fontSize="inherit"/></IconButton>
-                    <IconButton size="small" aria-label={`Lejjebb: ${name}`} disabled={index === entries.length - 1}
-                      onClick={() => { setEntries(current => move(current, index, 1)); }}><ArrowDownward fontSize="inherit"/></IconButton>
-                  </>}
+                  <IconButton size="small" aria-label={`Feljebb: ${name}`} disabled={index === 0}
+                    onClick={() => { setEntries(current => move(current, index, -1)); }}><ArrowUpward fontSize="inherit"/></IconButton>
+                  <IconButton size="small" aria-label={`Lejjebb: ${name}`} disabled={index === entries.length - 1}
+                    onClick={() => { setEntries(current => move(current, index, 1)); }}><ArrowDownward fontSize="inherit"/></IconButton>
                   {created === undefined
                     ? <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
                       aria-label={`Szerkesztés: ${name}`}
@@ -125,18 +123,18 @@ export function RelayEditor(props: {
                       onClick={() => { toggle(entry.key, !opened); }}>
                       {opened ? <ExpandLess fontSize="inherit"/> : <Edit fontSize="inherit"/>}
                     </IconButton>}
-                  {!props.locked && heldProblem !== undefined && <IconButton size="small" aria-label={`Másolat: ${name}`}
+                  {heldProblem !== undefined && <IconButton size="small" aria-label={`Másolat: ${name}`}
                     title="Másolat új azonosítóval, amely csak ebben a váltóban cseréli le a feladatot"
                     onClick={() => {
                       const copy = copyEntry(entry, heldProblem.problem);
                       replace(entry.key, () => copy);
                       toggle(copy.key, true);
                     }}><ContentCopy fontSize="inherit"/></IconButton>}
-                  {!props.locked && <IconButton size="small" aria-label={`Eltávolítás: ${name}`}
+                  <IconButton size="small" aria-label={`Eltávolítás: ${name}`}
                     title="Csak ebből a váltóból veszi ki, a feladat megmarad"
                     onClick={() => { setEntries(current => current.filter(each => each.key !== entry.key)); }}>
                     <Delete fontSize="inherit"/>
-                  </IconButton>}
+                  </IconButton>
                 </Stack>
               </Stack>
               {opened && <CreatedProblemFields entry={entry} errors={errors} serial={index + 1}
@@ -147,10 +145,10 @@ export function RelayEditor(props: {
           );
         })}
       </Stack>
-      {!props.locked && <Stack sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap' }}>
+      <Stack sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap' }}>
         <Button variant="outlined" onClick={add}>+ Új feladat</Button>
         <Button variant="outlined" onClick={() => { setPicking(true); }}>+ Meglévő feladat</Button>
-      </Stack>}
+      </Stack>
       <ProblemPicker open={picking} onClose={() => { setPicking(false); }} language={language} competitionId={data.id}
         inRelay={new Set(entries.map(entryProblemId))} serial={entries.length + 1} points={Number(DEFAULT_POINTS)}
         onAdd={(picked) => {

@@ -13,8 +13,8 @@ import { CompetitionModel, CompetitionWindowModel, ProblemModel, TeamModel } fro
 // Creating and changing a competition on its admin page: the body is the
 // competition whole, with the new problems its relay brings. A new one is
 // written to the database, and one held there is replaced by it, once it
-// keeps the rules, the new problems with it; of one held in code only the
-// start window changes.
+// keeps the rules, the new problems with it; one held in code gets a copy
+// there, unless only its start window changes.
 
 /** What an edit did, or, in a dry run, would do: written or not, and why not,
  *  one Hungarian line each. `startedTeams` is how many teams of the
@@ -63,6 +63,22 @@ const relayEntries = (relay: CompetitionConfig['relay']) =>
   (relay?.problems ?? []).map(({ problemId, points }) => `${problemId}:${points}`).join(',');
 const sameWindow = (before: CompetitionConfig['startWindow'], after: CompetitionConfig['startWindow']) =>
   before?.opensAt === after?.opensAt && before?.closesAt === after?.closesAt;
+
+/** Whether `after` is the code's competition with another start window at
+ *  most, which is stored apart from it (`setCompetitionWindow`), so that the
+ *  code's later fixes still reach the teams. A window the code gives cannot be
+ *  taken away so: what is stored apart has no way to say there is none. */
+const changesWindowAlone = (inCode: CompetitionConfig, after: CompetitionConfig) =>
+  canonical({ ...inCode, startWindow: undefined }) === canonical({ ...after, startWindow: undefined })
+    && (after.startWindow !== undefined || inCode.startWindow === undefined);
+
+/** What saving `after` means where the code holds the id as `inCode`: a
+ *  warning that the change is this server's alone, until it is in code too. */
+function overridingCodeWarnings(after: CompetitionConfig, inCode: CompetitionConfig | undefined): string[] {
+  if (inCode === undefined || canonical(after) === canonical(inCode)) return [];
+  return ['A kódban ettől eltérő változat van. A módosítás csak ennek a szervernek az adatbázisába kerül, a verseny minden '
+    + 'beállításával együtt: vezesd át a kódba is, különben az adatbázis törlésekor elvész, és a gyakorló oldalakra nem jut el.'];
+}
 
 /** What the edit means for the `startedTeams` teams that have started a
  *  match, as warnings rather than refusals: the teams may be testers, whose
@@ -125,9 +141,10 @@ export async function startedTeams(competitionIds: string | string[], transactio
  *
  *  One held in the database is replaced whole, and its window is the one the
  *  body gives: a window set for it apart, by an earlier admin page, is
- *  dropped. One held in code changes only with a deploy, its start window
- *  aside, which is stored apart from it (`setCompetitionWindow`); its own
- *  window given back takes that one away.
+ *  dropped. One held in code alone gets a copy in the database, which is
+ *  served in its place from then on, until the copy is deleted
+ *  (`deleteCompetition`); but a change of its start window alone is stored
+ *  apart from it, and its own window given back takes that one away.
  *
  *  A stored competition is read as it is, unvalidated, so one the rules have
  *  since come to refuse can be mended here, by whoever wrote it (`mayChange`). */
@@ -155,16 +172,9 @@ export async function writeCompetition(
   const after = shape.competition;
   const newProblems = shape.problems;
 
-  if (inCode !== undefined) {
-    const where = `verseny ${competitionId}`;
-    const errors = [
-      ...newProblems.length === 0 ? [] : [`${where}: a kódban tárolt verseny váltójához nem adható új feladat`],
-      ...canonical({ ...inCode, startWindow: undefined }) === canonical({ ...after, startWindow: undefined }) ? []
-        : [`${where}: a kódban tárolt versenynek csak az indítási ablaka változhat, a többi csak telepítéssel`],
-      ...after.startWindow === undefined
-        ? inCode.startWindow === undefined ? [] : [`${where}: a kódban tárolt verseny indítási ablaka nem hagyható üresen`]
-        : validateStartWindow(after.startWindow).map(error => `${where}: ${error}`),
-    ];
+  if (inCode !== undefined && newProblems.length === 0 && changesWindowAlone(inCode, after)) {
+    const errors = after.startWindow === undefined ? []
+      : validateStartWindow(after.startWindow).map(error => `verseny ${competitionId}: ${error}`);
     const started = await startedTeams(competitionId);
     if (errors.length > 0 || dryRun) return report(errors, [], started);
     await teams.setCompetitionWindow(competitionId,
@@ -178,20 +188,25 @@ export async function writeCompetition(
     // The row read above may have been deleted or written anew since: the
     // owner is checked again on the row this transaction writes, locked.
     const current = await CompetitionModel.findByPk(competitionId, { transaction, lock: transaction.LOCK.UPDATE });
-    if (current === null) return undefined;
-    if (!mayChange(current.createdBy, createdBy)) {
+    if (current === null && inCode === undefined) return undefined;
+    if (!mayChange(current?.createdBy ?? null, createdBy)) {
       return createdBy === null
         ? report([notYoursError('verseny', competitionId)], [], await startedTeams(competitionId, transaction))
         : undefined;
     }
     const started = await startedTeams(competitionId, transaction);
     const allErrors = [...errors, ...await takenInDatabase('feladat', newProblems.map(({ id }) => id), transaction)];
-    const warnings = [...startedWarnings(before, after, started), ...newProblems.flatMap(problemImageWarnings)];
+    const warnings = [
+      ...overridingCodeWarnings(after, sources.competitions.get(competitionId)),
+      ...startedWarnings(before, after, started), ...newProblems.flatMap(problemImageWarnings),
+    ];
     if (allErrors.length > 0 || dryRun) return report(allErrors, warnings, started);
     const { id, ...body } = after;
     await ProblemModel.bulkCreate(newProblems.map(({ id, ...problem }) => ({ id, body: problem, createdBy })),
       { transaction });
-    await CompetitionModel.update({ body }, { where: { id }, transaction });
+    // An upsert, as another organiser may save the first copy meanwhile.
+    if (current === null) await CompetitionModel.upsert({ id, body, createdBy }, { transaction });
+    else await CompetitionModel.update({ body }, { where: { id }, transaction });
     await CompetitionWindowModel.destroy({ where: { competitionId: id }, transaction });
     return report([], warnings, started, true);
   });

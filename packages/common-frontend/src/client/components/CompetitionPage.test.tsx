@@ -206,6 +206,22 @@ describe('deleting', () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  test('of one the code holds too, shows how they differ, and offers the code\'s back, naming its window', async () => {
+    const inCode = { ...competition.competition, advancingPoints: 7, startWindow: { opensAt: '2099-01-01T14:00+01:00' } };
+    vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'database-overriding-code', inCode });
+    renderPage();
+    const card = within(await screen.findByRole('region', { name: 'Ez a verseny a kódban is megvan' }));
+    expect(card.getAllByRole('term').map(each => each.textContent)).toEqual(['Indítási ablak', 'Továbbjutás']);
+    expect(card.getByText(/7 pont/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Visszaállítás a kódból' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'A kódban lévő változat visszaállítása' }));
+    expect(dialog.getByText(/indítási ablaka is a kódbeli lesz: .*2099/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Visszaállítás a kódból' }));
+    await waitFor(() => { expect(repo.deleteCompetition).toHaveBeenCalledWith(ID); });
+  });
+
   test('offers no delete for a competition held in code', async () => {
     vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'code' });
     renderPage();
