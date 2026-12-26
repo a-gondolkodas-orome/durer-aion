@@ -770,7 +770,7 @@ uploads of each stay in a folder of their own.
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 12 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 48 hours from login; a wrong code waits half a second for its 401; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
