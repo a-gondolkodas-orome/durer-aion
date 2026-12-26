@@ -165,7 +165,7 @@ test('links each problem to its editor from its row and its preview, one held in
   const edits = await screen.findAllByRole('link', { name: 'Szerkesztés: csomag-paros' });
   expect(edits).toHaveLength(2);
   for (const link of edits) expect(link).toHaveAttribute('href', `/admin/problem/roow9oo75t--csomag-paros?competition=${ID}`);
-  for (const link of screen.getAllByRole('link', { name: `Megnyitás: ${SHARED.split('--')[1]}` })) {
+  for (const link of screen.getAllByRole('link', { name: `Szerkesztés: ${SHARED.split('--')[1]}` })) {
     expect(link).toHaveAttribute('href', `/admin/problem/${SHARED}?competition=${ID}`);
   }
 });

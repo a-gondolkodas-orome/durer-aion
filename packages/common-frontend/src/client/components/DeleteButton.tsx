@@ -8,8 +8,6 @@ import { ConfirmDialog, type ConfirmDialogInterface } from './ConfirmDialog';
 // Deleting a competition or a problem held in the database from its page,
 // once confirmed. The server refuses one still in use; its reason is shown.
 
-const DELETE = 'Törlés';
-
 export function DeleteButton(props: {
   /** The dialog's title: "A verseny törlése". */
   title: string,
@@ -17,10 +15,15 @@ export function DeleteButton(props: {
   name: string,
   /** A warning for the dialog, when what is deleted is still in use. */
   warning?: string,
+  /** What deleting means, where it is other than the thing being gone. */
+  description?: string,
+  /** The buttons' label, where "Törlés" does not say what happens. */
+  label?: string,
   remove: () => Promise<DeleteResultDto>,
   /** Where to go once it is gone. */
   after: string,
 }) {
+  const { label = 'Törlés' } = props;
   const errorMessage = useErrorMessage();
   const { enqueueSnackbar } = useSnackbar();
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogInterface | null>(null);
@@ -40,12 +43,12 @@ export function DeleteButton(props: {
       setConfirmDialog({
         title: props.title,
         facts: [{ label: 'Név', value: props.name }],
-        description: props.warning ?? 'Végleg törlődik az adatbázisból.',
-        confirmLabel: DELETE,
+        description: props.warning ?? props.description ?? 'Végleg törlődik az adatbázisból.',
+        confirmLabel: label,
         danger: true,
         confirm: remove,
       });
-    }}>{DELETE}</Button>
+    }}>{label}</Button>
     <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
   </>;
 }

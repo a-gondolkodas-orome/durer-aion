@@ -16,7 +16,7 @@ import { type DiffPart, wordDiff } from '../utils/word-diff';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import {
-  ANSWER_HINT, type ContentForm, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
+  ANSWER_HINT, type ContentForm, type ProblemChange, type ProblemForm, dropDraft, keepDraft, problemChanges, problemForm, problemFromForm, readDraft,
   relayNeighbours,
 } from './problem-form';
 
@@ -24,8 +24,9 @@ import {
 // the server's review, then Save. Opened from a competition's page, it goes
 // back there and previews the problem at its place in that relay; otherwise
 // at its first use, and steps to the relay's previous and next problem,
-// keeping an unsaved draft (problem-form.ts says how). A problem held in code
-// is shown read-only; one held in the database can be deleted here.
+// keeping an unsaved draft (problem-form.ts says how). Saving one held in
+// code puts a copy of it in the database, shown here beside the code's; deleting
+// that copy brings the code's back.
 
 const STEPS = ['Feladat', 'Ellenőrzés és mentés'];
 const ANSWER_ID = 'problem-answer';
@@ -44,10 +45,10 @@ export function ProblemEditPage(props: { competitionId?: string, problemId: stri
   );
 }
 
-/// Whether the problem is shown and not changed here: one held in code, and
-/// for a teacher the organisers' (#573), which they use only as their copy.
+/// Whether the problem is shown and not changed here: for a teacher the
+/// organisers' (#573), which they use only as their copy.
 function readOnly(data: AdminProblemDto): boolean {
-  return data.storedIn === 'code' || data.owner === 'organisers';
+  return data.owner === 'organisers';
 }
 
 function describeUse(use: ProblemUseDto): string {
@@ -141,7 +142,11 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
             if (!dirty || keepDraft(data.problem.id, initial, form)) leaving.current = true;
           }}/>}
         {/* Not over an unsaved change, which leaving the page would warn about */}
-        {!readOnly(data) && !dirty && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
+        {!readOnly(data) && !dirty && data.inCode !== undefined && <DeleteButton title="A kódban lévő változat visszaállítása"
+          name={slug(data.problem.id)} label="Visszaállítás a kódból"
+          description="Az adatbázisban lévő változat törlődik, és az ezután induló meccsek a kódban lévőt kapják."
+          remove={() => deleteProblem(data.problem.id)} after={back}/>}
+        {!readOnly(data) && !dirty && data.storedIn !== 'code' && data.inCode === undefined && <DeleteButton title="A feladat törlése" name={slug(data.problem.id)}
           warning={data.uses.length === 0 ? undefined : `Nem törölhető, amíg ezek a ${teacher ? 'feladatsorok' : 'versenyek'} használják: ${
             data.uses.map(describeUse).join('; ')}. Előbb vedd ki a váltójukból.`}
           remove={() => deleteProblem(data.problem.id)} after={back}/>}
@@ -206,6 +211,21 @@ function Uses({ uses }: { uses: ProblemUseDto[] }) {
   );
 }
 
+/// How the code's copy differs from the database's, which is the one served.
+function CodeVersion({ served, inCode }: { served: Problem, inCode: Problem }) {
+  const changes = problemChanges(inCode, served);
+  return (
+    <Card title="Ez a feladat a kódban is megvan">
+      <Typography sx={{ fontSize: '14px' }}>
+        {changes.length === 0
+          ? 'A két változat megegyezik. Az adatbázisbeli az érvényes, így a kód későbbi javításai nem jutnak el ide, amíg vissza nem állítod.'
+          : 'A két változat eltér, és az adatbázisbeli az érvényes. Vezesd át a kódba, vagy állítsd vissza a kódban lévőt.'}
+      </Typography>
+      {changes.length > 0 && <Changes changes={changes} before="A kódban" after="Az adatbázisban"/>}
+    </Card>
+  );
+}
+
 function ProblemStep(props: {
   form: ProblemForm, setForm: (change: (current: ProblemForm) => ProblemForm) => void, answerError?: string,
   data: AdminProblemDto, busy: boolean, dirty: boolean, back: string, stepping: boolean, opener?: ProblemUseDto, broken: (url: string) => boolean,
@@ -224,13 +244,15 @@ function ProblemStep(props: {
   return (
     <Stack component="form" sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
-      {locked && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
+      {(locked || data.storedIn === 'code') && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
         borderRadius: '8px', padding: '16px 24px' }}>
-        {data.owner === 'organisers'
+        {locked
           ? 'A szervezők feladata: itt nem szerkeszthető. A váltódba a „Meglévő feladat” gombbal kerül, a saját '
             + 'másolatodként, amelyet aztán szerkeszthetsz.'
-          : 'A kódban tárolt feladat csak telepítéssel változik: itt nem szerkeszthető.'}
+          : 'Kódban tárolt feladat. A javítás ennek a szervernek az adatbázisába kerül, és itt a kódban lévő helyett az lesz '
+            + 'érvényes. Vezesd át a kódba is.'}
       </Typography>}
+      {data.inCode !== undefined && <CodeVersion served={data.problem} inCode={data.inCode}/>}
       <Uses uses={data.uses}/>
       <Card title="Válasz">
         <TextField id={ANSWER_ID} label="Válasz" value={form.answer} disabled={locked} sx={{ maxWidth: '240px' }}
@@ -268,23 +290,7 @@ function ReviewStep(props: {
     <Stack sx={{ gap: '18px' }}>
       <ReviewMessages errors={errors} warnings={[...warnings, ...props.brokenImages]}/>
       <Card title="Változások">
-        <Box component="dl" sx={{ margin: 0 }}>
-          {changes.map(({ name, before, after, text }) => {
-            // A text added or taken away whole is plain: there is nothing to compare it with.
-            const diff = text && before !== '' && after !== '' ? wordDiff(before, after) : undefined;
-            return <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
-              '&:last-child': { borderBottom: 0 } }}>
-              <Box component="dt" sx={{ color: MUTED, fontSize: '13px' }}>{name}</Box>
-              <Box component="dd" sx={{ margin: 0, display: 'grid', gap: '12px',
-                gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
-                <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Eddig: </Box>
-                  {before === '' ? '(nincs)' : diff === undefined ? before : <DiffSide parts={diff} side="removed"/>}</Box>
-                <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>Ezután: </Box>
-                  {after === '' ? '(nincs)' : diff === undefined ? after : <DiffSide parts={diff} side="added"/>}</Box>
-              </Box>
-            </Stack>;
-          })}
-        </Box>
+        <Changes changes={changes} before="Eddig" after="Ezután"/>
       </Card>
       <Uses uses={props.result.uses}/>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
@@ -298,6 +304,29 @@ function ReviewStep(props: {
         </Stack>
       </Stack>
     </Stack>
+  );
+}
+
+/// Each changed field's two versions side by side, headed `before` and `after`.
+function Changes(props: { changes: ProblemChange[], before: string, after: string }) {
+  return (
+    <Box component="dl" sx={{ margin: 0 }}>
+      {props.changes.map(({ name, before, after, text }) => {
+        // A text added or taken away whole is plain: there is nothing to compare it with.
+        const diff = text && before !== '' && after !== '' ? wordDiff(before, after) : undefined;
+        return <Stack key={name} sx={{ gap: '6px', padding: '8px 0', fontSize: '14px', borderBottom: `1px solid ${BORDER}`,
+          '&:last-child': { borderBottom: 0 } }}>
+          <Box component="dt" sx={{ color: MUTED, fontSize: '13px' }}>{name}</Box>
+          <Box component="dd" sx={{ margin: 0, display: 'grid', gap: '12px',
+            gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
+            <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>{props.before}: </Box>
+              {before === '' ? '(nincs)' : diff === undefined ? before : <DiffSide parts={diff} side="removed"/>}</Box>
+            <Box sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}><Box component="span" sx={{ color: MUTED }}>{props.after}: </Box>
+              {after === '' ? '(nincs)' : diff === undefined ? after : <DiffSide parts={diff} side="added"/>}</Box>
+          </Box>
+        </Stack>;
+      })}
+    </Box>
   );
 }
 

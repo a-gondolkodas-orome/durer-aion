@@ -192,12 +192,45 @@ test('goes on to the review only once something has changed, and warns before le
   expect(nextButton).toBeDisabled();
 });
 
-test('shows a problem held in code read-only, with nothing to save', async () => {
+test('edits a problem held in code, saying where the fix goes', async () => {
   vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'code' });
   await renderPage();
-  expect(screen.getByRole('note')).toHaveTextContent('csak telepítéssel változik');
-  for (const name of ['Válasz', 'Szöveg (LaTeX), magyar', 'Kép címe, angol (nem kötelező)']) expect(field(name)).toBeDisabled();
-  expect(screen.queryByRole('button', { name: 'Tovább: ellenőrzés' })).not.toBeInTheDocument();
+  expect(screen.getByRole('note')).toHaveTextContent('ennek a szervernek az adatbázisába kerül');
+  type('Szöveg (LaTeX), magyar', 'Javítva?');
+  next();
+  await screen.findByRole('region', { name: 'Változások' });
+  fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
+  await waitFor(() => { expect(repo.saveProblem).toHaveBeenLastCalledWith(expect.anything(), { dryRun: false }); });
+});
+
+describe('a problem the code holds too', () => {
+  const card = () => within(screen.getByRole('region', { name: 'Ez a feladat a kódban is megvan' }));
+
+  test('shows the code\'s version beside the one served', async () => {
+    const inCode = { ...problem, content: { ...problem.content, en: { problemText: 'How many tiny cubes?' } } };
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'database-overriding-code', inCode });
+    await renderPage();
+    expect(card().getByText('Szöveg (LaTeX) (angol)')).toBeInTheDocument();
+    expect(card().getByRole('deletion')).toHaveTextContent(/^tiny$/);
+    expect(card().getByRole('insertion')).toHaveTextContent(/^small$/);
+  });
+
+  test('says when the two are the same', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, inCode: problem });
+    await renderPage();
+    expect(card().getByText(/^A két változat megegyezik/)).toBeInTheDocument();
+  });
+
+  test('offers the code\'s version back, though relays use the problem', async () => {
+    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'database-overriding-code', inCode: { ...problem, answer: 26 } });
+    await renderPage();
+    expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Visszaállítás a kódból' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'A kódban lévő változat visszaállítása' }));
+    expect(dialog.getByText(/az ezután induló meccsek a kódban lévőt kapják/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Visszaállítás a kódból' }));
+    await waitFor(() => { expect(repo.deleteProblem).toHaveBeenCalledWith(ID); });
+  });
 });
 
 test('opened from no competition, goes back to the competitions tab', async () => {

@@ -568,6 +568,7 @@ járhatnak
 járhattak
 járhatunk
 javítása
+javításai
 javításod
 jelentése
 jelölései
@@ -1518,6 +1519,8 @@ virágom
 viselkedésén
 visszaadni
 visszaállítani
+visszaállítás
+visszaállítása
 visszacsinált
 visszadobnak
 visszafordult

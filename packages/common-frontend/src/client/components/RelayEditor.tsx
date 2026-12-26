@@ -5,7 +5,6 @@ import ContentCopy from '@mui/icons-material/ContentCopy';
 import Delete from '@mui/icons-material/Delete';
 import Edit from '@mui/icons-material/Edit';
 import ExpandLess from '@mui/icons-material/ExpandLess';
-import Visibility from '@mui/icons-material/Visibility';
 import { Stack } from '@mui/system';
 import { useState } from 'react';
 import type { Language } from 'schemas';
@@ -118,10 +117,9 @@ export function RelayEditor(props: {
                   </>}
                   {created === undefined
                     ? <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
-                      aria-label={`${heldProblem?.storedIn === 'code' ? 'Megnyitás' : 'Szerkesztés'}: ${name}`}
-                      title={heldProblem?.storedIn === 'code' ? 'Megnyitás (kódban tárolt, nem szerkeszthető)'
-                        : `Szerkesztés: minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja`}>
-                      {heldProblem?.storedIn === 'code' ? <Visibility fontSize="inherit"/> : <Edit fontSize="inherit"/>}
+                      aria-label={`Szerkesztés: ${name}`}
+                      title={`Szerkesztés: minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja`}>
+                      <Edit fontSize="inherit"/>
                     </IconButton>
                     : <IconButton size="small" aria-label={`Szerkesztés: ${name}`} aria-expanded={opened}
                       onClick={() => { toggle(entry.key, !opened); }}>

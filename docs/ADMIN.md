@@ -26,8 +26,14 @@ a problem:
 - **Másolat** replaces a shared problem with a copy, in this relay only.
 
 Each problem on a competition's page opens its editor. A fix reaches every relay using the
-problem, in matches started after it. The answer can no longer change once a team of any of
-those competitions has started. A problem held in code changes only with a deploy.
+problem, in matches started after it. Once a team of any of those
+competitions has started, the review warns of it, and of a changed answer.
+
+A problem held in code can be fixed there too, with no deploy. The fix is stored in this
+server's database and served in place of the code's version, so **carry it into the bank as
+well**: it goes with the database's wipe, and the practice sites never read it. The editor
+then shows the two versions side by side; *Visszaállítás a kódból* deletes the database's.
+Which version is served where: [`COMPETITIONS.md`](COMPETITIONS.md#an-id-in-both-places).
 
 [`COMPETITIONS.md`](COMPETITIONS.md) covers competitions held in code, and moving them
 between servers.
