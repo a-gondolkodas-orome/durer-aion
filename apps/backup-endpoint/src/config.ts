@@ -24,7 +24,7 @@ export interface UploadConfig {
 
 /** The defaults #717 settled on; the stack sets them, so they can change without a build. */
 export const DEFAULTS = {
-  TOKEN_TTL_HOURS: 12,
+  TOKEN_TTL_HOURS: 48,
   WRONG_CODES_PER_IP: 20,
   MAX_FILE_BYTES: 256 * 1024,
   MAX_FILES_PER_TEAM: 2000,
