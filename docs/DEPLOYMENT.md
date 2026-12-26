@@ -750,7 +750,10 @@ is retiring is the usual reason. An argument left out keeps its value.
 4. **Keep that file** where the organisers can reach it, but never in git: it holds every
    join code. Made again on another machine without it, the list would get new codes; the
    command refuses those once the round is uploaded.
-5. **Log in on the backup page** with a testing code, up to a minute after the upload.
+5. **Log in on the backup page** with a testing code as it was emailed out or as the live
+   server shows it, up to a minute after the upload: one copied from the completed list works
+   even if the live server has other codes. If the two do differ, email the teams the codes
+   of the completed list when the backup is needed.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
 round. The page does not stop a team logged in before `--closes` from starting a match after
