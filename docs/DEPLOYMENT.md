@@ -819,8 +819,13 @@ function took it.
 aws s3 sync s3://<bucket>/uploads/<round>/ uploads/
 ```
 
+The bucket keeps the earlier versions of a replaced file. The upload function replaces none,
+so an upload with more than one version was tampered with; the S3 console lists them under
+*Show versions*, and a `teams.json` replaced by mistake is there too.
+
 **Tear down.** Deleting the stack keeps the bucket and what is in it. Empty and
-delete the bucket by hand, and the `<stack>-code-…` one.
+delete the bucket by hand, and the `<stack>-code-…` one. The console's *Empty* removes the
+earlier versions too, which `aws s3 rm` leaves.
 
 # Deploying the dry run for testers in the year's private repo
 
