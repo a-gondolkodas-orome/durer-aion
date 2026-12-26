@@ -792,6 +792,10 @@ gets through, telling the team after a few seconds. A file whose answer was lost
 twice, with the same name after the time. Of strategy steps waiting together only the last
 goes up, since its log holds the others.
 
+What still waits when the token expires, 48 hours after login, needs the team to log in again
+on the same browser. For that, give the team a window of its own and run `backup:teams` again,
+as for a changed window. Until then the files stay in the browser.
+
 **Guessing codes.** An address, or an IPv6 /64, gets its first 3 wrong codes in 10 minutes
 answered at once, so a typo holds up no other team. Each one after them holds one of the
 login function's two instances for half a second: at most about 4 guesses a second, from

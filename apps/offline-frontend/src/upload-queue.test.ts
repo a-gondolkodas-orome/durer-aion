@@ -87,18 +87,55 @@ test("an expired token is renewed with the team's code", async () => {
   expect(backupUpload.mock.lastCall?.[0]).toMatchObject({ name: "a", token: "new" });
 });
 
-test("a file nobody can upload is given up, and does not hold up the next", async () => {
+test("a renewed file is not replaced by the later login's", async () => {
+  const { queueUpload } = await loadPage();
+  readStoredTeamState.mockReturnValue({ teamId: "team-1", joinCode: "123-4567-890" });
+  backupLogin.mockResolvedValue({ token: "new" });
+  backupUpload.mockResolvedValueOnce("bad-token");
+
+  queueUpload(file("first match", { replaces: "stratstep" }));
+  await vi.advanceTimersByTimeAsync(0);
+  queueUpload(file("second match", { replaces: "stratstep", token: "new" }));
+  await vi.runAllTimersAsync();
+
+  expect(sent()).toEqual(["first match", "first match", "second match"]);
+});
+
+test("a logged-out team's expired files let others past and go up at its next login", async () => {
+  const { queueUpload } = await loadPage();
+  backupUpload.mockImplementation(({ token }) => Promise.resolve(token === "old" ? "bad-token" : "sent"));
+
+  queueUpload(file("a"));
+  queueUpload(file("b"));
+  queueUpload(file("another team's", { teamId: "team-2", token: "theirs" }));
+  await vi.runAllTimersAsync();
+  expect(sent()).toEqual(["a", "another team's"]);
+
+  // Kept over a reload too.
+  backupUpload.mockClear();
+  const reloaded = await loadPage();
+  reloaded.startUploads();
+  await vi.runAllTimersAsync();
+  expect(sent()).toEqual(["a"]);
+
+  backupUpload.mockClear();
+  reloaded.queueUpload(file("login", { token: "new" }));
+  await vi.runAllTimersAsync();
+  expect(sent()).toEqual(["a", "b", "login"]);
+  expect(localStorage).toHaveLength(0);
+});
+
+test("a file the function refuses is given up, and does not hold up the next", async () => {
   const warn = vi.spyOn(console, "warn").mockReturnValue(undefined);
   const { queueUpload } = await loadPage();
-  backupUpload.mockResolvedValueOnce("bad-token").mockResolvedValueOnce("refused");
+  backupUpload.mockResolvedValueOnce("refused");
 
-  queueUpload(file("expired"));
   queueUpload(file("too large"));
   queueUpload(file("good"));
   await vi.runAllTimersAsync();
 
-  expect(sent()).toEqual(["expired", "too large", "good"]);
-  expect(warn).toHaveBeenCalledTimes(2);
+  expect(sent()).toEqual(["too large", "good"]);
+  expect(warn).toHaveBeenCalledTimes(1);
 });
 
 // It runs inside game reducers: a full localStorage must not break the match.
