@@ -47,12 +47,22 @@ export function completedList(teams: readonly TeamModel[]): string {
   ]));
 }
 
-export function teamRecords(teams: readonly TeamModel[]): (TeamRecord & { joinCode: string })[] {
+/** The teams as teams.json holds them. A team's own window says when it may start
+ * a match, and a match started in it runs its full time, so its login closes no
+ * earlier than the round's: the team may have to go on here. */
+export function teamRecords(teams: readonly TeamModel[], round: Round): (TeamRecord & { joinCode: string })[] {
+  const roundCloses = round.window.closesAt;
+  const loginCloses = (closesAt: string) => Date.parse(closesAt) < Date.parse(roundCloses) ? roundCloses : closesAt;
   return teams.map(({ teamId, teamName, competitionId, joinCode, startOpensAt, startClosesAt }) => ({
     teamId, teamName, competitionId, joinCode,
-    ...(startOpensAt !== null && { window: { opensAt: startOpensAt, ...(startClosesAt !== null && { closesAt: startClosesAt }) } }),
+    ...(startOpensAt !== null && { window: { opensAt: startOpensAt, ...(startClosesAt !== null && { closesAt: loginCloses(startClosesAt) }) } }),
   }));
 }
+
+/** Whether uploading `next` would take the backup from another round that is
+ * still to come or under way: a rehearsal's list, say, over the real one's. */
+export const endsAnotherRound = (stored: Round, next: Round, now: number): boolean =>
+  stored.name !== next.name && now < Date.parse(stored.window.closesAt);
 
 /** The names of the teams `stored` lets in that `next`, a file of the same
  * round, would not, or not by the code they were given: a sign that `next` was

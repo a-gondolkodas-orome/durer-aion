@@ -749,8 +749,10 @@ is retiring is the usual reason. An argument left out keeps its value.
    of the completed list when the backup is needed.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
-live server: a testing code with a wide window works before the round too.
+round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team: a testing code
+with a wide window works before the round too. On the live server they say when a match may
+start, here when the team may log in, so an `Indítás eddig` before the end of the round counts
+as the end of the round. For a team that writes later, set it to the end of its playing time.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
 holding only the new teams, then step 3. A team added only on the live server is unknown to
@@ -764,7 +766,8 @@ npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2
 ```
 
 The bucket holds one round at a time: the next one's teams replace these, and the
-uploads of each stay in a folder of their own.
+uploads of each stay in a folder of their own. The command asks before it replaces a round
+that has not closed yet, so a rehearsal cannot take the real round's place unnoticed.
 
 ## How it answers
 

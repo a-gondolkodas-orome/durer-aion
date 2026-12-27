@@ -10,9 +10,9 @@ import { referenceBanks, rehearsedRoundBanks } from '../../../offline-frontend/s
 import type { TeamModel } from '../../../online-backend/src/server/model';
 import { buildTeamsFile, parseTeamsFile, type Round, type TeamsFile } from '../teams_file.ts';
 import { aws, readPepper, readStack, readTeamsJson, switchedOff, writeTeamsJson, type Stack } from './aws.ts';
-import { completedList, completeTeams, lockedOut, readRound, teamRecords } from './prepare.ts';
+import { completedList, completeTeams, endsAnotherRound, lockedOut, readRound, teamRecords } from './prepare.ts';
 import { probe } from './probe.ts';
-import { Refusal, run } from './run.ts';
+import { confirm, Refusal, run } from './run.ts';
 
 const USAGE = 'Használat: npm run backup:teams -- <névsor> --round <forduló> --opens <időpont> --closes <időpont> '
   + '[--stack durer-backup] [--reference]';
@@ -22,27 +22,28 @@ const print = (line: string) => { console.error(line); };
 /** The stack and the file to upload to it, or why there is none to upload.
  * Throws when the backup already holds this round with other codes. */
 function readUpload(name: string, round: Round, teams: readonly TeamModel[], completed: string):
-  { stack: Stack, next: TeamsFile } | { failed: unknown } {
+  { stack: Stack, next: TeamsFile, stored: TeamsFile | undefined } | { failed: unknown } {
   let stack: Stack | undefined;
   let next: TeamsFile;
-  let stored: string | undefined;
+  let text: string | undefined;
   try {
     stack = readStack(aws, name);
     if (stack === undefined) {
       throw new Refusal(`Nincs ${name} nevű stack ebben a régióban. Először: npm run backup:setup (docs/DEPLOYMENT.md).`);
     }
-    next = buildTeamsFile(round, teamRecords(teams), readPepper(aws, stack));
-    stored = readTeamsJson(aws, stack);
+    next = buildTeamsFile(round, teamRecords(teams, round), readPepper(aws, stack));
+    text = readTeamsJson(aws, stack);
   } catch (failed) {
     return { failed };
   }
-  const lost = stored === undefined ? [] : lockedOut(parseTeamsFile(stored), next);
+  const stored = text === undefined ? undefined : parseTeamsFile(text);
+  const lost = stored === undefined ? [] : lockedOut(stored, next);
   if (lost.length > 0) {
     throw new Refusal(`A tartalékon már fent van a(z) ${round.name} forduló, és ${lost.length} résztvevőjének a kódja ezzel a `
       + `névsorral nem működne: ${lost.slice(0, 10).join(', ')}. Valószínűleg másik gépen készült: onnan másold ide a `
       + `${completed} fájlt, és futtasd újra. Semmi sem változott.`);
   }
-  return { stack, next };
+  return { stack, next, stored };
 }
 
 async function main() {
@@ -67,6 +68,11 @@ async function main() {
   // Read before the list is written, so one with the wrong codes never is; but a
   // failure to reach AWS is told only after it, since the live server needs the list.
   const upload = readUpload(values.stack, round, teams, completed);
+  if (!('failed' in upload) && upload.stored !== undefined && endsAnotherRound(upload.stored.round, round, Date.now())) {
+    const { name, window: { opensAt, closesAt } } = upload.stored.round;
+    await confirm(`A tartalékon most a(z) ${name} forduló van (${opensAt} – ${closesAt}), és még nem zárult le. `
+      + `Ha a(z) ${round.name} kerül a helyére, a(z) ${name} résztvevői nem léphetnek be, amíg azt újra fel nem töltöd. Mehet?`);
+  }
 
   // Beside and renamed, as the list just read may be this very file.
   writeFileSync(`${completed}.new`, completedList(teams), { mode: 0o600 });
