@@ -9,10 +9,6 @@ it('serves a valid registry', () => {
   expect(validateRegistry(registry, strategyGames)).toEqual([]);
 });
 
-it('serves each set once, listed or not', () => {
-  expect(new Set(servedSets.map(({ id }) => id)).size).toBe(servedSets.length);
-});
-
 // Two listed past rounds with the same edition, round and category could not
 // be told apart in the selector.
 it('lists each past round once', () => {

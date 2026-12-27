@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COMMITTER, basePathFor, binOf, publish, repoNameFromRemote } from './deploy-dry-run.mjs';
+import { COMMITTER, assertNoCname, basePathFor, binOf, publish, repoNameFromRemote } from './deploy-dry-run.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const script = readFileSync(`${repoRoot}scripts/deploy-dry-run.mjs`, 'utf8');
@@ -86,7 +86,16 @@ describe('deploy-dry-run.mjs', () => {
   });
 
   it('ships no CNAME, so the site stays on its unguessable github.io URL', () => {
-    expect(script).toMatch(/existsSync\(join\(dist, 'CNAME'\)\)/);
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-dry-run-cname-'));
+    try {
+      expect(() => assertNoCname(dir)).not.toThrow();
+      writeFileSync(join(dir, 'CNAME'), 'example.com\n');
+      expect(() => assertNoCname(dir)).toThrow(/CNAME exists/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    // Checked on the build, before it is published.
+    expect(script).toMatch(/^ {2}assertNoCname\(dist\);$[\s\S]*await publish\(dist,/m);
   });
 });
 

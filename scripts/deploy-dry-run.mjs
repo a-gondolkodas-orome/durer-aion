@@ -82,6 +82,18 @@ export const publish = (dir, options) =>
     nodeRequire('gh-pages').publish(dir, options, error => (error ? reject(error) : resolve()));
   });
 
+// The private site's protection is that its github.io URL is unguessable, so it must not carry
+// a CNAME pointing it at a name anyone can type. True by construction — the site's CNAME lives
+// in pages/home/, which this build never touches — and checked so it stays true (#296).
+export const assertNoCname = dir => {
+  if (existsSync(join(dir, 'CNAME'))) {
+    throw new Error(
+      `${join(dir, 'CNAME')} exists: a custom domain would move the dry run off the `
+      + 'unguessable github.io URL that is the whole of its protection'
+    );
+  }
+};
+
 const step = message => console.log(`\n=== ${message}`);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -93,15 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   step(`Build the competition dry run for ${base}`);
   runNode('turbo/bin/turbo', ['build', '--filter=offline-frontend'], { env: { SITE_BASE: base } });
 
-  // The private site's protection is that its github.io URL is unguessable, so it must not carry
-  // a CNAME pointing it at a name anyone can type. True by construction — the site's CNAME lives
-  // in pages/home/, which this build never touches — and checked so it stays true (#296).
-  if (existsSync(join(dist, 'CNAME'))) {
-    throw new Error(
-      'apps/offline-frontend/dist/CNAME exists: a custom domain would move the dry run off the '
-      + 'unguessable github.io URL that is the whole of its protection'
-    );
-  }
+  assertNoCname(dist);
 
   step(`Publish ${base} to the gh-pages branch`);
   // Publishing happens in this process, so give gh-pages the same two things the child processes

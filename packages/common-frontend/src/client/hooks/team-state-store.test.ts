@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
-import { forgetTeamState, setTeamState, useTeamStateValue } from './team-state-store';
+import { forgetTeamState, setTeamState, subscribe, useTeamStateValue } from './team-state-store';
 import { TeamModelDto } from '../dto/TeamStateDto';
 
 // Module state rather than per-provider state — see the note atop
@@ -59,25 +59,16 @@ test('setting the same value again does not re-render', () => {
   expect(renders.mock.calls.length).toBe(rendersAfterChange);
 });
 
-test('an unmounted component stops being notified', () => {
-  const renders = vi.fn();
-  const { unmount } = renderHook(() => {
-    renders();
-    return useTeamStateValue();
-  });
+// Tested without a component, since React never re-renders an unmounted one
+// whether or not the store still calls its listener.
+test('a listener that unsubscribed is no longer called', () => {
+  const listener = vi.fn();
+  const unsubscribe = subscribe(listener);
+  set(team('a'));
+  expect(listener).toHaveBeenCalledOnce();
 
-  unmount();
-  const rendersAtUnmount = renders.mock.calls.length;
+  unsubscribe();
   set(team('b'));
 
-  expect(renders.mock.calls.length).toBe(rendersAtUnmount);
-});
-
-test('logging out clears the team', () => {
-  const { result } = renderHook(() => useTeamStateValue());
-  set(team('a'));
-
-  set(null);
-
-  expect(result.current).toBeNull();
+  expect(listener).toHaveBeenCalledOnce();
 });

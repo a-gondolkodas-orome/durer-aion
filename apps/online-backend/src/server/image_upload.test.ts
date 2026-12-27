@@ -60,6 +60,8 @@ describe('isUnsafeSvg', () => {
     // Not a script, but a figure is self-contained: an `<img>` loads nothing from outside.
     ['a link out', svg('<a href="https://example.com"><rect/></a>')],
     ['a fill from elsewhere', svg('<rect fill="url(https://example.com/x#f)"/>')],
+    ['a style that loads from elsewhere', svg('<style>rect { fill: url(https://example.com/x#f) }</style><rect/>')],
+    ['a style that imports another', svg('<style>@import "https://example.com/x.css";</style><rect/>')],
     ['a root outside the SVG namespace', bytes('<svg><rect/></svg>')],
     ['a file that is not well-formed', svg('<rect>')],
     // Harmless here, but a file in ISO-2022-JP can hide `<script>` from a

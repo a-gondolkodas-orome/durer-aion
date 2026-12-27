@@ -53,17 +53,27 @@ describe('a workflow that runs a shell script', () => {
 // one publishes the public site, the other the private dry run. A lost guard has no symptom until
 // the wrong site is serving the wrong thing — gyakorlo.durerinfo.hu replaced by the dry run, or
 // the unreleased game published.
-const source = name => workflows().find(([file]) => file === `${WORKFLOWS}${name}`)?.[1];
+// Comment lines are left out, so a guard commented out counts as lost.
+const source = name =>
+  workflows().find(([file]) => file === `${WORKFLOWS}${name}`)?.[1].replace(/^\s*#.*\n/gm, '');
+
+// The `if:` of every job, by job name: each job needs a guard of its own.
+const jobConditions = name => {
+  const [, ...jobs] = source(name).split(/^jobs:\n/m)[1].split(/^ {2}([\w-]+):\n/m);
+  return Object.fromEntries(jobs.flatMap((job, i) =>
+    i % 2 === 0 ? [[job, /^ {4}if: (.*)$/m.exec(jobs[i + 1])?.[1]]] : []));
+};
 
 const PUBLIC_REPO = 'a-gondolkodas-orome/durer-aion';
 
 describe('the two Pages workflows', () => {
   it('runs the public site deploy only in the public repository', () => {
-    expect(source('pages-deploy.yml')).toContain(`if: github.repository == '${PUBLIC_REPO}'`);
+    const guard = `github.repository == '${PUBLIC_REPO}'`;
+    expect(jobConditions('pages-deploy.yml')).toEqual({ build: guard, deploy: guard });
   });
 
   it('runs the dry run deploy anywhere but the public repository', () => {
-    expect(source('dry-run-deploy.yml')).toContain(`if: github.repository != '${PUBLIC_REPO}'`);
+    expect(jobConditions('dry-run-deploy.yml')).toEqual({ deploy: `github.repository != '${PUBLIC_REPO}'` });
   });
 
   it('gives the dry run deploy a credential to clone and push with', () => {
@@ -92,7 +102,7 @@ describe('the mirror sync', () => {
     // The mirror carries .github/workflows too, so the private repo holds a copy of this
     // workflow and a `sync-*` branch pushed there fires it. This line is the whole of what stops
     // that copy from running — and what it would run is a push, outward, from the secret side.
-    expect(source('sync.yml')).toContain(`if: github.repository == '${PUBLIC_REPO}'`);
+    expect(jobConditions('sync.yml')).toEqual({ sync: `github.repository == '${PUBLIC_REPO}'` });
   });
 
   it('checks out without a credential, which would otherwise outrank the PAT', () => {

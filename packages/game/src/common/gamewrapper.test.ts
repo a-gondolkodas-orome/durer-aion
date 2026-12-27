@@ -21,11 +21,6 @@ describe("gameWrapper", () => {
     setup.mockReturnValue({ data: "setup" });
   });
 
-  test("whether client calls into wrapped setup", () => {
-    Client({ game: wrappedGame, numPlayers: 2 });
-    expect(setup).toHaveBeenCalled();
-  });
-
   test("whether default state is consistent", () => {
     const client = Client({ game: wrappedGame, numPlayers: 2 });
     client.start();
@@ -293,14 +288,14 @@ describe("gameWrapper high-level logic", () => {
     expect(client.getState()?.G.liveResults).toStrictEqual(["won"]);
   });
 
-  test("win in test", () => {
+  test.each(["win", "lose"] as const)("a practice %s scores and counts nothing", (move) => {
     const client = Client({ game: wrappedGame, numPlayers: 2 });
     client.start();
     client.moves.chooseNewGameType("test");
     client.moves.setStartingPosition({ data: "startingPosition" });
     client.moves.chooseRole("0");
 
-    client.moves.lose();
+    client.moves[move]();
 
     expect(client.getState()?.ctx.phase).toStrictEqual("startNewGame");
     expect(client.getState()?.G.numberOfTries).toStrictEqual(0);

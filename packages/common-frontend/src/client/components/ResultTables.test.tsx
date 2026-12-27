@@ -49,7 +49,7 @@ test("a match that scored shows every game, without repeating its points", () =>
   render(<StrategyGamesTable results={['won', 'lost', 'won', 'won']} points={9}/>);
 
   expect(screen.getAllByRole('img')).toHaveLength(4);
-  expect(screen.queryByText(/pont/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/general\.points|9/)).not.toBeInTheDocument();
 });
 
 test("the live progress shows only what is decided, and what the rest is worth", () => {
