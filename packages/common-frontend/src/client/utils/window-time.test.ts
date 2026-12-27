@@ -12,6 +12,14 @@ describe('windowTimeNow', () => {
     const now = new Date('2026-11-13T11:56:00Z');
     expect(Date.parse(windowTimeNow(now))).toBe(now.getTime());
   });
+
+  // Stubbed: CI runs in UTC, where a flipped sign changes nothing.
+  // `getTimezoneOffset` counts the minutes from local time to UTC.
+  it.each([[-60, '+01:00'], [210, '-03:30']])('writes a getTimezoneOffset of %i as %s', (minutes, offset) => {
+    const now = new Date('2026-11-13T11:56:00Z');
+    vi.spyOn(now, 'getTimezoneOffset').mockReturnValue(minutes);
+    expect(windowTimeNow(now).slice(-6)).toBe(offset);
+  });
 });
 
 describe('windowTimeText', () => {

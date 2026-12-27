@@ -27,11 +27,11 @@ describe("apiErrorBody", () => {
   });
 
   // koa's handler logs a 5xx and keeps its text from the client; answering it
-  // here would do neither.
+  // here would do neither. It carries a code, so only its status sets it apart.
   it("leaves a server error to koa", async () => {
     const ctx = fakeCtx();
 
-    await expect(run(ctx, () => ctx.throw(500, "Broken."))).rejects.toMatchObject({ status: 500 });
+    await expect(run(ctx, () => refuse(ctx, 500, "MATCH_FINISHED", "Broken."))).rejects.toMatchObject({ status: 500 });
   });
 
   it("leaves an error without a code to koa", async () => {

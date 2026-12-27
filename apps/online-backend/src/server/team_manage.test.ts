@@ -70,6 +70,7 @@ describe("allowedToStart", () => {
 
   it("refuses to start the other round while one is running", () => {
     expect(allowedToStart(team({}), matches({ relayMatch: running }), "STRATEGY")).toBe(false);
+    expect(allowedToStart(team({}), matches({ strategyMatch: running }), "RELAY")).toBe(false);
   });
 
   it("refuses a round the team has already finished", () => {
@@ -93,8 +94,12 @@ describe("allowedToViewStrategy", () => {
     expect(allowedToViewStrategy(team({ pageState: "STRATEGY" }), matches({ strategyMatch: running }))).toBe(false);
   });
 
-  it("refuses while the relay runs, or from anywhere but the chooser", () => {
-    expect(allowedToViewStrategy(team({ pageState: "RELAY" }), matches({ strategyMatch: finished, relayMatch: running }))).toBe(false);
+  it("refuses while the relay runs", () => {
+    expect(allowedToViewStrategy(team({}), matches({ strategyMatch: finished, relayMatch: running }))).toBe(false);
+  });
+
+  it("refuses from anywhere but the chooser", () => {
+    expect(allowedToViewStrategy(team({ pageState: "RELAY" }), matches({ strategyMatch: finished, relayMatch: finished }))).toBe(false);
     expect(allowedToViewStrategy(team({ pageState: "DISCLAIMER" }), matches({ strategyMatch: finished }))).toBe(false);
   });
 });

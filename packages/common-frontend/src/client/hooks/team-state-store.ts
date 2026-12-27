@@ -20,7 +20,8 @@ import { TeamModelDto } from '../dto/TeamStateDto';
 let teamState: TeamModelDto | null | undefined = undefined;
 const listeners = new Set<() => void>();
 
-const subscribe = (listener: () => void) => {
+/// Exported for tests: React hides a listener left behind by an unmount.
+export const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

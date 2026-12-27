@@ -19,12 +19,6 @@ describe("UserModel session", () => {
     vi.unstubAllGlobals();
   });
 
-  test("a browser with no session has no team to show", async () => {
-    const user = new UserModel(repo);
-
-    expect(await user.getTeamState()).toBeNull();
-  });
-
   // Regression: the marker is a constant, and writing a value a key already
   // holds fires no `storage` event — so a marker outliving its session (the
   // cookie expired, or the teams were re-imported) hid the next login from

@@ -33,12 +33,8 @@ describe('the other field', () => {
     await expect(team('x'.repeat(OTHER_MAX_LENGTH + 1)).validate()).rejects.toThrow(/Other field/);
   });
 
-  // The gap is the audit trail's room. A team at the import's limit must still
-  // have somewhere for the admin routes to write.
-  it('leaves the import room to grow into', () => {
-    expect(OTHER_IMPORT_MAX_LENGTH).toBeLessThan(OTHER_MAX_LENGTH);
-  });
-
+  // The gap between the two limits is the audit trail's room: a team at the
+  // import's limit must still have somewhere for the admin routes to write.
   it('takes an audit note on top of notes imported at the import limit', async () => {
     const imported = 'x'.repeat(OTHER_IMPORT_MAX_LENGTH);
 
