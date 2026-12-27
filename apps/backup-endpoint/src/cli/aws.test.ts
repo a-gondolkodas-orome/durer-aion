@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { AwsError, readStack, readTeamsJson, switchedOff, type Aws, type Stack } from './aws.ts';
 import { probe } from './probe.ts';
-import { deploy, refusals } from './setup_stack.ts';
+import { deploy, NEEDED_CONCURRENCY, refusals } from './setup_stack.ts';
 
 const stack: Stack = {
   bucket: 'uploads', loginUrl: 'https://login.example/', uploadUrl: 'https://upload.example/',
@@ -83,8 +83,15 @@ describe('setup', () => {
   const settings = (free: number) =>
     ({ 'lambda get-account-settings': () => JSON.stringify({ AccountLimit: { UnreservedConcurrentExecutions: free } }) });
 
+  it('asks for the concurrency the template reserves, and the 100 AWS keeps', () => {
+    const template = readFileSync(new URL('../../../../infra/backup-endpoint.yaml', import.meta.url), 'utf8');
+    const reserved = [...template.matchAll(/^ {2}(?:Login|Upload)Concurrency:\n +Type: Number\n +Default: (\d+)$/gm)].map(match => Number(match[1]));
+    expect(reserved).toHaveLength(2);
+    expect(NEEDED_CONCURRENCY).toBe(reserved[0] + reserved[1] + 100);
+  });
+
   it('refuses to create a stack that is missing a value or the concurrency', () => {
-    expect(refusals(fake(settings(112)), { PageOrigin: 'https://a.github.io', BudgetEmail: 'a@b.hu' })).toEqual([]);
+    expect(refusals(fake(settings(NEEDED_CONCURRENCY)), { PageOrigin: 'https://a.github.io', BudgetEmail: 'a@b.hu' })).toEqual([]);
     expect(refusals(fake(settings(10)), {})).toHaveLength(3);
   });
 
