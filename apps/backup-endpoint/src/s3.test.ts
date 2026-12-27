@@ -18,7 +18,8 @@ describe('s3Store', () => {
     const [command] = send.mock.calls[0] as unknown as [PutObjectCommand];
     expect(command.input).toMatchObject({ Bucket: 'bucket', Key: 'k', Body: 'body', IfNoneMatch: '*', Metadata: { 'received-at': 't' } });
     expect(await store.putNew('k', 'body', {})).toBe('exists');
-    expect(await store.putNew('k', 'body', {})).toBe('exists');
+    // 409: the write in flight may still fail, so the file is not known to be stored.
+    await expect(store.putNew('k', 'body', {})).rejects.toThrow();
     await expect(store.putNew('k', 'body', {})).rejects.toThrow();
   });
 });

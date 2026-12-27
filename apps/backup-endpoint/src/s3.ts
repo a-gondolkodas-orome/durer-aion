@@ -15,9 +15,9 @@ export function s3Store(client: S3Client, bucket: string): ObjectStore {
         }));
         return 'written';
       } catch (error) {
-        // 412 when the key is taken; 409 when another write to it is in flight.
-        const status = statusOf(error);
-        if (status === 412 || status === 409) return 'exists';
+        // 412 when the key is taken. A 409, another write to it in flight, is thrown like
+        // any failure: that write may yet fail, so nothing says the file is stored.
+        if (statusOf(error) === 412) return 'exists';
         throw error;
       }
     },
