@@ -2,7 +2,7 @@ import * as rehearsedRound from "problem-bank/banks/edition-20-online";
 import * as reference from "problem-bank/banks/reference";
 
 // Each build's banks, apart from rehearsed-round.ts so that `npm run
-// backup:teams` can read which competitions the backup page serves
+// backup-round:prepare-teams` can read which competitions the backup page serves
 // (apps/backup-endpoint).
 //
 // The round the dry run rehearses is named by its bank: the year's private repo

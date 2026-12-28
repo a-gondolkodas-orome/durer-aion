@@ -131,7 +131,7 @@ export class OfflineClientRepository implements ClientRepository {
     // another, may have landed since: writing over it would end the match it started.
     if (readStoredTeamState() !== null) return;
     // teamData.test.ts holds every test team's competition to the round, and
-    // `npm run backup:teams` a backup round's teams.
+    // `npm run backup-round:prepare-teams` a backup round's teams.
     const competition = dryRunCompetition(competitionId);
     if (competition === undefined) {
       throw new I18nError('error.competitionNotFound');

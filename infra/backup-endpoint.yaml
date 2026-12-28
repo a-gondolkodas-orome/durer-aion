@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   The backup round's login and upload endpoint (#717): a private bucket and two
   Lambda function URLs. docs/DEPLOYMENT.md, section "The backup round's endpoint",
-  is the walkthrough. `npm run backup:setup` deploys it, once: a round is the
+  is the walkthrough. `npm run backup-round:setup-aws` deploys it, once: a round is the
   bucket's config/teams.json, so a new one changes nothing here.
 
 Parameters:
@@ -14,12 +14,12 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 32
-    Description: Keys teams.json by the hashed join codes. npm run backup:setup generates it.
+    Description: Keys teams.json by the hashed join codes. npm run backup-round:setup-aws generates it.
   TokenSecret:
     Type: String
     NoEcho: true
     MinLength: 32
-    Description: Signs the team tokens. npm run backup:setup generates it.
+    Description: Signs the team tokens. npm run backup-round:setup-aws generates it.
   TokenTtlHours:
     Type: Number
     Default: 48

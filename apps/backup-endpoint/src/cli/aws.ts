@@ -45,7 +45,7 @@ export function readStack(aws: Aws, name: string): Stack | undefined {
     const value = Outputs.find(({ OutputKey }) => OutputKey === key)?.OutputValue;
     if (value === undefined) {
       throw new Error(`A(z) ${name} stack nincs kész (${StackStatus}), nincs ${key} kimenete. `
-        + 'Nézd meg a CloudFormation konzolon; ha ROLLBACK_COMPLETE, töröld, és futtasd újra a backup:setup parancsot.');
+        + 'Nézd meg a CloudFormation konzolon; ha ROLLBACK_COMPLETE, töröld, és futtasd újra a backup-round:setup-aws parancsot.');
     }
     return value;
   };

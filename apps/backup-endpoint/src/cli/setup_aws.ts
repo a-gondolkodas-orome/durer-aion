@@ -1,4 +1,4 @@
-// `npm run backup:setup -- --page-origin https://… --budget-email …`: creates the
+// `npm run backup-round:setup-aws -- --page-origin https://… --budget-email …`: creates the
 // backup endpoint's stack, once, or updates it to this checkout.
 // docs/DEPLOYMENT.md § The backup round's endpoint.
 import { parseArgs } from 'node:util';

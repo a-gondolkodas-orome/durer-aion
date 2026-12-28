@@ -1,4 +1,4 @@
-// `npm run backup:scores -- --round 2026-online`: downloads what the teams
+// `npm run backup-round:score -- --round 2026-online`: downloads what the teams
 // uploaded in the round and writes its results, as scripts/admin.py does the
 // live round's. docs/DEPLOYMENT.md § The backup round's endpoint.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -31,10 +31,10 @@ async function main() {
       round: { type: 'string' }, stack: { type: 'string', default: 'durer-backup' }, reference: { type: 'boolean', default: false },
     },
   });
-  if (!isId(values.round)) throw new Refusal('Használat: npm run backup:scores -- --round <forduló> [--stack durer-backup] [--reference]');
+  if (!isId(values.round)) throw new Refusal('Használat: npm run backup-round:score -- --round <forduló> [--stack durer-backup] [--reference]');
   const { round } = values;
   const list = `scripts/${round}-teams.tsv`;
-  if (!existsSync(list)) throw new Refusal(`Nincs meg a ${list}, amit a backup:teams írt: másold ide arról a gépről, ahol készült.`);
+  if (!existsSync(list)) throw new Refusal(`Nincs meg a ${list}, amit a backup-round:prepare-teams írt: másold ide arról a gépről, ahol készült.`);
   const { competitions, problems } = createRegistry(values.reference ? referenceBanks : rehearsedRoundBanks);
   const teams = new Map((await completeTeams(list, undefined, [...competitions.values()], print)).map(team => [team.teamId, team]));
 
