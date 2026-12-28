@@ -4,7 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export interface TeamClaim {
   teamId: string;
   competitionId: string;
-  /** The round's name: the folder the team's uploads go to. */
+  /** The round's name (teams_file.ts): the folder the team's uploads go to. */
   round: string;
   /** Milliseconds since the epoch. */
   expiresAt: number;
