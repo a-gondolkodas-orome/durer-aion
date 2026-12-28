@@ -1,13 +1,25 @@
+import { validateStartWindow } from 'schemas';
+
 /// A moment as a start window takes it: ISO 8601 to the minute, in the
 /// browser's time zone with its offset, e.g. `2026-11-13T12:56+01:00`. What
-/// the window fields offer to fill in, so an organiser edits a valid time
-/// instead of typing the format from memory.
-export function windowTimeNow(now: Date = new Date()): string {
+/// WindowTimeField.tsx makes of the time picked in it.
+export function windowTime(moment: Date = new Date()): string {
   const pad = (value: number) => String(Math.abs(value)).padStart(2, '0');
-  const offset = -now.getTimezoneOffset();
+  const offset = -moment.getTimezoneOffset();
   const sign = offset < 0 ? '-' : '+';
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
+  return `${String(moment.getFullYear()).padStart(4, '0')}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}T${pad(moment.getHours())}:${pad(moment.getMinutes())}`
     + `${sign}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`;
+}
+
+/// Whether a start window can hold the text: a time with its offset.
+export function isWindowTime(time: string): boolean {
+  return validateStartWindow({ opensAt: time }).length === 0;
+}
+
+/// A start window's time as a `datetime-local` input takes it: in the browser's
+/// time zone, without its offset; empty for a text that is no time.
+export function localInputValue(time: string): string {
+  return isWindowTime(time) ? windowTime(new Date(time)).slice(0, 'YYYY-MM-DDTHH:mm'.length) : '';
 }
 
 /// A time of a start window as the admin page shows it: read out in the

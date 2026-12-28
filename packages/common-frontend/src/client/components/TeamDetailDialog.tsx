@@ -1,13 +1,13 @@
 import { Box, Stack } from '@mui/system';
 import { useAddMinutes, useCompetitions, useGetLogs, useMatchState, useResetRelay, useResetStrategy, useSetStartWindow } from '../hooks/user-hooks';
 import { validateStartWindow } from 'schemas';
-import { windowText, windowTimeNow } from '../utils/window-time';
+import { windowText } from '../utils/window-time';
 import { Button, IconButton, Tooltip } from '@mui/material';
 import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import Refresh from '@mui/icons-material/Refresh';
 import WarningAmber from '@mui/icons-material/WarningAmber';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
-import { ChangeEvent, Dispatch, ReactNode, useState } from 'react';
+import { Dispatch, ReactNode, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { TeamModelDto, MatchStatus, PageState, adminTeamId } from '../dto/TeamStateDto';
 import { formatTime } from '../utils/DateFormatter';
@@ -19,6 +19,7 @@ import { BORDER, CARD_RADIUS, cardSx, cardTitleSx, CONTROL_RADIUS, DANGER, DANGE
 import { Countdown, useMsRemaining } from './Countdown';
 import { relayProblemResults, STRATEGY_POINTS_BY_LOSSES } from 'game';
 import { RelayKey, RelayResultsTable, StrategyGamesTable } from './ResultTables';
+import { WindowTimeField } from './WindowTimeField';
 import * as Yup from 'yup';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { tomorrow } from 'react-syntax-highlighter/dist/esm/styles/prism';
@@ -455,11 +456,6 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
   const { data: competitions } = useSWR('team/admin/competitions', getCompetitions);
   const competitionWindow = competitions?.find(competition => competition.id === team.competitionId)?.startWindow;
   const competitionDescribed = competitionWindow === undefined ? undefined : windowText(competitionWindow);
-  // The current time, in the format the fields take: a placeholder to read and,
-  // through "Most", a value to start from, since the placeholder goes once
-  // typing starts.
-  const example = windowTimeNow();
-
   const save = async (window: { opensAt: string | null, closesAt: string | null }) => {
     try {
       const saved = await setStartWindow(adminTeamId(team), window);
@@ -476,18 +472,12 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
     const opens = opensAt.trim();
     const closes = closesAt.trim();
     if (opens === '' || validateStartWindow({ opensAt: opens, ...(closes !== '' && { closesAt: closes }) }).length > 0) {
-      setError(`A kezdet kötelező, a vége elhagyható. Mindkettő időzónás időpont, például ${example}, `
-        + 'és a vége a kezdete után van.');
+      setError('A kezdet kötelező, a vége elhagyható, és a vége a kezdete után van.');
       return;
     }
     setError(null);
     void save({ opensAt: opens, closesAt: closes === '' ? null : closes });
   };
-  // "Most" sits inside the field's right end, as on the competitions table.
-  const fieldSx = { position: 'relative', display: 'inline-flex', alignItems: 'center' } as const;
-  const inputSx = { font: 'inherit', height: 40, boxSizing: 'border-box', width: 260, padding: '0 56px 0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS } as const;
-  const nowSx = { position: 'absolute', right: 4, minWidth: 0 } as const;
-
   return (
     <Stack component="section" aria-label="Indítási ablak" sx={cardSx}>
       <Stack sx={{ ...cardHeaderSx, borderBottom: `1px solid ${DIVIDER}` }}>
@@ -506,24 +496,12 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
           Csak azt korlátozza, mikor kezdhet játékot: az elkezdett játék végig fut. Tesztkódnak tág ablak való, például 2001-től 2099-ig.
         </Box>
       </Stack>
-      <Stack component="form" sx={{ ...cardFooterSx, justifyContent: 'flex-start' }}
+      <Stack component="form" noValidate sx={{ ...cardFooterSx, justifyContent: 'flex-start', alignItems: 'flex-start' }}
         onSubmit={(event) => { event.preventDefault(); submit(); }}>
-        <Box component="label" htmlFor="start-opens" sx={{ fontWeight: 500 }}>Kezdete</Box>
-        <Box sx={fieldSx}>
-          <Box component="input" id="start-opens" value={opensAt} placeholder={example} sx={inputSx}
-            aria-invalid={error !== null} aria-describedby={error !== null ? 'start-window-error' : undefined}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => setOpensAt(event.target.value)}/>
-          <Button size="small" aria-label="Kezdete: most" sx={nowSx}
-            onClick={() => { setOpensAt(windowTimeNow()); }}>Most</Button>
-        </Box>
-        <Box component="label" htmlFor="start-closes" sx={{ fontWeight: 500 }}>Vége (elhagyható)</Box>
-        <Box sx={fieldSx}>
-          <Box component="input" id="start-closes" value={closesAt} placeholder={example} sx={inputSx}
-            aria-invalid={error !== null} aria-describedby={error !== null ? 'start-window-error' : undefined}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => setClosesAt(event.target.value)}/>
-          <Button size="small" aria-label="Vége: most" sx={nowSx}
-            onClick={() => { setClosesAt(windowTimeNow()); }}>Most</Button>
-        </Box>
+        <WindowTimeField size="small" label="Kezdete" value={opensAt} onChange={setOpensAt} error={error !== null}
+          sx={{ width: 320 }}/>
+        <WindowTimeField size="small" label="Vége (elhagyható)" nowName="Vége" value={closesAt} onChange={setClosesAt}
+          error={error !== null} sx={{ width: 320 }}/>
         <Button variant="contained" color="primary" type="submit">
           Mentés
         </Button>
@@ -531,7 +509,7 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
           onClick={() => { setError(null); void save({ opensAt: null, closesAt: null }); }}>
           Saját ablak törlése
         </Button>}
-        {error !== null && <Box id="start-window-error" sx={{ width: '100%', color: 'error.main', fontSize: '0.875rem' }}>{error}</Box>}
+        {error !== null && <Box role="alert" sx={{ width: '100%', color: 'error.main', fontSize: '0.875rem' }}>{error}</Box>}
       </Stack>
     </Stack>
   );
