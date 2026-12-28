@@ -596,6 +596,7 @@ test('the import/export tab exports what the database holds as one bundle file',
 test('the import/export tab downloads a competition\'s results as they stand when asked, and says a match still runs', async () => {
   vi.spyOn(repo, 'getCompetitions').mockResolvedValue([
     { id: COMPETITION_C, metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' }, storedIn: 'code', byOrganisers: true },
+    { id: 'u4lw7pcca1--20-online-d', metadata: { kind: 'competition', edition: 20, round: 'online', category: 'D' }, storedIn: 'code', byOrganisers: true },
     { id: 'tanar0anna--szakkor', metadata: { kind: 'other', label: { hu: 'Szakkör' } }, storedIn: 'database', byOrganisers: false },
   ]);
   const finished = (score: number) => ({ state: 'FINISHED' as const, matchID: 's', startAt: new Date(EARLIER), endAt: new Date(LATER), score });
@@ -606,6 +607,7 @@ test('the import/export tab downloads a competition\'s results as they stand whe
   };
   const others = [
     { ...team('id-c', 'Not started'), joinCode: '3' },
+    { ...team('id-e', 'Delta'), competitionId: 'u4lw7pcca1--20-online-d', strategyMatch: finished(2) },
     { ...team('id-d', 'Pupil'), competitionId: 'tanar0anna--szakkor', strategyMatch: finished(1) },
   ];
   vi.spyOn(repo, 'getAll').mockResolvedValueOnce([played, ...others]).mockResolvedValue([{ ...played, strategyMatch: finished(9) }, running, ...others]);
@@ -614,8 +616,13 @@ test('the import/export tab downloads a competition\'s results as they stand whe
   renderAdmin();
 
   fireEvent.click(await screen.findByRole('tab', { name: 'Import/export' }));
-  const button = await screen.findByRole('button', { name: '20 online C eredményei' });
-  expect(screen.queryByRole('button', { name: 'Szakkör eredményei' })).not.toBeInTheDocument();
+  const button = await screen.findByRole('button', { name: 'Eredmények letöltése' });
+  expect(button).toBeDisabled();
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Verseny' }));
+  // Not the teacher's.
+  expect((await screen.findAllByRole('option')).map(it => it.textContent)).toEqual(['20 online C', '20 online D']);
+  fireEvent.click(screen.getByRole('option', { name: '20 online C' }));
+  expect(screen.getByText('1 résztvevő')).toBeInTheDocument();
   fireEvent.click(button);
 
   expect(await screen.findByText('1 játék még fut, a letöltött eredmény nem végleges.')).toBeInTheDocument();

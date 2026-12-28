@@ -200,10 +200,10 @@ only once no set on the relay practice site uses an image from it.
 For a round played on the backup page, see [`DEPLOYMENT.md`](DEPLOYMENT.md#after-the-round).
 
 After the competition, download the results on the **Import/export** tab, under *Eredmények
-letöltése*: a tab-separated file for each competition, with the points of every participant who
-started a match, the relay's for each problem too. Teachers' competitions are not listed. The
-file holds the join codes, so do not pass it on as it is. While a match still runs its points may
-change; the page says how many do.
+letöltése*, one competition at a time: a tab-separated file with the points of every participant
+who started a match, the relay's for each problem too. The list has the competitions in which
+someone has started a match, but no teacher's. The file holds the join codes, so do not pass it
+on as it is. While a match still runs its points may change; the page says how many do.
 
 ### Archiving every match
 
