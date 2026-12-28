@@ -38,6 +38,10 @@ Upload the list on the **Import/export** tab, or run the import on the server
 ([`DEPLOYMENT.md`](DEPLOYMENT.md#7-import-the-teams)); `npm run teams:import` loads the test
 teams into the local stack, and writes them with their codes to `scripts/test.tsv.export`. One file can hold every competition of a round.
 
+**For a round with a backup page, do not upload the registration list itself**, now or for late
+teams: the backup would have other codes. Import the completed list that `backup:teams` writes
+([`DEPLOYMENT.md`](DEPLOYMENT.md#before-each-round)).
+
 The first line is a header; columns come in any order, and unknown ones are ignored. Case
 and accents do not matter (`nev` is `Név`), and the English names, in brackets, work too; an
 export writes the Hungarian ones.

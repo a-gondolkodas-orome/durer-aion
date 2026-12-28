@@ -725,7 +725,9 @@ variables (*Settings* → *Secrets and variables* → *Actions* → *Variables*)
 `VITE_BACKUP_LOGIN_URL` and `VITE_BACKUP_UPLOAD_URL`, and run the `dry-run-deploy` workflow.
 From a checkout, put them in `apps/offline-frontend/.env` before `npm run deploy`. From then
 on the testers' site is the backup page: it takes only codes given by `backup:teams`, and
-the build fails if any join code is in it.
+the build fails if any join code is in it. The dry run's own test codes (`teamData.ts`), such
+as `100-0000-000`, no longer work there; on the public `/proba-verseny/` they do. To have the
+testers' site back, delete both variables and run the workflow again.
 
 Run `backup:setup` again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
 is retiring is the usual reason. An argument left out keeps its value.
@@ -745,6 +747,15 @@ is retiring is the usual reason. An argument left out keeps its value.
    It writes `scripts/2026-online-teams.tsv`, the list completed with IDs and codes, uploads
    the round to the backup, and checks that both functions answer. If the upload fails, run it
    again: the codes stay.
+
+   `--round` is a name you make up. It names the files and the uploads, and chooses no
+   competition. Give the same one each time, to `backup:scores` too: another name is another
+   round, and a list without codes gets new ones.
+
+   Put a test team for each competition in the list, with a wide window of its own and its
+   `Belépőkód` left empty. In a real round, give it no easy code or one from this repo: any
+   team could log in with it, see the problems, and then start with its own code. A rehearsal
+   may have such codes.
 3. **Import `scripts/2026-online-teams.tsv` on the live server** (§ 7), not the original
    list, for which the server would make other codes.
 4. **Keep that file** where the organisers can reach it, but never in git: it holds every
@@ -774,6 +785,18 @@ npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2
 
 The bucket holds one round at a time: the next one's teams replace these, and the
 uploads of each stay in a folder of their own.
+
+## During the round
+
+If the live server fails, the organisers decide whether to move to the backup. Then:
+
+1. **Log in on the backup page** with a test team's code, to see that it works.
+2. **Send every team the backup page's link.** They log in with the join code they have. The
+   link is the page's only protection before that, so do not send it early.
+3. **Tell them that a match begun on the live server does not carry over**: on the backup it
+   starts again from the beginning.
+4. **Keep the page deployed until the results are in.** A browser that could not upload sends
+   what it holds when the page is opened again.
 
 ## How it answers
 
