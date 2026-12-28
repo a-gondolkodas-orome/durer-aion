@@ -1,6 +1,6 @@
 import { Box, Stack } from '@mui/system';
 import { Button, Link } from '@mui/material';
-import { TeamModelDto } from '../dto/TeamStateDto';
+import { CompetitionSummaryDto, TeamModelDto } from '../dto/TeamStateDto';
 import { useImportTeams } from '../hooks/user-hooks';
 import { download } from '../utils/download';
 import { pageSx } from './adminStyles';
@@ -8,6 +8,7 @@ import { Card } from './EditPageParts';
 import { InfoTip } from './InfoTip';
 import { CompetitionImport } from './CompetitionImport';
 import { CompetitionExport } from './CompetitionExport';
+import { ResultsExport } from './ResultsExport';
 import { joinCodesFileName, teamTsvRow, teamsTsv, TSV } from '../utils/team-tsv';
 import { TeamImport } from './TeamImport';
 
@@ -15,12 +16,13 @@ import { TeamImport } from './TeamImport';
 /// same importer as `npm run teams:import` (TeamImport.tsx). Each row names its team's
 /// competition, so one file can fill the C, D and E competitions of a round at
 /// once; the Versenyek tab says what to write for each. The export is every
-/// team with its join code and credentials, in the import's own format: the one
-/// download on the admin page that carries a login secret. Below them, the
-/// competitions' own import and export, a bundle file each way.
+/// team with its join code and credentials, in the import's own format. Below them, the
+/// competitions' own import and export, a bundle file each way, then the round's
+/// results, which carry the join codes too.
 export function ImportExport(props: {
   teams: TeamModelDto[], onImported: () => void, onOpenCompetitions: () => void,
   onCompetitionsImported: () => void,
+  competitions: CompetitionSummaryDto[], onTeamsLoaded: (teams: TeamModelDto[]) => void,
 }) {
   const importTeams = useImportTeams();
   return (
@@ -49,6 +51,9 @@ export function ImportExport(props: {
       </Card>
       <CompetitionImport onImported={props.onCompetitionsImported}/>
       <CompetitionExport/>
+      <Box sx={{ gridColumn: '1 / -1' }}>
+        <ResultsExport teams={props.teams} competitions={props.competitions} onTeamsLoaded={props.onTeamsLoaded}/>
+      </Box>
     </Box>
   );
 }

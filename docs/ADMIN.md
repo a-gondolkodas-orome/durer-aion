@@ -90,8 +90,9 @@ become part of the text; the import warns of those by line.
   of different encodings: accents get garbled, with a warning naming the line.
 
 **Exporting.** The same tab downloads every team with its join code, in the import's format,
-tab-separated. This is the one download with login secrets in it: the codes, and the `ID`s, since a team's
-ID is its session cookie's value. The team list's own CSV has neither.
+tab-separated. It holds login secrets: the codes, and the `ID`s, since a team's ID is its session
+cookie's value. The [results](#the-scoring-pull) hold the codes too; the team list's own CSV
+has neither.
 
 ## Start windows
 
@@ -198,9 +199,17 @@ only once no set on the relay practice site uses an image from it.
 
 For a round played on the backup page, see [`DEPLOYMENT.md`](DEPLOYMENT.md#after-the-round).
 
-After the competition, `scripts/admin.py` downloads the results. Run it on your own machine,
-from a checkout, against the production site; it needs Python packages the server does not
-carry. It asks for the admin password.
+After the competition, download the results on the **Import/export** tab, under *Eredmények
+letöltése*, one competition at a time: a tab-separated file with the points of every participant
+who started a match, the relay's for each problem too. The list has the competitions in which
+someone has started a match, but no teacher's. The file holds the join codes, so do not pass it
+on as it is. While a match still runs its points may change; the page says how many do.
+
+### Archiving every match
+
+`scripts/admin.py` also saves every match's state and moves, for settling a dispute once the
+database is wiped. Run it on your own machine, from a checkout, against the production site; it
+needs Python packages the server does not carry. It asks for the admin password.
 
 On macOS or Linux:
 
@@ -222,8 +231,8 @@ It writes to `scripts/admin-output/`:
 
 | file | what it is |
 | --- | --- |
-| `durer-results-<year>-<competition id>.tsv` | the results, one file per competition |
-| `match_data_*.json` | the match data |
+| `durer-results-<year>-<competition id>.tsv` | the results, as the admin page gives them, teachers' competitions included |
+| `match_data_*.json` | every match's state and log |
 | `durer-competitions-<UTC date and time>.json` | every competition and problem in the database ([`COMPETITIONS.md`](COMPETITIONS.md#exporting)) |
 
 | variable | what it sets |

@@ -186,7 +186,7 @@ export default defineConfig(
   {
     files: ['**/*.tsx'],
     ignores: [
-      'packages/common-frontend/src/client/components/{Admin,Changes,CompetitionEditPage,CompetitionExport,CompetitionImport,CompetitionPage,CompetitionTable,ConfirmDialog,EditPageParts,ImportExport,ProblemContentCards,ProblemEditPage,ProblemNameField,ProblemPicker,RelayEditor,TeamDetailDialog,TeamImport}.tsx',
+      'packages/common-frontend/src/client/components/{Admin,Changes,CompetitionEditPage,CompetitionExport,CompetitionImport,CompetitionPage,CompetitionTable,ConfirmDialog,EditPageParts,ImportExport,ProblemContentCards,ProblemEditPage,ProblemNameField,ProblemPicker,RelayEditor,ResultsExport,TeamDetailDialog,TeamImport}.tsx',
       'packages/common-frontend/src/client/teacher/*.tsx',
       'packages/game/src/games/**',
       '**/*.test.tsx',
