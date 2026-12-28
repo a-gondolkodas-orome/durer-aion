@@ -145,11 +145,29 @@ describe('scoreRelay', () => {
     const second = playRelay([1, 2, 3]);
     const window = { opensAt: '2026-11-20T15:00:00Z', closesAt: '2026-11-20T15:01:30Z' };
 
-    expect(scoreRelay([...first.uploads, ...second.uploads], problems, 60, window)?.evaluate).toMatch(/12 pont \[3, 4, 5\] \(a belépési időn kívül/);
+    expect(scoreRelay([...first.uploads, ...second.uploads], problems, 60, [window])?.evaluate).toMatch(/12 pont \[3, 4, 5\] \(a belépési időn kívül/);
     const opensLater = { opensAt: '2026-11-20T15:01:30Z' };
-    expect(scoreRelay([...first.uploads, ...second.uploads], problems, 60, opensLater)?.points).toBe(12);
+    expect(scoreRelay([...first.uploads, ...second.uploads], problems, 60, [opensLater])?.points).toBe(12);
 
-    expect(scoreRelay(second.uploads, problems, 60, window)).toMatchObject({ points: 0, problemPoints: [], warnings: [expect.stringContaining('12 pont')] });
+    expect(scoreRelay(second.uploads, problems, 60, [window])).toMatchObject({ points: 0, problemPoints: [], warnings: [expect.stringContaining('12 pont')] });
+  });
+
+  const round = { opensAt: '2026-11-20T14:00:00Z', closesAt: '2026-11-20T15:30:00Z' };
+
+  it('counts a match started in time whose files arrived after the window, and says so', () => {
+    const late = (uploads: Upload[]) => uploads.map(upload => ({ ...upload, receivedAt: Date.parse('2026-11-20T15:33:00Z') }));
+
+    expect(scoreRelay(late(playRelay([1, 2]).uploads), problems, 60, [round]))
+      .toMatchObject({ points: 7, warnings: [expect.stringMatching(/16:33-kor érkezett meg.*16:00-kor kezdte, így számít/)] });
+    expect(scoreStrategy(late(playStrategy(['0', '0']).uploads), 30, [round]))
+      .toMatchObject({ points: 12, warnings: [expect.stringContaining('így számít')] });
+  });
+
+  it('counts a match of the round for a team let in again after it', () => {
+    const own = { opensAt: '2026-11-23T08:00:00Z', closesAt: '2026-11-23T20:00:00Z' };
+
+    expect(scoreRelay(playRelay([1, 2]).uploads, problems, 60, [own, round]))
+      .toMatchObject({ points: 7, warnings: [expect.stringContaining('a forduló idejében')] });
   });
 
   it('says when an answer arrived long after the time by the server\'s clock', () => {

@@ -45,7 +45,7 @@ async function main() {
   const current = stored === undefined ? undefined : parseTeamsFile(stored).round;
   const roundWindow = current?.name === round ? current.window : undefined;
   if (roundWindow === undefined) {
-    print(`A tartalékon már nem a(z) ${round} forduló van, így a belépési ideje nem ismert: akinek nincs saját ideje a névsorban, annak minden mérkőzése számít.`);
+    print(`A tartalékon már nem a(z) ${round} forduló van, így a belépési ideje nem ismert: minden mérkőzés számít, bármikor kezdték.`);
   }
   // In admin.py's folder, which git and docker ignore: the results name join codes.
   const output = `scripts/admin-output/backup-${round}`;
@@ -65,11 +65,14 @@ async function main() {
       continue;
     }
     const { teamName, joinCode, startOpensAt, startClosesAt } = team;
-    const window = startOpensAt === null ? roundWindow : { opensAt: startOpensAt, ...(startClosesAt !== null && { closesAt: startClosesAt }) };
+    const own = startOpensAt === null ? [] : [{ opensAt: startOpensAt, ...(startClosesAt !== null && { closesAt: startClosesAt }) }];
+    // The round's too: a team may get its own only after the round, to send
+    // what its browser still holds (docs/DEPLOYMENT.md § How it answers).
+    const windows = roundWindow && [...own, roundWindow];
     const { uploads, unread } = teamUploads(join(downloaded, teamId));
     const { relay: relayConfig, strategy: strategyConfig, languages } = competition;
-    const relay = relayConfig && scoreRelay(uploads, judgeProblems(relayConfig, languages, problems), relayConfig.durationMinutes, window);
-    const strategy = strategyConfig && scoreStrategy(uploads, strategyConfig.durationMinutes, window);
+    const relay = relayConfig && scoreRelay(uploads, judgeProblems(relayConfig, languages, problems), relayConfig.durationMinutes, windows);
+    const strategy = strategyConfig && scoreStrategy(uploads, strategyConfig.durationMinutes, windows);
     if (unread > 0) warnings.push(`${teamName} (${teamId}): ${unread} fájlja nem a versenyoldalé`);
     for (const [label, score] of [['váltó', relay], ['stratégiás játék', strategy]] as const) {
       if (score?.evaluate !== undefined) evaluate.push(`${teamName} (${teamId}), ${label}: ${score.evaluate}`);

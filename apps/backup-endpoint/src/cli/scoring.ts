@@ -86,11 +86,14 @@ function matchesOf(uploads: readonly Upload[]): Upload[][] {
   return [...matches.values()];
 }
 
+const pageStart = ([first]: Upload[]) => Date.parse(String(stateOf(first).start));
+
 /** When the function took the start of `match`, by the server's clock. */
-function startedAt(starts: readonly Upload[], [first]: Upload[]): number {
+function startedAt(starts: readonly Upload[], match: Upload[]): number {
+  const [first] = match;
   // The match starts on the page just after the file does; a team that started
   // more than once has a file for each.
-  const own = starts.filter(({ sentAt }) => sentAt <= Date.parse(String(stateOf(first).start)) + 5_000).at(-1);
+  const own = starts.filter(({ sentAt }) => sentAt <= pageStart(match) + 5_000).at(-1);
   return Math.min(own?.receivedAt ?? first.receivedAt, first.receivedAt);
 }
 
@@ -105,16 +108,31 @@ const clock = new Intl.DateTimeFormat('hu', { timeZone: 'Europe/Budapest', month
 interface PlayedMatch<T> {
   files: Upload[];
   startAt: number;
+  /** By the team's own clock. */
+  pageStartAt: number;
   score: T;
+}
+
+/** Why the start of a match is for an organiser to look at though it counts:
+ * empty for one in the team's own window by the server's clock, undefined for
+ * one that does not count. The files of a match wait in the browser while the
+ * network is down, so a start may arrive after the window it was made in. */
+function startWarnings({ startAt, pageStartAt }: PlayedMatch<unknown>, windows: readonly LoginWindow[] | undefined): string[] | undefined {
+  if (windows === undefined || isOpen(windows[0], startAt)) return [];
+  if (windows.some(window => isOpen(window, startAt))) return ['a saját belépési idején kívül kezdte, de a forduló idejében, így számít'];
+  if (!windows.some(window => isOpen(window, pageStartAt))) return undefined;
+  return [`a mérkőzése ${clock.format(startAt)}-kor érkezett meg, a belépési időn kívül, de a csapat órája szerint `
+    + `${clock.format(pageStartAt)}-kor kezdte, így számít (hálózati hiba, vagy átállított óra)`];
 }
 
 /** The first of a team's matches started while it could log in, as the live
  * round has one of each. A team that played more is for the organisers to
  * evaluate: its computer may have died, or it may have started again knowing
  * the problems. */
-function pickFirst<T extends MatchScore & Partial<RelayScore>>(matches: readonly PlayedMatch<T>[], starts: number, window: LoginWindow | undefined, none: T): T {
-  const inWindow = ({ startAt }: PlayedMatch<T>) => window === undefined || isOpen(window, startAt);
-  const score = matches.find(inWindow)?.score ?? none;
+function pickFirst<T extends MatchScore & Partial<RelayScore>>(matches: readonly PlayedMatch<T>[], starts: number, windows: readonly LoginWindow[] | undefined, none: T): T {
+  const inWindow = (match: PlayedMatch<T>) => startWarnings(match, windows) !== undefined;
+  const first = matches.find(inWindow);
+  const score = first ? { ...first.score, warnings: [...startWarnings(first, windows) ?? [], ...first.score.warnings] } : none;
   const listed = matches.map(match => `${clock.format(match.startAt)} – ${clock.format(match.files[match.files.length - 1].receivedAt)}: `
     + `${match.score.points} pont${match.score.problemPoints ? ` [${match.score.problemPoints.join(', ')}]` : ''}${inWindow(match) ? '' : ' (a belépési időn kívül kezdte, nem számít)'}`).join('; ');
   if (matches.length > 1) return { ...score, evaluate: `${matches.length} mérkőzést játszott, most az első számít. Kezdés – utolsó lépés: ${listed}` };
@@ -143,8 +161,8 @@ function relayMatch(match: Upload[], end: Upload | undefined, startAt: number, p
   return { points, problemPoints, warnings };
 }
 
-/** `window` is when the team could log in; without it every match counts. */
-export function scoreRelay(uploads: readonly Upload[], problems: Problem[], durationMinutes: number, window?: LoginWindow): RelayScore | undefined {
+/** `windows` are when the team could log in, its own first; without them every match counts. */
+export function scoreRelay(uploads: readonly Upload[], problems: Problem[], durationMinutes: number, windows?: readonly LoginWindow[]): RelayScore | undefined {
   const starts = uploads.filter(({ kind }) => kind === 'relaystart');
   const matches = matchesOf(uploads.filter(({ kind }) => kind === 'relay'));
   // Started and never answered: 0, as in the live round.
@@ -154,9 +172,9 @@ export function scoreRelay(uploads: readonly Upload[], problems: Problem[], dura
     const next = matches.at(i + 1)?.[0].sentAt ?? Infinity;
     const end = uploads.find(({ kind, sentAt }) => kind === 'relayend' && sentAt >= match[match.length - 1].sentAt && sentAt < next);
     const startAt = startedAt(starts, match);
-    return { files: match, startAt, score: relayMatch(match, end, startAt, problems, durationMinutes) };
+    return { files: match, startAt, pageStartAt: pageStart(match), score: relayMatch(match, end, startAt, problems, durationMinutes) };
   });
-  return pickFirst(scores, starts.length, window, none);
+  return pickFirst(scores, starts.length, windows, none);
 }
 
 /** The points for a match's live games in order, as `recordWinner` counts them. */
@@ -165,8 +183,8 @@ export function pointsOfResults(results: readonly unknown[]): number {
   return secondWin === -1 ? 0 : strategyPoints(results.slice(0, secondWin).filter(result => result === 'lost').length);
 }
 
-/** `window` as in `scoreRelay`. */
-export function scoreStrategy(uploads: readonly Upload[], durationMinutes: number, window?: LoginWindow): MatchScore | undefined {
+/** `windows` as in `scoreRelay`. */
+export function scoreStrategy(uploads: readonly Upload[], durationMinutes: number, windows?: readonly LoginWindow[]): MatchScore | undefined {
   const starts = uploads.filter(({ kind }) => kind === 'strategystart');
   const matches = matchesOf(uploads.filter(({ kind }) => kind === 'stratstep' || kind === 'strategyend'));
   const none = { points: 0, warnings: [] };
@@ -184,7 +202,7 @@ export function scoreStrategy(uploads: readonly Upload[], durationMinutes: numbe
     const warnings = points === 0 ? [] : lateness(startAt, fullest.receivedAt, durationMinutes);
     const shown = Math.max(...match.map(upload => Number(stateOf(upload).points) || 0));
     if (shown !== points) warnings.push(`a csapat oldala ${shown} pontot mutatott, a játszmái ${points} pontot érnek`);
-    return { files: match, startAt, score: { points, warnings } };
+    return { files: match, startAt, pageStartAt: pageStart(match), score: { points, warnings } };
   });
-  return pickFirst(scores, starts.length, window, none);
+  return pickFirst(scores, starts.length, windows, none);
 }

@@ -757,7 +757,8 @@ is retiring is the usual reason. An argument left out keeps its value.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
 round. The page does not stop a team logged in before `--closes` from starting a match after
-it, but the scoring leaves that match out. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
+it, but the scoring leaves that match out, unless the team's own clock says it started in
+time. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
 live server: a testing code with a wide window works before the round too.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
@@ -839,6 +840,10 @@ should count.
 
 The page runs in the team's browser, so read the other warnings too:
 
+- **a start that arrived outside the login time**, but by the team's clock was in it: the match
+  counts, though the clock may have been changed
+- **a start outside the team's own window but in the round's**: it counts, as a team let in
+  again to send its files keeps the match it played
 - **an answer that arrived well after the time**: the network was down, or the computer's
   clock was changed
 - **a page that showed another score** than its answers are worth
