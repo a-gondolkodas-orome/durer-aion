@@ -423,20 +423,20 @@ test('the team list, with the add-time form, and the stats are on two tabs, the 
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
 
-  expect(await screen.findByText('Alpha')).toBeVisible();
+  expect(await screen.findByRole('link', { name: 'Alpha' })).toBeVisible();
   expect(screen.getByText('Hozzáadás')).toBeVisible();
   expect(screen.getByText('még nem kezdte el')).not.toBeVisible();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Statisztika' }));
 
   expect(screen.getByText('még nem kezdte el')).toBeVisible();
-  expect(screen.getByText('Alpha')).not.toBeVisible();
+  expect(screen.queryByRole('link', { name: 'Alpha' })).not.toBeInTheDocument();
   expect(screen.getByText('Hozzáadás')).not.toBeVisible();
   expect(window.location.search).toBe('?tab=stats');
 
   fireEvent.click(screen.getByRole('tab', { name: 'Résztvevők' }));
 
-  expect(screen.getByText('Alpha')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Alpha' })).toBeVisible();
   expect(window.location.search).toBe('');
 });
 
@@ -487,7 +487,7 @@ test('each tab names the panel it controls, and the panel is labelled by its tab
   const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
   expect(panel).toHaveAttribute('role', 'tabpanel');
   expect(panel).toHaveAttribute('aria-labelledby', tab.id);
-  expect(panel).toContainElement(screen.getByText('Alpha'));
+  expect(panel).toContainElement(screen.getByRole('link', { name: 'Alpha' }));
 });
 
 test('a single team\'s page has no tabs, not even while the list loads', async () => {
@@ -969,11 +969,21 @@ test('the list points to the export, which downloads every team with its join co
 
 // The ID is the team's GUID, and the GUID is its session cookie's value: a
 // file holding it can log a team in. The CSV is meant to be shareable.
+test('a team\'s name in the list opens its own page in a new tab', async () => {
+  vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
+  renderAdmin();
+
+  const link = await screen.findByRole('link', { name: 'Alpha' });
+
+  expect(link).toHaveAttribute('href', `/admin/${alpha.teamId}`);
+  expect(link).toHaveAttribute('target', '_blank');
+});
+
 test('the team list\'s CSV holds no login secret', async () => {
   grids.columns = [];
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin();
-  await screen.findByText('Alpha');
+  await screen.findByRole('link', { name: 'Alpha' });
 
   // The team list's grid, not the competitions tab's table.
   const teamGrid = [...grids.columns].reverse().find(columns => columns.some(column => column.field === 'teamName'));

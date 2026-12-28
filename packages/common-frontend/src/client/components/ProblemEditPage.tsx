@@ -7,12 +7,12 @@ import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
 import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
-import { BORDER, DANGER, MUTED } from './adminStyles';
+import { DANGER, MUTED, pageSx, pageTitleSx } from './adminStyles';
 import { SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import { Changes, CodeVersion } from './Changes';
 import { DeleteButton } from './DeleteButton';
-import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
+import { Card, Note, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { Loading } from './Loading';
 import { ProblemContentCards, brokenImageWarnings } from './ProblemContentCards';
 import {
@@ -37,7 +37,7 @@ export function ProblemEditPage(props: { competitionId?: string, problemId: stri
   const { data, error } = useSWR(['team/admin/problems', props.problemId],
     ([, id]) => getProblem(id), { revalidateOnFocus: false });
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="problemEditPage">
+    <Stack sx={pageSx} data-testid="problemEditPage">
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
       {data !== undefined && <ProblemEditor data={data} competitionId={props.competitionId}/>}
@@ -132,7 +132,7 @@ function ProblemEditor({ data, competitionId }: { data: AdminProblemDto, competi
     </Stack>
     <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
       <Stack>
-        <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{slug(data.problem.id)}</Typography>
+        <Typography component="h1" sx={pageTitleSx}>{slug(data.problem.id)}</Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED, fontFamily: 'monospace' }}>{data.problem.id}</Typography>
       </Stack>
       <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '16px', alignItems: 'center' }}>
@@ -229,14 +229,13 @@ function ProblemStep(props: {
   return (
     <Stack component="form" sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
-      {(locked || data.storedIn === 'code') && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
-        borderRadius: '8px', padding: '16px 24px' }}>
+      {(locked || data.storedIn === 'code') && <Note>
         {locked
           ? 'A szervezők feladata: itt nem szerkeszthető. A váltódba a „Meglévő feladat” gombbal kerül, a saját '
             + 'másolatodként, amelyet aztán szerkeszthetsz.'
           : 'Kódban tárolt feladat. A javítás ennek a szervernek az adatbázisába kerül, és itt a kódban lévő helyett az lesz '
             + 'érvényes. Vezesd át a kódba is.'}
-      </Typography>}
+      </Note>}
       {data.inCode !== undefined && <CodeVersion title="Ez a feladat a kódban is megvan" changes={problemChanges(data.inCode, data.problem)}/>}
       <Uses uses={data.uses}/>
       <Card title="Válasz">

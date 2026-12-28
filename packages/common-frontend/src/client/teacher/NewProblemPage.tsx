@@ -6,7 +6,7 @@ import type { Language } from 'schemas';
 import { randomIdPart } from 'schemas';
 import { useTeacherRepo } from '../client-repo-context';
 import { useAdminPaths } from '../components/admin-area';
-import { DANGER, MUTED } from '../components/adminStyles';
+import { DANGER, MUTED, pageSx, pageTitleSx } from '../components/adminStyles';
 import { SAVED_PARAM } from '../components/CompetitionTable';
 import { Card, ReviewMessages, useLeaveWarning } from '../components/EditPageParts';
 import { ProblemContentCards, brokenImageWarnings } from '../components/ProblemContentCards';
@@ -118,12 +118,12 @@ export function NewProblemPage() {
   };
 
   return (
-    <Stack component="form" noValidate sx={{ padding: '10px', gap: '20px' }} data-testid="newProblemPage"
+    <Stack component="form" noValidate sx={pageSx} data-testid="newProblemPage"
       onSubmit={(event) => { event.preventDefault(); if (!busy && !uploading) void save(); }}>
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
         <Link href={paths.problems}>Feladataim</Link> › Új feladat
       </Box>
-      <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>Új feladat</Typography>
+      <Typography component="h1" sx={pageTitleSx}>Új feladat</Typography>
       <Card title="Név és válasz">
         <Stack sx={{ flexDirection: 'row', gap: '16px', flexWrap: 'wrap' }}>
           <ProblemNameField value={form.slug} error={attempted && slug === ''} disabled={busy}

@@ -4,8 +4,9 @@ import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import type { KeyedMutator } from 'swr';
-import { BORDER, DIALOG_BACKGROUND, MUTED } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, DIALOG_BACKGROUND, MUTED, pageSx, sectionTitleSx } from '../components/adminStyles';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
+import { TableFrame } from '../components/TableFrame';
 import type { TeacherAccountDto, TeacherLinkDto } from '../dto/TeamStateDto';
 import { useIssueTeacher, useRevokeTeacher, useRotateTeacher } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
@@ -83,21 +84,23 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
   };
 
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="teachersTab">
+    <Stack sx={pageSx} data-testid="teachersTab">
       <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <LinkDialog link={link} onClose={() => { setLink(null); }}/>
-      <Typography sx={{ fontSize: '14px', color: MUTED }}>
-        A tanár a linkjével lép be a saját oldalára, ahol saját versenyeket készíthet. A link csak a kiadásakor látszik:
-        ha elvész, az Új link gomb ad helyette másikat.
-      </Typography>
-      <Stack component="form" sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}
-        onSubmit={(event) => { event.preventDefault(); if (name.trim() !== '') void issue(); }}>
-        <TextField size="small" label="Név" value={name} required sx={{ flex: '1 1 220px' }}
-          onChange={(event) => { setName(event.target.value); }}/>
-        <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
+      <Stack sx={{ ...cardSx, padding: CARD_PADDING, gap: '16px' }}>
+        <Typography sx={{ fontSize: '14px', color: MUTED }}>
+          A tanár a linkjével lép be a saját oldalára, ahol saját versenyeket készíthet. A link csak a kiadásakor látszik:
+          ha elvész, az Új link gomb ad helyette másikat.
+        </Typography>
+        <Stack component="form" sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}
+          onSubmit={(event) => { event.preventDefault(); if (name.trim() !== '') void issue(); }}>
+          <TextField size="small" label="Név" value={name} required sx={{ flex: '1 1 220px' }}
+            onChange={(event) => { setName(event.target.value); }}/>
+          <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
+        </Stack>
       </Stack>
       {props.teachers.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Még nincs tanár.</Typography>
-        : <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+        : <TableFrame>
           <Table size="small" aria-label="Tanárok">
             <TableHead>
               <TableRow>
@@ -127,7 +130,7 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
               ))}
             </TableBody>
           </Table>
-        </Box>}
+        </TableFrame>}
     </Stack>
   );
 }
@@ -148,9 +151,9 @@ function LinkDialog(props: { link: TeacherLinkDto | null, onClose: () => void })
     // No `onClose`: only Kész closes it, as a stray click or Escape would lose
     // the link, which is shown this once.
     <Dialog open={props.link !== null} aria-labelledby={LINK_TITLE_ID}
-      slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', backgroundColor: DIALOG_BACKGROUND, borderRadius: '12px' } } }}>
+      slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', backgroundColor: DIALOG_BACKGROUND } } }}>
       {props.link !== null && <Stack sx={{ padding: '20px 24px', gap: '12px' }}>
-        <Box component="h2" id={LINK_TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+        <Box component="h2" id={LINK_TITLE_ID} sx={sectionTitleSx}>
           {props.link.teacher.name} linkje
         </Box>
         <Typography sx={{ fontSize: '14px' }}>

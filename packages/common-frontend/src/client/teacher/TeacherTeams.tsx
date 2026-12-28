@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import type { MatchStatus } from 'schemas';
 import { useTeacherRepo } from '../client-repo-context';
 import { competitionTitle } from '../components/CompetitionTable';
-import { MUTED } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, MUTED } from '../components/adminStyles';
 import { Loading } from '../components/Loading';
 import { TeamImport } from '../components/TeamImport';
 import type { CompetitionSummaryDto, TeamModelDto } from '../dto/TeamStateDto';
@@ -32,7 +32,7 @@ const RELAY_STATE: Record<MatchStatus['state'], string> = {
 function ResultsToolbar() {
   return (
     <Toolbar>
-      <ExportCsv options={{ fileName: 'eredmenyek', utf8WithBom: true, allColumns: true }}>
+      <ExportCsv size="small" options={{ fileName: 'eredmenyek', utf8WithBom: true, allColumns: true }}>
         Letöltés CSV-ként
       </ExportCsv>
     </Toolbar>
@@ -69,7 +69,7 @@ export function ParticipantsGrid(props: { teams: TeamModelDto[], titles?: Readon
     ...Object.fromEntries((results(team)?.relayResults ?? []).map((problem, index) => [`problem${index}`, problem.points])),
   }));
   return (
-    <Box sx={{ backgroundColor: '#fff' }} data-testid="participantsGrid">
+    <Box data-testid="participantsGrid">
       <DataGrid
         aria-label="Résztvevők"
         columns={columns}
@@ -100,14 +100,16 @@ export function TeacherTeams(props: { competitions: CompetitionSummaryDto[] }) {
         Itt a versenyeid résztvevőit látod, a belépőkódjaikkal és az eredményeikkel. Előbb készíts egy feladatsort, aztán
         a saját oldalán, a Verseny résznél add hozzá a résztvevőket.
       </Typography> : <>
-        <Typography sx={{ fontSize: 14 }}>
-          Résztvevőket a legegyszerűbben a feladatsor saját oldalán adhatsz hozzá, a nevüket beírva. Egyszerre több
-          feladatsorhoz fájlból is importálhatod őket:
-        </Typography>
-        <TeamImport importTeams={file => repo.importTeams(file)} onImported={() => { void mutate(); }}
-          codesFile={rows => joinCodesTsv(rows.map(joinCodesOfExport))}>
-          <TeacherImportHelp/>
-        </TeamImport>
+        <Stack sx={{ ...cardSx, padding: CARD_PADDING, gap: '16px' }}>
+          <Typography sx={{ fontSize: 14 }}>
+            Résztvevőket a legegyszerűbben a feladatsor saját oldalán adhatsz hozzá, a nevüket beírva. Egyszerre több
+            feladatsorhoz fájlból is importálhatod őket:
+          </Typography>
+          <TeamImport importTeams={file => repo.importTeams(file)} onImported={() => { void mutate(); }}
+            codesFile={rows => joinCodesTsv(rows.map(joinCodesOfExport))}>
+            <TeacherImportHelp/>
+          </TeamImport>
+        </Stack>
         <ExpiryNote/>
         {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
         {teams === undefined && error === undefined && <Loading/>}

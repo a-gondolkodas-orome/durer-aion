@@ -1,8 +1,10 @@
-import { Stack } from '@mui/system';
+import { Box, Stack } from '@mui/system';
 import { Button, Link } from '@mui/material';
 import { CompetitionSummaryDto, TeamModelDto } from '../dto/TeamStateDto';
 import { useImportTeams } from '../hooks/user-hooks';
 import { download } from '../utils/download';
+import { pageSx } from './adminStyles';
+import { Card } from './EditPageParts';
 import { InfoTip } from './InfoTip';
 import { CompetitionImport } from './CompetitionImport';
 import { CompetitionExport } from './CompetitionExport';
@@ -24,42 +26,35 @@ export function ImportExport(props: {
 }) {
   const importTeams = useImportTeams();
   return (
-    <Stack sx={{ gap: '32px', padding: '10px' }}>
-      <Stack sx={{ flexDirection: { xs: 'column', md: 'row' }, gap: '32px' }}>
-        <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Résztvevők importálása</Stack>
-          <TeamImport importTeams={importTeams} onImported={props.onImported}>
-            <ImportHelp onOpenCompetitions={props.onOpenCompetitions}/>
-          </TeamImport>
+    <Box sx={{ ...pageSx, display: 'grid', alignItems: 'start',
+      gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
+      <Card title="Résztvevők importálása">
+        <TeamImport importTeams={importTeams} onImported={props.onImported}>
+          <ImportHelp onOpenCompetitions={props.onOpenCompetitions}/>
+        </TeamImport>
+      </Card>
+      <Card title="Résztvevők exportálása">
+        <Stack sx={{ fontSize: 14 }}>
+          Az összes résztvevő a belépőkódjával és a credentials-szel, az importálás oszlopaival. A fájl titkos
+          adatokat tartalmaz: aki egy résztvevő belépőkódját ismeri, beléphet a nevében.
         </Stack>
-        <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
-          <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Résztvevők exportálása</Stack>
-          <Stack sx={{ fontSize: 14 }}>
-            Az összes résztvevő a belépőkódjával és a credentials-szel, az importálás oszlopaival. A fájl titkos
-            adatokat tartalmaz: aki egy résztvevő belépőkódját ismeri, beléphet a nevében.
-          </Stack>
-          <Stack sx={{ flexDirection: 'row' }}>
-            <Button
-              variant="outlined"
-              color="primary"
-              disabled={props.teams.length === 0}
-              onClick={() => { download(joinCodesFileName(), teamsTsv(props.teams.map(teamTsvRow)), TSV); }}
-            >
-              {`Mind a(z) ${props.teams.length} résztvevő letöltése belépőkódokkal`}
-            </Button>
-          </Stack>
+        <Stack sx={{ flexDirection: 'row' }}>
+          <Button
+            variant="outlined"
+            color="primary"
+            disabled={props.teams.length === 0}
+            onClick={() => { download(joinCodesFileName(), teamsTsv(props.teams.map(teamTsvRow)), TSV); }}
+          >
+            {`Mind a(z) ${props.teams.length} résztvevő letöltése belépőkódokkal`}
+          </Button>
         </Stack>
-      </Stack>
-      <Stack sx={{ flexDirection: { xs: 'column', md: 'row' }, gap: '32px' }}>
-        <Stack sx={{ flex: '1 1 0', minWidth: 0 }}>
-          <CompetitionImport onImported={props.onCompetitionsImported}/>
-        </Stack>
-        <Stack sx={{ flex: '1 1 0', minWidth: 0 }}>
-          <CompetitionExport/>
-        </Stack>
-      </Stack>
-      <ResultsExport teams={props.teams} competitions={props.competitions} onTeamsLoaded={props.onTeamsLoaded}/>
-    </Stack>
+      </Card>
+      <CompetitionImport onImported={props.onCompetitionsImported}/>
+      <CompetitionExport/>
+      <Box sx={{ gridColumn: '1 / -1' }}>
+        <ResultsExport teams={props.teams} competitions={props.competitions} onTeamsLoaded={props.onTeamsLoaded}/>
+      </Box>
+    </Box>
   );
 }
 

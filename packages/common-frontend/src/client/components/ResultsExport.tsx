@@ -10,6 +10,7 @@ import { useErrorMessage } from '../utils/error-message';
 import { hasStarted, isRunning, teamResult } from '../utils/team-results';
 import { TSV } from '../utils/team-tsv';
 import { competitionTitle } from './CompetitionTable';
+import { Card } from './EditPageParts';
 
 const runningMatches = (teams: readonly TeamModelDto[]) =>
   teams.flatMap(it => [it.relayMatch, it.strategyMatch]).filter(isRunning).length;
@@ -63,8 +64,7 @@ export function ResultsExport(props: {
   };
 
   return (
-    <Stack sx={{ gap: '16px' }}>
-      <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Eredmények letöltése</Stack>
+    <Card title="Eredmények letöltése">
       <Stack sx={{ fontSize: 14 }}>
         Versenyenként egy fájl a résztvevők pontszámaival, a váltóé feladatonként is. Aki egyik játékot sem kezdte el,
         nincs benne. A fájl titkos adatokat tartalmaz: benne vannak a belépőkódok.
@@ -83,6 +83,6 @@ export function ResultsExport(props: {
             {`${started.length} résztvevő${running > 0 ? `, ${running} játék még fut` : ''}`}
           </span>}
         </Stack>}
-    </Stack>
+    </Card>
   );
 }

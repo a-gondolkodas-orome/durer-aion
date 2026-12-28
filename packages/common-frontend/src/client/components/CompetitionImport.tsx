@@ -98,8 +98,7 @@ export function CompetitionImport(props: { onImported: () => void }) {
   };
 
   return (
-    <Stack sx={{ gap: '16px' }}>
-      <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Versenyek importálása</Stack>
+    <Card title="Versenyek importálása">
       <Stack sx={{ fontSize: 14 }}>
         Versenycsomag: .json fájl a versenyekkel és a feladataikkal. Mentés előtt ellenőrizheted, mi kerül be új
         versenyként vagy feladatként, mi marad változatlan, mert a szerveren már ugyanígy megvan, és mit ír felül, mert
@@ -140,7 +139,7 @@ export function CompetitionImport(props: { onImported: () => void }) {
         onCancel={() => { setReview(null); }}
         onRecheck={() => { void recheck(review); }}
         onSave={() => { void save(review); }}/>}
-    </Stack>
+    </Card>
   );
 }
 
@@ -244,7 +243,7 @@ function CompetitionEntry(props: {
     && storedWindow.opensAt === fields.opensAt && storedWindow.closesAt === fields.closesAt;
   const fillNow = (name: string, field: keyof WindowFields) => (
     <InputAdornment position="end">
-      <Button size="small" aria-label={`${name}: most`} sx={{ textTransform: 'none' }}
+      <Button size="small" aria-label={`${name}: most`}
         onClick={() => { props.onWindow({ ...fields, [field]: windowTimeNow() }); }}>Most</Button>
     </InputAdornment>
   );

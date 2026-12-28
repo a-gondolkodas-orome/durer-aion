@@ -1,4 +1,4 @@
-import { Box, Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
+import { Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
@@ -8,12 +8,14 @@ import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
 import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/admin-area';
 import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
 import { CompetitionPage } from '../components/CompetitionPage';
-import { CompetitionPageLink, CopyableText, competitionTitle } from '../components/CompetitionTable';
+import { CopyableText, competitionTitle } from '../components/CompetitionTable';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
-import { BORDER } from '../components/adminStyles';
+import { AdminPage } from '../components/AdminPage';
+import { pageSx } from '../components/adminStyles';
 import { Loading } from '../components/Loading';
+import { TableFrame } from '../components/TableFrame';
 import { ProblemEditPage } from '../components/ProblemEditPage';
 import type { TeacherDto } from '../dto/TeamStateDto';
 import { useCompetitions } from '../hooks/user-hooks';
@@ -42,6 +44,10 @@ export interface TeacherPath {
 }
 
 export function TeacherPages(props: TeacherPath) {
+  return <AdminPage><TeacherSession {...props}/></AdminPage>;
+}
+
+function TeacherSession(props: TeacherPath) {
   const repo = useTeacherRepo();
   const errorMessage = useErrorMessage();
   // Fetched once: the link's token is taken off the address on the first call.
@@ -65,7 +71,7 @@ export function TeacherPages(props: TeacherPath) {
   return (
     <AdminAreaProvider value={TEACHER_AREA}>
       <EditorRepoProvider value={repo}>
-        <Stack sx={{ paddingX: { xs: '10px', lg: 0 } }} data-testid="teacherRoot">
+        <Stack data-testid="teacherRoot">
           <TeacherRoute {...props}/>
         </Stack>
       </EditorRepoProvider>
@@ -121,10 +127,11 @@ function TeacherHome() {
   const { turnOn } = usePracticeSwitch((id, { token }) =>
     mutate(list => list?.map(each => each.id === id ? { ...each, practiceToken: token } : each), { revalidate: false }));
   const [tab, setTab] = useState<TeacherTab>(() => tabFromUrl(TABS));
-  if (error !== undefined) return <Typography role="alert" color="error" sx={{ padding: '10px' }}>{errorMessage(error)}</Typography>;
+  if (error !== undefined) return <Typography role="alert" color="error" sx={pageSx}>{errorMessage(error)}</Typography>;
   if (data === undefined) return <Loading/>;
   return (
-    <Stack sx={{ gap: '16px' }} data-testid="teacherHome">
+    // No gap: the panels of the closed tabs would add theirs above the open one.
+    <Stack data-testid="teacherHome">
       <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <Tabs
         value={tab}
@@ -136,13 +143,13 @@ function TeacherHome() {
         <Tab label="Résztvevők" {...tabProps('teacher', 'participants')}/>
       </Tabs>
       <Stack {...panelProps('teacher', 'competitions', tab)}>
-        <Stack sx={{ padding: '10px', gap: '16px' }}>
+        <Stack sx={pageSx}>
           <TeacherGuide open={data.length === 0}/>
           <Stack sx={{ flexDirection: 'row' }}>
             <Button variant="contained" href={paths.newCompetition}>+ Új feladatsor</Button>
           </Stack>
           {data.length > 0 &&
-            <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+            <TableFrame>
               <Table size="small" aria-label="Feladatsoraim">
                 <TableHead>
                   <TableRow>
@@ -155,10 +162,7 @@ function TeacherHome() {
                   {[...data].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
                     <TableRow key={each.id}>
                       <TableCell>
-                        <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px' }}>
-                          <CompetitionPageLink id={each.id} title={competitionTitle(each)}/>
-                          <Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link>
-                        </Stack>
+                        <Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link>
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
                       <TableCell>
@@ -169,14 +173,14 @@ function TeacherHome() {
                   ))}
                 </TableBody>
               </Table>
-            </Box>}
+            </TableFrame>}
         </Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'problems', tab)}>
-        <Stack sx={{ padding: '10px' }}><TeacherProblems/></Stack>
+        <Stack sx={pageSx}><TeacherProblems/></Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'participants', tab)}>
-        <Stack sx={{ padding: '10px' }}><TeacherTeams competitions={data}/></Stack>
+        <Stack sx={pageSx}><TeacherTeams competitions={data}/></Stack>
       </Stack>
     </Stack>
   );

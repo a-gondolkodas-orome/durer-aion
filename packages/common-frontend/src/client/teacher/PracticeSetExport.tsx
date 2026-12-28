@@ -1,7 +1,7 @@
 import { Button, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import useSWR from 'swr';
-import { BORDER, MUTED } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, cardTitleSx, MUTED } from '../components/adminStyles';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
 import { useCompetition } from '../hooks/user-hooks';
 import { download } from '../utils/download';
@@ -28,9 +28,8 @@ export function PracticeSetExport(props: { competitionId: string }) {
   const { data } = useSWR(['team/admin/competitions', props.competitionId], ([, id]) => getCompetition(id));
   if (data?.createdBy == null || data.competition.relay === undefined) return null;
   return (
-    <Stack component="section" aria-labelledby="practice-set-title" sx={{ gap: '10px', padding: '16px', backgroundColor: '#fff',
-      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
-      <Typography component="h2" id="practice-set-title" sx={{ fontSize: '20px', fontWeight: 600 }}>
+    <Stack component="section" aria-labelledby="practice-set-title" sx={{ gap: '10px', padding: CARD_PADDING, ...cardSx }}>
+      <Typography component="h2" id="practice-set-title" sx={cardTitleSx}>
         A váltógyakorló oldalra
       </Typography>
       <Typography sx={{ fontSize: '14px', color: MUTED }}>

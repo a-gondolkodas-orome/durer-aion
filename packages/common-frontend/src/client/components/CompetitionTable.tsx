@@ -127,7 +127,7 @@ export function CompetitionTable(props: {
     ...showTeachers ? teachers : [],
   ];
   return (
-    <Stack sx={{ gap: '10px' }}>
+    <Stack sx={{ gap: '16px' }}>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
         <Button variant="contained" href={paths.newCompetition}>+ Új verseny</Button>
         <FormControlLabel label={`Egyéb versenyek mutatása (${otherCount})`} control={
@@ -137,7 +137,7 @@ export function CompetitionTable(props: {
           <Checkbox checked={showTeachers} onChange={(event) => { setShowTeachers(event.target.checked); }}/>
         }/>}
       </Stack>
-      <Stack sx={{ height: '600px' }} data-testid="competitionTable">
+      <Stack data-testid="competitionTable">
         <DataGrid
           rows={shown.map(competition => ({
             ...competitionRow(competition), teams: props.teamCounts.get(competition.id) ?? 0,
@@ -212,6 +212,8 @@ export function CompetitionTable(props: {
           }}
           pageSizeOptions={[10, 25, 50]}
           disableRowSelectionOnClick
+          // As tall as the page of rows, so none is cut off.
+          sx={{ height: 'auto' }}
         />
       </Stack>
     </Stack>

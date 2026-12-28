@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Stack } from '@mui/system';
 import { Button } from '@mui/material';
 import { useSnackbar } from 'notistack';
+import { Card } from './EditPageParts';
 import { useExportCompetitions } from '../hooks/user-hooks';
 import { download } from '../utils/download';
 import { useErrorMessage } from '../utils/error-message';
@@ -32,8 +33,7 @@ export function CompetitionExport() {
   };
 
   return (
-    <Stack sx={{ gap: '16px' }}>
-      <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Versenyek exportálása</Stack>
+    <Card title="Versenyek exportálása">
       <Stack sx={{ fontSize: 14 }}>
         Az adatbázisban tárolt összes verseny és feladat egy versenycsomagba kerül, amelyet egy másik szerver
         Versenyek importálása része betölt. A kódban lévő feladatokra a csomag csak hivatkozik.
@@ -43,6 +43,6 @@ export function CompetitionExport() {
           Versenyek exportálása
         </Button>
       </Stack>
-    </Stack>
+    </Card>
   );
 }

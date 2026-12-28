@@ -11,7 +11,7 @@ import type { Language } from 'schemas';
 import { localizeProblem } from 'schemas';
 import type { AdminCompetitionDto } from '../dto/TeamStateDto';
 import type { ImageUploader } from '../hooks/user-hooks';
-import { BORDER, DANGER, MUTED } from './adminStyles';
+import { DANGER, insetSx, MUTED } from './adminStyles';
 import { slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import { ProblemContentCards } from './ProblemContentCards';
@@ -84,7 +84,7 @@ export function RelayEditor(props: {
             : created.problem.content[language].problemText;
           return (
             <Stack component="li" key={entry.key} aria-label={name}
-              sx={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '10px 14px', gap: '12px' }}>
+              sx={{ ...insetSx, padding: '12px 16px', gap: '12px' }}>
               <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <Box sx={{ minWidth: '24px', fontWeight: 500 }}>{index + 1}.</Box>
                 <Stack sx={{ flex: '1 1 260px', minWidth: 0 }}>

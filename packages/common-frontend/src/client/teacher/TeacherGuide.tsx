@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
-import { BORDER } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, cardTitleSx } from '../components/adminStyles';
 
 // What a teacher can do on their pages (#573), in the order they do it: a
 // teacher comes with a link and no other introduction. Open until they have a
@@ -10,9 +10,8 @@ const stepSx = { fontSize: '14px', lineHeight: 1.5 };
 
 export function TeacherGuide({ open }: { open: boolean }) {
   return (
-    <Box component="details" open={open} sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px',
-      padding: '16px 24px' }}>
-      <Box component="summary" sx={{ cursor: 'pointer', fontSize: '17px', fontWeight: 600 }}>Hogyan működik?</Box>
+    <Box component="details" open={open} sx={{ ...cardSx, padding: CARD_PADDING }}>
+      <Box component="summary" sx={{ ...cardTitleSx, cursor: 'pointer' }}>Hogyan működik?</Box>
       <Stack component="ol" sx={{ margin: 0, paddingLeft: '20px', paddingTop: '12px', gap: '12px' }}>
         <Typography component="li" sx={stepSx}>
           <b>Írj feladatokat,</b> vagy válassz a szervezőkéi közül, például egy korábbi Dürer-versenyről. Minden feladatra

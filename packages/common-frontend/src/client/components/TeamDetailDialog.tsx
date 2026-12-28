@@ -15,7 +15,7 @@ import { ErrorMessage, Field, FieldProps } from 'formik';
 import Form from "./form";
 import { useSnackbar } from 'notistack';
 import { ConfirmDialogInterface, formatMinutes } from './ConfirmDialog';
-import { BORDER, DANGER, DANGER_BORDER, DANGER_DIVIDER, DIALOG_BACKGROUND, DIVIDER, FOOTER_BACKGROUND, MUTED } from './adminStyles';
+import { BORDER, CARD_RADIUS, cardSx, cardTitleSx, CONTROL_RADIUS, DANGER, DANGER_BORDER, DANGER_DIVIDER, DIALOG_BACKGROUND, DIVIDER, FOOTER_BACKGROUND, MUTED, pageTitleSx } from './adminStyles';
 import { Countdown, useMsRemaining } from './Countdown';
 import { relayProblemResults, STRATEGY_POINTS_BY_LOSSES } from 'game';
 import { RelayKey, RelayResultsTable, StrategyGamesTable } from './ResultTables';
@@ -49,7 +49,7 @@ export function TeamDetailDialog(props: {
         backgroundColor: props.page ? 'transparent' : DIALOG_BACKGROUND,
       }}>
       <Header team={teamState} page={props.page}/>
-      <Stack sx={{ gap: '20px', padding: { xs: '16px 12px 24px', md: '24px 32px 32px' } }}>
+      <Stack sx={{ gap: '20px', padding: props.page ? '20px 0' : { xs: '16px', md: '24px 32px 32px' } }}>
         <MatchCard kind="relay" heading={heading} teamName={teamState.teamName} status={teamState.relayMatch} setConfirmDialog={props.setConfirmDialog}/>
         <MatchCard kind="strategy" heading={heading} teamName={teamState.teamName} status={teamState.strategyMatch} setConfirmDialog={props.setConfirmDialog}/>
         <StartWindowCard heading={heading} team={teamState} setTeamState={setTeamState}/>
@@ -67,7 +67,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
       flexWrap: 'wrap',
       alignItems: 'flex-end',
       gap: '12px 24px',
-      padding: { xs: '20px 16px 16px', md: '24px 32px 20px' },
+      padding: props.page ? '16px 0' : { xs: '20px 16px 16px', md: '24px 32px 20px' },
       backgroundColor: props.page ? 'transparent' : '#fff',
       borderBottom: props.page ? 'none' : `1px solid ${BORDER}`,
     }}>
@@ -77,7 +77,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
             <ChevronLeft fontSize="small"/>Admin felület
           </Box>
           : <Box sx={{ fontSize: 12, fontWeight: 500, color: MUTED }}>Résztvevő</Box>}
-        <Box component={props.page ? 'h1' : 'h2'} id={props.page ? undefined : TEAM_DIALOG_TITLE_ID} sx={{ margin: 0, fontSize: { xs: 22, md: props.page ? 32 : 28 }, fontWeight: 600, lineHeight: 1.2 }}>
+        <Box component={props.page ? 'h1' : 'h2'} id={props.page ? undefined : TEAM_DIALOG_TITLE_ID} sx={{ ...pageTitleSx, lineHeight: 1.2 }}>
           {team.teamName}
         </Box>
         <PageStateLine pageState={team.pageState}/>
@@ -89,7 +89,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
       flexWrap: 'wrap',
       alignItems: 'center',
       gap: '4px 24px',
-      padding: { xs: '8px 16px', md: props.page ? '0 32px' : '8px 32px' },
+      padding: props.page ? 0 : { xs: '8px 16px', md: '8px 32px' },
       backgroundColor: props.page ? 'transparent' : '#fff',
       borderBottom: props.page ? 'none' : `1px solid ${BORDER}`,
       fontSize: 13,
@@ -147,7 +147,7 @@ function Total(props: { team: TeamModelDto }) {
     <Stack sx={{ marginLeft: 'auto', alignItems: 'flex-end', textAlign: 'right' }}>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px', fontSize: 12, fontWeight: 500, color: MUTED }}>
         {final ? 'Összesen' : 'Eddig összesen'}
-        {!final && <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', height: 20, padding: '0 8px', borderRadius: '10px', backgroundColor: '#fff4e5', color: '#8a4b00', fontSize: 11, fontWeight: 600 }}>
+        {!final && <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', height: 20, padding: '0 8px', borderRadius: '10px', backgroundColor: '#ffe0b2', color: '#8a4b00', fontSize: 11, fontWeight: 600 }}>
           nem végleges
         </Box>}
       </Stack>
@@ -161,13 +161,12 @@ function Total(props: { team: TeamModelDto }) {
   );
 }
 
-const cardSx = { backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '12px' } as const;
 const cardHeaderSx = {
   flexDirection: 'row',
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: '8px 12px',
-  padding: { xs: '14px 16px', md: '16px 24px' },
+  padding: { xs: '16px', md: '16px 24px' },
 } as const;
 const cardFooterSx = {
   flexDirection: 'row',
@@ -175,12 +174,11 @@ const cardFooterSx = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '12px 16px',
-  padding: { xs: '14px 16px', md: '12px 24px' },
+  padding: { xs: '16px', md: '16px 24px' },
   backgroundColor: FOOTER_BACKGROUND,
   borderTop: `1px solid ${DIVIDER}`,
-  borderRadius: '0 0 12px 12px',
+  borderRadius: `0 0 ${CARD_RADIUS} ${CARD_RADIUS}`,
 } as const;
-const cardTitleSx = { margin: 0, fontSize: 18, fontWeight: 600 } as const;
 
 const STATUS_CHIP: Record<MatchStatus['state'], { label: string, color: string, background: string }> = {
   'NOT STARTED': { label: 'Nem kezdte el', color: '#424242', background: '#eeeeee' },
@@ -401,10 +399,10 @@ function MatchTools(props: { kind: MatchKind, teamName: string, status: Exclude<
                 aria-describedby={meta.touched && meta.error !== undefined ? `${props.kind}-minutes-error` : undefined}
                 placeholder="perc"
                 inputMode="numeric"
-                sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: '8px' }}
+                sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS }}
               />}
             </Field>
-            <Button variant="contained" color="primary" type="submit" sx={{ textTransform: 'none', height: 40 }}>
+            <Button variant="contained" color="primary" type="submit">
               Hozzáadás
             </Button>
           </Stack>
@@ -415,7 +413,7 @@ function MatchTools(props: { kind: MatchKind, teamName: string, status: Exclude<
       </Form>}
       <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', marginLeft: 'auto' }}>
         <Box sx={{ fontSize: 13, color: MUTED }}>{LOGS_HINT[props.kind]}</Box>
-        <Button variant="outlined" color="primary" sx={{ textTransform: 'none', height: 40 }}
+        <Button variant="outlined" color="primary"
           aria-expanded={matchLogs !== null}
           aria-controls={matchLogs === null ? undefined : `${props.kind}-logs`}
           onClick={() => {
@@ -428,7 +426,7 @@ function MatchTools(props: { kind: MatchKind, teamName: string, status: Exclude<
           {matchLogs === null ? 'Logok lekérése' : 'Logok elrejtése'}
         </Button>
       </Stack>
-      {matchLogs !== null && <Box id={`${props.kind}-logs`} sx={{ width: '100%', maxHeight: 320, overflow: 'auto', borderRadius: '8px' }}>
+      {matchLogs !== null && <Box id={`${props.kind}-logs`} sx={{ width: '100%', maxHeight: 320, overflow: 'auto', borderRadius: CONTROL_RADIUS }}>
         <SyntaxHighlighter language="json" style={tomorrow} customStyle={{ margin: 0 }}>
           {JSON.stringify(matchLogs, null, 2)}
         </SyntaxHighlighter>
@@ -487,8 +485,8 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
   };
   // "Most" sits inside the field's right end, as on the competitions table.
   const fieldSx = { position: 'relative', display: 'inline-flex', alignItems: 'center' } as const;
-  const inputSx = { font: 'inherit', height: 40, boxSizing: 'border-box', width: 260, padding: '0 56px 0 12px', border: '1px solid #9e9e9e', borderRadius: '8px' } as const;
-  const nowSx = { position: 'absolute', right: 4, minWidth: 0, textTransform: 'none' } as const;
+  const inputSx = { font: 'inherit', height: 40, boxSizing: 'border-box', width: 260, padding: '0 56px 0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS } as const;
+  const nowSx = { position: 'absolute', right: 4, minWidth: 0 } as const;
 
   return (
     <Stack component="section" aria-label="Indítási ablak" sx={cardSx}>
@@ -526,10 +524,10 @@ function StartWindowCard(props: { heading: 'h2' | 'h3', team: TeamModelDto, setT
           <Button size="small" aria-label="Vége: most" sx={nowSx}
             onClick={() => { setClosesAt(windowTimeNow()); }}>Most</Button>
         </Box>
-        <Button variant="contained" color="primary" type="submit" sx={{ textTransform: 'none', height: 40 }}>
+        <Button variant="contained" color="primary" type="submit">
           Mentés
         </Button>
-        {own && <Button variant="outlined" color="primary" sx={{ textTransform: 'none', height: 40 }}
+        {own && <Button variant="outlined" color="primary"
           onClick={() => { setError(null); void save({ opensAt: null, closesAt: null }); }}>
           Saját ablak törlése
         </Button>}
@@ -617,7 +615,7 @@ function ResetRow(props: { first?: boolean, title: string, description: ReactNod
       flexDirection: { xs: 'column', sm: 'row' },
       alignItems: { xs: 'stretch', sm: 'center' },
       gap: { xs: '10px', sm: '24px' },
-      padding: { xs: '14px 16px', md: '14px 24px' },
+      padding: { xs: '16px', md: '16px 24px' },
       borderTop: props.first ? 0 : `1px solid ${DANGER_DIVIDER}`,
     }}>
       <Box sx={{ flex: 1 }}>
@@ -626,7 +624,7 @@ function ResetRow(props: { first?: boolean, title: string, description: ReactNod
           {props.notStarted ? 'Még nem kezdték el, nincs mit visszaállítani.' : props.description}
         </Box>
       </Box>
-      <Button variant="outlined" color="error" disabled={props.notStarted} onClick={props.onClick} sx={{ textTransform: 'none', height: 40, whiteSpace: 'nowrap' }}>
+      <Button variant="outlined" color="error" disabled={props.notStarted} onClick={props.onClick} sx={{ whiteSpace: 'nowrap' }}>
         {props.button}
       </Button>
     </Stack>
@@ -666,7 +664,7 @@ function HiddenField(props: { label: string, value: string | undefined }) {
   return (
     <Stack sx={{ flexDirection: "row", alignItems: "center", gap: "6px" }}>
       {props.label}: <Box component="b" sx={{ color: 'text.primary', fontWeight: 500 }}>{shown ? (props.value || "—") : "••••••"}</Box>
-      <Button size="small" sx={{ textTransform: "none", minWidth: 0 }} onClick={() => setShown(!shown)}>
+      <Button size="small" sx={{ minWidth: 0 }} onClick={() => setShown(!shown)}>
         {shown ? "Elrejtés" : "Mutasd"}
       </Button>
     </Stack>
