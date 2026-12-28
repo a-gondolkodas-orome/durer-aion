@@ -6,11 +6,11 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { judgeProblems } from 'game/relay-judge';
 import { createRegistry } from 'problem-bank';
+import { resultsFileName, resultsTable, type TeamResult } from 'schemas';
 import { referenceBanks, rehearsedRoundBanks } from '../../../offline-frontend/src/round-banks';
 import { isId, parseTeamsFile } from '../teams_file.ts';
 import { aws, readStack, readTeamsJson } from './aws.ts';
 import { completeTeams } from './prepare.ts';
-import { resultsTable, type TeamResult } from './results.ts';
 import { Refusal, run } from './run.ts';
 import { readUpload, scoreRelay, scoreStrategy, type Upload } from './scoring.ts';
 
@@ -83,7 +83,7 @@ async function main() {
   }
 
   for (const [id, rows] of results) {
-    const path = join(output, `durer-results-${new Date().getFullYear()}-${id}.tsv`);
+    const path = join(output, resultsFileName(id));
     // Checked above: only a competition of the registry gets rows.
     const competition = competitions.get(id);
     if (competition) writeFileSync(path, resultsTable(competition, rows), { mode: 0o600 });

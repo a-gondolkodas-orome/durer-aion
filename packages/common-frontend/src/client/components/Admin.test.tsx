@@ -593,6 +593,51 @@ test('the import/export tab exports what the database holds as one bundle file',
     .toHaveProperty('download', expect.stringMatching(/^durer-competitions-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d\.json$/));
 });
 
+test('the import/export tab downloads a competition\'s results as they stand when asked, and says a match still runs', async () => {
+  vi.spyOn(repo, 'getCompetitions').mockResolvedValue([
+    { id: COMPETITION_C, metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' }, storedIn: 'code', byOrganisers: true },
+    { id: 'u4lw7pcca1--20-online-d', metadata: { kind: 'competition', edition: 20, round: 'online', category: 'D' }, storedIn: 'code', byOrganisers: true },
+    { id: 'tanar0anna--szakkor', metadata: { kind: 'other', label: { hu: 'Szakkör' } }, storedIn: 'database', byOrganisers: false },
+  ]);
+  const finished = (score: number) => ({ state: 'FINISHED' as const, matchID: 's', startAt: new Date(EARLIER), endAt: new Date(LATER), score });
+  const played = { ...alpha, joinCode: '111-2222-333', strategyMatch: finished(6) };
+  const running = {
+    ...team('id-b', 'Bravo'), joinCode: '222-3333-444',
+    relayMatch: { state: 'IN PROGRESS' as const, matchID: 'r', startAt: new Date(EARLIER), endAt: inAnHour() },
+  };
+  const others = [
+    { ...team('id-c', 'Not started'), joinCode: '3' },
+    { ...team('id-e', 'Delta'), competitionId: 'u4lw7pcca1--20-online-d', strategyMatch: finished(2) },
+    { ...team('id-d', 'Pupil'), competitionId: 'tanar0anna--szakkor', strategyMatch: finished(1) },
+  ];
+  vi.spyOn(repo, 'getAll').mockResolvedValueOnce([played, ...others]).mockResolvedValue([{ ...played, strategyMatch: finished(9) }, running, ...others]);
+  vi.spyOn(repo, 'getMatchState').mockResolvedValue({ G: { points: 3, previousPoints: [3, 0] } } as unknown as MatchStateDto);
+  const saved = savedDownloads();
+  renderAdmin();
+
+  fireEvent.click(await screen.findByRole('tab', { name: 'Import/export' }));
+  const button = await screen.findByRole('button', { name: 'Eredmények letöltése' });
+  expect(button).toBeDisabled();
+  fireEvent.mouseDown(screen.getByRole('combobox', { name: 'Verseny' }));
+  // Not the teacher's.
+  expect((await screen.findAllByRole('option')).map(it => it.textContent)).toEqual(['20 online C', '20 online D']);
+  fireEvent.click(screen.getByRole('option', { name: '20 online C' }));
+  expect(screen.getByText('1 résztvevő')).toBeInTheDocument();
+  fireEvent.click(button);
+
+  expect(await screen.findByText('1 játék még fut, a letöltött eredmény nem végleges.')).toBeInTheDocument();
+  expect(screen.getByText('2 résztvevő, 1 játék még fut')).toBeInTheDocument();
+  await waitFor(() => { expect(saved).toHaveLength(1); });
+  expect(saved[0]).toBe([
+    'login\tteam\tcompetition\tcategory\tstrategy\trelay\trelay_1\trelay_2',
+    '111-2222-333\tAlpha\t20 online C\tC\t9\t-\t\t',
+    '222-3333-444\tBravo\t20 online C\tC\t-\t3\t3\t0',
+    '',
+  ].join('\n'));
+  expect(vi.mocked(HTMLAnchorElement.prototype.click).mock.contexts[0])
+    .toHaveProperty('download', expect.stringMatching(new RegExp(`^durer-results-\\d{4}-${COMPETITION_C}\\.tsv$`)));
+});
+
 // The import's help names the tab with what its Verseny column takes.
 test('the import tab links to the competitions tab', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([]);

@@ -2,8 +2,6 @@
 import { Client } from 'boardgame.io/client';
 import { gameWrapper, recordWinner, RelayWrapper, type GameType, type PlayerIDType } from 'game';
 import { relayStrategy } from 'game/relay-judge';
-import type { CompetitionConfig } from 'schemas';
-import { resultsTable } from './results.ts';
 import { judgeAnswers, pointsOfResults, readUpload, scoreRelay, scoreStrategy, type Upload } from './scoring.ts';
 
 const START = Date.parse('2026-11-20T15:00:00Z');
@@ -208,18 +206,4 @@ it('takes no content that is not the page\'s for a score', () => {
 it('stops judging and counting where the match would have ended', () => {
   expect(judgeAnswers(problems, [1, 2, 3, 1, 1])).toEqual([3, 4, 5]);
   expect(pointsOfResults(['won', 'won', 'lost', 'won', 'won'])).toBe(12);
-});
-
-it('writes admin.py\'s columns, a dash for a match not started', () => {
-  const competition = { id: 'c', metadata: { kind: 'competition', edition: 20, round: 'online', category: 'C' } } as CompetitionConfig;
-
-  expect(resultsTable(competition, [
-    { teamName: 'Zoli', joinCode: '2', relay: { points: 3, problemPoints: [3, 0], warnings: [] } },
-    { teamName: 'Ábel', joinCode: '1', strategy: { points: 9, warnings: [] } },
-  ])).toBe([
-    'login\tteam\tcompetition\tcategory\tstrategy\trelay\trelay_1\trelay_2',
-    '1\tÁbel\t20 online C\tC\t9\t-\t\t',
-    '2\tZoli\t20 online C\tC\t-\t3\t3\t0',
-    '',
-  ].join('\n'));
 });
