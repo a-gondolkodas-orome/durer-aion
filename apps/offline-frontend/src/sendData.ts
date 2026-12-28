@@ -10,7 +10,7 @@ import { queueUpload } from "./upload-queue";
 // backup page uploads (backup-endpoint.ts).
 function sendData(fileName: string, content: string, replaces?: string, team = readStoredTeamState()) {
   if (!servesBackup() || !team?.teamId || !team.credentials) return;
-  // The function takes no other character in a name.
+  // The function takes no other character in a name. scoring.ts reads the names.
   const name = fileName.replace(/[^A-Za-z0-9_.-]/g, "-");
   queueUpload({ teamId: team.teamId, token: team.credentials, name, content, replaces });
 }

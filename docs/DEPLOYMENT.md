@@ -725,7 +725,9 @@ variables (*Settings* → *Secrets and variables* → *Actions* → *Variables*)
 `VITE_BACKUP_LOGIN_URL` and `VITE_BACKUP_UPLOAD_URL`, and run the `dry-run-deploy` workflow.
 From a checkout, put them in `apps/offline-frontend/.env` before `npm run deploy`. From then
 on the testers' site is the backup page: it takes only codes given by `backup:teams`, and
-the build fails if any join code is in it.
+the build fails if any join code is in it. The dry run's own test codes (`teamData.ts`), such
+as `100-0000-000`, no longer work there; on the public `/proba-verseny/` they do. To have the
+testers' site back, delete both variables and run the workflow again.
 
 Run `backup:setup` again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
 is retiring is the usual reason. An argument left out keeps its value.
@@ -745,6 +747,15 @@ is retiring is the usual reason. An argument left out keeps its value.
    It writes `scripts/2026-online-teams.tsv`, the list completed with IDs and codes, uploads
    the round to the backup, and checks that both functions answer. If the upload fails, run it
    again: the codes stay.
+
+   `--round` is a name you make up. It names the files and the uploads, and chooses no
+   competition. Give the same one each time, to `backup:scores` too: another name is another
+   round, and a list without codes gets new ones.
+
+   Put a test team for each competition in the list, with a wide window of its own and its
+   `Belépőkód` left empty. In a real round, give it no easy code or one from this repo: any
+   team could log in with it, see the problems, and then start with its own code. A rehearsal
+   may have such codes.
 3. **Import `scripts/2026-online-teams.tsv` on the live server** (§ 7), not the original
    list, for which the server would make other codes.
 4. **Keep that file** where the organisers can reach it, but never in git: it holds every
@@ -756,7 +767,11 @@ is retiring is the usual reason. An argument left out keeps its value.
    of the completed list when the backup is needed.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team: a testing code
+round. The page does not stop a team logged in before `--closes` from starting a match after
+it, but the scoring leaves that match out, unless the team's own clock says it started in
+time.
+
+A row's own `Indítás ettől` and `Indítás eddig` replace them for that team: a testing code
 with a wide window works before the round too. On the live server they say when a match may
 start, here when the team may log in, so an `Indítás eddig` before the end of the round counts
 as the end of the round. For a team that writes later, set it to the end of its playing time.
@@ -775,6 +790,18 @@ npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2
 The bucket holds one round at a time: the next one's teams replace these, and the
 uploads of each stay in a folder of their own. The command asks before it replaces a round
 that has not closed yet, so a rehearsal cannot take the real round's place unnoticed.
+
+## During the round
+
+If the live server fails, the organisers decide whether to move to the backup. Then:
+
+1. **Log in on the backup page** with a test team's code, to see that it works.
+2. **Send every team the backup page's link.** They log in with the join code they have. The
+   link is the page's only protection before that, so do not send it early.
+3. **Tell them that a match begun on the live server does not carry over**: on the backup it
+   starts again from the beginning.
+4. **Keep the page deployed until the results are in.** A browser that could not upload sends
+   what it holds when the page is opened again.
 
 ## How it answers
 
@@ -820,6 +847,45 @@ each unit of reserved concurrency, so 100 here, and a 429 counts as any other re
 that AWS refuses teams and script alike. Raising `LoginConcurrency` makes room, at the price
 of more guesses; new addresses (§ *Stopping it*) help until the script finds them in the page.
 
+## After the round
+
+Give the last uploads a few minutes, then, before the next round's `backup:teams`, on a machine with the round's completed list:
+
+```bash
+npm run backup:scores -- --round 2026-online
+```
+
+It downloads the uploads and writes `scripts/admin-output/backup-2026-online/`: a
+`durer-results-<year>-<competition id>.tsv` for each competition, in the columns of the live
+round's ([`ADMIN.md`](ADMIN.md#the-scoring-pull)), and `warnings.txt`. Run again, it takes what
+arrived since. A rehearsal with `--reference` is scored with it too. Run it from a checkout
+with the round's own problems, the one the page was built from.
+
+The relay is judged again from the team's answers. The strategy score is counted from the
+won and lost games the page reported: their moves are in the last `stratstep` file, for
+settling a dispute, and nothing checks them.
+
+**Evaluate every team with more than one match yourself.** They head `warnings.txt`, each match
+with its start, last step and points, a relay's for each problem too. A team can start again on another computer or after
+logging out, and then knows the problems. The results hold the first match started while the
+team could log in: right for a team that started over, too strict for one whose computer
+died, which usually shows as a short first match. Change the results by hand where another
+should count.
+
+The page runs in the team's browser, so read the other warnings too:
+
+- **a start that arrived outside the login time**, but by the team's clock was in it: the match
+  counts, though the clock may have been changed
+- **a start outside the team's own window but in the round's**: it counts, as a team let in
+  again to send its files keeps the match it played
+- **an answer that arrived well after the time**: the network was down, or the computer's
+  clock was changed
+- **a page that showed another score** than its answers are worth
+- **uploads of a team not on the list**
+
+A team that played on both the live site and the backup is in both results; which counts is
+for you to decide.
+
 ## Stopping it
 
 - **At once, by hand:** reserved concurrency 0 refuses every call.
@@ -840,8 +906,8 @@ switch is still on from an earlier round.
 **New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
 (then `g3`) replaces both with new random ones; build and deploy the page again with them.
 
-**The uploads.** Each file has a `received-at` metadata entry, the time the
-function took it.
+**The uploads.** `backup:scores` downloads them; by hand, the command below. Each file has a
+`received-at` metadata entry, the time the function took it.
 
 ```bash
 aws s3 sync s3://<bucket>/uploads/<round>/ uploads/
