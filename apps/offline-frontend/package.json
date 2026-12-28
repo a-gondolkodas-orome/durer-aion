@@ -20,6 +20,7 @@
     "common-frontend": "*",
     "game": "*",
     "i18next": "27.2.6",
+    "notistack": "3.0.2",
     "problem-bank": "*",
     "react": "19.3.1",
     "react-dom": "19.3.1",

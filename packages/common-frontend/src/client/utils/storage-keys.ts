@@ -33,6 +33,9 @@ export const strategyPointsStorageKey = () => namespace + "StrategyPoints";
 // a relay's per-problem results, a strategy match's live game results.
 export const relayResultsStorageKey = () => namespace + "RelayResults";
 export const strategyResultsStorageKey = () => namespace + "StrategyResults";
+// What the backup page has not uploaded yet. No logout clears it: the files are
+// still the team's results.
+export const pendingUploadsStorageKey = () => namespace + "PendingUploads";
 // Where a local client saves a match. One version for every game: bump it when
 // any game's state changes shape. Logout clears every version under the bgio
 // prefix.

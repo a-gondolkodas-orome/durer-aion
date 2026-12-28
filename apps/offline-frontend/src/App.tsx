@@ -1,6 +1,7 @@
 import React from 'react';
 import { Main, GameProvider, ClientRepoProvider } from 'common-frontend';
 import { OfflineClientRepository } from './client-repository';
+import { UploadStatus } from './UploadStatus';
 import { ThemeProvider } from '@mui/material/styles';
 
 // Branding, not configuration: every build of this app uses these, so they live
@@ -34,7 +35,7 @@ function App() {
       <ThemeProvider theme={theme}>
         <ClientRepoProvider
           value={clientRepository}>
-          <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}/>
+          <Main gitCommitHash={import.meta.env.VITE_GIT_COMMIT_HASH}><UploadStatus/></Main>
         </ClientRepoProvider>
       </ThemeProvider>
     </GameProvider>

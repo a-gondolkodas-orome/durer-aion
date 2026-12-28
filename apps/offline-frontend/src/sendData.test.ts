@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import type { LogEntry } from "boardgame.io";
 
-// The join code names every uploaded file; where it is stored is
-// stored-team-state's business.
+const { queueUpload } = vi.hoisted(() => ({ queueUpload: vi.fn() }));
+vi.mock("./upload-queue", () => ({ queueUpload }));
 vi.mock("./stored-team-state", () => ({
-  readStoredTeamState: () => ({ joinCode: "ABC123" }),
+  readStoredTeamState: () => ({ teamId: "team-1", credentials: "token" }),
 }));
 
 import { sendGameData } from "./sendData";
@@ -18,39 +18,13 @@ const entry = {
   phase: "play",
 } as unknown as LogEntry;
 
-// Never resolves: sendData logs the response status, and a test run keeps its
-// output to the report (vitest/setup.mts). What it sent is what matters here.
-const fetchMock = vi.fn(
-  (_input: RequestInfo | URL, _init?: RequestInit) => new Promise<Response>(() => undefined)
-);
-
-// The uploader appends strings; anything else here means the payload changed
-// shape, which is worth a failure rather than a stringified `[object File]`.
-function textField(body: FormData, name: string): string {
-  const value = body.get(name);
-  if (typeof value !== "string") {
-    throw new Error(`the uploaded form's ${name} is not text`);
-  }
-  return value;
-}
-
-function uploaded() {
-  return fetchMock.mock.calls.map(([, init]) => {
-    const body = init?.body;
-    if (!(body instanceof FormData)) {
-      throw new Error("the upload sent no form");
-    }
-    return { key: textField(body, "key"), file: textField(body, "file") };
-  });
-}
+const queued = () => queueUpload.mock.calls.map(([upload]) => upload as { name: string, content: string, replaces?: string });
 
 describe("sendGameData", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubEnv("VITE_S3_BUCKET_NAME", "https://bucket.example");
-    vi.stubEnv("VITE_S3_FOLDER", "folder");
-    vi.stubGlobal("fetch", fetchMock);
-    fetchMock.mockClear();
+    vi.stubEnv("VITE_BACKUP_LOGIN_URL", "https://login.example");
+    queueUpload.mockClear();
     localStorage.clear();
     localStorage.setItem(STORAGE_KEY + "_log", JSON.stringify([["default", [entry]]]));
   });
@@ -58,7 +32,6 @@ describe("sendGameData", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
   });
 
   // Issue #322: the wrapper handed its move context's `log` straight to the
@@ -69,8 +42,8 @@ describe("sendGameData", () => {
     sendGameData({ component: "strategy", phase: "step", G: { points: 3 }, ctx: undefined }, STORAGE_KEY);
     vi.runAllTimers();
 
-    const [file] = uploaded();
-    expect(JSON.parse(file.file)).toStrictEqual({ G: { points: 3 }, log: [entry] });
+    const [file] = queued();
+    expect(JSON.parse(file.content)).toStrictEqual({ G: { points: 3 }, log: [entry] });
   });
 
   // The entries for the step being reported are written by the local master
@@ -78,12 +51,12 @@ describe("sendGameData", () => {
   // behind — and its `G` is a revoked immer draft by the time the log is there.
   test("waits for the step's own entries before uploading", () => {
     sendGameData({ component: "strategy", phase: "step", G: { points: 3 } }, STORAGE_KEY);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(queueUpload).not.toHaveBeenCalled();
 
     localStorage.setItem(STORAGE_KEY + "_log", JSON.stringify([["default", [entry, entry]]]));
     vi.runAllTimers();
 
-    expect(JSON.parse(uploaded()[0].file).log).toStrictEqual([entry, entry]);
+    expect(JSON.parse(queued()[0].content).log).toStrictEqual([entry, entry]);
   });
 
   // A file that claims `"log": {}` reads as a match nobody moved in. Saying
@@ -92,14 +65,15 @@ describe("sendGameData", () => {
     sendGameData({ component: "strategy", phase: "step", G: { points: 3 } });
     vi.runAllTimers();
 
-    expect(JSON.parse(uploaded()[0].file)).not.toHaveProperty("log");
+    expect(JSON.parse(queued()[0].content)).not.toHaveProperty("log");
   });
 
-  test("names the step file after the team and the game", () => {
+  test("names the step file after the game, and lets it replace one still waiting", () => {
     sendGameData({ component: "strategy", phase: "step", G: { points: 3 } }, STORAGE_KEY);
     vi.runAllTimers();
 
-    expect(uploaded()[0].key).toMatch(/^folder\/ABC123_\d{6}_stratstep_\d{8}T\d{6}\d*$/);
+    expect(queueUpload.mock.lastCall?.[0]).toMatchObject({ teamId: "team-1", token: "token", replaces: "stratstep" });
+    expect(queued()[0].name).toMatch(/^\d{6}_stratstep_\d{8}T\d{6}\d*$/);
   });
 
   // The relay files are unchanged by all this: its answers go up as they are
@@ -107,6 +81,19 @@ describe("sendGameData", () => {
   test("uploads a relay step as it is reported", () => {
     sendGameData({ component: "relay", phase: "step", answer: 42, G: { currentProblem: 2 } }, STORAGE_KEY);
 
-    expect(JSON.parse(uploaded()[0].file)).toStrictEqual({ G: { currentProblem: 2 } });
+    expect(JSON.parse(queued()[0].content)).toStrictEqual({ G: { currentProblem: 2 } });
+  });
+
+  test("names a file with only the characters the upload function takes", () => {
+    sendGameData({ component: "relay", phase: "step", answer: 1e21, G: { currentProblem: 2 } });
+
+    expect(queued()[0].name).toMatch(/^\d{6}_relay_2_1e-21_/);
+  });
+
+  test("queues nothing on a page that is not the backup's", () => {
+    vi.stubEnv("VITE_BACKUP_LOGIN_URL", "");
+    sendGameData({ component: "relay", phase: "start" });
+
+    expect(queueUpload).not.toHaveBeenCalled();
   });
 });

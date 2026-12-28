@@ -24,6 +24,9 @@
     // the reference competitions at /minta-verseny/ (assemble-site.mjs). The
     // two builds differ by it alone, so it must be in the hash.
     "VITE_DRY_RUN_ROUND",
+    // Set, the dry run is the backup round's page (backup-build.ts).
+    "VITE_BACKUP_LOGIN_URL",
+    "VITE_BACKUP_UPLOAD_URL",
     // `on` in a teacher server's build (teacher-stack.mjs), whose login page
     // speaks of the participant's teacher.
     "VITE_TEACHER_SERVER",
