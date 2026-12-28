@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { CompetitionConfig } from 'schemas';
 import { buildTeamsFile } from '../teams_file.ts';
-import { completedList, completeTeams, lockedOut, readRound, teamRecords } from './prepare.ts';
+import { completedList, completeTeams, endsAnotherRound, lockedOut, readRound, teamRecords } from './prepare.ts';
 
 const C = 'testroundc--99-online-c';
 const competitions = [
@@ -47,7 +47,7 @@ describe('completeTeams', () => {
       'Teamname\tCompetition\tEmail\tOther\tOpens At\tCloses At\n"Pi"\t99 online C\ta@b.hu\tx y\t2026-11-21T15:00+01:00\t2026-11-21T17:00+01:00\n')));
     const again = await complete(file('done.tsv', text));
     expect(completedList(again)).toBe(text);
-    expect(teamRecords(again)[0]).toMatchObject(
+    expect(teamRecords(again, round)[0]).toMatchObject(
       { teamName: '"Pi"', window: { opensAt: '2026-11-21T15:00+01:00', closesAt: '2026-11-21T17:00+01:00' } });
   });
 
@@ -75,14 +75,38 @@ describe('completeTeams', () => {
   });
 });
 
+describe('teamRecords', () => {
+  it('keeps a team\'s login open to the end of the round, however early its own start window closes', async () => {
+    const teams = await complete(file('a.csv', 'Teamname,Competition,Opens At,Closes At\n'
+      + 'Egy,99 online C,2026-11-20T15:00+01:00,2026-11-20T15:30+01:00\n'
+      + 'Késő,99 online C,2026-11-21T15:00+01:00,2026-11-21T17:00+01:00\n'
+      + 'Teszt,99 online C,2001-01-01T00:00Z,\nTöbbi,99 online C,,\n'));
+    expect(teamRecords(teams, round).map(({ window }) => window)).toEqual([
+      { opensAt: '2026-11-20T15:00+01:00', closesAt: round.window.closesAt },
+      { opensAt: '2026-11-21T15:00+01:00', closesAt: '2026-11-21T17:00+01:00' },
+      { opensAt: '2001-01-01T00:00Z' },
+      undefined,
+    ]);
+  });
+});
+
+describe('endsAnotherRound', () => {
+  it('is another round that has not closed yet, whether it has opened or not', () => {
+    const closes = Date.parse(round.window.closesAt);
+    const rehearsal = { ...round, name: 'rehearsal' };
+    expect([closes - 7 * 86400_000, closes - 1, closes].map(now => endsAnotherRound(round, rehearsal, now))).toEqual([true, true, false]);
+    expect(endsAnotherRound(round, round, closes - 1)).toBe(false);
+  });
+});
+
 describe('lockedOut', () => {
   it('names the teams whose codes a list made without the completed one would change', async () => {
     const list = file('a.csv', 'Teamname,Competition\nEgy,99 online C\n');
     const first = await complete(list);
-    const stored = buildTeamsFile(round, teamRecords(first), pepper);
+    const stored = buildTeamsFile(round, teamRecords(first, round), pepper);
     const grown = await complete(file('b.csv', 'Teamname,Competition\nKettő,99 online C\n'), file('done.tsv', completedList(first)));
-    expect(lockedOut(stored, buildTeamsFile(round, teamRecords(grown), pepper))).toEqual([]);
-    const elsewhere = buildTeamsFile(round, teamRecords(await complete(list)), pepper);
+    expect(lockedOut(stored, buildTeamsFile(round, teamRecords(grown, round), pepper))).toEqual([]);
+    const elsewhere = buildTeamsFile(round, teamRecords(await complete(list), round), pepper);
     expect(lockedOut(stored, elsewhere)).toEqual(['Egy']);
     expect(lockedOut(stored, { ...elsewhere, round: { ...round, name: '2027-online' } })).toEqual([]);
   });
