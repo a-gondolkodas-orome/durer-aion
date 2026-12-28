@@ -162,7 +162,6 @@ test('logs in with the link\'s token, takes it off the address, and lists the te
   expect(window.location.pathname).toBe('/tanar');
   expect(screen.getByRole('button', { name: 'Fiók: Kiss Anna' })).toBeInTheDocument();
   expect(within(table).getByRole('link', { name: 'Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
-  expect(within(table).getByRole('link', { name: 'Megtekintés: Szakkör' })).toHaveAttribute('href', `/tanar/competition/${ID}`);
   expect(screen.getByRole('link', { name: '+ Új feladatsor' })).toHaveAttribute('href', '/tanar/competition/new');
 });
 

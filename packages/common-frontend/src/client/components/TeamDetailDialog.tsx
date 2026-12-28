@@ -147,7 +147,7 @@ function Total(props: { team: TeamModelDto }) {
     <Stack sx={{ marginLeft: 'auto', alignItems: 'flex-end', textAlign: 'right' }}>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px', fontSize: 12, fontWeight: 500, color: MUTED }}>
         {final ? 'Összesen' : 'Eddig összesen'}
-        {!final && <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', height: 20, padding: '0 8px', borderRadius: '10px', backgroundColor: '#fff4e5', color: '#8a4b00', fontSize: 11, fontWeight: 600 }}>
+        {!final && <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', height: 20, padding: '0 8px', borderRadius: '10px', backgroundColor: '#ffe0b2', color: '#8a4b00', fontSize: 11, fontWeight: 600 }}>
           nem végleges
         </Box>}
       </Stack>

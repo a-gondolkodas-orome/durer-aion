@@ -1,6 +1,6 @@
 import { Stack } from '@mui/system';
 import { useAddMinutes, useAll, useCompetitions, useTeachers } from '../hooks/user-hooks';
-import { Box, Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import { Box, Button, Dialog, Link, Tab, Tabs, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
 import { Fragment, ReactNode, useState } from 'react';
 import useSWR from 'swr';
 import { DataGrid, ExportCsv, Toolbar } from '@mui/x-data-grid';
@@ -42,6 +42,7 @@ function TeamsToolbar(props: { onOpenExport?: () => void }) {
   return (
     <Toolbar>
       <ExportCsv
+        size="small"
         // allColumns so a column hidden by default is still in the file; the
         // button columns opt out with disableExport.
         options={{ fileName: 'durer-csapatok', utf8WithBom: true, allColumns: true }}
@@ -173,6 +174,9 @@ function AdminTabs(props: { teamId?: string }) {
               headerName: 'Résztvevő neve',
               width: 200,
               editable: false,
+              // The team's own page, in a tab of its own: the list keeps its filter.
+              renderCell: ({ row }: { row: TeamModelDto }) =>
+                <Link href={`/admin/${row.teamId}`} target="_blank" rel="noopener noreferrer">{row.teamName}</Link>,
             },
             {
               field: 'competitionTitle',
@@ -210,38 +214,17 @@ function AdminTabs(props: { teamId?: string }) {
             },
             {
               field: 'view',
-              width: 170,
+              width: 130,
               headerName: '',
               disableExport: true,
               renderCell: (renderData) => {
                 return (
-                  <Button
-                    color='primary'
-                    variant='contained'
-                    onClick={() => {setSelectedRow(renderData.row)}}>
+                  <Button size="small" onClick={() => {setSelectedRow(renderData.row)}}>
                       Szerkesztés
                   </Button>
                 )
               }
             },
-            {
-              field: 'view_tab',
-              width: 170,
-              headerName: '',
-              disableExport: true,
-              renderCell: (renderData) => {
-                return (
-                  <Button
-                    color='primary'
-                    variant='contained'
-                    onClick={() => {
-                      window.open("/admin/" + renderData.row.teamId, '_blank', 'noopener,noreferrer')
-                    }}>
-                      + új tab
-                  </Button>
-                )
-              }
-            }
           ]}
           rows={teams.map((a) => {
             return {

@@ -8,7 +8,7 @@ import { EditorRepoProvider, useTeacherRepo } from '../client-repo-context';
 import { AdminAreaProvider, TEACHER_AREA, useAdminPaths } from '../components/admin-area';
 import { CompetitionEditPage, NewCompetitionPage } from '../components/CompetitionEditPage';
 import { CompetitionPage } from '../components/CompetitionPage';
-import { CompetitionPageLink, CopyableText, competitionTitle } from '../components/CompetitionTable';
+import { CopyableText, competitionTitle } from '../components/CompetitionTable';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
@@ -162,10 +162,7 @@ function TeacherHome() {
                   {[...data].sort((a, b) => competitionTitle(a).localeCompare(competitionTitle(b), 'hu')).map(each => (
                     <TableRow key={each.id}>
                       <TableCell>
-                        <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '4px' }}>
-                          <CompetitionPageLink id={each.id} title={competitionTitle(each)}/>
-                          <Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link>
-                        </Stack>
+                        <Link href={paths.competition(each.id)}>{competitionTitle(each)}</Link>
                       </TableCell>
                       <TableCell sx={{ fontFamily: 'monospace', fontSize: '13px' }}><CopyableText text={each.id}/></TableCell>
                       <TableCell>
