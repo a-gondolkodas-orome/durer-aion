@@ -707,8 +707,8 @@ round is one file in its bucket, `config/teams.json`, which one command writes.
 ## Setting it up, once
 
 You need the AWS CLI, version 2, signed in to the account with a region set, and a checkout
-after `npm ci`. The account needs 112 of unreserved Lambda concurrency (*Service Quotas* →
-*AWS Lambda* → *Concurrent executions*): 12 for the functions, and AWS keeps 100. A new
+after `npm ci`. The account needs 120 of unreserved Lambda concurrency (*Service Quotas* →
+*AWS Lambda* → *Concurrent executions*): 20 for the functions, and AWS keeps 100. A new
 account starts lower, and an increase can take days.
 
 ```bash
@@ -807,7 +807,7 @@ If the live server fails, the organisers decide whether to move to the backup. T
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 48 hours from login; a wrong code gets a 401, at once for the first 3 from an address in 10 minutes and after half a second from then on; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 48 hours from login; a wrong code gets a 401, at once for the first 3 from an address in 10 minutes and after half a second from then on; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 10 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
@@ -828,18 +828,24 @@ as for a changed window. Until then the files stay in the browser.
 
 **Guessing codes.** An address, or an IPv6 /64, gets its first 3 wrong codes in 10 minutes
 answered at once, so a typo holds up no other team. Each one after them holds one of the
-login function's two instances for half a second: at most about 4 guesses a second, from
-everyone together, which over a 4-hour round is roughly a 0.6 % chance of hitting some
+login function's ten instances for half a second: at most about 20 guesses a second, from
+everyone together, which over a 4-hour round is roughly a 3 % chance of hitting some
 team's code for every 1,000 teams. The free ones come on top, so many addresses at once can
-guess faster: 1,000 of them add about as much again, or twice that. Raising
+guess faster, up to the 100 requests a second AWS lets through (below). Raising
 `LoginConcurrency` raises both in proportion, and so does a longer window.
 
 Past `WrongCodesPerIp` wrong codes in the 10 minutes, an address's logins are answered at
-once with 429, so a script on one machine cannot keep both instances asleep. A school behind
+once with 429, so a script on one machine cannot keep the instances asleep. A school behind
 one address shares that allowance; raise it if a school's typos lock it out. Each instance
-counts in its own memory, and a new instance starts from nothing, so an address may get a
-few times the allowance. The log names a limited address by a keyed hash
+counts in its own memory, and a new instance starts from nothing, so an address may get
+ten times the allowance or more. The log names a limited address by a keyed hash
 (`source-limited`), never the address.
+
+**A flood can still shut teams out.** AWS lets a function URL take
+[10 requests a second](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html) for
+each unit of reserved concurrency, so 100 here, and a 429 counts as any other request. Past
+that AWS refuses teams and script alike. Raising `LoginConcurrency` makes room, at the price
+of more guesses; new addresses (§ *Stopping it*) help until the script finds them in the page.
 
 ## After the round
 
@@ -888,7 +894,7 @@ for you to decide.
   aws lambda put-function-concurrency --function-name <stack>-upload --reserved-concurrent-executions 0
   ```
 
-  The same with `<stack>-login`, and 10 or 2 to start them again.
+  The same with `<stack>-login`, and 10 to start either again.
 - **By the budget:** when the account's costs this month pass `BudgetUsd`, an
   action attaches the `UploadsOff` policy to the upload role, and the
   organiser on `BudgetEmail` hears about it. To undo it, reset

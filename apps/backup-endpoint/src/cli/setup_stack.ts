@@ -7,7 +7,7 @@ import { AwsError, readStack, type Aws, type Stack } from './aws.ts';
 const TEMPLATE = 'infra/backup-endpoint.yaml';
 
 /** What the two functions reserve by default, and what AWS keeps unreserved. */
-export const NEEDED_CONCURRENCY = 12 + 100;
+export const NEEDED_CONCURRENCY = 20 + 100;
 
 /** The stack parameters an organiser gives; one left out of an update keeps its value. */
 export interface SetupOptions {
