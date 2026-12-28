@@ -258,8 +258,8 @@ drawn by `Admin.tsx`:
   team may start that match afresh. The old id is kept in the team's `other`
   notes.
 
-After the round, `scripts/admin.py` pulls every match through these routes and
-writes the results ([`ADMIN.md`](ADMIN.md) § *The scoring pull*).
+After the round, the page downloads the results through these routes, and
+`scripts/admin.py` archives every match ([`ADMIN.md`](ADMIN.md) § *The scoring pull*).
 
 ## The same games elsewhere
 

@@ -365,7 +365,9 @@ function AdminTabs(props: { teamId?: string }) {
       <Stack {...panelProps('import-export', shownTab)}>
         <ImportExport teams={teams} onImported={() => { void mutate(); }}
           onOpenCompetitions={() => { openTab('competitions'); }}
-          onCompetitionsImported={() => { void refetchCompetitions(); }}/>
+          onCompetitionsImported={() => { void refetchCompetitions(); }}
+          competitions={competitions ?? []}
+          onTeamsLoaded={loaded => { void mutate(loaded, { revalidate: false }); }}/>
       </Stack>
       {teachers && <Stack {...panelProps('teachers', shownTab)}>
         <TeachersTab teachers={teachers} refresh={refetchTeachers}/>
