@@ -29,10 +29,10 @@ export default defineConfig({
   outDir: 'dist',
   clean: true,
   // `.js`, not the `.cjs` tsdown picks for node: the package is CJS-typed, so
-  // `.js` already means CommonJS, and `npm start` names the file.
+  // `.js` already means CommonJS, and the Dockerfile's CMD names the file.
   fixedExtension: false,
   // The map is what gives the server log and the debugger the source lines back.
-  // `start`, `dev` and `import-teams` run node with --enable-source-maps.
+  // The Dockerfile's CMD and `dev` run node with --enable-source-maps.
   sourcemap: true,
 
   deps: {

@@ -92,7 +92,7 @@ The module is built to be removed whole. Nothing outside it imports it but
    that can run it goes.
 2. Delete this folder, its import and its two lines in `server.ts`, its
    `teacher_purge` entry in `tsdown.config.mts`, and the `teacher:purge`
-   scripts in the root's and the backend's `package.json`.
+   script in the root `package.json`.
 3. Delete the frontend's side: the `teacher/` folder beside `components/` in
    `packages/common-frontend`, its three lines in `Admin.tsx` and its lazy
    import in `Main.tsx`, `teacher-repository.ts` and its provider in the online
