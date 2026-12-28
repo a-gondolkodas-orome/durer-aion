@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { AwsError, readStack, readTeamsJson, switchedOff, type Aws, type Stack } from './aws.ts';
 import { probe } from './probe.ts';
 import { deploy, NEEDED_CONCURRENCY, refusals } from './setup_stack.ts';
@@ -79,6 +79,13 @@ describe('probe', () => {
   });
 });
 
+describe('the template', () => {
+  it('gives the budget no name, so that a new BudgetEmail can replace it', () => {
+    const template = readFileSync(new URL('../../../../infra/backup-endpoint.yaml', import.meta.url), 'utf8');
+    expect(template.match(/^ *BudgetName:.*$/gm)).toEqual(['      BudgetName: !Ref Budget']);
+  });
+});
+
 describe('setup', () => {
   const settings = (free: number) =>
     ({ 'lambda get-account-settings': () => JSON.stringify({ AccountLimit: { UnreservedConcurrentExecutions: free } }) });
@@ -97,17 +104,23 @@ describe('setup', () => {
 
   function run(creating: boolean) {
     let overrides: string[] | undefined;
+    let secretsFile: string | undefined;
+    let listening = 0;
+    const listeners = process.listenerCount('SIGINT');
     const aws = fake({
       's3api head-bucket': fail('An error occurred (404) when calling the HeadBucket operation: Not Found'),
       's3 mb': () => '', 'cloudformation package': () => '', 'cloudformation describe-stacks': () => described,
       'cloudformation deploy': args => {
         const file = args.find(arg => arg.startsWith('file://'));
+        secretsFile = file?.slice('file://'.length);
+        listening = process.listenerCount('SIGINT') - listeners;
         overrides = file === undefined ? undefined : JSON.parse(readFileSync(file.slice('file://'.length), 'utf8')) as string[];
         return '';
       },
     });
     deploy(aws, 'b', '1', 'eu-central-1', creating ? { PageOrigin: 'https://a.github.io', BudgetEmail: 'a@b.hu' } : {}, creating);
-    return { overrides, calls: JSON.stringify(aws.mock.calls) };
+    const left = process.listenerCount('SIGINT') - listeners;
+    return { overrides, secretsFile, listening, left, calls: JSON.stringify(aws.mock.calls) };
   }
 
   it('makes the secrets on creation, never in an argument', () => {
@@ -116,6 +129,17 @@ describe('setup', () => {
     expect(pepper.length).toBeGreaterThanOrEqual(32);
     expect(overrides).toEqual(expect.arrayContaining(['PageOrigin=https://a.github.io', expect.stringMatching(/^TokenSecret=.{32}/)]));
     expect(calls).not.toContain(pepper);
+  });
+
+  it('outlives a Ctrl-C until the secrets\' file is gone', () => {
+    const { secretsFile, listening, left } = run(true);
+    expect(listening).toBe(1);
+    expect(left).toBe(0);
+    expect(existsSync(secretsFile ?? '')).toBe(false);
+  });
+
+  it('keeps the code in a bucket only this account can create', () => {
+    expect(run(true).calls).toContain('s3://b-code-1-eu-central-1-an');
   });
 
   it('leaves every parameter as it is on a plain update, secrets above all', () => {

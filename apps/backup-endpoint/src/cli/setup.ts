@@ -1,10 +1,9 @@
 // `npm run backup:setup -- --page-origin https://… --budget-email …`: creates the
 // backup endpoint's stack, once, or updates it to this checkout.
 // docs/DEPLOYMENT.md § The backup round's endpoint.
-import { createInterface } from 'node:readline/promises';
 import { parseArgs } from 'node:util';
 import { aws, readStack } from './aws.ts';
-import { Refusal, run } from './run.ts';
+import { confirm, Refusal, run } from './run.ts';
 import { deploy, refusals } from './setup_stack.ts';
 
 async function main() {
@@ -25,11 +24,8 @@ async function main() {
   const errors = creating ? refusals(aws, options) : [];
   if (errors.length > 0) throw new Refusal(errors.join('\n'));
 
-  const prompt = createInterface({ input: process.stdin, output: process.stderr });
-  const answer = await prompt.question(`${values.stack} stack ${creating ? 'létrehozása' : 'frissítése'} a(z) ${Account} fiókban, `
-    + `${region} régióban. Mehet? (i/N) `);
-  prompt.close();
-  if (answer.trim().toLowerCase() !== 'i') throw new Refusal('Nem történt semmi.');
+  await confirm(`${values.stack} stack ${creating ? 'létrehozása' : 'frissítése'} a(z) ${Account} fiókban, `
+    + `${region} régióban. Mehet?`);
 
   console.error('Néhány percig tart…');
   const stack = deploy(aws, values.stack, Account, region, options, creating);
