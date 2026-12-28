@@ -137,6 +137,23 @@ describe("the backup page's login", () => {
     });
   });
 
+  // A login that is slow to answer looks like one that failed, so a team submits again.
+  test("leaves the match alone that a login landing first has started", async () => {
+    answer(teamData[0].competitionId);
+    const repo = new OfflineClientRepository();
+    let answerLate: (response: Response) => void = () => undefined;
+    vi.mocked(fetch).mockReturnValueOnce(new Promise(resolve => { answerLate = resolve; }));
+
+    const late = repo.joinWithCode("123-4567-890");
+    await repo.joinWithCode("123-4567-890");
+    await repo.toHome();
+    await repo.startRelay();
+    answerLate(Response.json({ teamId: "team-1", teamName: "Valódi csapat", competitionId: teamData[0].competitionId, token: "later" }));
+    await late;
+
+    expect(readStoredTeamState()).toMatchObject({ pageState: "RELAY", relayMatch: { state: "IN PROGRESS" }, credentials: "signed" });
+  });
+
   test("refuses a team whose competition this build does not have", async () => {
     answer("aaaaaaaaaa--missing");
 

@@ -127,6 +127,9 @@ export class OfflineClientRepository implements ClientRepository {
 
   async joinWithCode(joinCode: string): Promise<void> {
     const { teamId, teamName, competitionId, token } = servesBackup() ? await backupLogin(joinCode) : testTeam(joinCode);
+    // The backup page's answer can take seconds, and another login, of this tab or
+    // another, may have landed since: writing over it would end the match it started.
+    if (readStoredTeamState() !== null) return;
     // teamData.test.ts holds every test team's competition to the round, and
     // `npm run backup:teams` a backup round's teams.
     const competition = dryRunCompetition(competitionId);
@@ -140,7 +143,7 @@ export class OfflineClientRepository implements ClientRepository {
       competition,
       credentials: token,
       email: "asd@asd.asd",
-      pageState: readStoredTeamState()?.pageState ?? "DISCLAIMER",
+      pageState: "DISCLAIMER",
       relayMatch: {
         state: 'NOT STARTED',
       },
