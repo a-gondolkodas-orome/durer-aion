@@ -49,7 +49,7 @@ export function TeamDetailDialog(props: {
         backgroundColor: props.page ? 'transparent' : DIALOG_BACKGROUND,
       }}>
       <Header team={teamState} page={props.page}/>
-      <Stack sx={{ gap: '20px', padding: { xs: '16px 12px 24px', md: '24px 32px 32px' } }}>
+      <Stack sx={{ gap: '20px', padding: props.page ? '20px 0' : { xs: '16px', md: '24px 32px 32px' } }}>
         <MatchCard kind="relay" heading={heading} teamName={teamState.teamName} status={teamState.relayMatch} setConfirmDialog={props.setConfirmDialog}/>
         <MatchCard kind="strategy" heading={heading} teamName={teamState.teamName} status={teamState.strategyMatch} setConfirmDialog={props.setConfirmDialog}/>
         <StartWindowCard heading={heading} team={teamState} setTeamState={setTeamState}/>
@@ -67,7 +67,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
       flexWrap: 'wrap',
       alignItems: 'flex-end',
       gap: '12px 24px',
-      padding: { xs: '20px 16px 16px', md: '24px 32px 20px' },
+      padding: props.page ? '16px 0' : { xs: '20px 16px 16px', md: '24px 32px 20px' },
       backgroundColor: props.page ? 'transparent' : '#fff',
       borderBottom: props.page ? 'none' : `1px solid ${BORDER}`,
     }}>
@@ -89,7 +89,7 @@ function Header(props: { team: TeamModelDto, page?: boolean }) {
       flexWrap: 'wrap',
       alignItems: 'center',
       gap: '4px 24px',
-      padding: { xs: '8px 16px', md: props.page ? '0 32px' : '8px 32px' },
+      padding: props.page ? 0 : { xs: '8px 16px', md: '8px 32px' },
       backgroundColor: props.page ? 'transparent' : '#fff',
       borderBottom: props.page ? 'none' : `1px solid ${BORDER}`,
       fontSize: 13,

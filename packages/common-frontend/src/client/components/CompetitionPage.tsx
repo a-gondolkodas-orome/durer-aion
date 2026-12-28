@@ -12,7 +12,7 @@ import { AdminCompetitionDto, ProblemUseDto } from '../dto/TeamStateDto';
 import { useCompetition, useDeleteCompetition } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
-import { CARD_PADDING, cardSx, MUTED, pageTitleSx, sectionTitleSx } from './adminStyles';
+import { CARD_PADDING, cardSx, MUTED, pageSx, pageTitleSx, sectionTitleSx } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
 import { CopyableText, ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
@@ -63,7 +63,7 @@ export function CompetitionPage(props: { competitionId: string, beforeSettings?:
     ([, id]) => getCompetition(id));
 
   return (
-    <Stack sx={{ padding: '10px', gap: '24px' }} data-testid="competitionPage">
+    <Stack sx={pageSx} data-testid="competitionPage">
       <Box component="nav" aria-label="Útvonal" sx={{ fontSize: '14px', color: MUTED }}>
         <Link href={paths.competitions}>{teacher ? 'Feladatsorok' : 'Versenyek'}</Link> › {data === undefined ? props.competitionId : competitionTitle(data)}
       </Box>

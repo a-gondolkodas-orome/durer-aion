@@ -13,6 +13,7 @@ import { ConfirmDialog, type ConfirmDialogInterface } from '../components/Confir
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
 import { AdminPage } from '../components/AdminPage';
+import { pageSx } from '../components/adminStyles';
 import { Loading } from '../components/Loading';
 import { TableFrame } from '../components/TableFrame';
 import { ProblemEditPage } from '../components/ProblemEditPage';
@@ -70,7 +71,7 @@ function TeacherSession(props: TeacherPath) {
   return (
     <AdminAreaProvider value={TEACHER_AREA}>
       <EditorRepoProvider value={repo}>
-        <Stack sx={{ paddingX: { xs: '10px', lg: 0 } }} data-testid="teacherRoot">
+        <Stack data-testid="teacherRoot">
           <TeacherRoute {...props}/>
         </Stack>
       </EditorRepoProvider>
@@ -126,10 +127,11 @@ function TeacherHome() {
   const { turnOn } = usePracticeSwitch((id, { token }) =>
     mutate(list => list?.map(each => each.id === id ? { ...each, practiceToken: token } : each), { revalidate: false }));
   const [tab, setTab] = useState<TeacherTab>(() => tabFromUrl(TABS));
-  if (error !== undefined) return <Typography role="alert" color="error" sx={{ padding: '10px' }}>{errorMessage(error)}</Typography>;
+  if (error !== undefined) return <Typography role="alert" color="error" sx={pageSx}>{errorMessage(error)}</Typography>;
   if (data === undefined) return <Loading/>;
   return (
-    <Stack sx={{ gap: '16px' }} data-testid="teacherHome">
+    // No gap: the panels of the closed tabs would add theirs above the open one.
+    <Stack data-testid="teacherHome">
       <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <Tabs
         value={tab}
@@ -141,7 +143,7 @@ function TeacherHome() {
         <Tab label="Résztvevők" {...tabProps('teacher', 'participants')}/>
       </Tabs>
       <Stack {...panelProps('teacher', 'competitions', tab)}>
-        <Stack sx={{ padding: '10px', gap: '16px' }}>
+        <Stack sx={pageSx}>
           <TeacherGuide open={data.length === 0}/>
           <Stack sx={{ flexDirection: 'row' }}>
             <Button variant="contained" href={paths.newCompetition}>+ Új feladatsor</Button>
@@ -178,10 +180,10 @@ function TeacherHome() {
         </Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'problems', tab)}>
-        <Stack sx={{ padding: '10px' }}><TeacherProblems/></Stack>
+        <Stack sx={pageSx}><TeacherProblems/></Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'participants', tab)}>
-        <Stack sx={{ padding: '10px' }}><TeacherTeams competitions={data}/></Stack>
+        <Stack sx={pageSx}><TeacherTeams competitions={data}/></Stack>
       </Stack>
     </Stack>
   );

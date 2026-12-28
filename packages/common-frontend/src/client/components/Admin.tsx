@@ -4,6 +4,7 @@ import { Box, Button, Dialog, Tab, Tabs, Table, TableBody, TableCell, TableHead,
 import { Fragment, ReactNode, useState } from 'react';
 import useSWR from 'swr';
 import { DataGrid, ExportCsv, Toolbar } from '@mui/x-data-grid';
+import { TableFrame } from './TableFrame';
 import { TeamModelDto } from '../dto/TeamStateDto';
 import { TEAM_DIALOG_TITLE_ID, TeamDetailDialog } from './TeamDetailDialog';
 import { ImportExport } from './ImportExport';
@@ -19,13 +20,12 @@ import { useSnackbar } from 'notistack';
 import { ConfirmDialogInterface, ConfirmDialog, formatMinutes } from './ConfirmDialog';
 import * as Yup from 'yup';
 import { MAX_ADDED_MINUTES } from 'schemas';
-import { alpha } from '@mui/system'
 import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
 import { PracticeSetExport } from '../teacher/PracticeSetExport';
 import { TeachersTab } from '../teacher/TeachersTab';
 import { AdminPage } from './AdminPage';
-import { CARD_PADDING, cardSx, CONTROL_RADIUS, MUTED } from './adminStyles';
+import { CARD_PADDING, cardSx, CONTROL_RADIUS, MUTED, pageSx } from './adminStyles';
 import { panelProps as urlPanelProps, tabFromUrl, tabProps, tabToUrl } from './url-tab';
 
 declare module '@mui/x-data-grid' {
@@ -81,7 +81,6 @@ function AdminRoute(props: AdminPath) {
 
 function AdminTabs(props: { teamId?: string }) {
   const errorMessage = useErrorMessage();
-  const theme = useTheme();
   const getAll = useAll();
   const addMinutes = useAddMinutes();
   const { enqueueSnackbar } = useSnackbar();
@@ -115,19 +114,7 @@ function AdminTabs(props: { teamId?: string }) {
   }
 
   return (
-    <Stack sx={{
-      display: 'flex',
-      height: '100%',
-      paddingLeft: {
-        xs: '10px',
-        lg: 0
-      },
-      paddingRight: {
-        xs: '10px',
-        md: 0
-      },
-      backgroundColor: alpha(theme.palette.background.paper, theme.palette.background.paperOpacity),
-    }} data-testid="adminRoot">
+    <Stack data-testid="adminRoot">
       <Dialog
         maxWidth={false}
         slotProps={{ paper: {
@@ -171,7 +158,7 @@ function AdminTabs(props: { teamId?: string }) {
         {teachers && <Tab label="Tanárok" {...tabProps('admin', 'teachers')}/>}
       </Tabs>
       <Stack {...panelProps('teams', shownTab)}>
-        <Stack sx={{ height: "635px" }}>
+        <Stack sx={pageSx}>
           <DataGrid columns={[
             {
               field: 'id',
@@ -281,86 +268,84 @@ function AdminTabs(props: { teamId?: string }) {
           showToolbar
           slots={{ toolbar: TeamsToolbar }}
           slotProps={{ toolbar: { onOpenExport: () => { openTab('import-export'); } } }}
-          sx={{
-            height: "auto",
-          }}
+          // As tall as the page of rows, so none is cut off.
+          sx={{ height: 'auto' }}
           />
-        </Stack>
-        <Stack sx={{
-          ...cardSx,
-          margin: '16px 0',
-          padding: CARD_PADDING,
-          gap: '6px',
-        }}>
-          <Form
-          initialValues={{ time: '' }}
-          validationSchema={Yup.object().shape({
-            time: Yup.number()
-              .integer('Egész számot kell írni')
-              .min(-MAX_ADDED_MINUTES, `Legalább -${MAX_ADDED_MINUTES} lehet`)
-              .max(MAX_ADDED_MINUTES, `Legfeljebb ${MAX_ADDED_MINUTES} lehet`)
-              .typeError('Számot kell írni')
-              .required('Nincs megadva érték')
-            })}
-          onSubmit={(values) => {
-            const running = teams.flatMap(it => [it.relayMatch, it.strategyMatch]).filter(it => it.state === "IN PROGRESS").length;
-            setConfirmDialog({
-              title: 'Idő hozzáadása minden futó játéknak',
-              facts: [
-                { label: 'Érintett játékok', value: `${running} futó játék` },
-                { label: 'Változás', value: formatMinutes(Number(values.time)) },
-              ],
-              description: 'Minden most futó váltó és stratégiás játék vége ennyivel tolódik. A még el nem kezdett játékokat nem érinti.',
-              confirmLabel: 'Hozzáadás mindenkinek',
-              confirm: async () => {
-                try {
-                  for (const a of teams) {
-                    if (a.relayMatch.state === "IN PROGRESS") {
-                      await addMinutes(a.relayMatch.matchID, values.time);
-                    }
-                    if (a.strategyMatch.state === "IN PROGRESS") {
-                      await addMinutes(a.strategyMatch.matchID, values.time);
-                    }
-                  }
-                  enqueueSnackbar("Sikeres művelet", { variant: 'success' });
-                } catch (e) {
-                  const message = errorMessage(e);
-                  enqueueSnackbar(message, { variant: 'error' });
-                }
-              },
-            })
+          <Stack sx={{
+            ...cardSx,
+            padding: CARD_PADDING,
+            gap: '6px',
           }}>
-          <Stack sx={{ gap: '4px' }}>
-            <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '8px 10px' }}>
-              <Box component="label" htmlFor="all-minutes" sx={{ fontWeight: 500 }}>Idő hozzáadása minden futó játéknak</Box>
-              <Field name="time">
-                {({ field, meta }: FieldProps<string | number>) => <Box
-                  component="input"
-                  {...field}
-                  id="all-minutes"
-                  aria-invalid={meta.touched && meta.error !== undefined}
-                  aria-describedby={meta.touched && meta.error !== undefined ? 'all-minutes-error' : 'all-minutes-hint'}
-                  placeholder="perc"
-                  inputMode="numeric"
-                  sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS }}
-                />}
-              </Field>
-              <Button variant="contained" color="primary" type="submit">
-                Hozzáadás
-              </Button>
+            <Form
+            initialValues={{ time: '' }}
+            validationSchema={Yup.object().shape({
+              time: Yup.number()
+                .integer('Egész számot kell írni')
+                .min(-MAX_ADDED_MINUTES, `Legalább -${MAX_ADDED_MINUTES} lehet`)
+                .max(MAX_ADDED_MINUTES, `Legfeljebb ${MAX_ADDED_MINUTES} lehet`)
+                .typeError('Számot kell írni')
+                .required('Nincs megadva érték')
+              })}
+            onSubmit={(values) => {
+              const running = teams.flatMap(it => [it.relayMatch, it.strategyMatch]).filter(it => it.state === "IN PROGRESS").length;
+              setConfirmDialog({
+                title: 'Idő hozzáadása minden futó játéknak',
+                facts: [
+                  { label: 'Érintett játékok', value: `${running} futó játék` },
+                  { label: 'Változás', value: formatMinutes(Number(values.time)) },
+                ],
+                description: 'Minden most futó váltó és stratégiás játék vége ennyivel tolódik. A még el nem kezdett játékokat nem érinti.',
+                confirmLabel: 'Hozzáadás mindenkinek',
+                confirm: async () => {
+                  try {
+                    for (const a of teams) {
+                      if (a.relayMatch.state === "IN PROGRESS") {
+                        await addMinutes(a.relayMatch.matchID, values.time);
+                      }
+                      if (a.strategyMatch.state === "IN PROGRESS") {
+                        await addMinutes(a.strategyMatch.matchID, values.time);
+                      }
+                    }
+                    enqueueSnackbar("Sikeres művelet", { variant: 'success' });
+                  } catch (e) {
+                    const message = errorMessage(e);
+                    enqueueSnackbar(message, { variant: 'error' });
+                  }
+                },
+              })
+            }}>
+            <Stack sx={{ gap: '4px' }}>
+              <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '8px 10px' }}>
+                <Box component="label" htmlFor="all-minutes" sx={{ fontWeight: 500 }}>Idő hozzáadása minden futó játéknak</Box>
+                <Field name="time">
+                  {({ field, meta }: FieldProps<string | number>) => <Box
+                    component="input"
+                    {...field}
+                    id="all-minutes"
+                    aria-invalid={meta.touched && meta.error !== undefined}
+                    aria-describedby={meta.touched && meta.error !== undefined ? 'all-minutes-error' : 'all-minutes-hint'}
+                    placeholder="perc"
+                    inputMode="numeric"
+                    sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS }}
+                  />}
+                </Field>
+                <Button variant="contained" color="primary" type="submit">
+                  Hozzáadás
+                </Button>
+              </Stack>
+              <ErrorMessage name="time" render={msg => (
+                <Box id="all-minutes-error" sx={{ color: 'error.main', fontSize: '0.875rem' }}>{msg}</Box>
+              )}/>
+              <Box id="all-minutes-hint" sx={{ fontSize: 13, color: MUTED }}>
+                Minden most futó váltó és stratégiás játék vége ennyivel tolódik; negatív szám elvesz. Hozzáadás előtt még megerősítést kér.
+              </Box>
             </Stack>
-            <ErrorMessage name="time" render={msg => (
-              <Box id="all-minutes-error" sx={{ color: 'error.main', fontSize: '0.875rem' }}>{msg}</Box>
-            )}/>
-            <Box id="all-minutes-hint" sx={{ fontSize: 13, color: MUTED }}>
-              Minden most futó váltó és stratégiás játék vége ennyivel tolódik; negatív szám elvesz. Hozzáadás előtt még megerősítést kér.
-            </Box>
+            </Form>
           </Stack>
-          </Form>
         </Stack>
       </Stack>
       <Stack {...panelProps('competitions', shownTab)}>
-        <Stack sx={{ padding: '10px' }}>
+        <Stack sx={pageSx}>
           <CompetitionTable competitions={competitions ?? []} teamCounts={teamCounts}/>
         </Stack>
       </Stack>
@@ -418,43 +403,47 @@ function Stats(props: {
       })),
     }
   })
-  return <>
-  <Stack sx={{ fontSize: '14px', padding: '10px' }}>
-    <span>
-      A hármasok a résztvevők számát mutatják: <Progress notStarted='még nem kezdte el' inProgress='folyamatban' finished='befejezte'/>.
-      A Teljes verseny oszlopban befejezte, aki mindkét játékot befejezte, és még nem kezdte el, aki egyiket sem.
-    </span>
-  </Stack>
-  <Table>
-    <TableHead>
-      <TableRow>
-        <TableCell>Verseny</TableCell>
-        <TableCell>Összesen</TableCell>
-        <TableCell>Váltó</TableCell>
-        <TableCell>Stratégiás</TableCell>
-        <TableCell>Teljes verseny</TableCell>
-        <TableCell>Relay-Pontszámok</TableCell>
-        <TableCell>Strategy-Pontszámok</TableCell>
-      </TableRow>
-    </TableHead>
-    <TableBody>
-      {stat.map(s => (
-        <TableRow key={s.competitionId}>
-          <TableCell>
-            {props.known.has(s.competitionId) && <CompetitionPageLink id={s.competitionId} title={s.competition}/>}
-            {s.competition}
-          </TableCell>
-          <TableCell>{s.all}</TableCell>
-          <TableCell><Progress notStarted={s.all - s.relayInProgress - s.relay} inProgress={s.relayInProgress} finished={s.relay}/></TableCell>
-          <TableCell><Progress notStarted={s.all - s.strategyInProgress - s.strategy} inProgress={s.strategyInProgress} finished={s.strategy}/></TableCell>
-          <TableCell><Progress notStarted={s.notStarted} inProgress={s.all - s.notStarted - s.finished} finished={s.finished}/></TableCell>
-          <TableCell>{s.relayPoints.sort((a, b) => a.point - b.point).map(it => <Fragment key={it.point}>{it.point}: {it.count} db <br/></Fragment>)}</TableCell>
-          <TableCell>{s.strategyPoints.sort((a, b) => a.point - b.point).map(it => <Fragment key={it.point}>{it.point}: {it.count} db <br/></Fragment>)}</TableCell>
-        </TableRow>
-      ))}
-    </TableBody>
-  </Table>
-  </>
+  return (
+    <Stack sx={pageSx}>
+      <Stack sx={{ fontSize: '14px' }}>
+        <span>
+          A hármasok a résztvevők számát mutatják: <Progress notStarted='még nem kezdte el' inProgress='folyamatban' finished='befejezte'/>.
+          A Teljes verseny oszlopban befejezte, aki mindkét játékot befejezte, és még nem kezdte el, aki egyiket sem.
+        </span>
+      </Stack>
+      <TableFrame>
+        <Table size="small" aria-label="Statisztika" sx={{ minWidth: '800px' }}>
+          <TableHead>
+            <TableRow>
+              <TableCell>Verseny</TableCell>
+              <TableCell>Összesen</TableCell>
+              <TableCell>Váltó</TableCell>
+              <TableCell>Stratégiás</TableCell>
+              <TableCell>Teljes verseny</TableCell>
+              <TableCell>Relay-Pontszámok</TableCell>
+              <TableCell>Strategy-Pontszámok</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {stat.map(s => (
+              <TableRow key={s.competitionId}>
+                <TableCell>
+                  {props.known.has(s.competitionId) && <CompetitionPageLink id={s.competitionId} title={s.competition}/>}
+                  {s.competition}
+                </TableCell>
+                <TableCell>{s.all}</TableCell>
+                <TableCell><Progress notStarted={s.all - s.relayInProgress - s.relay} inProgress={s.relayInProgress} finished={s.relay}/></TableCell>
+                <TableCell><Progress notStarted={s.all - s.strategyInProgress - s.strategy} inProgress={s.strategyInProgress} finished={s.strategy}/></TableCell>
+                <TableCell><Progress notStarted={s.notStarted} inProgress={s.all - s.notStarted - s.finished} finished={s.finished}/></TableCell>
+                <TableCell>{s.relayPoints.sort((a, b) => a.point - b.point).map(it => <Fragment key={it.point}>{it.point}: {it.count} db <br/></Fragment>)}</TableCell>
+                <TableCell>{s.strategyPoints.sort((a, b) => a.point - b.point).map(it => <Fragment key={it.point}>{it.point}: {it.count} db <br/></Fragment>)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableFrame>
+    </Stack>
+  );
 }
 
 // Not started is grey, not red: early in a round it is the expected state.

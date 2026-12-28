@@ -3,6 +3,7 @@ import { Button, Link } from '@mui/material';
 import { TeamModelDto } from '../dto/TeamStateDto';
 import { useImportTeams } from '../hooks/user-hooks';
 import { download } from '../utils/download';
+import { pageSx } from './adminStyles';
 import { InfoTip } from './InfoTip';
 import { CompetitionImport } from './CompetitionImport';
 import { CompetitionExport } from './CompetitionExport';
@@ -22,7 +23,7 @@ export function ImportExport(props: {
 }) {
   const importTeams = useImportTeams();
   return (
-    <Stack sx={{ gap: '32px', padding: '10px' }}>
+    <Stack sx={{ ...pageSx, gap: '32px' }}>
       <Stack sx={{ flexDirection: { xs: 'column', md: 'row' }, gap: '32px' }}>
         <Stack sx={{ gap: '16px', flex: '1 1 0', minWidth: 0 }}>
           <Stack component="h3" sx={{ margin: 0, fontSize: 18, fontWeight: 500 }}>Résztvevők importálása</Stack>

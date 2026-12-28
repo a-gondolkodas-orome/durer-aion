@@ -7,7 +7,7 @@ import type { Language, Problem } from 'schemas';
 import type { AdminProblemDto, ProblemUseDto, ProblemWriteResultDto } from '../dto/TeamStateDto';
 import { useCompetition, useDeleteProblem, useImageUpload, useProblem, useSaveProblem } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
-import { DANGER, MUTED, pageTitleSx } from './adminStyles';
+import { DANGER, MUTED, pageSx, pageTitleSx } from './adminStyles';
 import { SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import { Changes, CodeVersion } from './Changes';
@@ -37,7 +37,7 @@ export function ProblemEditPage(props: { competitionId?: string, problemId: stri
   const { data, error } = useSWR(['team/admin/problems', props.problemId],
     ([, id]) => getProblem(id), { revalidateOnFocus: false });
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="problemEditPage">
+    <Stack sx={pageSx} data-testid="problemEditPage">
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
       {data !== undefined && <ProblemEditor data={data} competitionId={props.competitionId}/>}

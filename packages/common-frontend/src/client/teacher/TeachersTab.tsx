@@ -4,7 +4,7 @@ import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import type { KeyedMutator } from 'swr';
-import { DIALOG_BACKGROUND, MUTED, sectionTitleSx } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, DIALOG_BACKGROUND, MUTED, pageSx, sectionTitleSx } from '../components/adminStyles';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { TableFrame } from '../components/TableFrame';
 import type { TeacherAccountDto, TeacherLinkDto } from '../dto/TeamStateDto';
@@ -84,18 +84,20 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
   };
 
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="teachersTab">
+    <Stack sx={pageSx} data-testid="teachersTab">
       <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <LinkDialog link={link} onClose={() => { setLink(null); }}/>
-      <Typography sx={{ fontSize: '14px', color: MUTED }}>
-        A tanár a linkjével lép be a saját oldalára, ahol saját versenyeket készíthet. A link csak a kiadásakor látszik:
-        ha elvész, az Új link gomb ad helyette másikat.
-      </Typography>
-      <Stack component="form" sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}
-        onSubmit={(event) => { event.preventDefault(); if (name.trim() !== '') void issue(); }}>
-        <TextField size="small" label="Név" value={name} required sx={{ flex: '1 1 220px' }}
-          onChange={(event) => { setName(event.target.value); }}/>
-        <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
+      <Stack sx={{ ...cardSx, padding: CARD_PADDING, gap: '16px' }}>
+        <Typography sx={{ fontSize: '14px', color: MUTED }}>
+          A tanár a linkjével lép be a saját oldalára, ahol saját versenyeket készíthet. A link csak a kiadásakor látszik:
+          ha elvész, az Új link gomb ad helyette másikat.
+        </Typography>
+        <Stack component="form" sx={{ flexDirection: 'row', gap: '12px', flexWrap: 'wrap', alignItems: 'flex-start' }}
+          onSubmit={(event) => { event.preventDefault(); if (name.trim() !== '') void issue(); }}>
+          <TextField size="small" label="Név" value={name} required sx={{ flex: '1 1 220px' }}
+            onChange={(event) => { setName(event.target.value); }}/>
+          <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
+        </Stack>
       </Stack>
       {props.teachers.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Még nincs tanár.</Typography>
         : <TableFrame>

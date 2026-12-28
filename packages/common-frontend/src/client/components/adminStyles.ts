@@ -16,6 +16,9 @@ export const CARD_RADIUS = '12px';
 export const CONTROL_RADIUS = '8px';
 export const CARD_PADDING = { xs: '16px', md: '24px' } as const;
 
+/// A page's or a tab's content, its side margins being AdminPage.tsx's.
+export const pageSx = { paddingY: '16px', gap: '20px' } as const;
+
 export const cardSx = { backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: CARD_RADIUS } as const;
 /// A box inside a card, or inside a dialog.
 export const insetSx = { border: `1px solid ${BORDER}`, borderRadius: CONTROL_RADIUS } as const;

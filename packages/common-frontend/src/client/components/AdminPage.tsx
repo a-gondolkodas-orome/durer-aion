@@ -1,3 +1,4 @@
+import { Stack } from '@mui/material';
 import { createTheme, ThemeProvider, type Theme } from '@mui/material/styles';
 import type {} from '@mui/x-data-grid/themeAugmentation';
 import type { ReactNode } from 'react';
@@ -25,6 +26,12 @@ const adminTheme = (outer: Theme) => createTheme(outer, {
   },
 });
 
+/// The side margins too, which no page inside adds to: from `lg` on, the
+/// window is wider than the page and leaves them itself.
 export function AdminPage(props: { children: ReactNode }) {
-  return <ThemeProvider theme={adminTheme}>{props.children}</ThemeProvider>;
+  return (
+    <ThemeProvider theme={adminTheme}>
+      <Stack sx={{ paddingX: { xs: '16px', lg: 0 } }}>{props.children}</Stack>
+    </ThemeProvider>
+  );
 }

@@ -12,7 +12,7 @@ import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/Team
 import { useCompetition, useCreateCompetition, useImageUpload, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
-import { BORDER, DANGER, MUTED, pageTitleSx } from './adminStyles';
+import { BORDER, DANGER, MUTED, pageSx, pageTitleSx } from './adminStyles';
 import { Card, Note, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
@@ -41,7 +41,7 @@ export function CompetitionEditPage(props: { competitionId: string }) {
   const { data, error } = useSWR(['team/admin/competitions', props.competitionId],
     ([, id]) => getCompetition(id), { revalidateOnFocus: false });
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="competitionEditPage">
+    <Stack sx={pageSx} data-testid="competitionEditPage">
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {data === undefined && error === undefined && <Loading/>}
       {data !== undefined && <CompetitionEditor data={data}/>}
@@ -62,7 +62,7 @@ export function NewCompetitionPage() {
   const { data: strategyGameIds, error } = useSWR('team/admin/strategy-games', getStrategyGameIds,
     { revalidateOnFocus: false });
   return (
-    <Stack sx={{ padding: '10px', gap: '20px' }} data-testid="newCompetitionPage">
+    <Stack sx={pageSx} data-testid="newCompetitionPage">
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {strategyGameIds === undefined && error === undefined && <Loading/>}
       {strategyGameIds !== undefined && <CompetitionEditor creating data={{
