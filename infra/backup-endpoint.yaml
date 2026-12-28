@@ -37,9 +37,11 @@ Parameters:
     Type: Number
     Default: 2000
     MinValue: 1
+  # AWS also takes only 10 requests a second for each of these, refused ones
+  # included, so it is what a flood has to fill (docs/DEPLOYMENT.md, "Guessing codes").
   LoginConcurrency:
     Type: Number
-    Default: 2
+    Default: 10
     MinValue: 0
     Description: Reserved concurrency of the login function. 0 stops it at once.
   UploadConcurrency:
@@ -315,7 +317,8 @@ Resources:
     Type: AWS::Budgets::Budget
     Properties:
       Budget:
-        BudgetName: !Sub '${AWS::StackName}-cost'
+        # No BudgetName: a new BudgetEmail replaces the budget, which CloudFormation
+        # refuses for one with a name of its own.
         BudgetType: COST
         TimeUnit: MONTHLY
         BudgetLimit:

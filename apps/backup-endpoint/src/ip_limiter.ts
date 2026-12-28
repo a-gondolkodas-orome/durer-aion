@@ -30,7 +30,7 @@ export interface IpLimiterOptions {
 
 /** Wrong codes counted by source, in one Lambda instance's memory. Each
  * instance counts on its own, and a new instance starts from nothing, so a
- * source may get a few times `limit`: what bounds guessing overall is still the
+ * source may get `limit` from each: what bounds guessing overall is still the
  * reserved concurrency and the wrong-code delay. What this adds is that one
  * source cannot hold the login function's few instances asleep (docs/DEPLOYMENT.md
  * § The backup round's endpoint). */

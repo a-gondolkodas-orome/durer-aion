@@ -707,8 +707,8 @@ round is one file in its bucket, `config/teams.json`, which one command writes.
 ## Setting it up, once
 
 You need the AWS CLI, version 2, signed in to the account with a region set, and a checkout
-after `npm ci`. The account needs 112 of unreserved Lambda concurrency (*Service Quotas* →
-*AWS Lambda* → *Concurrent executions*): 12 for the functions, and AWS keeps 100. A new
+after `npm ci`. The account needs 120 of unreserved Lambda concurrency (*Service Quotas* →
+*AWS Lambda* → *Concurrent executions*): 20 for the functions, and AWS keeps 100. A new
 account starts lower, and an increase can take days.
 
 ```bash
@@ -756,8 +756,10 @@ is retiring is the usual reason. An argument left out keeps its value.
    of the completed list when the backup is needed.
 
 `--opens` and `--closes` are when a team may log in to the backup, so cover the whole
-round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team, as they do on the
-live server: a testing code with a wide window works before the round too.
+round. A row's own `Indítás ettől` and `Indítás eddig` replace them for that team: a testing code
+with a wide window works before the round too. On the live server they say when a match may
+start, here when the team may log in, so an `Indítás eddig` before the end of the round counts
+as the end of the round. For a team that writes later, set it to the end of its playing time.
 
 **A late registration or a changed window**: run step 2 again with the changed list, or one
 holding only the new teams, then step 3. A team added only on the live server is unknown to
@@ -771,13 +773,14 @@ npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2
 ```
 
 The bucket holds one round at a time: the next one's teams replace these, and the
-uploads of each stay in a folder of their own.
+uploads of each stay in a folder of their own. The command asks before it replaces a round
+that has not closed yet, so a rehearsal cannot take the real round's place unnoticed.
 
 ## How it answers
 
 | function | answers | reserved concurrency |
 | --- | --- | --- |
-| `<stack>-login` | `POST {code}` with the team and a token for it, 48 hours from login; a wrong code gets a 401, at once for the first 3 from an address in 10 minutes and after half a second from then on; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 2 |
+| `<stack>-login` | `POST {code}` with the team and a token for it, 48 hours from login; a wrong code gets a 401, at once for the first 3 from an address in 10 minutes and after half a second from then on; outside its window, any code waits the same for a 403 `ROUND_CLOSED`; past 20 wrong codes in 10 minutes from one address, 429 `RATE_LIMITED` at once, right codes too, until the 10 minutes end; 503 `TEAMS_UNAVAILABLE` before a first round | 10 |
 | `<stack>-upload` | `POST {token, name, content}`; writes `uploads/<round>/<team id>/<time it arrived>_<name>` and never replaces a file; 256 KB a file and 2,000 files a team at most | 10 |
 
 The function URLs are public: they are in the page. A request over the reserved
@@ -798,18 +801,24 @@ as for a changed window. Until then the files stay in the browser.
 
 **Guessing codes.** An address, or an IPv6 /64, gets its first 3 wrong codes in 10 minutes
 answered at once, so a typo holds up no other team. Each one after them holds one of the
-login function's two instances for half a second: at most about 4 guesses a second, from
-everyone together, which over a 4-hour round is roughly a 0.6 % chance of hitting some
+login function's ten instances for half a second: at most about 20 guesses a second, from
+everyone together, which over a 4-hour round is roughly a 3 % chance of hitting some
 team's code for every 1,000 teams. The free ones come on top, so many addresses at once can
-guess faster: 1,000 of them add about as much again, or twice that. Raising
+guess faster, up to the 100 requests a second AWS lets through (below). Raising
 `LoginConcurrency` raises both in proportion, and so does a longer window.
 
 Past `WrongCodesPerIp` wrong codes in the 10 minutes, an address's logins are answered at
-once with 429, so a script on one machine cannot keep both instances asleep. A school behind
+once with 429, so a script on one machine cannot keep the instances asleep. A school behind
 one address shares that allowance; raise it if a school's typos lock it out. Each instance
-counts in its own memory, and a new instance starts from nothing, so an address may get a
-few times the allowance. The log names a limited address by a keyed hash
+counts in its own memory, and a new instance starts from nothing, so an address may get
+ten times the allowance or more. The log names a limited address by a keyed hash
 (`source-limited`), never the address.
+
+**A flood can still shut teams out.** AWS lets a function URL take
+[10 requests a second](https://docs.aws.amazon.com/lambda/latest/dg/urls-configuration.html) for
+each unit of reserved concurrency, so 100 here, and a 429 counts as any other request. Past
+that AWS refuses teams and script alike. Raising `LoginConcurrency` makes room, at the price
+of more guesses; new addresses (§ *Stopping it*) help until the script finds them in the page.
 
 ## Stopping it
 
@@ -819,7 +828,7 @@ few times the allowance. The log names a limited address by a keyed hash
   aws lambda put-function-concurrency --function-name <stack>-upload --reserved-concurrent-executions 0
   ```
 
-  The same with `<stack>-login`, and 10 or 2 to start them again.
+  The same with `<stack>-login`, and 10 to start either again.
 - **By the budget:** when the account's costs this month pass `BudgetUsd`, an
   action attaches the `UploadsOff` policy to the upload role, and the
   organiser on `BudgetEmail` hears about it. To undo it, reset

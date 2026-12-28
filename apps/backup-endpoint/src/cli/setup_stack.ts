@@ -7,7 +7,7 @@ import { AwsError, readStack, type Aws, type Stack } from './aws.ts';
 const TEMPLATE = 'infra/backup-endpoint.yaml';
 
 /** What the two functions reserve by default, and what AWS keeps unreserved. */
-export const NEEDED_CONCURRENCY = 12 + 100;
+export const NEEDED_CONCURRENCY = 20 + 100;
 
 /** The stack parameters an organiser gives; one left out of an update keeps its value. */
 export interface SetupOptions {
@@ -36,7 +36,7 @@ function ensureCodeBucket(aws: Aws, bucket: string) {
     aws(['s3api', 'head-bucket', '--bucket', bucket]);
   } catch (error) {
     if (!(error instanceof AwsError && error.message.includes('404'))) throw error;
-    // Private by default, as every new bucket is.
+    // Private by default, as every new bucket is. `mb` reads the `-an` in the name.
     aws(['s3', 'mb', `s3://${bucket}`]);
   }
 }
@@ -44,13 +44,20 @@ function ensureCodeBucket(aws: Aws, bucket: string) {
 /** Creates the stack, or updates it to this checkout's code and template. The
  * two secrets are made here, on creation, and only the stack keeps them. */
 export function deploy(aws: Aws, name: string, account: string, region: string, options: SetupOptions, creating: boolean): Stack {
-  const bucket = `${name}-code-${account}-${region}`;
+  // `<account>-<region>-an` names S3's account regional namespace, where only this
+  // account can create a bucket: nobody can take the name first and swap the code.
+  const bucket = `${name}-code-${account}-${region}-an`;
   ensureCodeBucket(aws, bucket);
   const secret = () => randomBytes(32).toString('base64');
   const parameters = { ...options, ...(creating && { Pepper: secret(), TokenSecret: secret() }) };
   // Readable by this user alone, and gone afterwards: the secrets go to the CLI
   // in a file, as its arguments show in the process list.
   const directory = mkdtempSync(join(tmpdir(), 'backup-setup-'));
+  // A signal would end the process before `finally`, leaving the secrets behind. With a
+  // listener it does not: a Ctrl-C still ends `aws`, which fails the step it interrupts.
+  const signals = ['SIGINT', 'SIGHUP', 'SIGTERM'] as const;
+  const survive = () => undefined;
+  for (const signal of signals) process.on(signal, survive);
   try {
     const packaged = join(directory, 'template.yaml');
     const overrides = join(directory, 'parameters.json');
@@ -63,6 +70,7 @@ export function deploy(aws: Aws, name: string, account: string, region: string, 
       ...(Object.values(parameters).some(value => value !== undefined) ? ['--parameter-overrides', `file://${overrides}`] : [])]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
+    for (const signal of signals) process.off(signal, survive);
   }
   const stack = readStack(aws, name);
   if (stack === undefined) throw new Error(`A(z) ${name} stack nem jött létre.`);
