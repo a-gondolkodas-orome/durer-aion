@@ -150,6 +150,9 @@ function AdminTabs(props: { teamId?: string }) {
       <Tabs
         value={shownTab}
         onChange={(_, value: AdminTab) => { openTab(value); }}
+        // The five are wider than a phone.
+        variant="scrollable"
+        allowScrollButtonsMobile
         sx={{ borderBottom: 1, borderColor: 'divider' }}
       >
         <Tab label="Résztvevők" {...tabProps('admin', 'teams')}/>
@@ -243,6 +246,7 @@ function AdminTabs(props: { teamId?: string }) {
             },
             columns: {
               columnVisibilityModel: {
+                id: false,
                 other: false,
               },
             },
@@ -436,6 +440,6 @@ function Stats(props: {
 export function Progress(props: { notStarted: ReactNode, inProgress: ReactNode, finished: ReactNode }) {
   const theme = useTheme();
   return (<>
-    <i title='NOT STARTED' style={{ color: theme.palette.text.secondary }}>{props.notStarted}</i> / <i title='IN PROGRESS' style={{ color: "orange" }}>{props.inProgress}</i> / <i title='FINISHED' style={{ color: "green" }}>{props.finished}</i>
+    <i title='NOT STARTED' style={{ color: theme.palette.text.secondary }}>{props.notStarted}</i> / <i title='IN PROGRESS' style={{ color: '#c2410c' }}>{props.inProgress}</i> / <i title='FINISHED' style={{ color: "green" }}>{props.finished}</i>
   </>);
 }

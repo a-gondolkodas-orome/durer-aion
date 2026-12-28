@@ -1,5 +1,5 @@
 import {
-  Box, Button, Checkbox, FormControlLabel, FormGroup, FormLabel, InputAdornment, Link, MenuItem, TextField, ToggleButton,
+  Box, Button, Checkbox, FormControlLabel, FormGroup, FormLabel, Link, MenuItem, TextField, ToggleButton,
   ToggleButtonGroup, Typography,
 } from '@mui/material';
 import { Stack } from '@mui/system';
@@ -11,7 +11,7 @@ import { ENTITY_SLUG_PATTERN, LANGUAGES, ROUNDS, editionSchoolYear, randomIdPart
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
 import { useCompetition, useCreateCompetition, useImageUpload, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
-import { windowText, windowTimeNow } from '../utils/window-time';
+import { windowText } from '../utils/window-time';
 import { BORDER, DANGER, MUTED, pageSx, pageTitleSx } from './adminStyles';
 import { Card, Note, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
@@ -20,6 +20,7 @@ import {
   type FieldErrors, type SettingsForm, competitionFromForm, currentEdition, newSettingsForm, settingsForm, shortSlug, suggestedSlug,
 } from './competition-form';
 import { Loading } from './Loading';
+import { WindowTimeField } from './WindowTimeField';
 import { brokenImageWarnings } from './ProblemContentCards';
 import { RelayEditor, type RelayEntriesUpdate } from './RelayEditor';
 import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relayFromForm, withSlugsOfNames } from './relay-form';
@@ -264,21 +265,12 @@ function SettingsStep(props: {
     // Focusing scrolls the field into view, which may be far above the button.
     formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [props.focusRequest]);
-  const example = windowTimeNow();
   // The stored id, should it name a game no longer registered: the validator
   // says so in the review, and the select still shows what is stored.
   const gameIds = [...new Set([...props.data.strategyGameIds, ...form.gameId === '' ? [] : [form.gameId]])].sort();
   const inCode = props.data.storedIn === 'code';
   const codeWindow = props.data.configStartWindow ?? null;
   const showsCodeWindow = form.opensAt === (codeWindow?.opensAt ?? '') && form.closesAt === (codeWindow?.closesAt ?? '');
-  // The current time, in the format the fields take: a value to start from,
-  // since the placeholder goes once typing starts.
-  const fillNow = (name: string, field: 'opensAt' | 'closesAt') => (
-    <InputAdornment position="end">
-      <Button size="small" aria-label={`${name}: most`}
-        onClick={() => { update({ [field]: windowTimeNow() }); }}>Most</Button>
-    </InputAdornment>
-  );
   const languageText = (field: 'label' | 'finishMessage', language: Language, value: string) => {
     update({ [field]: { ...form[field], [language]: value } });
   };
@@ -392,14 +384,12 @@ function SettingsStep(props: {
           Vissza a kódbeli ablakhoz
         </Button>}>
         <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' } }}>
-          <TextField label="Indítás ettől" value={form.opensAt} placeholder={example}
-            helperText="Időzónás időpont. Üresen: bármikor indítható."
-            slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow('Indítás ettől', 'opensAt') } }}
-            onChange={(event) => { update({ opensAt: event.target.value }); }}/>
-          <TextField label="Indítás eddig (nem kötelező)" value={form.closesAt} placeholder={example}
+          <WindowTimeField label="Indítás ettől" value={form.opensAt}
+            helperText="A böngésző időzónája szerint. Üresen: bármikor indítható."
+            onChange={(opensAt) => { update({ opensAt }); }}/>
+          <WindowTimeField label="Indítás eddig (nem kötelező)" nowName="Indítás eddig" value={form.closesAt}
             helperText="Üresen: a kezdete után bármikor."
-            slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow('Indítás eddig', 'closesAt') } }}
-            onChange={(event) => { update({ closesAt: event.target.value }); }}/>
+            onChange={(closesAt) => { update({ closesAt }); }}/>
           <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints}
             error={fieldErrors.advancingPoints !== undefined}
             helperText={fieldErrors.advancingPoints ?? 'A szabályok oldal írja ki, más nem dönt belőle.'}

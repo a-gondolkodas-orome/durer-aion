@@ -107,6 +107,9 @@ full time. It is judged by the server's clock.
    makes a copy in the database, which carries the window.
 3. With **neither, a team can start at any time.**
 
+The admin page's window fields take and show times in the browser's time zone, and store them
+with its offset.
+
 Give a testing code a wide window, such as 2001 to 2099, and a team writing the round late
 its own day.
 

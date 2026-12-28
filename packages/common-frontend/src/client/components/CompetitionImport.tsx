@@ -1,7 +1,7 @@
 import { ChangeEvent, useState } from 'react';
 import { Stack } from '@mui/system';
 import {
-  Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, InputAdornment, TextField, Typography,
+  Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useSnackbar } from 'notistack';
@@ -9,7 +9,6 @@ import type { CompetitionConfig, Language, Problem } from 'schemas';
 import type { BundleEntryDto, BundleImportResultDto } from '../dto/TeamStateDto';
 import { useImportCompetitions } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
-import { windowTimeNow } from '../utils/window-time';
 import { BORDER, DANGER, MUTED } from './adminStyles';
 import {
   type ProblemChange, type ReviewedBundle, type WindowFields, problemChanges, windowFields, withWindows,
@@ -17,6 +16,7 @@ import {
 import { rulesLines } from './CompetitionEditPage';
 import { competitionTitle, slug } from './CompetitionTable';
 import { Card, ReviewMessages, WARNING } from './EditPageParts';
+import { WindowTimeField } from './WindowTimeField';
 
 /// Where competitions and their problems come in from a bundle file: the JSON
 /// of a bank file's two maps. The file goes to the server as a dry run first,
@@ -237,16 +237,9 @@ function CompetitionEntry(props: {
   const { entry, competition, fields } = props;
   const { before } = entry;
   const was = new Map(before === undefined ? [] : rulesLines(before));
-  const example = windowTimeNow();
   const storedWindow = before === undefined ? undefined : windowFields(before.startWindow);
   const showsStored = storedWindow !== undefined
     && storedWindow.opensAt === fields.opensAt && storedWindow.closesAt === fields.closesAt;
-  const fillNow = (name: string, field: keyof WindowFields) => (
-    <InputAdornment position="end">
-      <Button size="small" aria-label={`${name}: most`}
-        onClick={() => { props.onWindow({ ...fields, [field]: windowTimeNow() }); }}>Most</Button>
-    </InputAdornment>
-  );
   return (
     <Stack component="section" aria-label={competitionTitle(competition)}
       sx={{ gap: '10px', paddingBottom: '14px', borderBottom: `1px solid ${BORDER}`, '&:last-child': { borderBottom: 0 } }}>
@@ -262,13 +255,11 @@ function CompetitionEntry(props: {
         ))}
       </Box>}
       <Stack sx={{ flexDirection: 'row', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-start' }}>
-        <TextField size="small" label="Indítás ettől" value={fields.opensAt} placeholder={example} sx={{ minWidth: '280px' }}
-          slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow(`${entry.id}: indítás ettől`, 'opensAt') } }}
-          onChange={(event) => { props.onWindow({ ...fields, opensAt: event.target.value }); }}/>
-        <TextField size="small" label="Indítás eddig (nem kötelező)" value={fields.closesAt} placeholder={example}
-          sx={{ minWidth: '280px' }}
-          slotProps={{ inputLabel: { shrink: true }, input: { endAdornment: fillNow(`${entry.id}: indítás eddig`, 'closesAt') } }}
-          onChange={(event) => { props.onWindow({ ...fields, closesAt: event.target.value }); }}/>
+        <WindowTimeField size="small" label="Indítás ettől" nowName={`${entry.id}: indítás ettől`} value={fields.opensAt}
+          sx={{ minWidth: '320px' }} onChange={(opensAt) => { props.onWindow({ ...fields, opensAt }); }}/>
+        <WindowTimeField size="small" label="Indítás eddig (nem kötelező)" nowName={`${entry.id}: indítás eddig`}
+          value={fields.closesAt} sx={{ minWidth: '320px' }}
+          onChange={(closesAt) => { props.onWindow({ ...fields, closesAt }); }}/>
         {storedWindow !== undefined && !showsStored && <Button size="small" sx={{ marginTop: '4px' }}
           onClick={() => { props.onWindow(storedWindow); }}>A szerveren lévő ablak</Button>}
       </Stack>

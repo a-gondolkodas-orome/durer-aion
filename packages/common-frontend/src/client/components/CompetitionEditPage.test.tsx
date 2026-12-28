@@ -8,6 +8,7 @@ import type { CompetitionConfig } from 'schemas';
 import { AdminRepoProvider, ClientRepoProvider } from '../client-repo-context';
 import { MockClientRepository } from '../mock-client-repository';
 import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/TeamStateDto';
+import { localInputValue, windowTime } from '../utils/window-time';
 import { Layout } from './Layout';
 import { CompetitionEditPage, NewCompetitionPage } from './CompetitionEditPage';
 
@@ -61,6 +62,8 @@ const renderPage = (page = <CompetitionEditPage competitionId={ID}/>) => render(
 );
 
 const field = (name: string) => screen.getByRole('textbox', { name });
+/// A date and time field, which has no role to find it by.
+const timeField = (name: string) => screen.getByLabelText(name);
 const type = (name: string, value: string) => { fireEvent.change(field(name), { target: { value } }); };
 /// Whether the page asks the browser to confirm leaving it.
 const leavePrevented = () => {
@@ -147,7 +150,7 @@ test('fills a window field with the current time', async () => {
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
   fireEvent.click(screen.getByRole('button', { name: 'Indítás ettől: most' }));
-  expect((field('Indítás ettől') as HTMLInputElement).value).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d[+-]\d\d:\d\d$/);
+  expect((timeField('Indítás ettől') as HTMLInputElement).value).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
 });
 
 // A regression: the review read an unparseable window time out as a date,
@@ -206,17 +209,17 @@ test('of a competition held in code, starts from the window in force, and saves 
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
   expect(screen.getByRole('note')).toHaveTextContent('az egész verseny másolata kerül ennek a szervernek az adatbázisába');
-  expect(field('Indítás ettől')).toHaveValue(setApart.opensAt);
+  expect(timeField('Indítás ettől')).toHaveValue(localInputValue(setApart.opensAt));
 
   fireEvent.click(screen.getByRole('button', { name: 'Vissza a kódbeli ablakhoz' }));
-  expect(field('Indítás ettől')).toHaveValue(codeWindow.opensAt);
-  type('Indítás ettől', '2099-03-01T14:00+01:00');
+  expect(timeField('Indítás ettől')).toHaveValue(localInputValue(codeWindow.opensAt));
+  fireEvent.change(timeField('Indítás ettől'), { target: { value: '2099-03-01T14:00' } });
   type('Továbbjutási pontszám (nem kötelező)', '12');
   next();
 
   await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
   expect(repo.saveCompetition).toHaveBeenLastCalledWith(
-    { competition: { ...config, startWindow: { opensAt: '2099-03-01T14:00+01:00' }, advancingPoints: 12 }, problems: [] }, { dryRun: true });
+    { competition: { ...config, startWindow: { opensAt: windowTime(new Date('2099-03-01T14:00')) }, advancingPoints: 12 }, problems: [] }, { dryRun: true });
 });
 
 describe('composing the relay', () => {

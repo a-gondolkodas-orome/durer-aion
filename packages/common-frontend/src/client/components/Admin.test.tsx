@@ -12,7 +12,7 @@ import type { CompetitionConfig } from 'schemas';
 import type { ReviewedBundle } from './bundle-review';
 import { Layout } from './Layout';
 import { Admin } from './Admin';
-import { windowTimeNow, windowTimeText } from '../utils/window-time';
+import { localInputValue, windowTime, windowTimeText } from '../utils/window-time';
 import { formatTime } from '../utils/DateFormatter';
 import { I18nError } from '../utils/i18n-error';
 
@@ -269,6 +269,9 @@ test('the team dialog names the page the team is on', async () => {
   expect(label.parentElement).toHaveTextContent(/^Most: Tájékoztató oldalon \(DISCLAIMER\) · még nem indíthat játékot$/);
 });
 
+// 15:00 as picked in the field, with the browser's offset.
+const OWN = windowTime(new Date('2026-11-21T15:00'));
+
 test('the team dialog gives the team a start window of its own, and takes it away', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   const setStartWindow = vi.spyOn(repo, 'setStartWindow')
@@ -276,13 +279,13 @@ test('the team dialog gives the team a start window of its own, and takes it awa
   renderAdmin(alpha.teamId);
 
   expect(await screen.findByText('Nincs saját ablaka: a versenye ablakában indíthat.')).toBeInTheDocument();
-  fireEvent.change(screen.getByLabelText('Kezdete'), { target: { value: '2026-11-21T15:00+01:00' } });
+  fireEvent.change(screen.getByLabelText('Kezdete'), { target: { value: '2026-11-21T15:00' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
 
   await waitFor(() => {
-    expect(screen.getByTestId('startWindowSummary')).toHaveTextContent(`Saját ablaka van, a versenyé helyett: ${windowTimeText('2026-11-21T15:00+01:00')} után.`);
+    expect(screen.getByTestId('startWindowSummary')).toHaveTextContent(`Saját ablaka van, a versenyé helyett: ${windowTimeText(OWN)} után.`);
   });
-  expect(setStartWindow).toHaveBeenCalledWith(alpha.teamId, { opensAt: '2026-11-21T15:00+01:00', closesAt: null });
+  expect(setStartWindow).toHaveBeenCalledWith(alpha.teamId, { opensAt: OWN, closesAt: null });
 
   fireEvent.click(screen.getByRole('button', { name: 'Saját ablak törlése' }));
   expect(await screen.findByText('Nincs saját ablaka: a versenye ablakában indíthat.')).toBeInTheDocument();
@@ -307,33 +310,32 @@ test('the team dialog names the competition window a team\'s own replaces', asyn
   await waitFor(() => {
     expect(summary).toHaveTextContent(`Nincs saját ablaka: a versenye ablakában indíthat, ${competitionWindow}.`);
   });
-  fireEvent.change(screen.getByLabelText('Kezdete'), { target: { value: '2026-11-21T15:00+01:00' } });
+  fireEvent.change(screen.getByLabelText('Kezdete'), { target: { value: '2026-11-21T15:00' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
 
   await waitFor(() => {
-    expect(summary).toHaveTextContent(`Saját ablaka van, a versenyé helyett: ${windowTimeText('2026-11-21T15:00+01:00')} után. `
+    expect(summary).toHaveTextContent(`Saját ablaka van, a versenyé helyett: ${windowTimeText(OWN)} után. `
       + `A verseny ablaka, amit felülír: ${competitionWindow}.`);
   });
 });
 
-// The placeholder shows the format, but goes as soon as typing starts.
 test('the team dialog fills a start window field with the current time, to edit from', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin(alpha.teamId);
 
   fireEvent.click(await screen.findByRole('button', { name: 'Kezdete: most' }));
 
-  // Read again here, it may have turned the minute since the click.
+  // The field drops the seconds.
   const filled = screen.getByLabelText<HTMLInputElement>('Kezdete').value;
-  expect(Math.abs(Date.parse(filled) - Date.parse(windowTimeNow()))).toBeLessThanOrEqual(60_000);
+  expect(Math.abs(Date.parse(filled) - Date.now())).toBeLessThanOrEqual(120_000);
 });
 
-test('the team dialog refuses a start window that is not one, without asking the server', async () => {
+test('the team dialog refuses a start window with no start, without asking the server', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   const setStartWindow = vi.spyOn(repo, 'setStartWindow');
   renderAdmin(alpha.teamId);
 
-  fireEvent.change(await screen.findByLabelText('Kezdete'), { target: { value: '2026-11-21 15:00' } });
+  fireEvent.change(await screen.findByLabelText('Kezdete'), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: 'Mentés' }));
 
   expect(await screen.findByText(/^A kezdet kötelező/)).toBeInTheDocument();
@@ -809,8 +811,8 @@ test('the competition import\'s review takes a start window for this server, che
 
   await importBundleFile(JSON.stringify(bundle));
   const dialog = await screen.findByRole('dialog');
-  const opens = within(dialog).getByRole('textbox', { name: 'Indítás ettől' });
-  expect(opens).toHaveValue('2026-11-20T15:00+01:00');
+  const opens = within(dialog).getByLabelText('Indítás ettől');
+  expect(opens).toHaveValue(localInputValue('2026-11-20T15:00+01:00'));
 
   // The stored copy has none.
   fireEvent.click(within(dialog).getByRole('button', { name: 'A szerveren lévő ablak' }));
