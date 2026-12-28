@@ -1,4 +1,4 @@
-// `npm run backup:teams -- <team list> --round 2026-online --opens … --closes …`:
+// `npm run backup-round:prepare-teams -- <team list> --round 2026-online --opens … --closes …`:
 // gives every team of the list its code, writes the completed list for the live
 // server to import, and uploads the round to the backup endpoint. It reads
 // nothing from the live server: the backup is for when there is none.
@@ -14,7 +14,7 @@ import { completedList, completeTeams, endsAnotherRound, lockedOut, readRound, t
 import { probe } from './probe.ts';
 import { confirm, Refusal, run } from './run.ts';
 
-const USAGE = 'Használat: npm run backup:teams -- <névsor> --round <forduló> --opens <időpont> --closes <időpont> '
+const USAGE = 'Használat: npm run backup-round:prepare-teams -- <névsor> --round <forduló> --opens <időpont> --closes <időpont> '
   + '[--stack durer-backup] [--reference]';
 
 const print = (line: string) => { console.error(line); };
@@ -29,7 +29,7 @@ function readUpload(name: string, round: Round, teams: readonly TeamModel[], com
   try {
     stack = readStack(aws, name);
     if (stack === undefined) {
-      throw new Refusal(`Nincs ${name} nevű stack ebben a régióban. Először: npm run backup:setup (docs/DEPLOYMENT.md).`);
+      throw new Refusal(`Nincs ${name} nevű stack ebben a régióban. Először: npm run backup-round:setup-aws (docs/DEPLOYMENT.md).`);
     }
     next = buildTeamsFile(round, teamRecords(teams, round), readPepper(aws, stack));
     text = readTeamsJson(aws, stack);

@@ -10,7 +10,6 @@
   "scripts": {
     "check": "npm run build && npx cspell \"src/**/*.{ts,tsx}\" --no-progress && npm run typecheck && npm test && npm run lint",
     "test": "vitest run",
-    "test:watch": "vitest",
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",

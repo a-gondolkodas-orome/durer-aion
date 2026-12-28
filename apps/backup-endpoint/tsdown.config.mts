@@ -30,7 +30,7 @@ export default defineConfig([
   // and for its reasons.
   {
     ...common,
-    entry: { setup: 'src/cli/setup.ts', teams: 'src/cli/teams.ts', scores: 'src/cli/scores.ts' },
+    entry: { setup_aws: 'src/cli/setup_aws.ts', prepare_teams: 'src/cli/prepare_teams.ts', score: 'src/cli/score.ts' },
     format: 'cjs',
     fixedExtension: false,
     outDir: 'dist/cli',

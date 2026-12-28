@@ -52,7 +52,7 @@ Upload the list on the **Import/export** tab, or run the import on the server
 teams into the local stack, and writes them with their codes to `scripts/test.tsv.export`. One file can hold every competition of a round.
 
 **For a round with a backup page, do not upload the registration list itself**, now or for late
-teams: the backup would have other codes. Import the completed list that `backup:teams` writes
+teams: the backup would have other codes. Import the completed list that `backup-round:prepare-teams` writes
 ([`DEPLOYMENT.md`](DEPLOYMENT.md#before-each-round)).
 
 The first line is a header; columns come in any order, and unknown ones are ignored. Case

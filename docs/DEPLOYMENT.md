@@ -712,7 +712,7 @@ after `npm ci`. The account needs 120 of unreserved Lambda concurrency (*Service
 account starts lower, and an increase can take days.
 
 ```bash
-npm run backup:setup -- --page-origin https://<owner>.github.io --budget-email <address> --budget-usd 20
+npm run backup-round:setup-aws -- --page-origin https://<owner>.github.io --budget-email <address> --budget-usd 20
 ```
 
 `--budget-usd` is what the **whole account** may cost in a month before uploads are switched
@@ -724,12 +724,12 @@ backup page is built with. It makes the two secrets itself, and only the stack h
 variables (*Settings* → *Secrets and variables* → *Actions* → *Variables*),
 `VITE_BACKUP_LOGIN_URL` and `VITE_BACKUP_UPLOAD_URL`, and run the `dry-run-deploy` workflow.
 From a checkout, put them in `apps/offline-frontend/.env` before `npm run deploy`. From then
-on the testers' site is the backup page: it takes only codes given by `backup:teams`, and
+on the testers' site is the backup page: it takes only codes given by `backup-round:prepare-teams`, and
 the build fails if any join code is in it. The dry run's own test codes (`teamData.ts`), such
 as `100-0000-000`, no longer work there; on the public `/proba-verseny/` they do. To have the
 testers' site back, delete both variables and run the workflow again.
 
-Run `backup:setup` again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
+Run `backup-round:setup-aws` again, with no argument, to bring the stack to a newer checkout: a Node runtime AWS
 is retiring is the usual reason. An argument left out keeps its value.
 
 ## Before each round
@@ -741,7 +741,7 @@ is retiring is the usual reason. An argument left out keeps its value.
    [`ADMIN.md`](ADMIN.md#importing-teams):
 
    ```bash
-   npm run backup:teams -- scripts/<list>.csv --round 2026-online --opens 2026-11-20T15:00+01:00 --closes 2026-11-20T19:00+01:00
+   npm run backup-round:prepare-teams -- scripts/<list>.csv --round 2026-online --opens 2026-11-20T15:00+01:00 --closes 2026-11-20T19:00+01:00
    ```
 
    It writes `scripts/2026-online-teams.tsv`, the list completed with IDs and codes, uploads
@@ -749,7 +749,7 @@ is retiring is the usual reason. An argument left out keeps its value.
    again: the codes stay.
 
    `--round` is a name you make up. It names the files and the uploads, and chooses no
-   competition. Give the same one each time, to `backup:scores` too: another name is another
+   competition. Give the same one each time, to `backup-round:score` too: another name is another
    round, and a list without codes gets new ones.
 
    Put a test team for each competition in the list, with a wide window of its own and its
@@ -784,7 +784,7 @@ the backup.
 competitions, which `scripts/test.tsv` is for:
 
 ```bash
-npm run backup:teams -- scripts/test.tsv --reference --round rehearsal --opens 2026-11-01T00:00+01:00 --closes 2026-11-08T00:00+01:00
+npm run backup-round:prepare-teams -- scripts/test.tsv --reference --round rehearsal --opens 2026-11-01T00:00+01:00 --closes 2026-11-08T00:00+01:00
 ```
 
 The bucket holds one round at a time: the next one's teams replace these, and the
@@ -823,7 +823,7 @@ twice, with the same name after the time. Of strategy steps waiting together onl
 goes up, since its log holds the others.
 
 What still waits when the token expires, 48 hours after login, needs the team to log in again
-on the same browser. For that, give the team a window of its own and run `backup:teams` again,
+on the same browser. For that, give the team a window of its own and run `backup-round:prepare-teams` again,
 as for a changed window. Until then the files stay in the browser.
 
 **Guessing codes.** An address, or an IPv6 /64, gets its first 3 wrong codes in 10 minutes
@@ -849,10 +849,10 @@ of more guesses; new addresses (§ *Stopping it*) help until the script finds th
 
 ## After the round
 
-Give the last uploads a few minutes, then, before the next round's `backup:teams`, on a machine with the round's completed list:
+Give the last uploads a few minutes, then, before the next round's `backup-round:prepare-teams`, on a machine with the round's completed list:
 
 ```bash
-npm run backup:scores -- --round 2026-online
+npm run backup-round:score -- --round 2026-online
 ```
 
 It downloads the uploads and writes `scripts/admin-output/backup-2026-online/`: a
@@ -900,13 +900,13 @@ for you to decide.
   organiser on `BudgetEmail` hears about it. To undo it, reset
   the action in the Budgets console, or detach the policy from the role.
 
-The stack is `durer-backup` unless `--stack` names another. `backup:teams` says when either
+The stack is `durer-backup` unless `--stack` names another. `backup-round:prepare-teams` says when either
 switch is still on from an earlier round.
 
-**New addresses.** If the URLs are flooded, `npm run backup:setup -- --url-generation g2`
+**New addresses.** If the URLs are flooded, `npm run backup-round:setup-aws -- --url-generation g2`
 (then `g3`) replaces both with new random ones; build and deploy the page again with them.
 
-**The uploads.** `backup:scores` downloads them; by hand, the command below. Each file has a
+**The uploads.** `backup-round:score` downloads them; by hand, the command below. Each file has a
 `received-at` metadata entry, the time the function took it.
 
 ```bash
