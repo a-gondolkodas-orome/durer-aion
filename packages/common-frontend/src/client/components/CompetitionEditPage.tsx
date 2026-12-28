@@ -12,8 +12,8 @@ import type { AdminCompetitionDto, CompetitionWriteResultDto } from '../dto/Team
 import { useCompetition, useCreateCompetition, useImageUpload, useSaveCompetition, useStrategyGameIds } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText, windowTimeNow } from '../utils/window-time';
-import { BORDER, DANGER, MUTED } from './adminStyles';
-import { Card, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
+import { BORDER, DANGER, MUTED, pageTitleSx } from './adminStyles';
+import { Card, Note, ReviewMessages, Steps, WARNING, useLeaveWarning } from './EditPageParts';
 import { ROUND_NAMES, SAVED_PARAM, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
 import {
@@ -207,7 +207,7 @@ function CompetitionEditor({ data, creating = false }: { data: AdminCompetitionD
 
   return <>
     <Breadcrumb data={data} dirty={dirty} creating={creating}/>
-    <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>
+    <Typography component="h1" sx={pageTitleSx}>
       {!creating ? competitionTitle(data) : teacher ? 'Új feladatsor' : 'Új verseny'}
     </Typography>
     <Steps names={['Beállítások', 'Ellenőrzés és mentés']} step={review === null ? 1 : 2}/>
@@ -275,7 +275,7 @@ function SettingsStep(props: {
   // since the placeholder goes once typing starts.
   const fillNow = (name: string, field: 'opensAt' | 'closesAt') => (
     <InputAdornment position="end">
-      <Button size="small" aria-label={`${name}: most`} sx={{ textTransform: 'none' }}
+      <Button size="small" aria-label={`${name}: most`}
         onClick={() => { update({ [field]: windowTimeNow() }); }}>Most</Button>
     </InputAdornment>
   );
@@ -286,16 +286,14 @@ function SettingsStep(props: {
   return (
     <Stack component="form" ref={formRef} sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (canGoOn && !uploading) props.onNext(); }}>
-      {inCode && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
-        borderRadius: '8px', padding: '16px 24px' }}>
+      {inCode && <Note>
         Kódban tárolt verseny. Az indítási ablaka külön tárolódik; bármi más módosításával az egész verseny másolata kerül ennek
         a szervernek az adatbázisába, és itt a kódban lévő helyett az lesz érvényes. Vezesd át a kódba is.
-      </Typography>}
-      {teacher && props.data.startWindow != null && <Typography role="note" sx={{ fontSize: '14px', backgroundColor: '#fff',
-        border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '16px 24px' }}>
+      </Note>}
+      {teacher && props.data.startWindow != null && <Note>
         A feladatsor versenyként most csak ekkor indítható: {windowText(props.data.startWindow)}. Ez a korlát a mentéssel
         megszűnik: utána bármikor elindíthatja, akinek van belépőkódja.
-      </Typography>}
+      </Note>}
       <Card title="Alapadatok">
         {!teacher && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
           <Box component="span" id="kind-label" sx={{ color: MUTED }}>Fajta</Box>

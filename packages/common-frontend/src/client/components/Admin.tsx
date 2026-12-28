@@ -24,7 +24,8 @@ import { FieldProps } from "formik"
 import { useErrorMessage } from '../utils/error-message';
 import { PracticeSetExport } from '../teacher/PracticeSetExport';
 import { TeachersTab } from '../teacher/TeachersTab';
-import { BORDER, MUTED } from './adminStyles';
+import { AdminPage } from './AdminPage';
+import { CARD_PADDING, cardSx, CONTROL_RADIUS, MUTED } from './adminStyles';
 import { panelProps as urlPanelProps, tabFromUrl, tabProps, tabToUrl } from './url-tab';
 
 declare module '@mui/x-data-grid' {
@@ -61,9 +62,15 @@ const TABS = ['teams', 'competitions', 'stats', 'import-export', 'teachers'] as 
 type AdminTab = typeof TABS[number];
 const panelProps = (panel: AdminTab, open: AdminTab) => urlPanelProps('admin', panel, open);
 
-export function Admin(props: {
+interface AdminPath {
   teamId?: string, competitionId?: string, edit?: true, problemId?: string, newCompetition?: true,
-}) {
+}
+
+export function Admin(props: AdminPath) {
+  return <AdminPage><AdminRoute {...props}/></AdminPage>;
+}
+
+function AdminRoute(props: AdminPath) {
   if (props.newCompetition) return <NewCompetitionPage/>;
   if (props.problemId !== undefined) return <ProblemEditPage competitionId={props.competitionId} problemId={props.problemId}/>;
   if (props.competitionId === undefined) return <AdminTabs teamId={props.teamId}/>;
@@ -280,12 +287,10 @@ function AdminTabs(props: { teamId?: string }) {
           />
         </Stack>
         <Stack sx={{
+          ...cardSx,
           margin: '16px 0',
-          padding: { xs: '14px 16px', md: '16px 24px' },
+          padding: CARD_PADDING,
           gap: '6px',
-          backgroundColor: '#fff',
-          border: `1px solid ${BORDER}`,
-          borderRadius: '12px',
         }}>
           <Form
           initialValues={{ time: '' }}
@@ -337,10 +342,10 @@ function AdminTabs(props: { teamId?: string }) {
                   aria-describedby={meta.touched && meta.error !== undefined ? 'all-minutes-error' : 'all-minutes-hint'}
                   placeholder="perc"
                   inputMode="numeric"
-                  sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: '8px' }}
+                  sx={{ font: 'inherit', height: 40, boxSizing: 'border-box', width: 110, padding: '0 12px', border: '1px solid #9e9e9e', borderRadius: CONTROL_RADIUS }}
                 />}
               </Field>
-              <Button variant="contained" color="primary" type="submit" sx={{ textTransform: 'none', height: 40 }}>
+              <Button variant="contained" color="primary" type="submit">
                 Hozzáadás
               </Button>
             </Stack>

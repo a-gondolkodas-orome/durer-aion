@@ -5,7 +5,7 @@ import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import useSWR from 'swr';
 import { useTeacherRepo } from '../client-repo-context';
-import { BORDER, MUTED } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, cardTitleSx, MUTED } from '../components/adminStyles';
 import { WARNING } from '../components/EditPageParts';
 import { ImportMessages } from '../components/TeamImport';
 import type { TeamImportResultDto } from '../dto/TeamStateDto';
@@ -52,9 +52,8 @@ export function CompetitionCard(props: { competitionId: string, onImported: () =
   };
 
   return (
-    <Stack component="section" aria-labelledby="competition-card-title" sx={{ gap: '10px', padding: '16px', backgroundColor: '#fff',
-      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
-      <Typography component="h3" id="competition-card-title" sx={{ fontSize: '17px', fontWeight: 600 }}>Verseny</Typography>
+    <Stack component="section" aria-labelledby="competition-card-title" sx={{ gap: '10px', padding: CARD_PADDING, ...cardSx }}>
+      <Typography component="h3" id="competition-card-title" sx={cardTitleSx}>Verseny</Typography>
       <Typography sx={{ fontSize: '14px' }}>
         <b>Te is látod az eredményeket.</b> Minden résztvevő, akár egy diák, akár egy csapat, saját belépőkódot kap, és
         egyszer próbálkozhat a feladatsorral. Akkor kezdhetik el, amikor megkapják tőled a kódot.

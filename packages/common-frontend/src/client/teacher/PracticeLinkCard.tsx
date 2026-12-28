@@ -4,7 +4,7 @@ import { Stack } from '@mui/system';
 import { useState } from 'react';
 import useSWR from 'swr';
 import { useTeacherRepo } from '../client-repo-context';
-import { BORDER, MUTED } from '../components/adminStyles';
+import { CARD_PADDING, cardSx, cardTitleSx, MUTED } from '../components/adminStyles';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useErrorMessage } from '../utils/error-message';
 import { practiceLink } from './practice-link';
@@ -25,11 +25,10 @@ export function PracticeLinkCard(props: { competitionId: string, confirmFirst: b
   const { turnOn, turnOnNow, turnOff } = usePracticeSwitch((_id, link) => mutate(link, { revalidate: false }));
 
   return (
-    <Stack component="section" aria-labelledby="practice-link-title" sx={{ gap: '10px', padding: '16px', backgroundColor: '#fff',
-      border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
+    <Stack component="section" aria-labelledby="practice-link-title" sx={{ gap: '10px', padding: CARD_PADDING, ...cardSx }}>
       <ConfirmDialog confirmDialog={confirmDialog} setConfirmDialog={setConfirmDialog}/>
       <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '10px' }}>
-        <Typography component="h3" id="practice-link-title" sx={{ fontSize: '17px', fontWeight: 600 }}>Gyakorlás</Typography>
+        <Typography component="h3" id="practice-link-title" sx={cardTitleSx}>Gyakorlás</Typography>
         <Chip size="small" color="primary" label="Ajánlott"/>
       </Stack>
       <Typography sx={{ fontSize: '14px' }}>

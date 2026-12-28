@@ -12,7 +12,7 @@ import { AdminCompetitionDto, ProblemUseDto } from '../dto/TeamStateDto';
 import { useCompetition, useDeleteCompetition } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
 import { windowText } from '../utils/window-time';
-import { BORDER, MUTED } from './adminStyles';
+import { CARD_PADDING, cardSx, MUTED, pageTitleSx, sectionTitleSx } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
 import { CopyableText, ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
@@ -20,6 +20,7 @@ import { type Change, CodeVersion } from './Changes';
 import { DeleteButton } from './DeleteButton';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
+import { TableFrame } from './TableFrame';
 
 // A competition's own admin page, /admin/competition/:id: its settings, its
 // relay's problems with their answers, and each problem as a team sees it.
@@ -83,7 +84,7 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
   const paths = useAdminPaths();
   return <>
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-      <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
+      <Typography component="h1" sx={pageTitleSx}>{competitionTitle(data)}</Typography>
       <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
         {data.inCode !== undefined && <DeleteButton title="A kódban lévő változat visszaállítása" name={competitionTitle(data)}
           label="Visszaállítás a kódból"
@@ -106,7 +107,7 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
     {afterSettings}
     {competition.relay !== undefined && <>
       <Stack>
-        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>
+        <Typography component="h2" sx={sectionTitleSx}>
           Váltó · {competition.relay.problems.length} feladat · {competition.relay.durationMinutes} perc
         </Typography>
         <Typography sx={{ fontSize: '13px', color: MUTED }}>
@@ -116,7 +117,7 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
       </Stack>
       <RelayTable data={data}/>
       <Stack sx={{ gap: '16px' }}>
-        <Typography component="h2" sx={{ fontSize: '20px', fontWeight: 600 }}>Így látja a résztvevő</Typography>
+        <Typography component="h2" sx={sectionTitleSx}>Így látja a résztvevő</Typography>
         {competition.languages.length > 1 && <Tabs value={language} onChange={(_, value: Language) => { setLanguage(value); }}
           aria-label="Nyelv" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           {competition.languages.map(each => <Tab key={each} value={each} label={LANGUAGE_NAMES[each]}/>)}
@@ -180,7 +181,7 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
     ...configRows(competition, `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`),
   ];
   return (
-    <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px' }}>
+    <TableFrame>
       <Table size="small" aria-label="Beállítások">
         <TableBody>
           {rows.map(([label, value]) => (
@@ -191,7 +192,7 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
           ))}
         </TableBody>
       </Table>
-    </Box>
+    </TableFrame>
   );
 }
 
@@ -213,9 +214,7 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
   // A teacher's problems are all Hungarian (`teacherCompetitionErrors`).
   const { teacher } = useAdminArea();
   return (
-    // Positioned, so that the last column's visually hidden heading scrolls with
-    // the table instead of widening the page on a phone.
-    <Box sx={{ position: 'relative', backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+    <TableFrame>
       <Table size="small" aria-label="A váltó feladatai" sx={{ minWidth: teacher ? '700px' : '900px' }}>
         <TableHead>
           <TableRow>
@@ -268,7 +267,7 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
           ))}
         </TableBody>
       </Table>
-    </Box>
+    </TableFrame>
   );
 }
 
@@ -289,8 +288,7 @@ function ProblemPreview(props: {
 }) {
   const { problemText, imageUrl } = localizeProblem(props.problem, props.language);
   return (
-    <Stack id={`feladat-${props.serial}`} sx={{ position: 'relative', backgroundColor: '#fff', border: `1px solid ${BORDER}`,
-      borderRadius: '10px', padding: '22px', gap: '12px' }}>
+    <Stack id={`feladat-${props.serial}`} sx={{ ...cardSx, position: 'relative', padding: CARD_PADDING, gap: '12px' }}>
       <Box sx={{ position: 'absolute', top: '12px', right: '12px' }}>
         <ProblemEditLink competitionId={props.competitionId} problemId={props.problem.id}/>
       </Box>

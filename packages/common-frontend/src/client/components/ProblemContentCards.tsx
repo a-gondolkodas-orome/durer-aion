@@ -4,7 +4,7 @@ import { type ClipboardEvent, type DragEvent, useRef, useState } from 'react';
 import type { Language, Problem } from 'schemas';
 import { LANGUAGES, localizeProblem } from 'schemas';
 import { useAdminArea } from './admin-area';
-import { BORDER, MUTED } from './adminStyles';
+import { insetSx, MUTED } from './adminStyles';
 import { Card } from './EditPageParts';
 import { ExerciseTask } from './ExerciseTask';
 import { type ContentForm, FIELD_NAMES, LANGUAGE_NAMES, hasContent } from './problem-form';
@@ -114,8 +114,8 @@ function LanguageCard(props: ContentCardsProps & { language: Language, draft: Pr
           {teacher && props.disabled !== true && imageUrl.trim() !== '' && <Button size="small" color="error"
             sx={{ alignSelf: 'flex-start' }} disabled={busy} onClick={removeImage}>Kép eltávolítása</Button>}
         </Stack>
-        <Stack aria-label={`Így látja a résztvevő${inLanguage}`} role="region" sx={{ border: `1px solid ${BORDER}`,
-          borderRadius: '10px', padding: '22px', gap: '12px', minWidth: 0 }}>
+        <Stack aria-label={`Így látja a résztvevő${inLanguage}`} role="region" sx={{ ...insetSx,
+          padding: '16px', gap: '12px', minWidth: 0 }}>
           <Typography sx={{ fontSize: '13px', color: MUTED }}>Így látja a résztvevő</Typography>
           {Object.keys(draft.content).length === 0 ? <Typography sx={{ fontSize: '14px' }}>Nincs szövege.</Typography>
             : <Preview problem={draft} language={language} serial={props.serial} points={props.points}

@@ -4,8 +4,9 @@ import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import type { KeyedMutator } from 'swr';
-import { BORDER, DIALOG_BACKGROUND, MUTED } from '../components/adminStyles';
+import { DIALOG_BACKGROUND, MUTED, sectionTitleSx } from '../components/adminStyles';
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
+import { TableFrame } from '../components/TableFrame';
 import type { TeacherAccountDto, TeacherLinkDto } from '../dto/TeamStateDto';
 import { useIssueTeacher, useRevokeTeacher, useRotateTeacher } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
@@ -97,7 +98,7 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
         <Button type="submit" variant="contained" disabled={busy || name.trim() === ''}>Tanár hozzáadása</Button>
       </Stack>
       {props.teachers.length === 0 ? <Typography sx={{ fontSize: '14px' }}>Még nincs tanár.</Typography>
-        : <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+        : <TableFrame>
           <Table size="small" aria-label="Tanárok">
             <TableHead>
               <TableRow>
@@ -127,7 +128,7 @@ export function TeachersTab(props: { teachers: TeacherAccountDto[], refresh: Key
               ))}
             </TableBody>
           </Table>
-        </Box>}
+        </TableFrame>}
     </Stack>
   );
 }
@@ -148,9 +149,9 @@ function LinkDialog(props: { link: TeacherLinkDto | null, onClose: () => void })
     // No `onClose`: only Kész closes it, as a stray click or Escape would lose
     // the link, which is shown this once.
     <Dialog open={props.link !== null} aria-labelledby={LINK_TITLE_ID}
-      slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', backgroundColor: DIALOG_BACKGROUND, borderRadius: '12px' } } }}>
+      slotProps={{ paper: { sx: { width: 640, maxWidth: 'calc(100% - 24px)', backgroundColor: DIALOG_BACKGROUND } } }}>
       {props.link !== null && <Stack sx={{ padding: '20px 24px', gap: '12px' }}>
-        <Box component="h2" id={LINK_TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>
+        <Box component="h2" id={LINK_TITLE_ID} sx={sectionTitleSx}>
           {props.link.teacher.name} linkje
         </Box>
         <Typography sx={{ fontSize: '14px' }}>

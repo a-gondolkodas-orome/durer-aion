@@ -10,7 +10,7 @@ import type { AdminProblemSearchResultDto, ProblemOwnerDto } from '../dto/TeamSt
 import { useOwnProblem, usePickerCompetitions, useSearchProblems } from '../hooks/user-hooks';
 import type { CompetitionSummaryDto } from '../dto/TeamStateDto';
 import { useErrorMessage } from '../utils/error-message';
-import { BORDER, DIALOG_BACKGROUND, MUTED } from './adminStyles';
+import { BORDER, DIALOG_BACKGROUND, insetSx, MUTED, sectionTitleSx } from './adminStyles';
 import { competitionTitle, slug } from './CompetitionTable';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
@@ -49,7 +49,7 @@ export function ProblemPicker(props: {
   return (
     <Dialog open={props.open} onClose={props.onClose} aria-labelledby={TITLE_ID} slotProps={{ paper: { sx: {
       width: 760, maxWidth: { xs: 'calc(100% - 24px)', sm: 'calc(100% - 64px)' }, margin: { xs: '12px', sm: '32px' },
-      borderRadius: '12px', border: `1px solid ${BORDER}`, backgroundColor: DIALOG_BACKGROUND,
+      border: `1px solid ${BORDER}`, backgroundColor: DIALOG_BACKGROUND,
     } } }}>
       {props.open && <PickerContent {...props}/>}
     </Dialog>
@@ -121,8 +121,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
 
   return <>
     <Stack sx={{ padding: { xs: '16px', sm: '20px 24px' }, gap: '4px', backgroundColor: '#fff',
-      borderBottom: `1px solid ${BORDER}`, borderRadius: '12px 12px 0 0' }}>
-      <Box component="h2" id={TITLE_ID} sx={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Meglévő feladat hozzáadása</Box>
+      borderBottom: `1px solid ${BORDER}` }}>
+      <Box component="h2" id={TITLE_ID} sx={sectionTitleSx}>Meglévő feladat hozzáadása</Box>
       <Typography sx={{ fontSize: '13px', color: MUTED }}>
         {teacher
           ? 'A saját feladataid és a szervezőké. A szervezői feladat a saját másolatodként kerül a váltóba: azt '
@@ -181,7 +181,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
             const { problemText, imageUrl } = localizeProblem(problem, props.language);
             return (
               <Stack component="li" key={problem.id} aria-label={name}
-                sx={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '6px 10px', backgroundColor: '#fff' }}>
+                sx={{ ...insetSx, padding: '6px 10px', backgroundColor: '#fff' }}>
                 <Stack sx={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
                   <Checkbox size="small" checked={present || selected.has(problem.id)} disabled={present}
                     slotProps={{ input: { 'aria-label': `Kiválasztás: ${name}` } }}
@@ -222,7 +222,7 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
         Csak az első {data.problems.length} találat látszik: szűkítsd a keresést.
       </Typography>}
     </Stack>
-    <Stack sx={{ flexDirection: 'row', justifyContent: 'flex-end', gap: '12px', padding: { xs: '12px 16px', sm: '14px 24px' },
+    <Stack sx={{ flexDirection: 'row', justifyContent: 'flex-end', gap: '12px', padding: { xs: '12px 16px', sm: '12px 24px' },
       borderTop: `1px solid ${BORDER}` }}>
       <Button variant="outlined" onClick={props.onClose}>Mégse</Button>
       <Button variant="contained" disabled={selected.size === 0 || adding} onClick={() => { void add(); }}>

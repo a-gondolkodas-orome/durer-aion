@@ -3,7 +3,7 @@ import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { SAVED_PARAM } from './CompetitionTable';
-import { BORDER, DANGER, DANGER_BORDER, MUTED } from './adminStyles';
+import { BORDER, CARD_PADDING, cardSx, cardTitleSx, DANGER, DANGER_BORDER, MUTED } from './adminStyles';
 
 // What the admin page's edit pages share.
 
@@ -62,16 +62,21 @@ export function Card(props: { title: string, action?: ReactNode, children: React
   const color = props.tone === 'danger' ? DANGER : props.tone === 'warning' ? WARNING : undefined;
   const border = props.tone === 'danger' ? DANGER_BORDER : props.tone === 'warning' ? WARNING_BORDER : BORDER;
   return (
-    <Stack component="section" aria-label={props.title} sx={{ backgroundColor: '#fff', border: `1px solid ${border}`,
-      borderRadius: '8px', padding: '24px', gap: '16px' }}>
+    <Stack component="section" aria-label={props.title} sx={{ ...cardSx, borderColor: border,
+      padding: CARD_PADDING, gap: '16px' }}>
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px',
         flexWrap: 'wrap' }}>
-        <Typography component="h2" sx={{ fontSize: '17px', fontWeight: 600, color }}>{props.title}</Typography>
+        <Typography component="h2" sx={{ ...cardTitleSx, color }}>{props.title}</Typography>
         {props.action}
       </Stack>
       {props.children}
     </Stack>
   );
+}
+
+/// A remark on the whole page, above what it is about.
+export function Note(props: { children: ReactNode }) {
+  return <Typography role="note" sx={{ ...cardSx, fontSize: '14px', padding: CARD_PADDING }}>{props.children}</Typography>;
 }
 
 export function MessageList({ messages }: { messages: string[] }) {

@@ -69,7 +69,7 @@ export function ParticipantsGrid(props: { teams: TeamModelDto[], titles?: Readon
     ...Object.fromEntries((results(team)?.relayResults ?? []).map((problem, index) => [`problem${index}`, problem.points])),
   }));
   return (
-    <Box sx={{ backgroundColor: '#fff' }} data-testid="participantsGrid">
+    <Box data-testid="participantsGrid">
       <DataGrid
         aria-label="Résztvevők"
         columns={columns}

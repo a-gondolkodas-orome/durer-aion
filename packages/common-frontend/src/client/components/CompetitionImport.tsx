@@ -244,7 +244,7 @@ function CompetitionEntry(props: {
     && storedWindow.opensAt === fields.opensAt && storedWindow.closesAt === fields.closesAt;
   const fillNow = (name: string, field: keyof WindowFields) => (
     <InputAdornment position="end">
-      <Button size="small" aria-label={`${name}: most`} sx={{ textTransform: 'none' }}
+      <Button size="small" aria-label={`${name}: most`}
         onClick={() => { props.onWindow({ ...fields, [field]: windowTimeNow() }); }}>Most</Button>
     </InputAdornment>
   );

@@ -1,4 +1,4 @@
-import { Box, Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
+import { Button, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import { useSnackbar } from 'notistack';
 import { useMemo, useState } from 'react';
@@ -12,8 +12,9 @@ import { CompetitionPageLink, CopyableText, competitionTitle } from '../componen
 import { ConfirmDialog, type ConfirmDialogInterface } from '../components/ConfirmDialog';
 import { useSavedNotice } from '../components/EditPageParts';
 import { type HeaderAccount, useOfferHeaderAccount } from '../components/header-account';
-import { BORDER } from '../components/adminStyles';
+import { AdminPage } from '../components/AdminPage';
 import { Loading } from '../components/Loading';
+import { TableFrame } from '../components/TableFrame';
 import { ProblemEditPage } from '../components/ProblemEditPage';
 import type { TeacherDto } from '../dto/TeamStateDto';
 import { useCompetitions } from '../hooks/user-hooks';
@@ -42,6 +43,10 @@ export interface TeacherPath {
 }
 
 export function TeacherPages(props: TeacherPath) {
+  return <AdminPage><TeacherSession {...props}/></AdminPage>;
+}
+
+function TeacherSession(props: TeacherPath) {
   const repo = useTeacherRepo();
   const errorMessage = useErrorMessage();
   // Fetched once: the link's token is taken off the address on the first call.
@@ -142,7 +147,7 @@ function TeacherHome() {
             <Button variant="contained" href={paths.newCompetition}>+ Új feladatsor</Button>
           </Stack>
           {data.length > 0 &&
-            <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+            <TableFrame>
               <Table size="small" aria-label="Feladatsoraim">
                 <TableHead>
                   <TableRow>
@@ -169,7 +174,7 @@ function TeacherHome() {
                   ))}
                 </TableBody>
               </Table>
-            </Box>}
+            </TableFrame>}
         </Stack>
       </Stack>
       <Stack {...panelProps('teacher', 'problems', tab)}>

@@ -2,6 +2,7 @@ import { Box, Typography } from '@mui/material';
 import { Stack } from '@mui/system';
 import useSWR from 'swr';
 import { useTeacherRepo } from '../client-repo-context';
+import { cardTitleSx, sectionTitleSx } from '../components/adminStyles';
 import { useErrorMessage } from '../utils/error-message';
 import { CompetitionCard } from './CompetitionCard';
 import { PracticeLinkCard } from './PracticeLinkCard';
@@ -18,7 +19,7 @@ export function SharingSection({ competitionId }: { competitionId: string }) {
   const teams = data?.filter(team => team.competitionId === competitionId);
   return (
     <Stack component="section" aria-labelledby="sharing-title" sx={{ gap: '12px' }}>
-      <Typography component="h2" id="sharing-title" sx={{ fontSize: '20px', fontWeight: 600 }}>Megosztás a diákokkal</Typography>
+      <Typography component="h2" id="sharing-title" sx={sectionTitleSx}>Megosztás a diákokkal</Typography>
       <Box sx={{ display: 'grid', gap: '16px', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' } }}>
         {/* Until the participants are known, there may be some. */}
         <PracticeLinkCard competitionId={competitionId} confirmFirst={teams === undefined || teams.length > 0}/>
@@ -26,7 +27,7 @@ export function SharingSection({ competitionId }: { competitionId: string }) {
       </Box>
       {error !== undefined && <Typography role="alert" color="error">{errorMessage(error)}</Typography>}
       {teams !== undefined && teams.length > 0 && <>
-        <Typography component="h3" sx={{ fontSize: '17px', fontWeight: 600 }}>A verseny résztvevői</Typography>
+        <Typography component="h3" sx={cardTitleSx}>A verseny résztvevői</Typography>
         <JoinCodesDownload teams={teams}/>
         <ParticipantsGrid teams={teams}/>
         <ExpiryNote/>

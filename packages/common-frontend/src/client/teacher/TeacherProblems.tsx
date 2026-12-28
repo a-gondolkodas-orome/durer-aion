@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import useSWR from 'swr';
 import { localizeProblem } from 'schemas';
 import { useAdminPaths } from '../components/admin-area';
-import { BORDER, MUTED } from '../components/adminStyles';
+import { MUTED } from '../components/adminStyles';
 import { competitionTitle, slug } from '../components/CompetitionTable';
 import { Loading } from '../components/Loading';
+import { TableFrame } from '../components/TableFrame';
 import type { ProblemUseDto } from '../dto/TeamStateDto';
 import { useSearchProblems } from '../hooks/user-hooks';
 import { useErrorMessage } from '../utils/error-message';
@@ -48,7 +49,7 @@ export function TeacherProblems() {
         {q === '' ? 'Még nincs saját feladatod.' : 'Nincs ilyen feladatod.'}
       </Typography>}
       {data !== undefined && data.problems.length > 0 &&
-        <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px', overflowX: 'auto' }}>
+        <TableFrame>
           <Table size="small" aria-label="Feladataim">
             <TableHead>
               <TableRow>
@@ -71,7 +72,7 @@ export function TeacherProblems() {
               ))}
             </TableBody>
           </Table>
-        </Box>}
+        </TableFrame>}
       {data?.truncated === true && <Typography sx={{ fontSize: '12px', color: MUTED }}>
         Csak az első {data.problems.length} feladat látszik: szűkítsd a keresést.
       </Typography>}
