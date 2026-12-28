@@ -1,3 +1,5 @@
+import { codeHash } from './codes.ts';
+
 /** When a team may log in: from `opensAt` until `closesAt`, or on without one.
  * ISO 8601 with an offset, as the live round's start windows are. */
 export interface LoginWindow {
@@ -36,13 +38,13 @@ export interface TeamsFile {
 const ID = /^(?!\.+$)[A-Za-z0-9_.-]{1,100}$/;
 const HASH = /^[0-9a-f]{64}$/;
 
-const isId = (value: unknown): value is string => typeof value === 'string' && ID.test(value);
+export const isId = (value: unknown): value is string => typeof value === 'string' && ID.test(value);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // With an offset, so a window does not depend on the time zone of what reads it.
-const isInstant = (value: unknown): value is string =>
+export const isInstant = (value: unknown): value is string =>
   typeof value === 'string' && /T.*(Z|[+-][0-9]{2}:[0-9]{2})$/.test(value) && !Number.isNaN(Date.parse(value));
 
 function isWindow(value: unknown): value is LoginWindow {
@@ -75,4 +77,13 @@ export function parseTeamsFile(text: string): TeamsFile {
     };
   }
   return { version: 1, round: file.round, teams };
+}
+
+/** teams.json of `teams`, read back as the login function will read it, so
+ * what it would refuse is refused before it is uploaded. */
+export function buildTeamsFile(round: Round, teams: readonly (TeamRecord & { joinCode: string })[], pepper: string): TeamsFile {
+  return parseTeamsFile(JSON.stringify({
+    version: 1, round,
+    teams: Object.fromEntries(teams.map(({ joinCode, ...team }) => [codeHash(pepper, joinCode), team])),
+  }));
 }

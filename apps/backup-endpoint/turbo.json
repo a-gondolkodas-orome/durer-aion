@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    // The command line reads other workspaces' source, through tsconfig.json's
+    // `paths` and by relative path, as the backend does; its turbo.json says why
+    // that means no package build to wait for, and no cache.
+    "build": { "dependsOn": [], "cache": false },
+    "typecheck": { "dependsOn": [], "cache": false },
+    "lint": { "dependsOn": [], "cache": false },
+    "lint:fix": { "dependsOn": [], "cache": false }
+  }
+}

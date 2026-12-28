@@ -1,6 +1,6 @@
 import type { CompetitionId } from "schemas";
 
-// One test team per competition of the rehearsed round (rehearsed-round.ts).
+// One test team per competition of the rehearsed round (round-banks.ts).
 export const teamData:{
   teamname: string,
   competitionId: CompetitionId,

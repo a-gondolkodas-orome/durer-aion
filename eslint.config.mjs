@@ -228,11 +228,14 @@ export default defineConfig(
   // The relay problems ride the same ban, for the same reason, with one more exempt
   // app: relay-practise-frontend is the public practice site, which serves past
   // years' problem sets, public already, so it names `problem-bank` and the judge on
-  // purpose. It keeps the bot ban, in a block of its own.
+  // purpose. It keeps the bot ban, in a block of its own. apps/backup-endpoint has
+  // both exemptions: its command line reads the backup page's competitions, and
+  // nothing of it reaches a browser.
   {
     files: ['**/*.{js,mjs,cjs,mts,ts,tsx}'],
     ignores: [
       'apps/online-backend/**', 'apps/offline-frontend/**', 'apps/relay-practise-frontend/**',
+      'apps/backup-endpoint/**',
       'apps/online-frontend/src/PracticeApp.tsx',
     ],
     rules: {
