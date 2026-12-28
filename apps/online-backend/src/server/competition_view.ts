@@ -74,6 +74,9 @@ export interface AdminCompetitionView extends CompetitionSummary {
   /** How many teams of it have started a match, which an edit warns about
    *  (`startedWarnings`). */
   startedTeams: number;
+  /** The code's copy, where the database holds one of the same id, which is
+   *  the one served: the same or not. Told to the organisers only. */
+  inCode?: CompetitionConfig;
 }
 
 export function adminCompetitionView(

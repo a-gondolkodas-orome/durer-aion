@@ -1,5 +1,6 @@
 import type { Language, Problem, ProblemContent } from 'schemas';
 import { LANGUAGES, RELAY_ANSWER_MAX, RELAY_ANSWER_MIN } from 'schemas';
+import type { Change } from './Changes';
 
 // The problem editor's form, as typed. The server validates; the form only
 // refuses an answer a team could not type into the relay's answer form. The hints are not edited, as nothing
@@ -52,18 +53,10 @@ export function problemFromForm(form: ProblemForm, original: Problem): { problem
   return { problem: { id: original.id, answer: Number(answer), content } };
 }
 
-export interface ProblemChange {
-  name: string;
-  before: string;
-  after: string;
-  /// Prose, which the review shows as a word diff: the text and the hints.
-  text: boolean;
-}
-
 /// What the save changes, field by field, hints included; '' for none. A
 /// teacher's problems are Hungarian alone, so for one Hungarian goes unnamed.
-export function problemChanges(before: Problem, after: Problem, teacher = false): ProblemChange[] {
-  const changes: ProblemChange[] = [];
+export function problemChanges(before: Problem, after: Problem, teacher = false): Change[] {
+  const changes: Change[] = [];
   if (before.answer !== after.answer) changes.push({ name: 'Válasz', before: String(before.answer), after: String(after.answer), text: false });
   for (const language of LANGUAGES) {
     const inLanguage = teacher && language === 'hu' ? '' : ` (${LANGUAGE_NAMES[language]})`;

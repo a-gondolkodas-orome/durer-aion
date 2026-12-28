@@ -177,8 +177,8 @@ export function CompetitionTable(props: {
             {
               field: 'storedIn',
               headerName: 'Tárolás',
-              description: 'A kódban tárolt verseny csak telepítéssel változik; az adatbázisbeli az Új verseny gombbal '
-                + 'vagy egy tanár oldalán készült, vagy az Import/export fülön került be.',
+              description: 'Az adatbázisbeli verseny az Új verseny gombbal vagy egy tanár oldalán készült, vagy az Import/export fülön '
+                + 'került be. „A kód helyett” az, amelyik a kódban is megvan, de ott eltér.',
               width: 100,
             },
             {

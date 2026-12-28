@@ -16,12 +16,12 @@ password `ADMIN_CREDENTIALS` from `.env.docker`. They are in Hungarian.
 edition, round and category while its field is empty, and saving fixes it. Practice sets and
 others of the `other` kind are listed only with **Egyéb versenyek mutatása** ticked.
 
-A competition held in the database can have its relay's problems added, removed, reordered
-and re-pointed on its edit page, until one of its teams starts. There are three ways to add
-a problem:
+A competition's relay can have its problems added, removed, reordered and re-pointed on its
+edit page; a team that has started keeps the relay it started with. There are three ways to
+add a problem:
 
 - **a new one**, written with the competition when it is saved;
-- **+ Meglévő feladat** picks one the database already holds, by reference: a later fix to
+- **+ Meglévő feladat** picks one the database or the code already holds, by reference: a later fix to
   it reaches every relay that uses it;
 - **Másolat** replaces a shared problem with a copy, in this relay only.
 
@@ -29,10 +29,17 @@ Each problem on a competition's page opens its editor. A fix reaches every relay
 problem, in matches started after it. Once a team of any of those
 competitions has started, the review warns of it, and of a changed answer.
 
-A problem held in code can be fixed there too, with no deploy. The fix is stored in this
-server's database and served in place of the code's version, so **carry it into the bank as
-well**: it goes with the database's wipe, and the practice sites never read it. The editor
-then shows the two versions side by side; *Visszaállítás a kódból* deletes the database's.
+A competition or problem held in code can be changed there too, with no deploy. The change is
+stored in this server's database and served in place of the code's version, so **carry it into
+the bank as well**: it goes with the database's wipe, and the practice sites never read it. The
+competition's page or the problem's editor then shows how the two versions differ;
+*Visszaállítás a kódból* deletes the database's.
+
+- **A competition's copy is the whole of it**, though not its problems' texts: while it stands,
+  no change to that competition in code reaches the teams.
+- **A change of its [start window](#start-windows) alone makes no copy.**
+- ***Visszaállítás a kódból* brings back the code's start window too**; the dialog names it.
+
 Which version is served where: [`COMPETITIONS.md`](COMPETITIONS.md#an-id-in-both-places).
 
 [`COMPETITIONS.md`](COMPETITIONS.md) covers competitions held in code, and moving them
@@ -95,7 +102,8 @@ full time. It is judged by the server's clock.
    ISO 8601 with an offset, such as `2026-11-20T15:00+01:00`. `Indítás eddig` is optional.
 2. Otherwise the **competition's**, set on its edit page, which the window column of the
    **Versenyek** tab links to. For a competition held in code, the page stores a window that
-   replaces the code's; setting the code's window again removes it.
+   replaces the code's; setting the code's window again removes it. Any other change to it
+   makes a copy in the database, which carries the window.
 3. With **neither, a team can start at any time.**
 
 Give a testing code a wide window, such as 2001 to 2099, and a team writing the round late

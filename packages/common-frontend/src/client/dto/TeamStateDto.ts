@@ -62,8 +62,7 @@ export interface CompetitionSummaryDto {
   /// The one the competition's config gives, which a window set on the admin
   /// page replaces.
   configStartWindow?: StartWindow | null;
-  /// Where the competition is served from: one in code changes only with a
-  /// deploy. The database's copy of an id the code holds too is the one
+  /// Where the competition is served from. The database's copy of an id the code holds too is the one
   /// served, and is marked as overriding the code's if it differs.
   storedIn: StoredInDto;
 }
@@ -96,6 +95,9 @@ export interface AdminCompetitionDto extends CompetitionSummaryDto {
   strategyGameIds: string[];
   /// How many teams of it have started a match, which an edit warns about.
   startedTeams: number;
+  /// The code's copy, where the database holds one of the same id, which is
+  /// the one served: the same or not. On the organisers' page alone.
+  inCode?: CompetitionConfig;
   /// Who wrote it, null for the organisers: on the organisers' page alone.
   createdBy?: string | null;
   /// The name `createdBy` stands for, where the server knows it.

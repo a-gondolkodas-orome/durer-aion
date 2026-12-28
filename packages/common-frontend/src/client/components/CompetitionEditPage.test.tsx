@@ -196,7 +196,7 @@ test('warns before leaving with unsaved changes, and not without', async () => {
   expect(leavePrevented()).toBe(true);
 });
 
-test('of a competition held in code, offers its start window alone, starting from the one in force', async () => {
+test('of a competition held in code, starts from the window in force, and saves any change', async () => {
   const codeWindow = { opensAt: '2099-01-01T14:00+01:00' };
   const setApart = { opensAt: '2099-02-01T14:00+01:00' };
   vi.spyOn(repo, 'getCompetition').mockResolvedValue({
@@ -205,20 +205,18 @@ test('of a competition held in code, offers its start window alone, starting fro
   });
   renderPage();
   await screen.findByRole('heading', { name: '21 online C' });
-  expect(screen.getByRole('note')).toHaveTextContent('csak telepítéssel változik');
-  for (const name of ['Kategória', 'Továbbjutási pontszám (nem kötelező)']) expect(field(name)).toBeDisabled();
-  expect(screen.getByRole('combobox', { name: 'Kiadás' })).toHaveAttribute('aria-disabled', 'true');
-  expect(screen.getByRole('checkbox', { name: 'Van stratégiás játék' })).toBeDisabled();
+  expect(screen.getByRole('note')).toHaveTextContent('az egész verseny másolata kerül ennek a szervernek az adatbázisába');
   expect(field('Indítás ettől')).toHaveValue(setApart.opensAt);
 
   fireEvent.click(screen.getByRole('button', { name: 'Vissza a kódbeli ablakhoz' }));
   expect(field('Indítás ettől')).toHaveValue(codeWindow.opensAt);
   type('Indítás ettől', '2099-03-01T14:00+01:00');
+  type('Továbbjutási pontszám (nem kötelező)', '12');
   next();
 
   await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
   expect(repo.saveCompetition).toHaveBeenLastCalledWith(
-    { competition: { ...config, startWindow: { opensAt: '2099-03-01T14:00+01:00' } }, problems: [] }, { dryRun: true });
+    { competition: { ...config, startWindow: { opensAt: '2099-03-01T14:00+01:00' }, advancingPoints: 12 }, problems: [] }, { dryRun: true });
 });
 
 describe('composing the relay', () => {

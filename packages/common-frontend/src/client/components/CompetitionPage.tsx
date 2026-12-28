@@ -16,6 +16,7 @@ import { BORDER, MUTED } from './adminStyles';
 import { useSavedNotice } from './EditPageParts';
 import { CopyableText, ROUND_NAMES, competitionTitle, slug } from './CompetitionTable';
 import { useAdminArea, useAdminPaths } from './admin-area';
+import { type Change, CodeVersion } from './Changes';
 import { DeleteButton } from './DeleteButton';
 import { ExerciseTask } from './ExerciseTask';
 import { Loading } from './Loading';
@@ -23,13 +24,14 @@ import { Loading } from './Loading';
 // A competition's own admin page, /admin/competition/:id: its settings, its
 // relay's problems with their answers, and each problem as a team sees it.
 // Read-only, for in-code and database competitions alike, linking to the
-// edit page; one held in the database is deleted here.
+// edit page; one held in the database is deleted here, which for a copy of one
+// held in code, shown beside it, brings the code's back.
 
 const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 
 /// Where a competition is held, and what that means for changing it.
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
-  code: 'kód (a beállításai csak telepítéssel változnak)',
+  code: 'kód',
   database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
 };
@@ -83,11 +85,18 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={{ fontSize: '24px', fontWeight: 600 }}>{competitionTitle(data)}</Typography>
       <Stack sx={{ flexDirection: 'row', gap: '12px' }}>
-        {data.storedIn !== 'code' && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
+        {data.inCode !== undefined && <DeleteButton title="A kódban lévő változat visszaállítása" name={competitionTitle(data)}
+          label="Visszaállítás a kódból"
+          description={'Az adatbázisban lévő változat törlődik, és az ezután induló meccsek a kódban lévővel mennek. '
+            + `A verseny indítási ablaka is a kódbeli lesz: ${windowText(data.inCode.startWindow ?? null)}.`}
+          remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
+        {data.storedIn !== 'code' && data.inCode === undefined && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
           remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
         <Button variant="contained" href={paths.competitionEdit(data.id)}>Szerkesztés</Button>
       </Stack>
     </Stack>
+    {data.inCode !== undefined && <CodeVersion title="Ez a verseny a kódban is megvan"
+      changes={competitionChanges(data.inCode, competition)}/>}
     {beforeSettings}
     {/* A teacher's are in the headings, but for a window stored earlier, which their editor removes. */}
     {!teacher && <Settings data={data}/>}
@@ -124,16 +133,10 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
   </>;
 }
 
-/// The settings, on the organisers' page alone.
-function Settings({ data }: { data: AdminCompetitionDto }) {
-  const { competition } = data;
+/// A competition's settings, a line each, `startWindow` the text of its window.
+function configRows(competition: CompetitionConfig, startWindow = windowText(competition.startWindow ?? null)): [string, string][] {
   const { metadata } = competition;
-  const windowSet = JSON.stringify(data.startWindow ?? null) !== JSON.stringify(data.configStartWindow ?? null);
-  const rows: [string, string][] = [
-    ['Azonosító', competition.id],
-    ['Tárolás', STORAGE[data.storedIn]],
-    // Shown where anyone but the organisers wrote it: a teacher (#573).
-    ...data.createdBy == null ? [] : [['Készítette', data.author ?? data.createdBy] satisfies [string, string]],
+  return [
     ...(metadata.kind === 'competition' ? [
       ['Kiadás', `${metadata.edition}. (${editionSchoolYear(metadata.edition)})`],
       ['Forduló', ROUND_NAMES[metadata.round]],
@@ -145,9 +148,36 @@ function Settings({ data }: { data: AdminCompetitionDto }) {
       : `${competition.relay.problems.length} feladat · ${competition.relay.durationMinutes} perc`],
     ['Stratégiás játék', competition.strategy === undefined ? 'nincs'
       : `${competition.strategy.gameId} · ${competition.strategy.durationMinutes} perc`],
-    ['Indítási ablak', `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`],
+    ['Indítási ablak', startWindow],
     ['Továbbjutás', competition.advancingPoints === undefined ? 'nincs megadva' : `${competition.advancingPoints} pont`],
     ...labelRows('Befejező üzenet', competition.finishMessage, competition),
+  ];
+}
+
+/// What differs from the code's copy to the database's, setting by setting,
+/// the relay's problems by their ids, since two may share a slug.
+export function competitionChanges(inCode: CompetitionConfig, served: CompetitionConfig): Change[] {
+  const rows = (competition: CompetitionConfig) => new Map([
+    ...configRows(competition),
+    ['A váltó feladatai', (competition.relay?.problems ?? [])
+      .map(({ problemId, points }, index) => `${index + 1}. ${problemId} · ${points} pont`).join('\n')] as const,
+  ]);
+  const [before, after] = [rows(inCode), rows(served)];
+  return [...new Set([...before.keys(), ...after.keys()])]
+    .map(name => ({ name, before: before.get(name) ?? '', after: after.get(name) ?? '', text: name.startsWith('Befejező üzenet') }))
+    .filter(change => change.before !== change.after);
+}
+
+/// The settings, on the organisers' page alone.
+function Settings({ data }: { data: AdminCompetitionDto }) {
+  const { competition } = data;
+  const windowSet = JSON.stringify(data.startWindow ?? null) !== JSON.stringify(data.configStartWindow ?? null);
+  const rows: [string, string][] = [
+    ['Azonosító', competition.id],
+    ['Tárolás', STORAGE[data.storedIn]],
+    // Shown where anyone but the organisers wrote it: a teacher (#573).
+    ...data.createdBy == null ? [] : [['Készítette', data.author ?? data.createdBy] satisfies [string, string]],
+    ...configRows(competition, `${windowText(data.startWindow ?? null)}${windowSet ? ' (itt megadva)' : ''}`),
   ];
   return (
     <Box sx={{ backgroundColor: '#fff', border: `1px solid ${BORDER}`, borderRadius: '8px' }}>

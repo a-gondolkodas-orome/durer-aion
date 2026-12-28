@@ -369,22 +369,24 @@ export function configureTeamsRouter(
     const storedIn = (await competitionsStoredIn([competitionId], sources)).get(competitionId) ?? 'database';
     const summary = competitionSummary(competition, await teams.competitionWindows(), storedIn);
     // Who wrote it, null for the organisers, and their name where it is known.
-    const createdBy = (await CompetitionModel.findByPk(competitionId, { attributes: ['createdBy'] }))?.createdBy ?? null;
+    const row = await CompetitionModel.findByPk(competitionId, { attributes: ['createdBy'] });
+    const createdBy = row?.createdBy ?? null;
     const author = createdBy === null ? undefined : await authorName?.(createdBy);
     ctx.body = {
       ...adminCompetitionView(summary, competition, await problems.getProblems(problemIds),
         await problemsStoredIn(problemIds, sources),
         problemUses(await competitions.listCompetitions()), await startedTeams(competitionId)),
+      inCode: row === null ? undefined : sources.competitions.get(competitionId),
       createdBy, ...author !== undefined && { author },
     };
   });
 
   /**
    * Replace a competition: the body is `{ competition }`, the competition
-   * whole, its id the same. One held in the database is written only if it
-   * keeps the rules, with a warning for each change a team that has started a
-   * match meets (`startedWarnings`); of one held in code only the start
-   * window may change.
+   * whole, its id the same. Written to the database only if it keeps the
+   * rules, with a warning for each change a team that has started a match
+   * meets (`startedWarnings`); one held in code gets a copy there, served in
+   * its place, unless only its start window changes.
    * The answer is the report either way, as the bundle import's is.
    * `?dryRun=1` writes nothing and answers what would happen.
    *
@@ -398,7 +400,8 @@ export function configureTeamsRouter(
 
   /**
    * Delete a competition held in the database, while no team is imported
-   * into it; one held in code is not deleted. Its relay's problems stay.
+   * into it; one held in code is not deleted, but the database's copy of it
+   * is, teams or not, and the code's is served again. Its relay's problems stay.
    * The answer is the report either way (`DeleteReport`); `?dryRun=1`
    * deletes nothing and answers what would happen.
    *
