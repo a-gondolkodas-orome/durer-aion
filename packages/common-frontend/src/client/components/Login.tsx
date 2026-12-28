@@ -25,7 +25,7 @@ const unwrapDefault = (mod: unknown): unknown => {
 };
 const MaskedInput = unwrapDefault(reactTextMask) as typeof reactTextMask.default;
 import { useTranslation } from 'react-i18next';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useErrorMessage } from '../utils/error-message';
 
 const idMask = [/\d/, /\d/,  /\d/, "-", /\d/, /\d/, /\d/, /\d/, "-", /\d/, /\d/, /\d/ ];
@@ -39,6 +39,8 @@ export function Login({ teacherServer = false }: { teacherServer?: boolean }) {
   const login = useLogin();
   const { t } = useTranslation();
   const codeId = useId();
+  // The backup page's login retries for seconds: shown, so that no team submits again.
+  const [pending, setPending] = useState(false);
 
   return (
     <Stack data-testid="loginRoot">
@@ -76,9 +78,10 @@ export function Login({ teacherServer = false }: { teacherServer?: boolean }) {
               enqueueSnackbar(t('login.error.empty'), { variant: 'error' });
               return;
             }
+            setPending(true);
             login(values.joinCode).catch((err: unknown) => {
               enqueueSnackbar(errorMessage(err), { variant: 'error' });
-            });
+            }).finally(() => { setPending(false); });
           }}>
           {/* Wrapped, the button goes under the field at the field's width;
               side by side, it takes what the card has left, level with the
@@ -126,6 +129,7 @@ export function Login({ teacherServer = false }: { teacherServer?: boolean }) {
             </Stack>
             <Button
               type="submit"
+              loading={pending}
               color='primary'
               variant='contained'
               sx={{
