@@ -97,8 +97,9 @@ export async function teamMatches(
 
 /** The admin routes' teams: each row, and both its matches as they stand, from
  *  one read of storage for the whole list. A row naming a match storage does
- *  not have is left out and logged, so it does not cost the organisers the rest
- *  of the list (#706); any other error still fails the list. */
+ *  not have, or one whose state cannot be read, is left out and logged, so it
+ *  does not cost the organisers the rest of the list (#706); a failed read of
+ *  storage still fails the list. */
 export async function adminTeamViews(
   db: Storage,
   teams: TeamModel[],
@@ -111,7 +112,12 @@ export async function adminTeamViews(
       console.error(`Team ${team.teamId} left out of the admin list: match ${missing.join(", ")} is not in storage.`);
       return [];
     }
-    return [{ ...team.toJSON(), ...matchesOf(team, states, now) }];
+    try {
+      return [{ ...team.toJSON(), ...matchesOf(team, states, now) }];
+    } catch (error) {
+      console.error(`Team ${team.teamId} left out of the admin list: its matches cannot be read.`, error);
+      return [];
+    }
   });
 }
 
