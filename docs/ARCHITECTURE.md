@@ -88,7 +88,8 @@ boardgame.io's server has no notion of a server-side player, so
 `SocketIOButBotMoves` (`socketio_botmoves.ts`) replaces its socket.io
 transport. It adds two things to each game's namespace:
 
-- a packet middleware that refuses a `sync` for a match storage does not have;
+- a packet middleware (`socket_guard.ts`) that refuses a `sync` for a match storage does not
+  have, and any `update` but a move or an undo by the player it proves to be;
 - a second `update` listener. After boardgame.io has applied the team's move, it
   re-reads the match and, if it is now the bot's turn in the `startNewGame` or
   `play` phase, asks the bot and submits its answer through a `Master` of its own,

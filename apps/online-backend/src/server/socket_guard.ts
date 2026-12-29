@@ -21,6 +21,11 @@ import {
  *   has to prove itself too, not ride on a `sync` before it: socket.io sends
  *   the moves it buffered while disconnected *before* the `sync` that
  *   reconnecting sends.
+ * - An `update` may only make a move or take one back, which is all a board
+ *   sends, and must name as its player the seat it proves. boardgame.io takes
+ *   more: a game event, such as the `setPhase` that would leave a live game
+ *   with no loss recorded, and a move naming no player, which the games' time
+ *   rules would not know for the team's.
  * - A player that has proved itself is remembered, so its moves cost no read
  *   of ours on top of boardgame.io's. A `sync` is looked up every time: they
  *   are rare, and a match can be wiped (the loser of a start race, `router.ts`)
@@ -78,18 +83,28 @@ const PASS: Verdict = { pass: true };
 const DISCONNECT: Verdict = { pass: false, disconnect: true };
 const refuse = (reason: string): Verdict => ({ pass: false, disconnect: false, reason });
 
+/** The actions a team's board sends. */
+const BOARD_ACTIONS: readonly unknown[] = ['MAKE_MOVE', 'UNDO'];
+
 /** Who a `sync` or `update` says it is from, or why it does not say.
  *  `sync(matchID, playerID, credentials, numPlayers)` and
  *  `update(action, stateID, matchID, playerID)` are boardgame.io's client's. */
 function claimOf(event: 'sync' | 'update', args: unknown[]): Claim | string {
+  const action = event === 'update'
+    ? args[0] as { type?: unknown, payload?: { playerID?: unknown, credentials?: unknown } } | null | undefined
+    : undefined;
   const [matchID, playerID, credentials] = event === 'sync'
     ? [args[0], args[1], args[2]]
-    : [args[2], args[3], (args[0] as { payload?: { credentials?: unknown } } | null | undefined)?.payload?.credentials];
+    : [args[2], args[3], action?.payload?.credentials];
   // Postgres rejects a key that is not a string, and boardgame.io leaves that
   // unhandled (#695).
   if (typeof matchID !== 'string' || matchID === '') return `${event} without a match id`;
   if (typeof playerID !== 'string' || typeof credentials !== 'string' || credentials === '') {
     return `${event} without a player's credentials`;
+  }
+  if (event === 'update') {
+    if (!BOARD_ACTIONS.includes(action?.type)) return 'update that is neither a move nor an undo';
+    if (action?.payload?.playerID !== playerID) return 'update whose action names another player';
   }
   return { event, matchID, playerID, credentials };
 }
