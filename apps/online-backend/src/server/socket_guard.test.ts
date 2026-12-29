@@ -18,7 +18,7 @@ function guard(limits: ConstructorParameters<typeof SocketGuard>[1] = {}) {
 
 const sync = (credentials: unknown = SECRET, matchID: unknown = MATCH) => ["sync", matchID, "0", credentials, 2];
 const update = (credentials: unknown = SECRET) =>
-  ["update", { type: "MAKE_MOVE", payload: { type: "noop", args: [], credentials } }, 0, MATCH, "0"];
+  ["update", { type: "MAKE_MOVE", payload: { type: "noop", args: [], playerID: "0", credentials } }, 0, MATCH, "0"];
 
 describe("the socket guard", () => {
   it("lets a match's player through, and nobody else", async () => {
@@ -35,6 +35,21 @@ describe("the socket guard", () => {
   it("checks the credentials of the seat the packet names", async () => {
     const judge = guard().guard.forSocket("192.0.2.1");
     expect((await judge(["sync", MATCH, "1", SECRET, 2])).pass).toBe(false);
+  });
+
+  it.each([
+    ["MAKE_MOVE", "0", true],
+    ["UNDO", "0", true],
+    ["REDO", "0", false],
+    ["GAME_EVENT", "0", false],
+    ["PLUGIN", "0", false],
+    ["MAKE_MOVE", null, false],
+    ["MAKE_MOVE", undefined, false],
+    ["MAKE_MOVE", "1", false],
+  ])("for a proved player's %s naming player %s, passes: %s", async (type, playerID, pass) => {
+    const judge = guard().guard.forSocket("192.0.2.1");
+    await judge(sync());
+    expect((await judge(["update", { type, payload: { playerID, credentials: SECRET } }, 0, MATCH, "0"])).pass).toBe(pass);
   });
 
   it("reads storage for a proved player's sync, and not for its moves", async () => {

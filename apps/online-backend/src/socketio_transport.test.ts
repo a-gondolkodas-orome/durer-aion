@@ -83,7 +83,7 @@ function updateMatching(socket: Socket, done: (state: BgioState) => boolean): Pr
 
 /** Only the fields these assertions read. */
 interface BgioState {
-  ctx: { phase: string; currentPlayer: string };
+  ctx: { phase: string; currentPlayer: string; gameover?: unknown };
   G: { difficulty: string | null; piles: number[]; selectedPile: number | null };
   _stateID: number;
 }
@@ -461,6 +461,56 @@ describe("the socket transport a browser talks to", () => {
     expect(state.ctx.currentPlayer).toBe(HUMAN_ID);
     expect(again._stateID).toBe(state._stateID);
     expect(bot).not.toHaveBeenCalled();
+  });
+
+  /** A live game with the team to move, its first move not made yet. */
+  async function teamToMove(socket: Socket): Promise<BgioState> {
+    await createStoredMatch();
+    const live = await startLiveGame(socket, await syncAs(socket, MATCH_ID, HUMAN_ID));
+    const playing = updateMatching(socket, ({ ctx }) => ctx.phase === "play");
+    socket.emit("update", makeMove("chooseRole", [HUMAN_ID], HUMAN_ID), live._stateID, MATCH_ID, HUMAN_ID);
+    return await playing;
+  }
+
+  // Only the game's own moves decide what a team may do. The events they use
+  // are open to a client too, unless the socket guard refuses them: setPhase
+  // would leave a live game with no loss recorded.
+  it.each([
+    ["setPhase", ["startNewGame"]],
+    ["endPhase", []],
+    ["endTurn", []],
+    ["endGame", []],
+    ["setActivePlayers", [{ all: "stage" }]],
+  ])("takes no %s event from a team", async (type, args) => {
+    const socket = await connectClient();
+    const play = await teamToMove(socket);
+
+    socket.emit("update", { type: "GAME_EVENT", payload: { type, args, playerID: HUMAN_ID, credentials: TEAM_CREDENTIALS } },
+      play._stateID, MATCH_ID, HUMAN_ID);
+
+    // Sent from the same state, so it is stale if the event was taken.
+    const moved = updateMatching(socket, ({ G }) => G.selectedPile === 1);
+    socket.emit("update", makeMove("selectPile", [1], HUMAN_ID), play._stateID, MATCH_ID, HUMAN_ID);
+    expect((await moved)._stateID).toBe(play._stateID + 1);
+  });
+
+  // The time rules ask whose move it is, so a move that names nobody would
+  // be played after the end.
+  it.each([[null], [undefined], [BOT_ID]])("takes no late move that names %s as its player", async (playerID) => {
+    const socket = await connectClient();
+    const play = await teamToMove(socket);
+    const { state } = await server.db.fetch(MATCH_ID, { state: true });
+    const end = new Date(Date.now() - 60_000).toISOString();
+    await server.db.setState(MATCH_ID, { ...state, G: { ...state.G as object, end } });
+
+    const { payload } = makeMove("selectPile", [1], HUMAN_ID);
+    socket.emit("update", { type: "MAKE_MOVE", payload: { ...payload, playerID } }, play._stateID, MATCH_ID, HUMAN_ID);
+    // The team's own late move, refused, closes the match, unless the one
+    // before it was taken and made it stale.
+    const closed = updateMatching(socket, ({ ctx }) => ctx.gameover === true);
+    socket.emit("update", makeMove("selectPile", [1], HUMAN_ID), play._stateID, MATCH_ID, HUMAN_ID);
+
+    expect((await closed).G.selectedPile).toBeNull();
   });
 
   it("gives a reconnecting player the state their last one left", async () => {
