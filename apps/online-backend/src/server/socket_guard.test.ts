@@ -49,7 +49,26 @@ describe("the socket guard", () => {
   ])("for a proved player's %s naming player %s, passes: %s", async (type, playerID, pass) => {
     const judge = guard().guard.forSocket("192.0.2.1");
     await judge(sync());
-    expect((await judge(["update", { type, payload: { playerID, credentials: SECRET } }, 0, MATCH, "0"])).pass).toBe(pass);
+    expect((await judge(["update", { type, payload: { type: "noop", playerID, credentials: SECRET } }, 0, MATCH, "0"])).pass).toBe(pass);
+  });
+
+  // boardgame.io looks a move up with `in`, which finds these on every object
+  // and reads an array of one name as that name.
+  it.each(["toString", "constructor", "__proto__", ["toString"], undefined])(
+    "refuses a proved player's move named %j",
+    async (move) => {
+      const judge = guard().guard.forSocket("192.0.2.1");
+      await judge(sync());
+      const action = { type: "MAKE_MOVE", payload: { type: move, args: [], playerID: "0", credentials: SECRET } };
+      expect((await judge(["update", action, 0, MATCH, "0"])).pass).toBe(false);
+    },
+  );
+
+  // What boardgame.io's client sends for an undo.
+  it("passes an undo, which names no move", async () => {
+    const judge = guard().guard.forSocket("192.0.2.1");
+    const action = { type: "UNDO", payload: { type: null, args: null, playerID: "0", credentials: SECRET } };
+    expect(await judge(["update", action, 0, MATCH, "0"])).toEqual({ pass: true });
   });
 
   it("reads storage for a proved player's sync, and not for its moves", async () => {

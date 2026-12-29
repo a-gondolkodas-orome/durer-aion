@@ -89,7 +89,8 @@ boardgame.io's server has no notion of a server-side player, so
 transport. It adds two things to each game's namespace:
 
 - a packet middleware (`socket_guard.ts`) that refuses a `sync` for a match storage does not
-  have, and any `update` but a move or an undo by the player it proves to be;
+  have, and any `update` but a move or an undo by the player it proves to be, the move
+  under a name of its own rather than one every object inherits;
 - a second `update` listener. After boardgame.io has applied the team's move, it
   re-reads the match and, if it is now the bot's turn in the `startNewGame` or
   `play` phase, asks the bot and submits its answer through a `Master` of its own,
