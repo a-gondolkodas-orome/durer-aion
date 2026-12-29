@@ -494,6 +494,19 @@ describe("the socket transport a browser talks to", () => {
     expect((await moved)._stateID).toBe(play._stateID + 1);
   });
 
+  // boardgame.io takes a name every object inherits for a move, and what
+  // toString returns became the match's whole state.
+  it("keeps the match when a team sends a move named toString", async () => {
+    const socket = await connectClient();
+    const play = await teamToMove(socket);
+
+    socket.emit("update", makeMove("toString", [], HUMAN_ID), play._stateID, MATCH_ID, HUMAN_ID);
+
+    const moved = updateMatching(socket, ({ G }) => G.selectedPile === 1);
+    socket.emit("update", makeMove("selectPile", [1], HUMAN_ID), play._stateID, MATCH_ID, HUMAN_ID);
+    expect((await moved)._stateID).toBe(play._stateID + 1);
+  });
+
   // The time rules ask whose move it is, so a move that names nobody would
   // be played after the end.
   it.each([[null], [undefined], [BOT_ID]])("takes no late move that names %s as its player", async (playerID) => {

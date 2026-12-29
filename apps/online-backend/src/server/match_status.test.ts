@@ -117,4 +117,18 @@ describe("adminTeamViews", () => {
     expect(error).toHaveBeenCalledWith("Team broken left out of the admin list: match gone is not in storage.");
     error.mockRestore();
   });
+
+  // A team could overwrite its relay's state with a move named toString, and
+  // that one match failed the list for everyone.
+  it("leaves out a row whose match state cannot be read, and logs it", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const states = { bad: { G: "[object Undefined]", ctx: ctx() }, m1: { G: relayG, ctx: ctx() } };
+
+    const views = await adminTeamViews(storage(states), [row("broken", "bad"), row("healthy", "m1")]);
+
+    expect(views).toHaveLength(1);
+    expect(views[0].relayMatch).toMatchObject({ matchID: "m1" });
+    expect(error).toHaveBeenCalledWith("Team broken left out of the admin list: its matches cannot be read.", expect.any(TypeError));
+    error.mockRestore();
+  });
 });

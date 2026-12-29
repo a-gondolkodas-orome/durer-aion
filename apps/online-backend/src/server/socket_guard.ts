@@ -25,7 +25,9 @@ import {
  *   sends, and must name as its player the seat it proves. boardgame.io takes
  *   more: a game event, such as the `setPhase` that would leave a live game
  *   with no loss recorded, and a move naming no player, which the games' time
- *   rules would not know for the team's.
+ *   rules would not know for the team's. It also looks a move up with `in`,
+ *   so a name every object inherits, such as `toString`, is a move to it, and
+ *   what that returns replaces the match's state.
  * - A player that has proved itself is remembered, so its moves cost no read
  *   of ours on top of boardgame.io's. A `sync` is looked up every time: they
  *   are rare, and a match can be wiped (the loser of a start race, `router.ts`)
@@ -86,12 +88,16 @@ const refuse = (reason: string): Verdict => ({ pass: false, disconnect: false, r
 /** The actions a team's board sends. */
 const BOARD_ACTIONS: readonly unknown[] = ['MAKE_MOVE', 'UNDO'];
 
+/** Whether `type` can name one of a game's own moves. Only a string can: an
+ *  array of one name reads as that name to `in`. */
+const isMoveName = (type: unknown): boolean => typeof type === 'string' && !(type in Object.prototype);
+
 /** Who a `sync` or `update` says it is from, or why it does not say.
  *  `sync(matchID, playerID, credentials, numPlayers)` and
  *  `update(action, stateID, matchID, playerID)` are boardgame.io's client's. */
 function claimOf(event: 'sync' | 'update', args: unknown[]): Claim | string {
   const action = event === 'update'
-    ? args[0] as { type?: unknown, payload?: { playerID?: unknown, credentials?: unknown } } | null | undefined
+    ? args[0] as { type?: unknown, payload?: { type?: unknown, playerID?: unknown, credentials?: unknown } } | null | undefined
     : undefined;
   const [matchID, playerID, credentials] = event === 'sync'
     ? [args[0], args[1], args[2]]
@@ -105,6 +111,7 @@ function claimOf(event: 'sync' | 'update', args: unknown[]): Claim | string {
   if (event === 'update') {
     if (!BOARD_ACTIONS.includes(action?.type)) return 'update that is neither a move nor an undo';
     if (action?.payload?.playerID !== playerID) return 'update whose action names another player';
+    if (action.type === 'MAKE_MOVE' && !isMoveName(action.payload.type)) return 'update that names no move';
   }
   return { event, matchID, playerID, credentials };
 }
