@@ -14,6 +14,8 @@
     "esModuleInterop": true,
     "moduleDetection": "force",
     "strict": true,
+    // Kept equal to tsconfig.base.json's, which says why.
+    "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
     "noEmit": true,

@@ -11,6 +11,8 @@
     "lib": ["ES2024"],
     "allowImportingTsExtensions": true,
     "strict": true,
+    // Kept equal to tsconfig.base.json's, which says why.
+    "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
     "noEmit": true,
     // tsdown takes this map as its alias list, as the backend's does.
