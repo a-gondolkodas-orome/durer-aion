@@ -1,8 +1,8 @@
 // The deploy's build has to measure the same thing as CI's `npm run build`, which is
 // `turbo build`: a push to main *is* the cutover, so an app that builds here but not in CI
 // takes the site down with a green PR. The one way that goes wrong is an app built with a
-// bare `npm run build` inside its own directory — no `^build` in front of it, so a workspace
-// package it imports has no `dist` (issue #451). Pin the shape of the script's build steps
+// bare `npm run build` inside its own directory — which skips whatever turbo.json
+// puts in front of it (issue #451). Pin the shape of the script's build steps
 // rather than the apps' output, which only a full build would show.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

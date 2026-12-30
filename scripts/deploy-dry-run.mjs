@@ -101,7 +101,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const base = basePathFor(remote);
 
   // Through turbo, for the reason scripts/assemble-site.mjs gives: a bare `npm run build` inside
-  // the app has no `^build` in front of it, so a workspace package it imports has no dist (#451).
+  // the app skips whatever turbo.json puts in front of it (#451).
   step(`Build the competition dry run for ${base}`);
   runNode('turbo/bin/turbo', ['build', '--filter=offline-frontend'], { env: { SITE_BASE: base } });
 

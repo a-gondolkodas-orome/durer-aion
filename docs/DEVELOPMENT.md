@@ -128,8 +128,10 @@ docker run -v "$PWD":/w -w /w node:$(cat .nvmrc) npm run site:build
 | `npm run stack:build` | the docker images; needs docker |
 | `npm run site:build && npm run site:smoke` | the Pages site; needs Playwright's Chromium |
 
-For one workspace, `npm run lint --workspace=<name>`. It reads the other packages' types from
-their `dist`, which the root `npm run lint` builds first.
+For one workspace, `npm run lint --workspace=<name>`.
+
+The packages have no build, so a type error in one also shows up in every workspace that
+imports it. Fix the one that names a file under `packages/` first.
 
 ### Formatting
 

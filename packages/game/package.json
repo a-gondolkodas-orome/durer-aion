@@ -1,41 +1,18 @@
 {
   "name": "game",
   "version": "0.0.0",
-  "files": [
-    "dist/**"
-  ],
   "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
-    },
-    "./strategy": {
-      "types": "./dist/strategy.d.mts",
-      "default": "./dist/strategy.mjs"
-    },
-    "./bot": {
-      "types": "./dist/bot.d.mts",
-      "default": "./dist/bot.mjs"
-    },
-    "./client": {
-      "types": "./dist/client.d.mts",
-      "default": "./dist/client.mjs"
-    },
-    "./relay-judge": {
-      "types": "./dist/relay-judge.d.mts",
-      "default": "./dist/relay-judge.mjs"
-    }
+    ".": "./index.ts",
+    "./strategy": "./strategy.ts",
+    "./bot": "./bot.ts",
+    "./client": "./client.ts",
+    "./relay-judge": "./relay-judge.ts"
   },
-  "main": "./dist/index.mjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
   "license": "MIT",
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.rules.json",
-    "build": "npx tsdown",
-    "dev": "npx tsdown --watch --no-clean --onSuccess \"echo rebuilt game\""
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.rules.json"
   },
   "//": [
     "MUI and Emotion are peers, like React: the board needs them, and the app that renders it — online-frontend, offline-frontend — provides them. As peers they stay out of the backend's production install, which takes this package in as a workspace dependency (Dockerfile); listed in devDependencies they would not, since npm installs a workspace's devDependencies even under --omit=dev.",

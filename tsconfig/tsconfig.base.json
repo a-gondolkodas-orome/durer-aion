@@ -7,8 +7,8 @@
   // (nodenext, no DOM), apps/strategy-practice and packages/strategy-engine
   // keep configs of their own.
   //
-  // A package's source is also compiled under the settings of whatever reads it
-  // as source, so its own check has to be the strictest one, or its mistakes
+  // A package's source is also compiled under the settings of every workspace
+  // that imports it, so its own check has to be the strictest one, or its mistakes
   // surface in another workspace. Hence two rules: a strictness flag goes here
   // and in the backend's and backup-endpoint's configs, never in one app's
   // alone, and a package's `lib` holds only what every workspace reading it has.

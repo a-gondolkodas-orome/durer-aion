@@ -73,15 +73,6 @@ export default defineConfig(() => {
 
   return {
     plugins: [react(), gatedBoundary(), devGate()],
-    resolve: {
-      // The game package from source, every entry: the boundary check reads
-      // module paths, which its dist would hide. Anchored, as a string key
-      // matches as a prefix.
-      alias: [
-        { find: /^game$/, replacement: fileURLToPath(new URL('../../packages/game/index.ts', import.meta.url)) },
-        { find: /^game\/([^/]+)$/, replacement: fileURLToPath(new URL('../../packages/game/$1.ts', import.meta.url)) },
-      ],
-    },
     build: {
       rolldownOptions: {
         input: {

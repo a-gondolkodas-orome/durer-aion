@@ -9,8 +9,8 @@ import { quotesRule, stylisticPlugin, stylisticRules } from './eslint/eslint.sty
 
 const noBotMessage = 'The live client must not ship the bot: import `game` or `game/client` only.';
 
-// The `game/bot` entry and every relative spelling of it, of the package's source
-// and of its build: `../../packages/game/...` from an app, `../../game/...` from a
+// The `game/bot` entry and every relative spelling of it, of the package's
+// source: `../../packages/game/...` from an app, `../../game/...` from a
 // sibling package, with or without an extension (`../../game/bot.js` resolves to
 // bot.ts). See the block that uses it, below.
 const noBotInTheClient = {
@@ -18,7 +18,7 @@ const noBotInTheClient = {
     'game/bot',
     '**/packages/game/**',
     '**/game/bot', '**/game/bot.*',
-    '**/game/src/**', '**/game/dist/**',
+    '**/game/src/**',
   ],
   message: noBotMessage,
 };
@@ -28,7 +28,7 @@ const noBotInTheClient = {
 // — so `await import('game/bot')` walked straight past it and would have handed the
 // browser a lazy chunk of the bot.
 const noDynamicBotImport = {
-  selector: 'ImportExpression > Literal[value=/(^|\\/)game\\/(bot($|\\.)|src\\/|dist\\/)|packages\\/game\\//]',
+  selector: 'ImportExpression > Literal[value=/(^|\\/)game\\/(bot($|\\.)|src\\/)|packages\\/game\\//]',
   message: noBotMessage,
 };
 

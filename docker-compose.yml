@@ -51,7 +51,7 @@ services:
         condition: service_healthy
     healthcheck:
       # A container that is up proves nothing here: under the dev overlay turbo
-      # keeps the package watchers alive even when the server task has died, so
+      # keeps the watcher alive even when the server itself has died, so
       # `ps` reads healthy while nginx 502s every request. /team/me answers 401
       # to a request with no session, and the server answers nothing at all
       # until db.connect() has synced and the port is open. node, not curl, because
@@ -62,8 +62,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
-      # Sized for the dev overlay, which boots three tsdown watchers alongside
-      # the server. Failures inside it do not count against retries.
+      # Sized for the dev overlay, which bundles the server before starting it.
+      # Failures inside it do not count against retries.
       start_period: 90s
   postgres:
     # No `ports:` here on purpose: only `backend` talks to the database, and it

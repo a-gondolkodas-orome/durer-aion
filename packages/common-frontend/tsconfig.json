@@ -8,13 +8,6 @@
     // its compatibility/indexable.d.ts declares .at() — a Node types polyfill standing
     // in for a lib this config never asked for, in a package that does not run in Node.
     "lib": ["ES2022", "DOM"],
-    "outDir": "./dist",
-    // The paths entry below pulls schemas' source into the program.
-    "rootDir": "..",
-    // Source, not dist: lint runs before any package is built, and a type that
-    // resolves to nothing makes a cast to it look unnecessary.
-    "paths": {
-      "schemas": ["../schemas/index.ts"]
-    }
+    "outDir": "./dist"
   }
 }

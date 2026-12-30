@@ -27,18 +27,6 @@ export default defineConfig(() => ({
       {
         find: /^language$/,
         replacement: fileURLToPath(new URL('./src/language/index.ts', import.meta.url))
-      },
-      // The engine is a workspace package, whose `main` is a bundler build — right for
-      // the node hosts that will import it, wrong here: it would mean building
-      // before `npm run dev` and no HMR into engine source. This app reads the
-      // source, exactly as it did when these files sat under src/.
-      {
-        find: /^strategy-engine$/,
-        replacement: fileURLToPath(new URL('../../packages/strategy-engine/index.ts', import.meta.url))
-      },
-      {
-        find: /^strategy-engine\/react$/,
-        replacement: fileURLToPath(new URL('../../packages/strategy-engine/react.ts', import.meta.url))
       }
     ]
   },
@@ -96,8 +84,7 @@ export default defineConfig(() => ({
     setupFiles: ['./src/test-setup.ts'],
     // The engine's own specs moved out with it, and still run here: they were
     // written against this setup, and this is the app that exercises the engine
-    // in a browser. Vitest resolves them through the alias above, so they test
-    // the source rather than a build.
+    // in a browser.
     // The root config excludes these two directories from its own project, so
     // what runs here is decided by the path, not by the file's name — see
     // vitest.config.mts.

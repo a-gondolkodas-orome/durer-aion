@@ -19,28 +19,9 @@
     "allowSyntheticDefaultImports": true,
     "isolatedModules": true,
     "noEmit": true,
-    // The sources the bundle reads: tsdown takes this map as its alias list
-    // (tsdown.config.mts), so this typecheck needs no package build either.
-    // `game/client` is mapped like the rest, and is what keeps the boards out of
-    // the server: this compile has no `jsx`, so an import of it here fails with
-    // `--jsx is not set` errors naming the game package. Left unmapped it would
-    // resolve through the exports map to the declarations in `dist` instead and
-    // pass, and the bundle — which inlines only what its `alwaysBundle` lists —
-    // would keep a bare `require("game/client")` an image without that `dist`
-    // cannot load.
-    // The flip side of reading source: those packages are compiled under this
-    // file's `lib` and `target` as well as their own, so an error in them shows
-    // up in both typechecks, and the game package must stay DOM-free.
-    "paths": {
-      "game": ["../../packages/game/index.ts"],
-      "game/strategy": ["../../packages/game/strategy.ts"],
-      "game/bot": ["../../packages/game/bot.ts"],
-      "game/client": ["../../packages/game/client.ts"],
-      "game/relay-judge": ["../../packages/game/relay-judge.ts"],
-      "schemas": ["../../packages/schemas/index.ts"],
-      "problem-bank": ["../../packages/problem-bank/index.ts"],
-      "problem-bank/all": ["../../packages/problem-bank/all.ts"]
-    },
+    // No `jsx`, on purpose: the workspace packages are read as source, so an
+    // import of `game/client` here fails on the boards' JSX, naming the game
+    // package. That keeps the boards out of the server.
     "skipLibCheck": true,
     // The suites use vitest's globals without importing them (tsconfig.base.json).
     "types": ["vitest/globals"]

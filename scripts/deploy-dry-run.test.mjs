@@ -63,8 +63,8 @@ describe('basePathFor', () => {
 
 describe('deploy-dry-run.mjs', () => {
   it('builds through turbo, not with a bare build inside the app', () => {
-    // Same reason as scripts/assemble-site.test.mjs: without `^build` in front of it a workspace
-    // package the app imports has no dist (#451). A `cwd` into an app is the tell.
+    // Same reason as scripts/assemble-site.test.mjs: a bare build skips whatever
+    // turbo.json puts in front of it (#451). A `cwd` into an app is the tell.
     expect(script).toMatch(/'turbo\/bin\/turbo', \['build', '--filter=offline-frontend'\]/);
     expect(script).not.toMatch(/cwd: join\(repoRoot, 'apps\//);
   });

@@ -341,8 +341,8 @@ Two conventions to keep in mind:
   reason each game's `gameplay.ts` is ([AGENTS.md § Files in a game
   folder](../../AGENTS.md#files-in-a-game-folder)). Don't import React (or
   anything React-flavoured) there; the root ESLint config enforces it, allowing
-  only `import type`, which is erased. This app reads the package's *source*
-  through an alias, so editing it needs no build step and its tests run in
+  only `import type`, which is erased. Like every
+  package it has no build: this app compiles its source, so editing it needs no build step and its tests run in
   `npm test` here.
 
 ## New game checklist
