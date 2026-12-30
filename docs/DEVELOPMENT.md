@@ -122,7 +122,7 @@ docker run -v "$PWD":/w -w /w node:$(cat .nvmrc) npm run site:build
 | `npm run i18n:check` | [translations](#translations) |
 | `npm run spell-check` | [spelling](#spelling), English and Hungarian |
 | `npm run build` | |
-| `npm test` | |
+| `npm test` | CI runs it in two halves, `test-1` and `test-2` |
 | `npm run typecheck` | |
 | `npm run lint` | code and [formatting](#formatting); `npm run lint:fix` fixes most of it |
 | `npm run stack:build` | the docker images; needs docker |
