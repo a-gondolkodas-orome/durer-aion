@@ -28,8 +28,9 @@ concurrency:
 
 jobs:
   # The six gates that need only an install, one job each so they run in
-  # parallel and each reports under its own check name. The name is the npm
-  # script too, except where an entry below says otherwise.
+  # parallel and each reports under its own check name; the tests, the slowest
+  # of them, as two. The name is the npm script too, except where an entry
+  # below says otherwise.
   checks:
     name: ${{ matrix.check }}
     runs-on: ubuntu-latest
@@ -39,8 +40,16 @@ jobs:
       # whether the tests pass.
       fail-fast: false
       matrix:
-        check: [lint, typecheck, test, build, i18n, spell-check]
+        check: [lint, typecheck, test-1, test-2, build, i18n, spell-check]
         include:
+          # Vitest's own split: every test file lands in exactly one half,
+          # whichever project it belongs to, so a new one needs no entry here.
+          - check: test-1
+            script: test
+            args: --shard=1/2
+          - check: test-2
+            script: test
+            args: --shard=2/2
           - check: i18n
             script: i18n:check
           # A ceiling rather than a reservation: it caps each eslint process turbo spawns
@@ -59,9 +68,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run "$SCRIPT"
+      # ARGS unquoted: empty, it must add no argument at all.
+      - run: npm run "$SCRIPT" -- $ARGS
         env:
           SCRIPT: ${{ matrix.script || matrix.check }}
+          ARGS: ${{ matrix.args }}
           NODE_OPTIONS: ${{ matrix.node-options }}
 
   docker:
