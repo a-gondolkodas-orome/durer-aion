@@ -14,10 +14,6 @@ import { Main, adminPath, isTeacherPath } from './Main';
 import { useOfferHeaderAccount } from './header-account';
 import i18next from 'i18next';
 
-vi.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
-  tomorrow: {},
-}));
-
 vi.mock('../hooks/user-hooks', () => {
   return MockTeamState.mockHook;
 });

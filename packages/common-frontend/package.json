@@ -24,7 +24,6 @@
     "i18next": "27.2.6",
     "notistack": "3.0.2",
     "react-i18next": "18.0.3",
-    "react-syntax-highlighter": "16.1.2",
     "react-text-mask": "5.5.0",
     "schemas": "*",
     "swr": "2.5.1",
@@ -33,7 +32,6 @@
   "devDependencies": {
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "@types/react-syntax-highlighter": "15.5.13",
     "@types/react-text-mask": "5.4.14"
   },
   "peerDependencies": {
