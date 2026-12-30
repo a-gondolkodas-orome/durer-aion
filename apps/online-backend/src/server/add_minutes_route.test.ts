@@ -1,12 +1,9 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import type { TeamsRepository } from "./db";
 import type { TeamModel } from "./model";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
+import { startTestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 const TEAM_ID = "8eae8669-125c-42e5-8b49-89afbac31679";
@@ -32,12 +29,6 @@ function serialQueue(): SerialQueue {
 // A match the route may not extend is a conflict with the match's state, not
 // a route the server lacks: 409, with a code saying which conflict.
 describe("POST /game/admin/:matchId/addminutes/:minutes", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   const setState = vi.fn();
   afterEach(() => { setState.mockReset(); });
 
@@ -50,27 +41,23 @@ describe("POST /game/admin/:matchId/addminutes/:minutes", () => {
     } = {},
   ) {
     const teams = { getTeam: vi.fn().mockResolvedValue(team) } as unknown as TeamsRepository;
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
     const state = { G: { start: "2001-01-01T00:00:00Z", end, points: 0 }, ctx: {}, _stateID: 0 };
     const metadata = { players: { 0: { name: TEAM_ID } }, gameName: GAME_NAME };
-    app.context.db = (db ?? { fetch: () => ({ state, metadata }), setState }) as Server.AppCtx["db"];
     // What the route takes from the socket transport: the match's queue, and
     // the broadcast of the state it wrote.
     const durer_transport = {
       getMatchQueue: (matchID: string) => { onQueue(matchID); return queue; },
       publishUpdate: vi.fn(),
     };
-    Object.assign(app.context, { durer_transport });
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, games as never, requireAdmin(PASSWORD), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, games as never, requireAdmin(PASSWORD), registry);
+    }, {
+      db: (db ?? { fetch: () => ({ state, metadata }), setState }) as Server.AppCtx["db"],
+      durer_transport,
+    });
+    onTestFinished(server.stop);
     return fetch(
-      `http://127.0.0.1:${port}/game/admin/${MATCH_ID}/addminutes/${minutes}`,
+      `${server.url}/game/admin/${MATCH_ID}/addminutes/${minutes}`,
       { method: "POST", headers: { authorization: CREDENTIALS } },
     );
   }

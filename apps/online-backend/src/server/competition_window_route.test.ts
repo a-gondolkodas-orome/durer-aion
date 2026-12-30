@@ -1,8 +1,3 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { GameRelay } from "game";
 import { registry } from "problem-bank/all";
 import type { CompetitionConfig, Problem } from "schemas";
@@ -10,6 +5,7 @@ import { ADMIN_USER, requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 import { CompetitionModel, ProblemModel } from "./model";
 import { type ContentSources, openContentSources } from "./database_sources";
 import type { AdminCompetitionView } from "./competition_view";
@@ -27,29 +23,20 @@ const FUTURE = { opensAt: "2099-01-01T00:00+01:00", closesAt: "2099-01-01T21:00+
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, [GameRelay],
-    requireAdmin(PASSWORD), sources);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, [GameRelay],
+      requireAdmin(PASSWORD), sources);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -74,7 +61,7 @@ if (config === undefined) throw new Error(`No ${COMPETITION_ID} in the registry`
 /** Saves the in-code competition with `startWindow` in place of its own,
  *  as its edit page does. */
 const setWindow = (startWindow: unknown, competitionId = COMPETITION_ID) =>
-  fetch(`http://127.0.0.1:${port}/team/admin/competitions/${competitionId}`, {
+  fetch(`${server.url}/team/admin/competitions/${competitionId}`, {
     method: "PUT",
     headers: { authorization: ADMIN, "content-type": "application/json" },
     body: JSON.stringify({ competition: { ...config, id: competitionId, startWindow } }),
@@ -86,7 +73,7 @@ const report = async (answer: Response) => {
 };
 
 const competitionWindow = async () => {
-  const answer = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: { authorization: ADMIN } });
+  const answer = await fetch(`${server.url}/team/admin/competitions`, { headers: { authorization: ADMIN } });
   const competitions = await answer.json() as { id: string, startWindow: unknown, configStartWindow: unknown }[];
   return competitions.find(({ id }) => id === COMPETITION_ID);
 };
@@ -97,10 +84,10 @@ it("holds the competition's teams to the window an organiser sets", async () => 
   expect((await report(await setWindow(FUTURE))).written).toBe(true);
 
   expect(await competitionWindow()).toMatchObject({ startWindow: FUTURE, configStartWindow: null });
-  const view = await (await fetch(`http://127.0.0.1:${port}/team/me`, { headers: asTeam })).json() as
+  const view = await (await fetch(`${server.url}/team/me`, { headers: asTeam })).json() as
     { startWindow: unknown };
   expect(view.startWindow).toStrictEqual(FUTURE);
-  const started = await fetch(`http://127.0.0.1:${port}/team/me/relay/play`, { method: "POST", headers: asTeam });
+  const started = await fetch(`${server.url}/team/me/relay/play`, { method: "POST", headers: asTeam });
   expect(started.status).toBe(403);
 });
 
@@ -110,7 +97,7 @@ it("returns the competition to its config's window when given that back", async 
   expect((await report(await setWindow(undefined))).written).toBe(true);
 
   expect(await competitionWindow()).toMatchObject({ startWindow: null, configStartWindow: null });
-  const started = await fetch(`http://127.0.0.1:${port}/team/me/relay/play`, { method: "POST", headers: asTeam });
+  const started = await fetch(`${server.url}/team/me/relay/play`, { method: "POST", headers: asTeam });
   expect(started.status).toBe(200);
 });
 
@@ -122,13 +109,13 @@ it("refuses a window the rules refuse, and a competition the server does not hav
 });
 
 const save = async (competition: CompetitionConfig, { problems = [], dryRun = false }: { problems?: Problem[], dryRun?: boolean } = {}) => {
-  const answer = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${COMPETITION_ID}${dryRun ? "?dryRun=1" : ""}`, {
+  const answer = await fetch(`${server.url}/team/admin/competitions/${COMPETITION_ID}${dryRun ? "?dryRun=1" : ""}`, {
     method: "PUT", headers: { authorization: ADMIN, "content-type": "application/json" }, body: JSON.stringify({ competition, problems }),
   });
   expect(answer.status).toBe(200);
   return await answer.json() as { written: boolean, errors: string[], warnings: string[] };
 };
-const page = async () => await (await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${COMPETITION_ID}`,
+const page = async () => await (await fetch(`${server.url}/team/admin/competitions/${COMPETITION_ID}`,
   { headers: { authorization: ADMIN } })).json() as AdminCompetitionView;
 const CARRY_OVER = [expect.stringMatching(/^A kódban ettől eltérő változat van\..* vezesd át a kódba is/)];
 
@@ -146,7 +133,7 @@ it("saves any other change as the database's copy, its window with it, which is 
   expect((await database.teams.competitionWindows()).size).toBe(0);
   expect(await page()).toMatchObject({ storedIn: "database-overriding-code", startWindow: FUTURE, inCode: config });
 
-  const deleted = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${COMPETITION_ID}`,
+  const deleted = await fetch(`${server.url}/team/admin/competitions/${COMPETITION_ID}`,
     { method: "DELETE", headers: { authorization: ADMIN } });
   expect(await deleted.json()).toEqual({ deleted: true, errors: [] });
   expect(await sources.competitionSource.getCompetition(COMPETITION_ID)).toEqual(config);
@@ -181,7 +168,7 @@ it("adds a new problem to the relay of one held in code", async () => {
 });
 
 it("is for organisers only", async () => {
-  const answer = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${COMPETITION_ID}`, {
+  const answer = await fetch(`${server.url}/team/admin/competitions/${COMPETITION_ID}`, {
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ competition: config }),
   });
   expect(answer.status).toBe(401);

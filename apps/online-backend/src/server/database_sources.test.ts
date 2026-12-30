@@ -1,11 +1,7 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server, State } from "boardgame.io";
+import type { State } from "boardgame.io";
 import { strategyGames } from "game/strategy";
 import { botWrapper } from "game";
 import type { MyGameState } from "game";
@@ -22,6 +18,7 @@ import { configureTeamsRouter } from "./router";
 import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // Competitions and problems the suite writes to the database's tables, served
 // beside the ones in code (#812).
@@ -190,28 +187,20 @@ it("refuses a malformed id in the tables", async () => {
 });
 
 describe("a competition held in the database", () => {
-  let server: http.Server;
-  let port: number;
+  let server: TestServer;
   let source: CompetitionSource;
 
   beforeEach(async () => {
     await writeRows();
     const sources = await openContentSources(database.teams, inCode);
     source = sources.competitionSource;
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    app.silent = true;
-    app.context.db = database.db;
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin("unused-here"), sources);
-    app.use(router.routes());
-    const handle = app.callback();
-    server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    await new Promise(resolve => server.once("listening", resolve));
-    port = (server.address() as AddressInfo).port;
+    server = await startTestServer(router => {
+      configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin("unused-here"), sources);
+    }, { db: database.db });
   });
 
   afterEach(async () => {
-    await new Promise(resolve => server?.close(resolve));
+    await server?.stop();
   });
 
   async function importTeam(name: string): Promise<string> {
@@ -226,7 +215,7 @@ describe("a competition held in the database", () => {
   }
 
   async function start(teamId: string, match: "relay" | "strategy"): Promise<string> {
-    const response = await fetch(`http://127.0.0.1:${port}/team/me/${match}/play`,
+    const response = await fetch(`${server.url}/team/me/${match}/play`,
       { method: "POST", headers: { cookie: `${TEAM_COOKIE}=${teamId}` } });
     expect(response.status).toBe(200);
     return ((await response.json()) as { matchID: string }).matchID;

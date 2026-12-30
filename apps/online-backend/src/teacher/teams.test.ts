@@ -1,8 +1,3 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import type { CompetitionConfig, Problem } from "schemas";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
@@ -10,6 +5,7 @@ import type { CompetitionWriteReport } from "../server/competition_edit";
 import { openContentSources, type ContentSources } from "../server/database_sources";
 import { TeamModel } from "../server/model";
 import { startTestDatabase } from "../server/test_database";
+import { startTestServer, type TestServer } from "../server/test_server";
 import { configureTeacherAccounts } from "./routes";
 import { TEACHER_IMPORT_MAX_BYTES, TEACHER_TEAM_LIMIT } from "./teams";
 
@@ -24,39 +20,31 @@ const ORGANISERS_COMPETITION = "klmgbpb334--minta-teljes";
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
-let handle: ReturnType<Koa["callback"]>;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
   await database?.stop();
   vi.unstubAllEnvs();
 });
 
+// A server per test, so each starts with an empty attempt budget.
 beforeEach(async () => {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
   // The team views read the matches from boardgame.io's store.
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD));
-  app.use(router.routes());
-  handle = app.callback();
+  server = await startTestServer(async router => {
+    await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD));
+  }, { db: database.db });
   await database.reset();
 });
 
-const url = (path: string) => `http://127.0.0.1:${port}${path}`;
+afterEach(async () => { await server?.stop(); });
+
+const url = (path: string) => `${server.url}${path}`;
 
 interface TeamView { teamId: string; teamName: string; competitionId: string; joinCode: string }
 interface ImportResult { successful: number; existing: number; failed: number; export_table: string[][]; logs: { value: string[] } }

@@ -1,10 +1,5 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import type { Problem } from "schemas";
@@ -18,6 +13,7 @@ import type { AdminProblemView, ProblemWriteReport } from "./problem_edit";
 import type { ProblemSearchView } from "./problem_search";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // GET and PUT /team/admin/problems/:id (#818), and the picker's search,
 // GET /team/admin/problems (#820), over HTTP against PGlite.
@@ -38,28 +34,19 @@ const shared: Problem = { ...sample.problems[SHARED], id: SHARED };
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -70,7 +57,7 @@ beforeEach(async () => {
 });
 
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "content-type": "application/json" };
-const url = (id: string, dryRun = false) => `http://127.0.0.1:${port}/team/admin/problems/${id}${dryRun ? "?dryRun=1" : ""}`;
+const url = (id: string, dryRun = false) => `${server.url}/team/admin/problems/${id}${dryRun ? "?dryRun=1" : ""}`;
 
 async function view(id: string): Promise<AdminProblemView> {
   const response = await fetch(url(id), { headers: admin });
@@ -220,7 +207,7 @@ it("asks for the organisers' login", async () => {
 });
 
 async function search(query: Record<string, string>): Promise<ProblemSearchView> {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/problems?${new URLSearchParams(query)}`, { headers: admin });
+  const response = await fetch(`${server.url}/team/admin/problems?${new URLSearchParams(query)}`, { headers: admin });
   expect(response.status).toBe(200);
   return await response.json() as ProblemSearchView;
 }
@@ -259,9 +246,9 @@ it("filters by a competition's relay, in its order, and refuses a competition no
   expect(ids(await search({ competition: FULL, q: "paros" }))).toEqual([OWN]);
   expect(ids(await search({ competition: RELAY_ONLY })))
     .toEqual([SHARED, "7q1wniz55w--csomag-haromszog", IN_CODE]);
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/problems?competition=zzzzzzzzzz--nincs`, { headers: admin });
+  const response = await fetch(`${server.url}/team/admin/problems?competition=zzzzzzzzzz--nincs`, { headers: admin });
   expect(response.status).toBe(404);
-  expect((await fetch(`http://127.0.0.1:${port}/team/admin/problems`)).status).toBe(401);
+  expect((await fetch(`${server.url}/team/admin/problems`)).status).toBe(401);
 });
 
 it("builds one relay from another's problems, and a fix to a shared one reaches both", async () => {
@@ -269,7 +256,7 @@ it("builds one relay from another's problems, and a fix to a shared one reaches 
   const before = sample.competitions[RELAY_ONLY];
   if (before.relay === undefined) throw new Error("The relay-only competition has a relay");
   const relay = { ...before.relay, problems: [...before.relay.problems, ...picked.map(problemId => ({ problemId, points: 5 }))] };
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${RELAY_ONLY}`, {
+  const response = await fetch(`${server.url}/team/admin/competitions/${RELAY_ONLY}`, {
     method: "PUT", headers: admin,
     body: JSON.stringify({ competition: { ...before, id: RELAY_ONLY, relay }, problems: [] }),
   });
@@ -294,7 +281,7 @@ it("offers a problem held in code as such, and adds it to a database relay by id
   const before = sample.competitions[FULL];
   if (before.relay === undefined) throw new Error("The full competition has a relay");
   const relay = { ...before.relay, problems: [...before.relay.problems, { problemId: IN_CODE, points: 5 }] };
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, {
+  const response = await fetch(`${server.url}/team/admin/competitions/${FULL}`, {
     method: "PUT", headers: admin, body: JSON.stringify({ competition: { ...before, id: FULL, relay }, problems: [] }),
   });
   expect(await response.json()).toMatchObject({ written: true, errors: [] });

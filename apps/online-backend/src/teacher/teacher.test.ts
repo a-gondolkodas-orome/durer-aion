@@ -1,13 +1,9 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
 import { registry } from "problem-bank/all";
 import type { ContentSources } from "../server/database_sources";
 import { openContentSources } from "../server/database_sources";
 import { startTestDatabase } from "../server/test_database";
+import { startTestServer, type TestServer } from "../server/test_server";
 import { TeacherModel } from "./model";
 import { configureTeacherAccounts, TEACHER_LOGIN_ATTEMPT_LIMIT, teacherAccountsEnabled, type TeacherView } from "./routes";
 import { hashToken, TEACHER_COOKIE, TEACHER_COOKIE_PATH } from "./session";
@@ -21,40 +17,31 @@ const json = { "content-type": "application/json" };
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
-let router: Router<Koa.DefaultState, Server.AppCtx>;
+let server: TestServer;
 let adminAuth: ReturnType<typeof requireAdmin>;
 
-// A server per test, so each starts with an empty attempt budget.
-let handle: ReturnType<Koa["callback"]>;
 
 beforeAll(async () => {
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
   await database?.stop();
 });
 
+// A server per test, so each starts with an empty attempt budget.
 beforeEach(async () => {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  router = new Router<Koa.DefaultState, Server.AppCtx>();
   adminAuth = requireAdmin(PASSWORD);
-  await configureTeacherAccounts(router, database.teams, sources, adminAuth);
-  app.use(router.routes());
-  handle = app.callback();
+  server = await startTestServer(async router => {
+    await configureTeacherAccounts(router, database.teams, sources, adminAuth);
+  });
   await database.reset();
 });
 
-const url = (path: string) => `http://127.0.0.1:${port}${path}`;
+afterEach(async () => { await server?.stop(); });
+
+const url = (path: string) => `${server.url}${path}`;
 
 async function issue(name = "Kovács Anna"): Promise<{ teacher: TeacherView, token: string }> {
   const response = await fetch(url("/team/admin/teachers"), { method: "POST", headers: admin, body: JSON.stringify({ name }) });
@@ -112,7 +99,7 @@ describe("issuing a link", () => {
     const created = await fetch(url("/team/admin/teachers"), { method: "POST", headers: json, body: JSON.stringify({ name: "A" }) });
     expect(created.status).toBe(401);
     expect(await TeacherModel.count()).toBe(0);
-    const organisers = router.stack.filter(layer => /^\/team\/admin\//i.test(layer.path));
+    const organisers = server.router.stack.filter(layer => /^\/team\/admin\//i.test(layer.path));
     expect(organisers.map(layer => layer.path)).not.toEqual([]);
     expect(organisers.filter(layer => (layer.stack as unknown[])[0] !== adminAuth)).toEqual([]);
   });

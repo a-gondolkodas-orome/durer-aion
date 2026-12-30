@@ -1,13 +1,9 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "../server/admin_session";
 import { openContentSources } from "../server/database_sources";
 import { IMAGE_DAILY_BYTES, IMAGE_PUBLIC_URL, type ImageUploads } from "../server/image_upload";
 import { startTestDatabase } from "../server/test_database";
+import { startTestServer, type TestServer } from "../server/test_server";
 import { IMAGE_TEACHER_DAILY_BYTES, teacherImagePrefix } from "./editing";
 import { configureTeacherAccounts } from "./routes";
 
@@ -19,34 +15,28 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "content-type": "application/json" };
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
-const servers: http.Server[] = [];
-let port: number;
+const servers: TestServer[] = [];
+let server: string;
 let stored: { key: string, bytes: Uint8Array, contentType: string }[] = [];
 
 const store: ImageUploads["store"] = { put: async (key, bytes, contentType) => { stored.push({ key, bytes, contentType }); } };
 
-async function serve(images: ImageUploads): Promise<number> {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  await configureTeacherAccounts(router, database.teams, await openContentSources(database.teams, registry),
-    requireAdmin(PASSWORD), images);
-  app.use(router.routes());
-  const handle = app.callback();
-  const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
+async function serve(images: ImageUploads): Promise<string> {
+  const server = await startTestServer(async router => {
+    await configureTeacherAccounts(router, database.teams, await openContentSources(database.teams, registry),
+      requireAdmin(PASSWORD), images);
+  });
   servers.push(server);
-  await new Promise(resolve => server.once("listening", resolve));
-  return (server.address() as AddressInfo).port;
+  return server.url;
 }
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  port = await serve({ prefix: "dev/", store });
+  server = await serve({ prefix: "dev/", store });
 }, 30_000);
 
 afterAll(async () => {
-  await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
+  await Promise.all(servers.map(server => server.stop()));
   await database?.stop();
 });
 
@@ -55,7 +45,7 @@ beforeEach(async () => {
   stored = [];
 });
 
-const url = (path: string) => `http://127.0.0.1:${port}${path}`;
+const url = (path: string) => `${server}${path}`;
 
 /** A teacher issued a link and logged in with it. */
 async function teacher(name: string) {

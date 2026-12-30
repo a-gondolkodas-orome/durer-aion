@@ -1,39 +1,26 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { strategyGameName } from "schemas";
 import { requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 // A reference competition whose strategy game is minta-ketkupac.
 const COMPETITION = "klmgbpb334--minta-teljes";
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the 4xx under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, [], requireAdmin("unused-here"), registry);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, [], requireAdmin("unused-here"), registry);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
 });
 
@@ -75,7 +62,7 @@ async function team(index: number, strategyMatchID?: string) {
   return teamId;
 }
 
-const client = (teamId?: string) => fetch(`http://127.0.0.1:${port}/team/me/strategy-client.js?match=x`, {
+const client = (teamId?: string) => fetch(`${server.url}/team/me/strategy-client.js?match=x`, {
   headers: teamId === undefined ? {} : { cookie: `${TEAM_COOKIE}=${teamId}` },
 });
 
