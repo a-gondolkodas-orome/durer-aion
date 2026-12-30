@@ -1,22 +1,32 @@
 {
   // What the four packages and the three boardgame.io frontends compile under
-  // alike. A package extends this and adds a target where it needs one; a
+  // alike. A package extends this and adds to `lib` what it needs; a
   // frontend extends it through tsconfig.frontend.json. Options
   // that are relative paths (`include`, `outDir`, `paths`) stay in each
   // workspace, since they resolve against the file that names them. The backend
   // (nodenext, no DOM), apps/strategy-practice and packages/strategy-engine
   // keep configs of their own.
   //
+  // A package's source is also compiled under the settings of whatever reads it
+  // as source, so its own check has to be the strictest one, or its mistakes
+  // surface in another workspace. Hence two rules: a strictness flag goes here
+  // and in the backend's and backup-endpoint's configs, never in one app's
+  // alone, and a package's `lib` holds only what every workspace reading it has.
+  //
   // Only what differs from TypeScript 6's defaults, which already give
   // `strict`, `esModuleInterop`, consistent casing and `bundler` resolution.
   "compilerOptions": {
     "isolatedModules": true,
     "jsx": "react-jsx",
-    // Named because the default follows `target`: under game's and
-    // common-frontend's ES6 it is ES2015, which rejects `import.meta`. tsdown
-    // and vite do the real emit, so this only tells tsc how to read the sources.
+    // The backend's, the oldest of any workspace that reads the packages'
+    // source, and like it without the DOM.
+    "lib": ["ES2020"],
+    // tsdown and vite do the real emit, so this only tells tsc how to read the
+    // sources.
     "module": "ESNext",
+    "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,
+    "target": "ES2020",
     // The suites use vitest's globals (`describe`, `it`, `expect`, `vi`) without
     // importing them; vitest.config.mts turns them on at runtime.
     "types": ["vitest/globals"]

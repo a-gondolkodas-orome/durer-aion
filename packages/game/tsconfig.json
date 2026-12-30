@@ -3,7 +3,9 @@
   "include": ["."],
   "exclude": ["dist", "build", "node_modules"],
   "compilerOptions": {
-    "target": "ES6",
+    // The boards need the DOM. The rules and the bots must not use it, which
+    // only the backend's typecheck catches (AGENTS.md § Creating a New Game).
+    "lib": ["ES2020", "DOM"],
     "outDir": "./dist"
   }
 }

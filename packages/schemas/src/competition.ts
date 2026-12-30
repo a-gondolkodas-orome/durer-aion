@@ -36,6 +36,10 @@ export function isEntityId(value: unknown): value is string {
 /// The slug of an id: lowercase ASCII letters and digits, single dashes between words.
 export const ENTITY_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+// A global of the browsers and of Node alike, but typed only by the DOM's or
+// Node's types, and this package compiles with neither.
+declare const crypto: { getRandomValues<T extends Uint8Array>(array: T): T };
+
 const ID_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyz';
 
 /// The random part of a fresh id, uniform over the alphabet: a byte at or

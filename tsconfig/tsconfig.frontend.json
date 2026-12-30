@@ -14,7 +14,6 @@
   "compilerOptions": {
     "lib": ["dom", "esnext"],
     "noEmit": true,
-    "noFallthroughCasesInSwitch": true,
     "target": "ESNext",
     "types": ["vite/client", "vitest/globals"]
   }
