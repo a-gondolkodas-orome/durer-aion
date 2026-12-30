@@ -1,0 +1,12 @@
+{
+  // What the server runs of this package — the rules, the bots and the relay's
+  // judge — typechecked as it reads them: without the DOM, which tsconfig.json
+  // gives the boards, and without JSX, so that importing a board fails too.
+  // The entries alone: each brings in the files it imports.
+  "extends": "./tsconfig.json",
+  "include": ["index.ts", "strategy.ts", "bot.ts", "relay-judge.ts"],
+  "compilerOptions": {
+    "jsx": null,
+    "lib": ["ES2020"]
+  }
+}
