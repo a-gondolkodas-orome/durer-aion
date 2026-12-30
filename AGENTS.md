@@ -127,10 +127,11 @@ Consider also showing the bot's last move (#714) — a recommendation, not a
 rule, since a game that takes things away has no obvious way to; the same
 doc says what the reference boards do.
 
-**The rules and the bot are typechecked twice**, because the server reads the
-game package's source under its own `lib` and without the DOM. A `document` in
-`game.ts` or `strategy.ts` passes `packages/game`'s own typecheck and fails the
-server's, naming the game package; a board may use whatever the browser gives it.
+**The rules and the bot are typechecked without the DOM**, because the server
+runs them: `packages/game`'s typecheck reads them a second time under
+`tsconfig.rules.json`. A `document` in `game.ts` or `strategy.ts` fails there,
+though the editor, which reads `tsconfig.json`, accepts it; a board may use
+whatever the browser gives it.
 
 ## Environment, deployment, secrecy
 
