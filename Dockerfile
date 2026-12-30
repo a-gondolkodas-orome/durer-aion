@@ -30,7 +30,7 @@ RUN leaked=$(find . -name node_modules -prune -o \( -name '.env*' -o -name '*.ts
       exit 1; \
     fi
 
-# Stays root, unlike prod: the watchers write into the image's workspace and
+# Stays root, unlike prod: the watcher writes into the image's workspace and
 # into the anonymous dist volume docker-compose.dev.yml mounts, both root-owned.
 # It is a local convenience, never deployed.
 CMD [ "npm", "run", "dev:server" ]

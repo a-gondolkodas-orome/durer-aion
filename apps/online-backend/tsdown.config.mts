@@ -1,9 +1,7 @@
 import { defineConfig } from 'tsdown'
 
-// The workspace packages are bundled in from their TypeScript source, so this
-// build needs no `packages/*/dist` and cannot go stale against one. Where that
-// source is comes from tsconfig.json's `paths`, which tsdown reads as its alias
-// map — the one list the bundle and the typecheck share. The server imports
+// The workspace packages are bundled in from their TypeScript source, which is
+// what their exports maps name. The server imports
 // `game`, `game/strategy` and `game/bot`, never `game/client`, so the bundle
 // carries no board and requires neither React nor MUI.
 
@@ -43,10 +41,8 @@ export default defineConfig({
     // two sets and no peers, so a bundle require() must name a dependency of
     // one of them; the image build fails otherwise (Dockerfile).
     neverBundle: true,
-    // `paths` resolves each of these to a source path, but the external check
-    // runs on the bare specifier first, and they all belong to declared
-    // dependencies; this is what makes `paths` win. Without it they stay
-    // `require()`s of a `dist` the image never builds.
+    // Declared dependencies like any other, so without this they would stay
+    // `require()`s of TypeScript the image does not carry.
     alwaysBundle: ['game', 'game/strategy', 'game/bot', 'game/relay-judge', 'schemas', 'problem-bank', 'problem-bank/all'],
     // Keep `boardgame.io/server` and the like as written, so the bundle
     // requires what the source imports rather than a `dist/cjs/...` path.

@@ -73,10 +73,11 @@ four-year downgrade of it. Don't build toward replacing boardgame.io either (#27
 
 - **Frontend**: React 19, Vite, MUI (Material-UI), React Router
 - **Backend**: boardgame.io server, Koa, PostgreSQL (via bgio-postgres)
-- **Build**: Turborepo, TypeScript, tsdown. The packages ship ESM only
-  (`packages/strategy-engine` builds both formats), and the backend is one
-  tsdown bundle built from the packages' *source*, so nothing of its waits on a
-  package build. Each `tsdown.config.mts` says why
+- **Build**: Turborepo, TypeScript, tsdown. **The packages have no build**: their
+  `exports` name their TypeScript source, and each app compiles what it imports
+  — the frontends with Vite, the backend and `backup-endpoint` as tsdown bundles.
+  Never point an `exports` entry at a `dist`, or alias a package in a config:
+  a second way in can go stale (#418)
 - **Testing**: vitest, React Testing Library — no Jest. Every suite is
   `*.test.ts(x)` beside what it tests, and which of the two vitest projects runs
   one follows from its **path**: the root project excludes

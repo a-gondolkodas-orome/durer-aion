@@ -1,57 +1,36 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The server bundles these packages from source (tsdown.config.mts) and so
-// does its typecheck (tsconfig.json `paths`), but the live frontend resolves
-// them like Node does — Vite, with no alias — through each package's exports
-// map. So the map is the contract: every target lands in the build, never
-// in the source, and every entry the server reads from source (`game`,
-// `game/bot`) is a file the map names, so the two views of a package cannot
-// drift apart.
-const packages = ["game", "problem-bank", "schemas"] as const;
+// The packages have no build: every workspace compiles their source, reached
+// through each package's exports map. A target anywhere else would give a
+// package a second way in, which can be missing or out of date (#418).
+const packagesDir = join(__dirname, "..", "..", "..", "packages");
+const packages = readdirSync(packagesDir).filter(name => existsSync(join(packagesDir, name, "package.json")));
 
-function packageDir(name: string) {
-  return join(__dirname, "..", "..", "..", "packages", name);
-}
-
-function manifestOf(name: string) {
-  return JSON.parse(readFileSync(join(packageDir(name), "package.json"), "utf8")) as {
+function targetsOf(name: string): [subpath: string, target: unknown][] {
+  const manifest = JSON.parse(readFileSync(join(packagesDir, name, "package.json"), "utf8")) as {
     exports?: Record<string, unknown>;
   };
+  return Object.entries(manifest.exports ?? {});
 }
 
-function leaves(node: unknown): string[] {
-  if (typeof node === "string") return [node];
-  if (node !== null && typeof node === "object") return Object.values(node).flatMap(leaves);
-  return [];
-}
+it("finds the packages", () => {
+  expect(packages).toEqual(expect.arrayContaining(["game", "problem-bank", "schemas"]));
+});
 
 describe.each(packages)("the %s package", (name) => {
-  const exports = manifestOf(name).exports;
+  it("exports its source files and nothing else", () => {
+    const targets = targetsOf(name);
+    expect(targets.length, "no exports map: any file of the package can be imported").toBeGreaterThan(0);
 
-  it("is reachable only through its build", () => {
-    expect(exports, "no exports map: node falls back to the package source").toBeDefined();
-
-    // Every path the map can resolve to, whatever conditions it nests them under
-    // — the leaves, not the subpath keys, which also start with "./".
-    const targets = leaves(exports);
-    expect(targets.length).toBeGreaterThan(0);
-    for (const target of targets) {
-      expect(target).toMatch(/^\.\/dist\//);
-    }
-  });
-
-  it("has a source entry for every subpath it exports", () => {
-    for (const subpath of Object.keys(exports ?? {})) {
-      // A pattern, such as problem-bank's "./banks/*", is a folder of entries.
-      if (subpath.endsWith("/*")) {
-        const folder = join(packageDir(name), subpath.slice(2, -2));
-        expect(existsSync(folder) && readdirSync(folder).some(file => file.endsWith(".ts")), `${name}/${subpath.slice(2)} for export "${subpath}"`).toBe(true);
-        continue;
-      }
-      // "." is index.ts; "./bot" is bot.ts — the file tsdown builds the subpath from.
-      const entry = subpath === "." ? "index.ts" : `${subpath.slice(2)}.ts`;
-      expect(existsSync(join(packageDir(name), entry)), `${name}/${entry} for export "${subpath}"`).toBe(true);
+    for (const [subpath, target] of targets) {
+      // "." is index.ts, "./bot" is bot.ts, "./banks/*" is every file of banks/.
+      expect(target).toBe(subpath === "." ? "./index.ts" : `${subpath}.ts`);
+      const path = join(packagesDir, name, String(target));
+      const found = path.endsWith("*.ts")
+        ? readdirSync(join(path, "..")).some(file => file.endsWith(".ts"))
+        : existsSync(path);
+      expect(found, `${name} exports "${subpath}" from ${String(target)}`).toBe(true);
     }
   });
 });

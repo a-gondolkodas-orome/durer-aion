@@ -1,6 +1,4 @@
 // cspell:ignore aegnjrlearnjla
-// This module stays import-free: the unit tests load it without the workspace
-// packages' dist builds, which the CI test job does not produce.
 
 // The two names the apps have always used.
 export const LOCAL_STORAGE_TEAMSTATE = "aegnjrlearnjla";

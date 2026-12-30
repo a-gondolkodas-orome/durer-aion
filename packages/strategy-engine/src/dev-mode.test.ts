@@ -28,10 +28,9 @@ describe('isDevMode', () => {
 
     const isDevModeInBareNode = (nodeEnv?: string) => execFileSync(
       execPath,
-      // The package ships CommonJS from `main`, so it cannot declare
-      // `"type": "module"` — which is the only thing that would stop node
-      // warning about having to guess this file's module system, once per
-      // child, into the test run's output.
+      // The package declares no `"type": "module"`, so node would warn about
+      // having to guess this file's module system, once per child, into the
+      // test run's output.
       [
         '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
         '--input-type=module',
