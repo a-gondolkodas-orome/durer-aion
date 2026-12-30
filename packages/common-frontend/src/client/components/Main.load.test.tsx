@@ -15,10 +15,6 @@ import { Main } from './Main';
 // Main.test.tsx mocks the hooks away; what is under test here is the page
 // load itself, from the real `LoadTeamState` through the real store (#777).
 
-vi.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
-  tomorrow: {},
-}));
-
 // The real admin page renders a data grid jsdom cannot lay out.
 vi.mock('./Admin', () => ({
   Admin: () => <div data-testid="adminRoot" />,

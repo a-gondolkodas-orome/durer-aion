@@ -16,10 +16,6 @@ import { localInputValue, windowTime, windowTimeText } from '../utils/window-tim
 import { formatTime } from '../utils/DateFormatter';
 import { I18nError } from '../utils/i18n-error';
 
-vi.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({
-  tomorrow: {},
-}));
-
 // A finished relay's dialog shows the result tables, which are translated; without
 // an i18next instance react-i18next warns on the console, which the setup
 // file fails the test for.
@@ -258,6 +254,19 @@ test('a refused logs request is reported', async () => {
   fireEvent.click(await screen.findByText('Logok lekérése'));
 
   expect(await screen.findByText('error.unexpected')).toBeInTheDocument();
+});
+
+test('the logs keep their line breaks and indentation', async () => {
+  const state = gameState(4, inAnHour());
+  vi.spyOn(repo, 'getMatchState').mockResolvedValue(state);
+  vi.spyOn(repo, 'getMatchLogs').mockResolvedValue(state);
+  openTeamWithRelay({ state: 'IN PROGRESS', matchID: 'relay-match', startAt: new Date(EARLIER), endAt: inAnHour() });
+
+  fireEvent.click(await screen.findByText('Logok lekérése'));
+
+  const logs = await screen.findByText(/^\{\s+"/, { selector: 'pre' });
+  expect(logs.textContent).toBe(JSON.stringify(state, null, 2));
+  expect(logs.textContent).toContain('\n  "');
 });
 
 test('the team dialog names the page the team is on', async () => {

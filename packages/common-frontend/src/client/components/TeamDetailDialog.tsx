@@ -15,14 +15,12 @@ import { ErrorMessage, Field, FieldProps } from 'formik';
 import Form from "./form";
 import { useSnackbar } from 'notistack';
 import { ConfirmDialogInterface, formatMinutes } from './ConfirmDialog';
-import { BORDER, CARD_RADIUS, cardSx, cardTitleSx, CONTROL_RADIUS, DANGER, DANGER_BORDER, DANGER_DIVIDER, DIALOG_BACKGROUND, DIVIDER, FOOTER_BACKGROUND, MUTED, pageTitleSx } from './adminStyles';
+import { BORDER, CARD_RADIUS, cardSx, cardTitleSx, CONTROL_RADIUS, DANGER, DANGER_BORDER, DANGER_DIVIDER, DIALOG_BACKGROUND, DIVIDER, FOOTER_BACKGROUND, insetSx, MUTED, pageTitleSx } from './adminStyles';
 import { Countdown, useMsRemaining } from './Countdown';
 import { relayProblemResults, STRATEGY_POINTS_BY_LOSSES } from 'game';
 import { RelayKey, RelayResultsTable, StrategyGamesTable } from './ResultTables';
 import { WindowTimeField } from './WindowTimeField';
 import * as Yup from 'yup';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { tomorrow } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useErrorMessage } from '../utils/error-message';
 
 type MatchKind = 'relay' | 'strategy';
@@ -427,10 +425,12 @@ function MatchTools(props: { kind: MatchKind, teamName: string, status: Exclude<
           {matchLogs === null ? 'Logok lekérése' : 'Logok elrejtése'}
         </Button>
       </Stack>
-      {matchLogs !== null && <Box id={`${props.kind}-logs`} sx={{ width: '100%', maxHeight: 320, overflow: 'auto', borderRadius: CONTROL_RADIUS }}>
-        <SyntaxHighlighter language="json" style={tomorrow} customStyle={{ margin: 0 }}>
-          {JSON.stringify(matchLogs, null, 2)}
-        </SyntaxHighlighter>
+      {matchLogs !== null && <Box
+        component="pre"
+        id={`${props.kind}-logs`}
+        sx={{ width: '100%', maxHeight: 320, overflow: 'auto', boxSizing: 'border-box', margin: 0, padding: '16px', ...insetSx, backgroundColor: FOOTER_BACKGROUND, fontSize: 13 }}
+      >
+        {JSON.stringify(matchLogs, null, 2)}
       </Box>}
     </Stack>
   );
