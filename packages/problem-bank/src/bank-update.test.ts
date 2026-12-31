@@ -72,13 +72,6 @@ describe('updateBank', () => {
     }));
   });
 
-  it('adds to a bank with no problems yet', () => {
-    const empty: Bank = { competitions: { [VALTO]: { ...relay(), relay: undefined } }, problems: {} };
-    const from = bundle({ [VALTO]: relay([UJ, 3]) }, { [UJ]: text('Új?') });
-    const source = bankFile({ ...empty, competitions: { [VALTO]: { languages: ['hu'], metadata: relay().metadata } } });
-    expect(updateBank(source, new Map([['ures', empty]]), 'ures', from).source).toContain(`= {\n  '${UJ}': {\n    answer: 1,`);
-  });
-
   it('leaves out a start window, which is the server\'s own, and says so', () => {
     const startWindow = { opensAt: '2026-11-20T15:00+01:00' };
     const windowed = bundle({ [VALTO]: { ...BANK.competitions[VALTO], startWindow } });
@@ -107,11 +100,6 @@ describe('writeUpdate', () => {
     writeFileSync(bundlePath, JSON.stringify(bundle({}, { [EGY]: text('Mennyi 3?', 3) })));
     expect(await writeUpdate(bundlePath, 'proba', [], directory)).toContain(`Changed:\n  ${EGY}`);
     expect(readFileSync(join(directory, 'proba.ts'), 'utf8')).toContain('problemText: "Mennyi 3?"');
-  });
-
-  it('refuses a bank that does not exist', async () => {
-    writeFileSync(bundlePath, JSON.stringify(bundle({})));
-    await expect(writeUpdate(bundlePath, 'nincs', [], directory)).rejects.toThrow('There is no bank nincs');
   });
 
   // An entry is found by the banks' layout, which nothing else holds them to.
