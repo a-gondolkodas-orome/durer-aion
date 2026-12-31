@@ -3,6 +3,8 @@
   "include": ["."],
   "exclude": ["dist", "build", "node_modules"],
   "compilerOptions": {
-    "outDir": "./dist"
+    // For the scripts Node runs as they are, which import each other by file name.
+    "allowImportingTsExtensions": true,
+    "noEmit": true
   }
 }

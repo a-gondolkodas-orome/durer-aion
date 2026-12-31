@@ -17,7 +17,7 @@ import type { Bundle } from './bundle';
 import type { Bank } from './registry';
 import type { CompetitionBank } from './sources';
 
-const BANKS = fileURLToPath(new URL('../banks/', import.meta.url));
+export const BANKS = fileURLToPath(new URL('../banks/', import.meta.url));
 // A file name that is also an identifier once camel-cased, as the banks' are.
 const NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
@@ -34,6 +34,13 @@ export function bankFromBundle(bundle: Bundle, ids: readonly CompetitionId[]): {
   const used = new Set(Object.values(competitions)
     .flatMap(competition => competition.relay?.problems.map(({ problemId }) => problemId) ?? []));
   return { bank: { competitions, problems: Object.fromEntries(Object.entries(bundle.problems).filter(([id]) => used.has(id))) } };
+}
+
+/// The exported bundle in the file at `path`.
+export function readBundleFile(path: string): Bundle {
+  const bundle = JSON.parse(readFileSync(path, 'utf8')) as Bundle;
+  if (bundle.format !== 'durer-competitions') throw new Error(`${path} is no exported bundle`);
+  return bundle;
 }
 
 /// The source of a file under banks/ that exports `bank`. The literals are
@@ -65,9 +72,8 @@ export function writeBank(bundlePath: string, name: string, ids: readonly Compet
     throw new Error(`"${name}" is no bank name: lowercase ASCII letters and digits, single dashes between words, a letter first`);
   }
   const path = join(directory, `${name}.ts`);
-  if (existsSync(path)) throw new Error(`${path} exists already`);
-  const bundle = JSON.parse(readFileSync(bundlePath, 'utf8')) as Bundle;
-  if (bundle.format !== 'durer-competitions') throw new Error(`${bundlePath} is no exported bundle`);
+  if (existsSync(path)) throw new Error(`${path} exists already: npm run bank:update carries a bundle into it`);
+  const bundle = readBundleFile(bundlePath);
   const made = bankFromBundle(bundle, ids);
   if ('errors' in made) {
     const held = Object.keys(bundle.competitions).map(id => `  ${id}`);
