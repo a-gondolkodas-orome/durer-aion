@@ -1,11 +1,7 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server, State } from "boardgame.io";
+import type { State } from "boardgame.io";
 import { getFilterPlayerView } from "boardgame.io/internal";
 import { Master } from "boardgame.io/master";
 import { strategyGames } from "game/strategy";
@@ -19,6 +15,7 @@ import { configureTeamsRouter } from "./router";
 import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // A competition reaches the server through its source, at any time: the games
 // it is played as are hosted for every competition, so nothing is built for
@@ -45,28 +42,20 @@ const source: CompetitionSource = validatingCompetitionSource({
 
 const hosted = hostedGames();
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin("unused-here"),
-    // None of them in code: a late one is a database's, as far as the list goes.
-    { competitionSource: source, problemSource: problems, competitions: new Map(), problems: new Map() });
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin("unused-here"),
+      // None of them in code: a late one is a database's, as far as the list goes.
+      { competitionSource: source, problemSource: problems, competitions: new Map(), problems: new Map() });
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -84,7 +73,7 @@ async function importTeam(name: string): Promise<string> {
 }
 
 async function asTeam(teamId: string, method: "GET" | "POST", path: string) {
-  return fetch(`http://127.0.0.1:${port}${path}`, { method, headers: { cookie: `${TEAM_COOKIE}=${teamId}` } });
+  return fetch(`${server.url}${path}`, { method, headers: { cookie: `${TEAM_COOKIE}=${teamId}` } });
 }
 
 async function start(teamId: string, match: "relay" | "strategy"): Promise<string> {

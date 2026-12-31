@@ -1,10 +1,5 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import { hostedGames } from "../games";
@@ -16,6 +11,7 @@ import { openContentSources } from "./database_sources";
 import { CompetitionModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // GET /team/admin/competitions/:id, the competition's admin page (#816), over
 // HTTP against PGlite: in-code and database competitions alike, answers and
@@ -32,32 +28,23 @@ const IN_CODE = "klmgbpb334--minta-teljes";
 const PASSWORD = "pw";
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   const sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
   // Knows one writer's name, as the teacher module knows a teacher's.
   const authorName = async (createdBy: string) => await Promise.resolve(createdBy === "teacher:t1" ? "Kiss Anna (tanár)" : undefined);
-  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources,
-    undefined, authorName);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources,
+      undefined, authorName);
+  }, { db: database.db });
   expect((await importBundle(database.teams, sample, sources)).written).toBe(true);
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -65,7 +52,7 @@ afterAll(async () => {
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}` };
 
 async function get(id: string, headers: Record<string, string> = admin) {
-  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${id}`, { headers });
+  return await fetch(`${server.url}/team/admin/competitions/${id}`, { headers });
 }
 
 async function view(id: string): Promise<AdminCompetitionView & { createdBy: string | null, author?: string }> {
@@ -107,7 +94,7 @@ it.each([
 it("marks in the list which competitions the organisers wrote, a teacher's not", async () => {
   await CompetitionModel.update({ createdBy: "teacher:t1" }, { where: { id: RELAY } });
   try {
-    const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin });
+    const response = await fetch(`${server.url}/team/admin/competitions`, { headers: admin });
     const listed = await response.json() as { id: string, byOrganisers: boolean }[];
     const byOrganisers = new Map(listed.map(({ id, byOrganisers }) => [id, byOrganisers]));
     expect(byOrganisers.get(RELAY)).toBe(false);
@@ -134,7 +121,7 @@ it("names who wrote a competition, by name where the server knows it, and the or
 });
 
 it("leaves /export to the export route", async () => {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/export`, { headers: admin });
+  const response = await fetch(`${server.url}/team/admin/competitions/export`, { headers: admin });
   expect(await response.json()).toMatchObject({ format: "durer-competitions" });
 });
 

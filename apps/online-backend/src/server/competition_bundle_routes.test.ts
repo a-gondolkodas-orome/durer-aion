@@ -1,11 +1,6 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import { hostedGames } from "../games";
@@ -18,6 +13,7 @@ import { configureTeamsRouter } from "./router";
 import { import_teams_from_file } from "./team_import";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // POST /team/admin/competitions/import and GET …/export, over HTTP against
 // PGlite: a bundle is written whole or not at all (#813), and one exported
@@ -33,28 +29,19 @@ const PASSWORD = "pw";
 const hosted = hostedGames();
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin(PASSWORD), sources);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin(PASSWORD), sources);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -68,7 +55,7 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}` };
 async function post(
   body: unknown, headers: Record<string, string> = { ...admin, "content-type": "application/json" }, dryRun = false,
 ) {
-  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/import${dryRun ? "?dryRun=1" : ""}`, {
+  return await fetch(`${server.url}/team/admin/competitions/import${dryRun ? "?dryRun=1" : ""}`, {
     method: "POST", headers, body: JSON.stringify(body),
   });
 }
@@ -95,13 +82,13 @@ it("lists a competition the database overrides the code's of as such, and the ex
   const { id, ...body } = inCode;
   expect((await importBundle(sample)).written).toBe(true);
   await CompetitionModel.create({ id, body: { ...body, metadata: { kind: "other", label: { hu: "Javított" } } }, createdBy: null });
-  const listed = await (await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin }))
+  const listed = await (await fetch(`${server.url}/team/admin/competitions`, { headers: admin }))
     .json() as { id: string, storedIn: string }[];
   expect(listed.filter(({ id }) => id === IN_CODE).map(({ storedIn }) => storedIn)).toEqual(["database-overriding-code"]);
 
   // A copy identical to the code's is left out of the export, so the import takes it back.
   await CompetitionModel.update({ body }, { where: { id: IN_CODE } });
-  const exported = await (await fetch(`http://127.0.0.1:${port}/team/admin/competitions/export`, { headers: admin }))
+  const exported = await (await fetch(`${server.url}/team/admin/competitions/export`, { headers: admin }))
     .json() as Bundle;
   expect(exported).toEqual(sample);
   await database.reset();
@@ -118,7 +105,7 @@ it("writes the sample bundle, which the list then shows as held in the database,
   });
   expect(await storedIds()).toEqual(sampleIds);
 
-  const listed = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin });
+  const listed = await fetch(`${server.url}/team/admin/competitions`, { headers: admin });
   const competitions = await listed.json() as { id: string, storedIn: string }[];
   expect(competitions.find(({ id }) => id === FULL)?.storedIn).toBe("database");
   expect(competitions.find(({ id }) => id === "klmgbpb334--minta-teljes")?.storedIn).toBe("code");
@@ -131,7 +118,7 @@ it("writes the sample bundle, which the list then shows as held in the database,
     const team = (await database.teams.listTeams())?.find(({ teamName }) => teamName === name);
     if (team === undefined) throw new Error(`${name} was not imported`);
     await team.update({ pageState: "HOME" });
-    const response = await fetch(`http://127.0.0.1:${port}/team/me/${match}/play`,
+    const response = await fetch(`${server.url}/team/me/${match}/play`,
       { method: "POST", headers: { cookie: `${TEAM_COOKIE}=${team.teamId}` } });
     expect(response.status, match).toBe(200);
   }
@@ -275,7 +262,7 @@ it.each([
 });
 
 async function exported(headers: Record<string, string> = admin) {
-  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/export`, { headers });
+  return await fetch(`${server.url}/team/admin/competitions/export`, { headers });
 }
 
 describe("the export", () => {

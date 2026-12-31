@@ -1,5 +1,3 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import Koa from "koa";
 import Router from "@koa/router";
 import type { Server } from "boardgame.io";
@@ -9,6 +7,7 @@ import { ADMIN_USER, requireAdmin } from "./admin_session";
 import type { ImageUploads } from "./image_upload";
 import { configureTeamsRouter } from "./router";
 import { ADMIN_ATTEMPT_LIMIT } from "./rate_limit";
+import { startTestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 const PASSWORD = "organiser-password";
@@ -34,25 +33,12 @@ const teamsWith = (rows: TeamModel[]) =>
 // matched case-insensitively, so `GET /team/ADMIN/all` missed the mount and
 // answered with every team's join code. See server/admin_session.ts.
 describe("the admin routes over HTTP", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(teams: TeamsRepository) {
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    // The 401 is what this file is about, and koa logs every error it writes.
-    app.silent = true;
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
-    return (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
+    });
+    onTestFinished(server.stop);
+    return (path: string, init?: RequestInit) => fetch(`${server.url}${path}`, init);
   }
 
   it("serves the teams to the organisers", async () => {
@@ -107,28 +93,16 @@ describe("the admin routes over HTTP", () => {
 // Issue #719: the password is one secret guarding every team's join code, so
 // guessing at it is limited like guessing at a join code is.
 describe("guessing the admin password", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(teams: TeamsRepository) {
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    // Every refusal below is an error koa would log.
-    app.silent = true;
-    // No match exists, so the match routes answer 404 to the organisers.
-    app.context.db = { fetch: () => Promise.resolve({}) } as unknown as Server.AppCtx["db"];
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
+    }, {
+      // No match exists, so the match routes answer 404 to the organisers.
+      db: { fetch: () => Promise.resolve({}) } as unknown as Server.AppCtx["db"],
+    });
+    onTestFinished(server.stop);
     return (path: string, authorization?: string) =>
-      fetch(`http://127.0.0.1:${port}${path}`, authorization ? { headers: { authorization } } : undefined);
+      fetch(`${server.url}${path}`, authorization ? { headers: { authorization } } : undefined);
   }
 
   async function spendAttempts(request: Awaited<ReturnType<typeof serve>>) {

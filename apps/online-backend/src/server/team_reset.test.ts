@@ -1,13 +1,10 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
 import type { Server } from "boardgame.io";
 import { Sequelize } from "sequelize";
 import type { TeamsRepository } from "./db";
 import { OTHER_IMPORT_MAX_LENGTH, OTHER_MAX_LENGTH, TeamModel, teamAttributes } from "./model";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
+import { startTestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 const TEAM_ID = "8eae8669-125c-42e5-8b49-89afbac31679";
@@ -48,31 +45,18 @@ afterEach(() => {
 });
 
 describe("POST /team/admin/:teamID/reset/:game", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(team: TeamModel | null) {
     const teams = { getTeam: vi.fn().mockResolvedValue(team) } as unknown as TeamsRepository;
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    // A refused reset is one of the answers under test, and koa logs every
-    // error it writes.
-    app.silent = true;
     // The route answers with the team's matches, read off the one left running.
     const running = { G: { start: new Date().toISOString(), end: "2099-01-01T00:00:00Z", points: 0 }, ctx: {} };
-    app.context.db = { fetch: () => ({ state: running }) } as unknown as Server.AppCtx["db"];
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
+    }, {
+      db: { fetch: () => ({ state: running }) } as unknown as Server.AppCtx["db"],
+    });
+    onTestFinished(server.stop);
     return (game: "strategy" | "relay") => fetch(
-      `http://127.0.0.1:${port}/team/admin/${TEAM_ID}/reset/${game}`,
+      `${server.url}/team/admin/${TEAM_ID}/reset/${game}`,
       { method: "POST", headers: { authorization: CREDENTIALS } },
     );
   }
@@ -137,28 +121,17 @@ describe("POST /team/admin/:teamID/reset/:game", () => {
 });
 
 describe("PUT /team/admin/:teamID/start-window", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(team: TeamModel | null) {
     const teams = { getTeam: vi.fn().mockResolvedValue(team) } as unknown as TeamsRepository;
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    app.silent = true;
     const running = { G: { start: new Date().toISOString(), end: "2099-01-01T00:00:00Z", points: 0 }, ctx: {} };
-    app.context.db = { fetch: () => ({ state: running }) } as unknown as Server.AppCtx["db"];
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin(PASSWORD), registry);
+    }, {
+      db: { fetch: () => ({ state: running }) } as unknown as Server.AppCtx["db"],
+    });
+    onTestFinished(server.stop);
     return (body: object) => fetch(
-      `http://127.0.0.1:${port}/team/admin/${TEAM_ID}/start-window`,
+      `${server.url}/team/admin/${TEAM_ID}/start-window`,
       { method: "PUT", headers: { authorization: CREDENTIALS, "content-type": "application/json" }, body: JSON.stringify(body) },
     );
   }

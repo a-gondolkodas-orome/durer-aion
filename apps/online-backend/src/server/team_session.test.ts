@@ -1,13 +1,9 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { TeamsRepository } from "./db";
 import type { TeamModel } from "./model";
 import { TEAM_COOKIE, TEAM_COOKIE_MAX_AGE_MS, TEAM_COOKIE_PATH, clearTeamCookie, requireTeam, setTeamCookie } from "./team_session";
 import { requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
+import { startTestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 const GUID = "8eae8669-125c-42e5-8b49-89afbac31679";
@@ -125,26 +121,12 @@ describe("requireTeam", () => {
 // middleware set: koa's error handler drops every header before writing an
 // error, so an expiry followed by `ctx.throw` never left the server.
 describe("the team routes over HTTP", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(teams: TeamsRepository) {
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    // The 401 is a written answer, not an error; a throw elsewhere in the
-    // route would fail the test through koa's own error logging below.
-    app.silent = true;
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin("unused-here"), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
-    return (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin("unused-here"), registry);
+    });
+    onTestFinished(server.stop);
+    return (path: string, init?: RequestInit) => fetch(`${server.url}${path}`, init);
   }
 
   it("expires a cookie naming no team on the way out", async () => {

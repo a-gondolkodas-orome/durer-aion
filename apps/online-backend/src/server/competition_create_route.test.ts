@@ -1,10 +1,5 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { strategyGames } from "game/strategy";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
@@ -18,6 +13,7 @@ import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // POST /team/admin/competitions over HTTP against PGlite (#821): a competition
 // made on the admin page, with the new problems its relay brings, validated
@@ -32,28 +28,19 @@ const PASSWORD = "pw";
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -67,7 +54,7 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 
 async function create(competition: unknown, { dryRun = false, problems }: { dryRun?: boolean, problems?: unknown } = {}):
   Promise<CompetitionWriteReport> {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions${dryRun ? "?dryRun=1" : ""}`, {
+  const response = await fetch(`${server.url}/team/admin/competitions${dryRun ? "?dryRun=1" : ""}`, {
     method: "POST", headers: admin, body: JSON.stringify({ competition, problems }),
   });
   expect(response.status).toBe(200);
@@ -75,7 +62,7 @@ async function create(competition: unknown, { dryRun = false, problems }: { dryR
 }
 
 async function served(id: string): Promise<CompetitionConfig | undefined> {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${id}`, { headers: admin });
+  const response = await fetch(`${server.url}/team/admin/competitions/${id}`, { headers: admin });
   return response.status === 200 ? (await response.json() as { competition: CompetitionConfig }).competition : undefined;
 }
 
@@ -107,7 +94,7 @@ it("creates a relay-only, a strategy-only and a full competition, which the serv
   const full = { ...relayOnly, id: "n3wc0mpet3--teljes", strategy: strategyOnly.strategy };
   expect((await create(full)).written).toBe(true);
   // Served beside the in-code ones, to import teams into.
-  const listed = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, { headers: admin });
+  const listed = await fetch(`${server.url}/team/admin/competitions`, { headers: admin });
   expect(await listed.json()).toEqual(expect.arrayContaining([
     expect.objectContaining({ id: full.id, storedIn: "database" }),
   ]));
@@ -154,14 +141,14 @@ it("refuses a new problem whose id is taken, the competition's own included", as
 });
 
 it("lists the strategy games a competition can name", async () => {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/strategy-games`, { headers: admin });
+  const response = await fetch(`${server.url}/team/admin/strategy-games`, { headers: admin });
   expect(await response.json()).toEqual(Object.keys(strategyGames));
 });
 
 it("asks for the organisers' login", async () => {
-  const created = await fetch(`http://127.0.0.1:${port}/team/admin/competitions`, {
+  const created = await fetch(`${server.url}/team/admin/competitions`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ competition: relayOnly }),
   });
   expect(created.status).toBe(401);
-  expect((await fetch(`http://127.0.0.1:${port}/team/admin/strategy-games`)).status).toBe(401);
+  expect((await fetch(`${server.url}/team/admin/strategy-games`)).status).toBe(401);
 });

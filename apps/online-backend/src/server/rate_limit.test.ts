@@ -1,13 +1,9 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { TeamsRepository } from "./db";
 import type { TeamModel } from "./model";
 import { requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
 import { JOIN_ATTEMPT_LIMIT, clientKey, rateLimit } from "./rate_limit";
+import { startTestServer } from "./test_server";
 import { registry } from "problem-bank/all";
 
 type LimitedCtx = Parameters<ReturnType<typeof rateLimit>>[0];
@@ -183,25 +179,12 @@ describe("rateLimit", () => {
 // The join code is a team's whole login, and this route is the only place an
 // unauthenticated client gets to guess at one.
 describe("POST /team/join over HTTP", () => {
-  const servers: http.Server[] = [];
-
-  afterEach(async () => {
-    await Promise.all(servers.splice(0).map(server => new Promise(resolve => server.close(resolve))));
-  });
-
   async function serve(teams: TeamsRepository) {
-    const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-    // The 404s below are the point of the test, and koa logs every error.
-    app.silent = true;
-    const router = new Router<Koa.DefaultState, Server.AppCtx>();
-    configureTeamsRouter(router, teams, [], requireAdmin("unused-here"), registry);
-    app.use(router.routes());
-    const handle = app.callback();
-    const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-    servers.push(server);
-    await new Promise(resolve => server.once("listening", resolve));
-    const { port } = server.address() as AddressInfo;
-    return (code: string) => fetch(`http://127.0.0.1:${port}/team/join`, {
+    const server = await startTestServer(router => {
+      configureTeamsRouter(router, teams, [], requireAdmin("unused-here"), registry);
+    });
+    onTestFinished(server.stop);
+    return (code: string) => fetch(`${server.url}/team/join`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ code }),

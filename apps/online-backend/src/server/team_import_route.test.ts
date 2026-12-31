@@ -1,8 +1,3 @@
-import { once } from "node:events";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import type { CompetitionConfig } from "schemas";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
@@ -10,6 +5,7 @@ import { openContentSources, type ContentSources } from "./database_sources";
 import { CompetitionModel, TeamModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer } from "./test_server";
 
 // Over HTTP, as admin_session.test.ts serves its routes: koa-body needs a real
 // multipart request. Against PGlite, since which competitions it takes is read
@@ -40,25 +36,19 @@ beforeEach(async () => {
 
 /** The organisers' import of `text`, sent as a file named `filename`. */
 async function importTeams(text: string, filename = "teams.tsv") {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // The 400 is under test, and koa logs every error it writes.
-  app.silent = true;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, [], requireAdmin("pw"), sources);
-  app.use(router.routes());
-  const server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
+  const server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, [], requireAdmin("pw"), sources);
+  });
   try {
     const body = new FormData();
     body.append("file", new Blob([text]), filename);
-    const { port } = server.address() as AddressInfo;
-    return await fetch(`http://127.0.0.1:${port}/team/admin/import`, {
+    return await fetch(`${server.url}/team/admin/import`, {
       method: "PUT",
       headers: { authorization: `Basic ${btoa(`${ADMIN_USER}:pw`)}` },
       body,
     });
   } finally {
-    server.close();
+    await server.stop();
   }
 }
 

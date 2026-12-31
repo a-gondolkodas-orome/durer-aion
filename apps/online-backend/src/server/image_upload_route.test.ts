@@ -1,8 +1,3 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { registry } from "problem-bank/all";
 import { ADMIN_USER, requireAdmin } from "./admin_session";
 import { openContentSources } from "./database_sources";
@@ -10,6 +5,7 @@ import { IMAGE_DAILY_BYTES, IMAGE_MAX_BYTES, IMAGE_PUBLIC_URL, type ImageUploads
 import { ImageUploadModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // GET and POST /team/admin/images (#825), over HTTP against PGlite, with a
 // store that keeps what it is given instead of S3.
@@ -19,25 +15,18 @@ const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2
 const PDF = new TextEncoder().encode("%PDF-1.7 ...");
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
-const servers: http.Server[] = [];
-let withUploads: number;
-let withoutUploads: number;
+const servers: TestServer[] = [];
+let withUploads: string;
+let withoutUploads: string;
 let stored: { key: string, bytes: Uint8Array, contentType: string }[] = [];
 
-async function serve(images?: ImageUploads): Promise<number> {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, [], requireAdmin(PASSWORD),
-    await openContentSources(database.teams, registry), images);
-  app.use(router.routes());
-  const handle = app.callback();
-  const server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
+async function serve(images?: ImageUploads): Promise<string> {
+  const server = await startTestServer(async router => {
+    configureTeamsRouter(router, database.teams, [], requireAdmin(PASSWORD),
+      await openContentSources(database.teams, registry), images);
+  }, { db: database.db });
   servers.push(server);
-  await new Promise(resolve => server.once("listening", resolve));
-  return (server.address() as AddressInfo).port;
+  return server.url;
 }
 
 beforeAll(async () => {
@@ -50,7 +39,7 @@ beforeAll(async () => {
 }, 30_000);
 
 afterAll(async () => {
-  await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));
+  await Promise.all(servers.map(server => server.stop()));
   await database?.stop();
 });
 
@@ -60,7 +49,7 @@ beforeEach(async () => {
 });
 
 const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}` };
-const url = (port: number) => `http://127.0.0.1:${port}/team/admin/images`;
+const url = (server: string) => `${server}/team/admin/images`;
 
 function form({ bytes, name, type }: { bytes: Uint8Array, name: string, type?: string }): FormData {
   const body = new FormData();
@@ -68,15 +57,15 @@ function form({ bytes, name, type }: { bytes: Uint8Array, name: string, type?: s
   return body;
 }
 
-async function upload(body: FormData, port = withUploads) {
-  const response = await fetch(url(port), { method: "POST", headers: admin, body });
+async function upload(body: FormData, server = withUploads) {
+  const response = await fetch(url(server), { method: "POST", headers: admin, body });
   return { status: response.status, body: await response.json() as Record<string, unknown> };
 }
 
 describe("GET /team/admin/images", () => {
   it("says whether this server takes uploads", async () => {
-    for (const [port, enabled] of [[withUploads, true], [withoutUploads, false]] as const) {
-      const response = await fetch(url(port), { headers: admin });
+    for (const [server, enabled] of [[withUploads, true], [withoutUploads, false]] as const) {
+      const response = await fetch(url(server), { headers: admin });
       expect(await response.json()).toEqual({ enabled });
     }
   });

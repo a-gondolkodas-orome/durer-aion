@@ -1,8 +1,3 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import { GameRelay, gameWrapper } from "game";
 import { MyGameWrappers } from "game/strategy";
 import { strategyGameName } from "schemas";
@@ -11,6 +6,7 @@ import { requireAdmin } from "./admin_session";
 import { configureTeamsRouter } from "./router";
 import { TEAM_COOKIE } from "./team_session";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // The start routes check the team and write it several awaits apart, so only
 // overlapping requests show whether the check holds. Regression: both used to
@@ -20,30 +16,21 @@ const TEAM_ID = "8eae8669-125c-42e5-8b49-89afbac31679";
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 const COMPETITION_ID = "klmgbpb334--minta-teljes";
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the 403s under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, [
-    GameRelay,
-    { ...gameWrapper(MyGameWrappers["minta-ketkupac"]()), name: strategyGameName("minta-ketkupac") },
-  ], requireAdmin("unused-here"), registry);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, [
+      GameRelay,
+      { ...gameWrapper(MyGameWrappers["minta-ketkupac"]()), name: strategyGameName("minta-ketkupac") },
+    ], requireAdmin("unused-here"), registry);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -63,7 +50,7 @@ beforeEach(async () => {
 });
 
 type Game = "relay" | "strategy";
-const start = async (game: Game) => (await fetch(`http://127.0.0.1:${port}/team/me/${game}/play`, {
+const start = async (game: Game) => (await fetch(`${server.url}/team/me/${game}/play`, {
   method: "POST",
   headers: { cookie: `${TEAM_COOKIE}=${TEAM_ID}` },
 })).status;

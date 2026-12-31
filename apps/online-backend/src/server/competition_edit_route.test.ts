@@ -1,10 +1,5 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import type { CompetitionConfig, Problem } from "schemas";
@@ -17,6 +12,7 @@ import { openContentSources } from "./database_sources";
 import { CompetitionModel, ProblemModel } from "./model";
 import { configureTeamsRouter } from "./router";
 import { startTestDatabase } from "./test_database";
+import { startTestServer, type TestServer } from "./test_server";
 
 // PUT /team/admin/competitions/:id over HTTP against PGlite (#817, #819): a
 // database competition's settings are replaced whole, with the new problems
@@ -34,28 +30,19 @@ if (relay === undefined || strategy === undefined) throw new Error(`The sample's
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  app.context.db = database.db;
-  const router = new Router<Koa.DefaultState, Server.AppCtx>();
-  configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
-  app.use(router.routes());
-  const handle = app.callback();
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
+  server = await startTestServer(router => {
+    configureTeamsRouter(router, database.teams, hostedGames().map(({ game }) => game), requireAdmin(PASSWORD), sources);
+  }, { db: database.db });
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
+  await server?.stop();
   await database?.stop();
   vi.unstubAllEnvs();
 });
@@ -69,7 +56,7 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 
 async function put(competition: unknown,
   { id = FULL, dryRun = false, problems }: { id?: string, dryRun?: boolean, problems?: unknown } = {}) {
-  return await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${id}${dryRun ? "?dryRun=1" : ""}`, {
+  return await fetch(`${server.url}/team/admin/competitions/${id}${dryRun ? "?dryRun=1" : ""}`, {
     method: "PUT", headers: admin, body: JSON.stringify({ competition, problems }),
   });
 }
@@ -107,7 +94,7 @@ it("writes a changed competition, which the server then serves", async () => {
   expect(await report(changed)).toEqual({ written: true, errors: [], warnings: [], startedTeams: 0 });
   // `toEqual` takes the undefined id for a missing one: the body is stored without it.
   expect(await storedBody()).toEqual({ ...changed, id: undefined });
-  const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, { headers: admin });
+  const served = await fetch(`${server.url}/team/admin/competitions/${FULL}`, { headers: admin });
   expect((await served.json() as { competition: CompetitionConfig }).competition).toEqual(changed);
 });
 
@@ -180,7 +167,7 @@ it("refuses a competition no one holds", async () => {
 });
 
 it("asks for the organisers' login", async () => {
-  const response = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, {
+  const response = await fetch(`${server.url}/team/admin/competitions/${FULL}`, {
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ competition: stored }),
   });
   expect(response.status).toBe(401);
@@ -195,7 +182,7 @@ describe("composing the relay", () => {
   const withRelay = (problems: { problemId: string, points: number }[]): CompetitionConfig =>
     ({ ...stored, relay: { ...relay, problems } });
   const servedRelay = async (id: string) => {
-    const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${id}`, { headers: admin });
+    const served = await fetch(`${server.url}/team/admin/competitions/${id}`, { headers: admin });
     return (await served.json() as { competition: CompetitionConfig }).competition.relay?.problems;
   };
 
@@ -249,7 +236,7 @@ describe("composing the relay", () => {
 
   it("writes new problems once a team has started, warning that the relay changes", async () => {
     await startRelay();
-    const served = await fetch(`http://127.0.0.1:${port}/team/admin/competitions/${FULL}`, { headers: admin });
+    const served = await fetch(`${server.url}/team/admin/competitions/${FULL}`, { headers: admin });
     expect((await served.json() as { startedTeams: number }).startedTeams).toBe(1);
     const answer = await report(withRelay([...relay.problems, { problemId: fresh.id, points: 6 }]), { problems: [fresh] });
     expect(answer).toMatchObject({ written: true, errors: [], startedTeams: 1 });

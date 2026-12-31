@@ -1,10 +1,5 @@
-import * as http from "node:http";
-import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import Koa from "koa";
-import Router from "@koa/router";
-import type { Server } from "boardgame.io";
 import type { Bundle } from "problem-bank";
 import { registry } from "problem-bank/all";
 import type { CompetitionConfig, Problem } from "schemas";
@@ -17,6 +12,7 @@ import { CompetitionModel, ProblemModel } from "../server/model";
 import { copyIdFor } from "../server/problem_copy";
 import type { ProblemSearchView } from "../server/problem_search";
 import { startTestDatabase } from "../server/test_database";
+import { startTestServer, type TestServer } from "../server/test_server";
 import { HUNGARIAN_ONLY_ERROR, NO_ADVANCING_POINTS_ERROR, NO_FINISH_MESSAGE_ERROR, NO_STRATEGY_ERROR, OTHER_KIND_ONLY_ERROR, TEACHER_COMPETITION_LIMIT, TEACHER_PROBLEM_LIMIT } from "./editing";
 import { PracticeLinkModel, teacherAuthor, teacherAuthorName } from "./model";
 import type { PracticeLinkView, PracticeSetView } from "./practice";
@@ -42,41 +38,33 @@ const admin = { authorization: `Basic ${btoa(`${ADMIN_USER}:${PASSWORD}`)}`, "co
 
 let database: Awaited<ReturnType<typeof startTestDatabase>>;
 let sources: ContentSources;
-let server: http.Server;
-let port: number;
-let router: Router<Koa.DefaultState, Server.AppCtx>;
-let handle: ReturnType<Koa["callback"]>;
+let server: TestServer;
 
 beforeAll(async () => {
   vi.stubEnv("BOT_CREDENTIALS", "bot-credentials-for-this-test");
   database = await startTestDatabase();
   sources = await openContentSources(database.teams, registry);
-  server = http.createServer((req, res) => { void handle(req, res); }).listen(0, "127.0.0.1");
-  await new Promise(resolve => server.once("listening", resolve));
-  port = (server.address() as AddressInfo).port;
 }, 30_000);
 
 afterAll(async () => {
-  await new Promise(resolve => server?.close(resolve));
   await database?.stop();
   vi.unstubAllEnvs();
 });
 
+// A server per test, so each starts with an empty attempt budget.
 beforeEach(async () => {
-  const app = new Koa<Koa.DefaultState, Server.AppCtx>();
-  // Koa would log the refusals under test.
-  app.silent = true;
-  router = new Router<Koa.DefaultState, Server.AppCtx>();
   // With uploads, so the sweep below meets POST /teacher/images too.
   const images: ImageUploads = { prefix: "dev/", store: { put: () => Promise.resolve() } };
-  await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD), images);
-  app.use(router.routes());
-  handle = app.callback();
+  server = await startTestServer(async router => {
+    await configureTeacherAccounts(router, database.teams, sources, requireAdmin(PASSWORD), images);
+  });
   await database.reset();
   expect((await importBundle(database.teams, sample, sources)).written).toBe(true);
 });
 
-const url = (path: string) => `http://127.0.0.1:${port}${path}`;
+afterEach(async () => { await server?.stop(); });
+
+const url = (path: string) => `${server.url}${path}`;
 
 /** A teacher issued a link and logged in with it: requests as them. */
 async function teacher(name: string) {
@@ -122,7 +110,7 @@ async function annaWithCompetition() {
 
 it("asks for a teacher's session on every teacher route but the login, the logout and a practice link", async () => {
   const open = ["/teacher/login", "/teacher/logout", "/teacher/practice/:token"];
-  const teacherRoutes = router.stack.filter(layer => layer.path.startsWith("/teacher/") && !open.includes(layer.path));
+  const teacherRoutes = server.router.stack.filter(layer => layer.path.startsWith("/teacher/") && !open.includes(layer.path));
   expect(teacherRoutes.length).toBeGreaterThan(10);
   for (const layer of teacherRoutes) {
     const response = await fetch(url(layer.path.replace(/:\w+/g, "x")), { method: layer.methods.find(m => m !== "HEAD") });
