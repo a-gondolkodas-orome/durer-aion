@@ -22,8 +22,9 @@ comes first, not the earliest merged.
   strategy games, a strategy move sent after the 10-second allowance is refused,
   and the countdown follows the server's time even while the bot is thinking
   (#911, #904, #900)
-- **Organisers can fix a competition or problem held in code from the admin
-  page**, without a deploy, and upload images for problems (#998, #999, #943)
+- **The admin page edits every competition and problem**: besides creating their
+  own from scratch, organisers can now fix the ones held in code too, without a
+  deploy, and upload images for problems (#998, #999, #943)
 - **A round's results download from the admin page**, and the team import takes
   CSV with Hungarian column names (#1003, #958, #994)
 
