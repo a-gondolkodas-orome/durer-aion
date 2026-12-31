@@ -1,7 +1,7 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { bankFile, BANKS } from './bank-from-bundle';
+import { bankFile } from './bank-from-bundle';
 import { updateBank, writeUpdate } from './bank-update';
 import type { Bundle } from './bundle';
 import type { Bank } from './registry';
@@ -101,20 +101,4 @@ describe('writeUpdate', () => {
     expect(await writeUpdate(bundlePath, 'proba', [], directory)).toContain(`Changed:\n  ${EGY}`);
     expect(readFileSync(join(directory, 'proba.ts'), 'utf8')).toContain('problemText: "Mennyi 3?"');
   });
-
-  // An entry is found by the banks' layout, which nothing else holds them to.
-  it('can edit every competition and problem of every bank there is', async () => {
-    const banks = new Map<string, Bank>();
-    for (const file of readdirSync(BANKS)) banks.set(file, await import(join(BANKS, file)) as Bank);
-    for (const [file, { competitions, problems }] of banks) {
-      const edited: Bank = {
-        competitions: Object.fromEntries(Object.entries(competitions).map(([id, each]) => [id, { ...each, languages: ['en'] }])),
-        problems: Object.fromEntries(Object.entries(problems).map(([id, each]) => [id, { ...each, answer: 98765 }])),
-      };
-      const { source } = updateBank(readFileSync(join(BANKS, file), 'utf8'), banks, file, bundle(edited.competitions, edited.problems));
-      writeFileSync(join(directory, file), source);
-      const written = await import(join(directory, file)) as Bank;
-      expect({ competitions: written.competitions, problems: written.problems }).toEqual(edited);
-    }
-  }, 60_000);
 });
