@@ -469,7 +469,7 @@ export function configureTeamsRouter(
   });
 
   // The problem editor's images, into the server's folder (image_upload_route.ts).
-  addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix }));
+  addImageRoutes(router, "/team/admin/images", adminAuth, teams, images, ({ prefix }) => ({ prefix, createdBy: null }));
 
   /**
    * Import teams from an uploaded table (`decodeTeamsFile`), the way `npm run teams:import` does.

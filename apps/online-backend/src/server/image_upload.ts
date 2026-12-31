@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3';
 import createDOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
 import { IMAGE_CDN_HOST } from 'schemas';
@@ -15,7 +15,7 @@ import { IMAGE_CDN_HOST } from 'schemas';
  *  for `IMAGE_TOO_LARGE` names this number. */
 export const IMAGE_MAX_BYTES = 900 * 1024;
 
-/** The bytes one server may upload in any 24 hours, every folder's uploads
+/** The bytes one server may upload in any 24 hours, teachers' uploads
  *  included. Far above an organiser's busiest day, and far below anything that
  *  shows on the bill: it bounds what a leaked admin password can do. */
 export const IMAGE_DAILY_BYTES = 200 * 1024 * 1024;
@@ -134,6 +134,7 @@ export function imageKey(prefix: string, bytes: Uint8Array, kind: ImageKind): st
 }
 
 export interface ImageStore {
+  /** Stores a new object; one already under the key is left as it is. */
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
 }
 
@@ -143,14 +144,13 @@ export const IMAGE_PUBLIC_URL = `https://${IMAGE_CDN_HOST}/`;
 /** What the upload routes need: where in the bucket uploads go, and the store
  *  that puts them there. */
 export interface ImageUploads {
-  /** `admin/` on a competition server, `dev/` on a developer's machine, whose
+  /** `problems/` on a competition or teacher server, `dev/` on a developer's machine, whose
    *  uploads the bucket deletes after 30 days. */
   prefix: string;
   store: ImageStore;
 }
 
-/** One folder ending in `/`: nothing in it is a LIKE wildcard
- *  (`imageBytesSince`) or reaches outside the bucket's folders. */
+/** One folder ending in `/`, which reaches outside none of the bucket's. */
 const FOLDER = /^[a-z0-9][a-z0-9-]*\/$/;
 
 /**
@@ -161,7 +161,7 @@ const FOLDER = /^[a-z0-9][a-z0-9-]*\/$/;
  * The key is not AWS's own `AWS_ACCESS_KEY_ID`: a developer may have their own
  * key set under that name, and it must not stand in for the narrow one uploads
  * are meant to use. `IMAGE_UPLOAD_PREFIX` unset is `dev/`: a competition server
- * that forgets `admin/` is refused every upload, since its key may not write
+ * that forgets `problems/` is refused every upload, since its key may not write
  * `dev/`, rather than losing its images after 30 days.
  */
 export function readImageUploads(env: Record<string, string | undefined>): ImageUploads | undefined {
@@ -180,28 +180,33 @@ export function readImageUploads(env: Record<string, string | undefined>): Image
     throw new Error(`Image uploads are half configured: set ${missing} too, or neither half of the key.`);
   }
   if (prefix !== undefined && !FOLDER.test(prefix)) {
-    throw new Error(`IMAGE_UPLOAD_PREFIX is one folder ending in /, such as admin/ or dev/: ${prefix}`);
+    throw new Error(`IMAGE_UPLOAD_PREFIX is one folder ending in /, such as problems/ or dev/: ${prefix}`);
   }
   return {
     prefix: prefix ?? 'dev/',
-    store: s3Store(accessKeyId, secretAccessKey),
+    store: s3Store(new S3Client({ region: 'eu-north-1', credentials: { accessKeyId, secretAccessKey } })),
   };
 }
 
 /** The `durerimages` bucket, the same for every server and developer, so not
  *  settings (docs/DEPLOYMENT.md § *Image uploads*). */
-function s3Store(accessKeyId: string, secretAccessKey: string): ImageStore {
-  const client = new S3Client({ region: 'eu-north-1', credentials: { accessKeyId, secretAccessKey } });
+export function s3Store(client: S3Client): ImageStore {
   return {
     async put(key, bytes, contentType) {
-      await client.send(new PutObjectCommand({
-        Bucket: 'durerimages',
-        Key: key,
-        Body: bytes,
-        ContentType: contentType,
-        // The key is the content's hash, so what is under it never changes.
-        CacheControl: 'public, max-age=31536000, immutable',
-      }));
+      try {
+        await client.send(new PutObjectCommand({
+          Bucket: 'durerimages',
+          Key: key,
+          Body: bytes,
+          ContentType: contentType,
+          // The key is the content's hash, so what is under it never changes.
+          CacheControl: 'public, max-age=31536000, immutable',
+          IfNoneMatch: '*',
+        }));
+      } catch (error) {
+        // 412 when the key is taken: by this same file, uploaded before.
+        if (!(error instanceof S3ServiceException && error.$metadata.httpStatusCode === 412)) throw error;
+      }
     },
   };
 }

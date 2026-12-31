@@ -69,19 +69,18 @@ export class TeamsRepository {
     await CompetitionWindowModel.upsert({ competitionId, opensAt: window.opensAt, closesAt: window.closesAt ?? null });
   }
 
-  /** The bytes uploaded since `since`, of the whole server or of the keys
-   *  under `keyPrefix`: what the daily limits on image uploads are measured
-   *  against (image_upload_route.ts). The prefix goes into a LIKE unescaped,
-   *  which its validation keeps free of `%` and `_`. */
-  async imageBytesSince(since: Date, keyPrefix?: string): Promise<number> {
+  /** The bytes uploaded since `since`, by anyone or by `createdBy` alone:
+   *  what the daily limits on image uploads are measured against
+   *  (image_upload_route.ts). */
+  async imageBytesSince(since: Date, createdBy?: string): Promise<number> {
     return await ImageUploadModel.sum('bytes', { where: {
       createdAt: { [Op.gt]: since },
-      ...keyPrefix === undefined ? {} : { key: { [Op.startsWith]: keyPrefix } },
+      ...createdBy === undefined ? {} : { createdBy },
     } }) ?? 0;
   }
 
-  async recordImageUpload(key: string, bytes: number): Promise<void> {
-    await ImageUploadModel.create({ key, bytes });
+  async recordImageUpload(key: string, bytes: number, createdBy: string | null): Promise<void> {
+    await ImageUploadModel.create({ key, bytes, createdBy });
   }
 
   async getTeam(searchCondition: WhereOptions<Pick<TeamModel, "joinCode" | "teamId">>) : Promise<TeamModel | null> {

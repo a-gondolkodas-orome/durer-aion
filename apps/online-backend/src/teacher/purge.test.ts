@@ -71,7 +71,7 @@ async function work(teacherId: string, slug: string) {
     teamId, joinCode: `${digit.repeat(3)}-${digit.repeat(4)}-${digit.repeat(3)}`, credentials: randomUUID(),
   });
   await TeamModel.update({ relayMatchID: matchID }, { where: { teamId } });
-  await ImageUploadModel.create({ key: `teacher/${teacherId}/${slug}.png`, bytes: 10 });
+  await ImageUploadModel.create({ key: `teacher/${slug}.png`, bytes: 10, createdBy });
   return { problemId, competitionId, matchID, teamId };
 }
 
@@ -100,7 +100,7 @@ describe("purgeTeachers", () => {
       problems: [anna.problemId],
       teams: 1,
       matches: 1,
-      imageFolders: [`teacher/${ANNA}/`],
+      images: ["teacher/aaaaa.png"],
     });
     expect(await ids(CompetitionModel)).toEqual(competitionsBefore.filter(id => id !== anna.competitionId));
     expect(await ProblemModel.findByPk(anna.problemId)).toBeNull();
@@ -124,6 +124,15 @@ describe("purgeTeachers", () => {
     expect(await TeamModel.findByPk(anna.teamId)).not.toBeNull();
     expect(await matchExists(anna.matchID)).toBe(true);
     expect(await TeacherModel.findByPk(ANNA)).not.toBeNull();
+  });
+
+  it("names no image that someone else uploaded too", async () => {
+    await work(ANNA, "aaaaa");
+    for (const createdBy of [teacherAuthor(ANNA), teacherAuthor(BELA)]) {
+      await ImageUploadModel.create({ key: "teacher/shared.png", bytes: 10, createdBy });
+    }
+    expect((await purgeTeachers(database.teams, { teacherId: ANNA }, { dryRun: true })).images).toEqual(["teacher/aaaaa.png"]);
+    expect((await purgeTeachers(database.teams, "all", { dryRun: true })).images).toEqual(["teacher/aaaaa.png", "teacher/shared.png"]);
   });
 
   it("refuses a teacher who is not revoked, and an id no teacher has", async () => {
@@ -161,7 +170,7 @@ describe("purgeTeachers", () => {
 
     expect(report).toMatchObject({ purged: true, errors: [], teams: 2, matches: 2 });
     expect(report.teachers.map(({ id }) => id)).toEqual([ANNA, BELA]);
-    expect(report.imageFolders).toEqual([`teacher/${ANNA}/`, `teacher/${BELA}/`]);
+    expect(report.images).toEqual(["teacher/aaaaa.png", "teacher/bbbbb.png"]);
     expect(await CompetitionModel.count()).toBe(organisersBefore);
     expect(await ProblemModel.count({ where: { createdBy: { [Op.ne]: null } } })).toBe(0);
     expect(await database.teams.sequelize.getQueryInterface().tableExists("Teachers")).toBe(false);

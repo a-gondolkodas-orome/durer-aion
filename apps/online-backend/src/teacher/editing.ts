@@ -19,7 +19,7 @@ import { adminProblemView, createProblem, deleteProblem, writeProblem } from "..
 import { competitionsSeenBy, searchProblems, type ProblemOwner } from "../server/problem_search";
 import { readDryRun } from "../server/router";
 import { requireJson } from "../server/team_session";
-import { PracticeLinkModel } from "./model";
+import { PracticeLinkModel, teacherAuthor } from "./model";
 import { purgeExpiredTeams } from "./purge";
 import { teacherAuthorOf, type TeacherState } from "./session";
 
@@ -60,11 +60,12 @@ export function teacherCompetitionErrors(body: unknown): string[] {
  *  server's, so one teacher's link in the wrong hands leaves the rest theirs. */
 export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
-/** A teacher's image folder: their id under `teacher/`, which sits beside
- *  `admin/` on a competition server and inside any other prefix, so that a key
- *  whose rights cover a scratch folder alone covers its teachers' uploads too. */
-export function teacherImagePrefix(serverPrefix: string, teacherId: string): string {
-  return `${serverPrefix === 'admin/' ? '' : serverPrefix}teacher/${teacherId}/`;
+/** The folder of teachers' images: `teacher/`, beside `problems/` on a server
+ *  and inside any other prefix, so that a key whose rights cover a scratch
+ *  folder alone covers teachers' uploads too. Which teacher's an image is goes
+ *  into `ImageUploads` alone, since the address is public. */
+export function teacherImagePrefix(serverPrefix: string): string {
+  return `${serverPrefix === 'problems/' ? '' : serverPrefix}teacher/`;
 }
 
 /** A teacher's competitions and problems, under `/teacher` (#573). The core
@@ -223,12 +224,13 @@ export function configureTeacherEditing(
   });
 
   // The problem editor's images, as `/team/admin/images` takes the organisers'
-  // (image_upload_route.ts), each teacher's in a folder of their own, so what
-  // one uploaded can be told, counted and deleted apart. Not JSON, so no
+  // (image_upload_route.ts), each recorded as its teacher's, so what one
+  // uploaded can be told and counted apart. Not JSON, so no
   // `requireJson`: the session cookie's `SameSite=Lax` keeps a cross-site form
   // from sending it.
   addImageRoutes(router, "/teacher/images", teacherSession, teams, images, ({ prefix }, state) => ({
-    prefix: teacherImagePrefix(prefix, (state as TeacherState).teacher.id),
+    prefix: teacherImagePrefix(prefix),
+    createdBy: teacherAuthor((state as TeacherState).teacher.id),
     dailyBytes: IMAGE_TEACHER_DAILY_BYTES,
   }));
 }

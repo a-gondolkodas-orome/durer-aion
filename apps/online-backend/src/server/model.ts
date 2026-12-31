@@ -294,6 +294,9 @@ export class ImageUploadModel extends Model<
   /** The object's key in the bucket, its prefix included. */
   declare key: string;
   declare bytes: number;
+  /** Who uploaded it, as a problem's `createdBy` says it: null for the
+   *  organisers. */
+  declare createdBy: CreationOptional<string | null>;
 
   /** Set on creation, unless given: a test backdates an upload. */
   declare createdAt: CreationOptional<Date>;
@@ -311,6 +314,11 @@ export const imageUploadAttributes: ModelAttributes<
   bytes: {
     type: DataTypes.INTEGER,
     allowNull: false,
+  },
+  createdBy: {
+    type: DataTypes.STRING,
+    allowNull: true,
+    defaultValue: null,
   },
   createdAt: DataTypes.DATE,
 };

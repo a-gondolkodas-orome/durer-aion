@@ -195,8 +195,8 @@ for good. It runs on the server, from the checkout.
 4. **Remove it**, with the same command without `--dry-run`. Never leave `--all` in it: that
    removes every teacher.
 
-Their uploaded images stay, and the command names the folder. Delete it in the S3 console
-only once no set on the relay practice site uses an image from it.
+Their uploaded images stay, and the command names those no one else uploaded. Delete one in
+the S3 console only once no set on the relay practice site uses it.
 
 ## The scoring pull
 

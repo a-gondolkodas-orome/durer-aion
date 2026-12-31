@@ -538,7 +538,7 @@ test('shows an organisers\' problem read-only, with no delete', async () => {
 });
 
 test('uploads an image to the teacher\'s own folder, and offers none on an organisers\' problem', async () => {
-  const UPLOADED = 'https://images.example/dev/teacher/t1/0123.png';
+  const UPLOADED = 'https://images.example/dev/teacher/0123.png';
   repo.getImageUploadSettings.mockResolvedValue({ enabled: true });
   repo.uploadImage.mockResolvedValue(UPLOADED);
   repo.getProblem.mockResolvedValue({

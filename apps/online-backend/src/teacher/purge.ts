@@ -15,9 +15,9 @@ export interface PurgeReport {
   /** The teams imported into those competitions, and the matches they started. */
   teams: number;
   matches: number;
-  /** The teachers' image folders in the bucket, which no server key may
+  /** The keys of the images only they uploaded, which no server key may
    *  delete (docs/DEPLOYMENT.md § *Image uploads*): an organiser does, by hand. */
-  imageFolders: string[];
+  images: string[];
 }
 
 /** One teacher, by id, or every teacher and the module's tables with them. */
@@ -76,7 +76,6 @@ export async function purgeTeachers(
     });
     const matchIDs = matchesOf(teamRows);
 
-    const teacherIds = target === "all" ? undefined : new Set([target.teacherId]);
     const report: PurgeReport = {
       purged: false,
       errors,
@@ -85,7 +84,8 @@ export async function purgeTeachers(
       problems,
       teams: teamRows.length,
       matches: matchIDs.length,
-      imageFolders: await imageFolders(teacherIds, transaction),
+      images: await imagesOnlyOf(author => target === "all"
+        ? author?.startsWith(TEACHER_AUTHOR_PREFIX) === true : author === teacherAuthor(target.teacherId), transaction),
     };
     if (errors.length > 0 || dryRun) return report;
 
@@ -189,18 +189,11 @@ async function keptCompetitionsNaming(problems: Set<string>, purged: string[], t
   });
 }
 
-/** The image folders, `…teacher/<id>/`, the teachers have uploaded to:
- *  `teacherIds`', or every teacher's. Read from the uploads' log, since no
- *  server key may list the bucket. */
-async function imageFolders(teacherIds: Set<string> | undefined, transaction: Transaction): Promise<string[]> {
-  const rows = await ImageUploadModel.findAll({
-    attributes: ["key"],
-    where: { key: { [Op.like]: "%teacher/%" } },
-    transaction,
-  });
-  const folders = new Set(rows.flatMap(({ key }) => {
-    const match = /^(.*?teacher\/([^/]+)\/)/.exec(key);
-    return match !== null && (teacherIds === undefined || teacherIds.has(match[2])) ? [match[1]] : [];
-  }));
-  return [...folders].sort();
+/** The images, by key, that the writers `isPurged` names uploaded and no one
+ *  else did: the same file from two uploaders is one object. Read from the
+ *  uploads' log, since no server key may list the bucket. */
+async function imagesOnlyOf(isPurged: (createdBy: string | null) => boolean, transaction: Transaction): Promise<string[]> {
+  const uploads = await ImageUploadModel.findAll({ attributes: ["key", "createdBy"], transaction });
+  const kept = new Set(uploads.filter(({ createdBy }) => !isPurged(createdBy)).map(({ key }) => key));
+  return [...new Set(uploads.map(({ key }) => key))].filter(key => !kept.has(key)).sort();
 }

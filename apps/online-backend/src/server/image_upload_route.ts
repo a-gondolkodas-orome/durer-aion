@@ -11,14 +11,12 @@ import {
 
 // The image routes, which the organisers' `/team/admin/images` and a teacher's
 // `/teacher/images` share: they differ in who is let in, which folder of the
-// bucket an upload goes to, and a teacher's own daily limit.
+// bucket an upload goes to, whose it is recorded as, and a teacher's own daily limit.
 
-/** Where one request's upload goes, ending in `/`, and the bytes that folder
- *  alone may take in a day, on top of the server's limit. */
-export interface ImageFolder {
-  prefix: string;
-  dailyBytes?: number;
-}
+/** Where one request's upload goes, a folder ending in `/`; who it is recorded
+ *  as, null for the organisers; and the bytes a teacher alone may upload in a
+ *  day, on top of the server's limit. */
+export type ImageUploader = { prefix: string } & ({ createdBy: null } | { createdBy: string; dailyBytes: number });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -30,7 +28,7 @@ const TOO_LARGE = `An image is at most ${IMAGE_MAX_BYTES} bytes.`;
  * answered with its public URL; nothing is saved to a problem. Without
  * uploads the POST is not there, so no koa-body writes a file to disk. `auth`
  * comes first, so nothing parses a body before the login is checked
- * (admin_session.test.ts holds every admin route to that); `folderOf` reads
+ * (admin_session.test.ts holds every admin route to that); `uploaderOf` reads
  * its state.
  */
 export function addImageRoutes(
@@ -39,7 +37,7 @@ export function addImageRoutes(
   auth: Router.Middleware<DefaultState, Server.AppCtx>,
   teams: TeamsRepository,
   images: ImageUploads | undefined,
-  folderOf: (images: ImageUploads, state: unknown) => ImageFolder,
+  uploaderOf: (images: ImageUploads, state: unknown) => ImageUploader,
 ) {
   router.get(path, auth, apiErrorBody, (ctx) => {
     ctx.body = { enabled: images !== undefined };
@@ -53,7 +51,7 @@ export function addImageRoutes(
     onError: refuseUpload({ tooLarge: "IMAGE_TOO_LARGE" }, TOO_LARGE),
   }), async (ctx) => {
     try {
-      const folder = folderOf(images, ctx.state);
+      const uploader = uploaderOf(images, ctx.state);
       // The editor sends one file; anything after it is ignored.
       const [file] = [ctx.request.files?.file ?? []].flat();
       if (file === undefined) refuse(ctx, 400, "IMAGE_NO_FILE", 'No file uploaded.');
@@ -66,15 +64,15 @@ export function addImageRoutes(
       const since = new Date(Date.now() - DAY_MS);
       const limits = [
         { recent: await teams.imageBytesSince(since), most: IMAGE_DAILY_BYTES },
-        ...folder.dailyBytes === undefined ? []
-          : [{ recent: await teams.imageBytesSince(since, folder.prefix), most: folder.dailyBytes }],
+        ...uploader.createdBy === null ? []
+          : [{ recent: await teams.imageBytesSince(since, uploader.createdBy), most: uploader.dailyBytes }],
       ];
       if (limits.some(({ recent, most }) => recent + bytes.length > most)) {
         refuse(ctx, 429, "IMAGE_DAILY_LIMIT", 'The upload limit of the last 24 hours is reached.');
       }
-      const key = imageKey(folder.prefix, bytes, kind);
+      const key = imageKey(uploader.prefix, bytes, kind);
       await images.store.put(key, bytes, kind.contentType);
-      await teams.recordImageUpload(key, bytes.length);
+      await teams.recordImageUpload(key, bytes.length, uploader.createdBy);
       ctx.body = { url: `${IMAGE_PUBLIC_URL}${key}` };
     } finally {
       const uploaded = Object.values(ctx.request.files ?? {}).flat();
