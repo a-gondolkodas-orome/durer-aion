@@ -34,7 +34,8 @@ deploy never undoes an organiser's fix, and a fix made only in code does not rea
   competition's page and a problem's editor show how the two copies differ.
 - **To serve the code's:** *Visszaállítás a kódból* on the same page deletes the database's
   copy. A competition's start window goes back to the code's with it.
-- **To keep the database's:** carry it into the bank, and once that is deployed delete the
+- **To keep the database's:** carry it into the bank
+  ([*Database edits, back into a bank*](#database-edits-back-into-a-bank)), and once that is deployed delete the
   copy, which would hide the code's later fixes.
 
 ## In code
@@ -86,6 +87,9 @@ database's copy, and export again.
 
 ### From a finished round to a practice set
 
+If the round's bank is in code already, see
+[*Database edits, back into a bank*](#database-edits-back-into-a-bank) instead of step 2.
+
 1. **Export** the database.
 2. **Make the bank:**
 
@@ -107,6 +111,27 @@ database's copy, and export again.
    private one.
 5. **The database need not be wiped** before the deploy, but its copy is served until it
    is. If a problem was fixed on the admin page after the export, carry the fix into the bank.
+
+### Database edits, back into a bank
+
+A round written in code may be edited on the admin page before or after it is played. The
+export then holds only what differs from the code, perhaps one problem without its
+competition. To carry it into the bank that exists:
+
+```bash
+npm run bank:update -- <bundle.json> <bank-name> [<competition id>...]
+```
+
+- It writes anew each competition and problem that differs, and leaves the rest of the file
+  as it is. A comment inside a rewritten one is lost. **Read the diff:** the database's copy
+  wins, over a later fix in the code too.
+- A problem new in one of the bank's relays is added. A new competition is, if you name it.
+- It says what it left out: what another bank holds, which needs its own run, and what no
+  bank holds.
+- A problem no relay of the bank names any more stays in it, and is listed for you to remove.
+
+Then run `npm run check`. Once it is deployed, delete the database's copies on the admin
+page, or they hide the code's later fixes.
 
 ### A teacher's set, by its link
 

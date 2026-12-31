@@ -27,6 +27,7 @@
     "new-id": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/new-id.mjs",
     "bank:images": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/problem-bank/src/bank-images.ts",
     "bank:from-bundle": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/problem-bank/src/bank-from-bundle.ts",
+    "bank:update": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/problem-bank/src/bank-update.ts",
     "report:outdated": "node scripts/dependency-report.mjs",
     "update:minors": "node scripts/dependency-report.mjs --write",
     "stack:build": "docker compose --env-file=.env.docker build",
