@@ -12,6 +12,30 @@ a new command or gate, a removed package, a new convention — or a decision the
 need to know. What was refactored is not enough. In both parts the most important
 comes first, not the earliest merged.
 
+## December 2026, as of 2026-12-31
+
+- **Every released relay is on the relay practice site**, `/valto/`: editions 13
+  to 18 are new, 19 and 20 have the released rounds they lacked, several rounds
+  can be played in English too, and a set has a link of its own to share (#927,
+  #912, #925, #922, #923, #908, #964)
+- **In the live round**, a team can take back a move within its own turn in the
+  strategy games, a strategy move sent after the 10-second allowance is refused,
+  and the countdown follows the server's time even while the bot is thinking
+  (#911, #904, #900)
+- **Organisers can fix a competition or problem held in code from the admin
+  page**, without a deploy, and upload images for problems (#998, #999, #943)
+- **A round's results download from the admin page**, and the team import takes
+  CSV with Hungarian column names (#1003, #958, #994)
+
+### For developers
+
+- Two features are merged but not deployed: teacher accounts, for teachers to
+  build and share their own relays on a separate server
+  (`npm run stack:teacher`), and the backup round's login, uploads and scoring on
+  AWS Lambda (`apps/backup-endpoint`) (#945, #954, #970, #980, #982, #987)
+- A changed database model needs a migration, which the backend runs as it
+  starts (#995)
+
 ## November 2026, as of 2026-11-30
 
 - **Competitions are data, and organisers build them on the admin page**: a
