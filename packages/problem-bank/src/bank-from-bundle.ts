@@ -43,17 +43,34 @@ export function readBundleFile(path: string): Bundle {
   return bundle;
 }
 
-/// The source of a file under banks/ that exports `bank`. The literals are
-/// JSON: valid TypeScript, which the banks' ESLint rules pass as it is.
+/// `value` as the banks write it, its lines after the first at `indent`: ids in
+/// single quotes and prose in double, and on one line what is in an array, the
+/// metadata and the strategy game.
+export function bankLiteral(value: unknown, indent = '', oneLine = false): string {
+  if (typeof value === 'string') return /^[\w-]+$/.test(value) ? `'${value}'` : JSON.stringify(value);
+  if (typeof value !== 'object' || value === null) return JSON.stringify(value);
+  const isArray = Array.isArray(value);
+  const flat = oneLine || (isArray && value.every(each => typeof each !== 'object'));
+  const parts = Object.entries(value).map(([key, each]) => {
+    const text = bankLiteral(each, `${indent}  `, flat || isArray || key === 'metadata' || key === 'strategy');
+    return isArray ? text : `${/^[a-z]\w*$/i.test(key) ? key : bankLiteral(key)}: ${text}`;
+  });
+  const [open, close] = isArray ? '[]' : '{}';
+  if (parts.length === 0) return open + close;
+  if (flat) return isArray ? `[${parts.join(', ')}]` : `{ ${parts.join(', ')} }`;
+  return `${open}\n${parts.map(part => `${indent}  ${part},\n`).join('')}${indent}${close}`;
+}
+
+/// The source of a file under banks/ that exports `bank`.
 export function bankFile(bank: Bank): string {
   return [
     "import type { CompetitionBank, ProblemBank } from '../src/sources';",
     '',
     '// TODO: which round this is, as the other banks say.',
     '',
-    `export const competitions: CompetitionBank = ${JSON.stringify(bank.competitions, null, 2)};`,
+    `export const competitions: CompetitionBank = ${bankLiteral(bank.competitions)};`,
     '',
-    `export const problems: ProblemBank = ${JSON.stringify(bank.problems, null, 2)};`,
+    `export const problems: ProblemBank = ${bankLiteral(bank.problems)};`,
     '',
   ].join('\n');
 }

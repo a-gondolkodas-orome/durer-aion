@@ -41,7 +41,7 @@ describe('bank-from-bundle.ts', () => {
     const printed = writeBank(bundlePath, 'csomag-proba', [VALTO], directory);
 
     const written = readFileSync(join(directory, 'csomag-proba.ts'), 'utf8');
-    expect(written).toContain(`"${VALTO}": {`);
+    expect(written).toContain(`'${VALTO}': {`);
     expect(written).not.toContain(TELJES);
     expect(printed).toContain("  import * as csomagProba from './banks/csomag-proba';");
     expect(printed).toContain('  csomagProba,  (in the banks list)');
