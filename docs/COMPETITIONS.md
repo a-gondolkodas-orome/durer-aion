@@ -122,7 +122,6 @@ npm run bank:update -- <bundle.json> <bank-name> [<competition id>...]
 - It writes anew each competition and problem that differs, and leaves the rest of the file
   as it is. A comment inside a rewritten one is lost. **Read the diff:** the database's copy
   wins, over a later fix in the code too.
-- A start window is not carried over: it is that server's own, and the bank's stays.
 - A problem new in one of the bank's relays is added. A new competition is, if you name it.
 - It says what it left out: what another bank holds, which needs its own run, and what no
   bank holds.

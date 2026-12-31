@@ -47,8 +47,6 @@ export interface BankUpdate {
   source: string;
   changed: string[];
   added: string[];
-  /// Competitions whose start window in the bundle is not the bank's.
-  windows: string[];
   /// Problems of the bank that a relay of it named before, and none does now.
   dropped: string[];
   /// What the bundle holds and this bank does not take, with the bank that holds it, if one does.
@@ -70,7 +68,7 @@ export function updateBank(source: string, banks: ReadonlyMap<string, Bank>, nam
   });
   if (errors.length > 0) throw new Error(errors.join('\n'));
 
-  const update: BankUpdate = { source, changed: [], added: [], windows: [], dropped: [], left: [] };
+  const update: BankUpdate = { source, changed: [], added: [], dropped: [], left: [] };
   const take = (map: keyof Bank, id: string, value: unknown) => {
     const held = before[map][id];
     if (isDeepStrictEqual(held, value)) return;
@@ -79,13 +77,10 @@ export function updateBank(source: string, banks: ReadonlyMap<string, Bank>, nam
   };
 
   const competitions = { ...before.competitions };
-  for (const [id, { startWindow, ...rest }] of Object.entries(bundle.competitions)) {
+  for (const [id, competition] of Object.entries(bundle.competitions)) {
     if (!(id in competitions) && !ids.includes(id)) continue;
-    // A window is one server's. In the bank, every server would hold teams to it.
-    const kept = before.competitions[id]?.startWindow;
-    if (!isDeepStrictEqual(startWindow, kept)) update.windows.push(id);
-    competitions[id] = kept === undefined ? rest : { ...rest, startWindow: kept };
-    take('competitions', id, competitions[id]);
+    competitions[id] = competition;
+    take('competitions', id, competition);
   }
 
   const named = namedIn(competitions);
@@ -113,7 +108,7 @@ export async function writeUpdate(bundlePath: string, name: string, ids: readonl
   for (const file of readdirSync(directory).filter(file => file.endsWith('.ts'))) {
     banks.set(file.slice(0, -'.ts'.length), await import(pathToFileURL(join(directory, file)).href) as Bank);
   }
-  const { source, changed, added, windows, dropped, left } =
+  const { source, changed, added, dropped, left } =
     updateBank(existsSync(path) ? readFileSync(path, 'utf8') : '', banks, name, bundle, ids);
   const isChanged = changed.length + added.length > 0;
   if (isChanged) writeFileSync(path, source);
@@ -123,7 +118,6 @@ export async function writeUpdate(bundlePath: string, name: string, ids: readonl
     isChanged ? `Updated ${path}. Read its diff before committing.` : `Nothing to change in ${name}.`,
     ...list('Changed:', changed),
     ...list('Added:', added),
-    ...list('Start window not carried over, as it is the server\'s own:', windows),
     ...list('No longer in a relay of this bank, but still in it. Remove one by hand if nothing else uses it:', dropped),
     ...list('In the bundle, but not in this bank, so left out:',
       left.map(({ id, bank }) => bank === undefined ? `${id}, in no bank` : `${id}, in ${bank}: update that bank too`)),

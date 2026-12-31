@@ -72,12 +72,6 @@ describe('updateBank', () => {
     }));
   });
 
-  it('leaves out a start window, which is the server\'s own, and says so', () => {
-    const startWindow = { opensAt: '2026-11-20T15:00+01:00' };
-    const windowed = bundle({ [VALTO]: { ...BANK.competitions[VALTO], startWindow } });
-    expect(update(windowed)).toMatchObject({ source: SOURCE, changed: [], windows: [VALTO] });
-  });
-
   it('refuses a relay naming a problem no one holds, a competition the bundle lacks, and one a bank holds', () => {
     expect(() => update(bundle({ [VALTO]: relay(['nnnnnnnnnn--nincs', 3]) })))
       .toThrow('A relay names the problem nnnnnnnnnn--nincs, which neither the bundle nor a bank holds');
