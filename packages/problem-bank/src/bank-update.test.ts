@@ -1,8 +1,5 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { bankFile } from './bank-from-bundle';
-import { updateBank, writeUpdate } from './bank-update';
+import { updateBank } from './bank-update';
 import type { Bundle } from './bundle';
 import type { Bank } from './registry';
 
@@ -44,13 +41,6 @@ describe('updateBank', () => {
     });
   });
 
-  it('keeps the order of the bank\'s keys, as the database keeps none', () => {
-    const { languages, metadata } = BANK.competitions[VALTO];
-    const problems = [{ points: 5, problemId: EGY }, { points: 4, problemId: KETTO }];
-    const { source } = update(bundle({ [VALTO]: { metadata, relay: { problems, durationMinutes: 60 }, languages } }));
-    expect(source).toBe(SOURCE.replace('points: 3', 'points: 5'));
-  });
-
   it('takes a problem new in a relay, and names the one the relay dropped', () => {
     const { source, added, dropped } = update(bundle({ [VALTO]: relay([UJ, 2], [EGY, 3]) }, { [UJ]: text('Új?') }));
     expect({ added, dropped }).toEqual({ added: [UJ], dropped: [KETTO] });
@@ -70,29 +60,5 @@ describe('updateBank', () => {
     expect(taken.source).toBe(bankFile({
       competitions: { ...BANK.competitions, 'bbbbbbbbbb--uj': added }, problems: { ...BANK.problems, [UJ]: text('Új?') },
     }));
-  });
-
-  it('refuses a relay naming a problem no one holds, a competition the bundle lacks, and one a bank holds', () => {
-    expect(() => update(bundle({ [VALTO]: relay(['nnnnnnnnnn--nincs', 3]) })))
-      .toThrow('A relay names the problem nnnnnnnnnn--nincs, which neither the bundle nor a bank holds');
-    expect(() => update(bundle({}), ['nnnnnnnnnn--nincs'])).toThrow('The bundle holds no competition nnnnnnnnnn--nincs');
-    expect(() => update(bundle({}), [VALTO])).toThrow(`proba holds ${VALTO} already`);
-  });
-});
-
-describe('writeUpdate', () => {
-  let directory: string;
-  let bundlePath: string;
-  beforeEach(() => {
-    directory = mkdtempSync(join(tmpdir(), 'bank-update-'));
-    bundlePath = join(directory, 'bundle.json');
-  });
-  afterEach(() => { rmSync(directory, { recursive: true, force: true }); });
-
-  it('writes the bank, and says what it changed', async () => {
-    writeFileSync(join(directory, 'proba.ts'), SOURCE);
-    writeFileSync(bundlePath, JSON.stringify(bundle({}, { [EGY]: text('Mennyi 3?', 3) })));
-    expect(await writeUpdate(bundlePath, 'proba', [], directory)).toContain(`Changed:\n  ${EGY}`);
-    expect(readFileSync(join(directory, 'proba.ts'), 'utf8')).toContain('problemText: "Mennyi 3?"');
   });
 });

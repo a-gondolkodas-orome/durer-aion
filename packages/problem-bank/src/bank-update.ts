@@ -99,14 +99,14 @@ export function updateBank(source: string, banks: ReadonlyMap<string, Bank>, nam
   return update;
 }
 
-/// Updates `<directory>/<name>.ts` from the bundle at `bundlePath`, and
+/// Updates `banks/<name>.ts` from the bundle at `bundlePath`, and
 /// returns what it did, as text to print.
-export async function writeUpdate(bundlePath: string, name: string, ids: readonly CompetitionId[], directory = BANKS): Promise<string> {
+async function writeUpdate(bundlePath: string, name: string, ids: readonly CompetitionId[]): Promise<string> {
   const bundle = readBundleFile(bundlePath);
-  const path = join(directory, `${name}.ts`);
+  const path = join(BANKS, `${name}.ts`);
   const banks = new Map<string, Bank>();
-  for (const file of readdirSync(directory).filter(file => file.endsWith('.ts'))) {
-    banks.set(file.slice(0, -'.ts'.length), await import(pathToFileURL(join(directory, file)).href) as Bank);
+  for (const file of readdirSync(BANKS).filter(file => file.endsWith('.ts'))) {
+    banks.set(file.slice(0, -'.ts'.length), await import(pathToFileURL(join(BANKS, file)).href) as Bank);
   }
   const { source, changed, added, dropped, left } =
     updateBank(existsSync(path) ? readFileSync(path, 'utf8') : '', banks, name, bundle, ids);
