@@ -15,7 +15,7 @@ import { IMAGE_CDN_HOST } from 'schemas';
  *  for `IMAGE_TOO_LARGE` names this number. */
 export const IMAGE_MAX_BYTES = 900 * 1024;
 
-/** The bytes one server may upload in any 24 hours, teachers' uploads
+/** The bytes one server may upload in any 24 hours, every folder's uploads
  *  included. Far above an organiser's busiest day, and far below anything that
  *  shows on the bill: it bounds what a leaked admin password can do. */
 export const IMAGE_DAILY_BYTES = 200 * 1024 * 1024;
@@ -144,13 +144,14 @@ export const IMAGE_PUBLIC_URL = `https://${IMAGE_CDN_HOST}/`;
 /** What the upload routes need: where in the bucket uploads go, and the store
  *  that puts them there. */
 export interface ImageUploads {
-  /** `problems/` on a competition or teacher server, `dev/` on a developer's machine, whose
-   *  uploads the bucket deletes after 30 days. */
+  /** `problems/` on a competition or teacher server, `dev/` on a developer's
+   *  machine, whose uploads the bucket deletes after 30 days. */
   prefix: string;
   store: ImageStore;
 }
 
-/** One folder ending in `/`, which reaches outside none of the bucket's. */
+/** One folder ending in `/`: nothing in it is a LIKE wildcard
+ *  (`imageBytesSince`) or reaches outside the bucket's folders. */
 const FOLDER = /^[a-z0-9][a-z0-9-]*\/$/;
 
 /**

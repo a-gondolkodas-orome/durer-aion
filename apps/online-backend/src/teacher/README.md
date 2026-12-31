@@ -46,7 +46,7 @@ it in this package's `.env`.
   (`teacherCompetitionErrors`). Who may change
   and name what is the core's (`mayChange`, `ownProblemFor`); these routes
   only say who the writer is. `/teacher/images` is the organisers' image
-  upload into the teachers' folder, recorded as the teacher's and within a daily limit of their own, on a server with
+  upload with the teacher's own folder and daily limit, on a server with
   uploads (docs/DEPLOYMENT.md § *Image uploads*)
 - `teams.ts` — the teacher's teams under `/teacher/teams`: the organisers'
   team import (`PUT /teacher/teams/import`), into the teacher's own
@@ -79,8 +79,8 @@ it in this package's `.env`.
 
   `npm run teacher:purge -- --all --dry-run` lists every teacher with their
   id, which the Tanárok tab does not show. Their images stay in the bucket, since no
-  server key may delete there: the purge names those only they uploaded, to delete in the
-  S3 console only once no set on the relay practice site uses them
+  server key may delete there: the purge names the folders, to delete in the
+  S3 console only once no set on the relay practice site uses their images
 
 ## Deleting it
 

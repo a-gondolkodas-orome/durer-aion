@@ -597,8 +597,8 @@ Steps 0 to 10 above, with these differences:
 
 - **2.** Clone the public repo over HTTPS, as a test drive does; no deploy key.
 - **4.** Credentials of its own. To let teachers upload figures, give it uploads as
-  [*Image uploads*](#image-uploads) says, `IMAGE_UPLOAD_PREFIX=problems/` included:
-  their images then go to `teacher/`.
+  [*Image uploads*](#image-uploads) says, `IMAGE_UPLOAD_PREFIX=problems/` included: each
+  teacher's images then go to `teacher/<their id>/`.
 - **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
   too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
   the TLS overlay `.env.docker` names in `COMPOSE_FILE`. The gate's check is the same.
@@ -622,17 +622,16 @@ docs hold the account, the console steps and what to do on a cost alert.
 
 | who | IAM group | may | prefix |
 | --- | --- | --- | --- |
-| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `problems/`, and `teacher/` for teachers' uploads, kept |
+| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `problems/` and `teacher/`, kept |
 | a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
 | an organiser, in the console | | everything | `rounds/<round>/`, kept: past rounds' figures, `rounds/19d/` for the 19th final |
 
-**An image never moves**, since banks, databases and running matches hold its address. So a
-folder says only what never changes, such as whose uploads it holds: not whether a round is
-public, nor which competition a problem is in, which may be several. No folder is secret, as CloudFront serves them all; an
-image nobody knows the address of is protected by its unguessable name. Which teacher
-uploaded an image is not in its address, which is public, but in the server's `ImageUploads`
-table. Before deleting one, check that no bank and no
-server's database uses it: a copied problem shares its original's image.
+**An image never moves**, not even when its set is published: banks, databases and running
+matches hold its address. So a folder says only what never changes, such as whose uploads it
+holds: not whether a round is public, nor which competition a problem is in, which may be
+several. No folder is secret, as CloudFront serves them all; what protects an image is its
+unguessable name. Before deleting one, check that no bank and no server's database uses it:
+a copied problem shares its original's image.
 
 No key can read, list or delete; a user per server is what a key is revoked by. A budget
 on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`
@@ -653,8 +652,9 @@ To give a server uploads:
 3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
    and uncomment `IMAGE_UPLOAD_PREFIX=problems/`. `npm run stack:prod` again.
 
-On a teacher server ([*A teacher server*](#a-teacher-server)) teachers' images go to
-`teacher/`, each teacher's within a daily limit of their own. A developer sets only the key, of a user in the dev group, in `apps/online-backend/.env`: uploads then go to `dev/`, and the
+On a teacher server ([*A teacher server*](#a-teacher-server)) each teacher's images go to
+`teacher/<their id>/`, within a daily limit of their own. A developer sets only the key, of
+a user in the dev group, in `apps/online-backend/.env`: uploads then go to `dev/`, and the
 editor warns about an image there.
 
 ## Troubleshooting

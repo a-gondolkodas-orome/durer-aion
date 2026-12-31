@@ -24,13 +24,6 @@ export const migrations: Migration[] = [
         ADD COLUMN IF NOT EXISTS "lastUsedOn" DATE DEFAULT NULL
     `,
   },
-  {
-    name: '2026-12-31-image-uploads-created-by',
-    sql: `
-      ALTER TABLE IF EXISTS "ImageUploads"
-        ADD COLUMN IF NOT EXISTS "createdBy" VARCHAR(255) DEFAULT NULL
-    `,
-  },
 ];
 
 /**

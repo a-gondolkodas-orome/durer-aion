@@ -96,7 +96,9 @@ database's copy, and export again.
    It writes `packages/problem-bank/banks/<bank-name>.ts` with those competitions and the
    bundle's problems they use. Name all of a round's competitions in one run, so that a
    problem they share goes into the one bank; name none to list what the bundle holds. Replace the
-   file's `TODO` comment with which round it is.
+   file's `TODO` comment with which round it is. The images stay where they were uploaded, and
+   nobody copies them ([`DEPLOYMENT.md`](DEPLOYMENT.md#image-uploads)); `npm run check` refuses
+   a bank with one in `dev/` or on another website.
 3. **Register it** in `all.ts`, and in `practice-sets.ts` for the relay practice site, with
    the lines the script prints. Then run `npm run check`, which is what catches a competition the
    rules refuse or an id another bank holds; the script checks neither.
@@ -116,8 +118,8 @@ site's code. It outlives the teacher server, and later edits there do not reach 
    nothing that may not be published, no competition still to be held with it.
 2. **Download it** on the admin page, from the competition's own page: *Feladatsor
    letöltése*. The export of the whole database leaves teachers' competitions out.
-3. **Make the bank** as in step 2 above, with that file. Its images stay where they
-   are in the bucket, and must then outlive the teacher's account.
+3. **Make the bank** as in step 2 above, with that file. The images the teacher uploaded
+   stay in their own folder in the bucket, which must then outlive their account.
 4. **Register it** in `practice-sets.ts` alone, its id in `unlistedIds`, not in `all.ts`: no
    live round serves it. Two sets' slugs may not be the same; before the first deploy, a
    clashing id can be changed in the bank. Then run `npm run check`.

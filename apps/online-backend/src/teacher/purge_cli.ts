@@ -18,7 +18,7 @@ if (named.length !== 1 || named[0] === '') {
 }
 const target: PurgeTarget = named[0] === '--all' ? 'all' : { teacherId: named[0] };
 
-function print({ purged, errors, teachers, competitions, problems, teams, matches, images }: PurgeReport): void {
+function print({ purged, errors, teachers, competitions, problems, teams, matches, imageFolders }: PurgeReport): void {
   const list = (items: string[]) => items.length === 0 ? ' none' : `\n${items.map(each => `  ${each}`).join('\n')}`;
   console.log(`Teachers:${list(teachers.map(({ id, name }) => `${id} ${name}`))}`);
   console.log(`Competitions:${list(competitions)}`);
@@ -29,9 +29,9 @@ function print({ purged, errors, teachers, competitions, problems, teams, matche
     return;
   }
   console.log(purged ? 'Removed all of the above.' : 'Dry run: nothing was removed.');
-  if (images.length > 0) {
-    console.log(`The images only they uploaded stay in the bucket, which no server key may delete from:${list(images)}`);
-    console.log('Warning: a set on the relay practice site may still show one of these images. Delete one in the S3 console only once no published set uses it.');
+  if (imageFolders.length > 0) {
+    console.log(`Their images stay in the bucket, which no server key may delete from:${list(imageFolders)}`);
+    console.log('Warning: a set on the relay practice site may still show images from these folders. Delete one in the S3 console only once no published set uses it.');
   }
 }
 
