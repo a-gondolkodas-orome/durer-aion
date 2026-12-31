@@ -99,20 +99,21 @@ for a gap: centred lines broken by `\\` do not align.
 ## 5. Images live on S3, and the user uploads them
 
 Never try to upload. Name each file `<16 random letters and digits>-<name>.svg`
-(or `.png`), put them in one folder per round, and send the user a zip of
+(or `.png`), put them in one folder per year, and send the user a zip of
 those folders from the gitignored `scripts/figures/output/`. The folder is the
-S3 prefix: `rounds/`, the edition and the round's letter, `rounds/19d/` for a
-final (*döntő*), `rounds/19h/` for a local round (*helyi*), `rounds/19o/` for an
-online one; never `problems/`, `teacher/` or `dev/`, which hold the problem
-editor's uploads, and the bucket deletes `dev/` after 30 days. Ask the user to upload each folder under that prefix to
-the `durerimages` bucket, then set
+S3 prefix, `problems/<year>/`, by the calendar year the round was held in: for
+edition N, N + 2006 for a local (*helyi*) or online round, in the autumn, and
+N + 2007 for a final (*döntő*), in the winter after it. So `problems/2025/` is
+the 19th's local and online rounds and the 18th's final. Never `teacher/` or
+`dev/`: the bucket deletes `dev/` after 30 days. Ask the user to upload each
+folder under that prefix to the `durerimages` bucket, then set
 
     imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/<prefix>/<file>'
 
 on the problem's content in every language that has it: CloudFront serves the
 bucket, which does not answer public requests itself. Once they say it is
-uploaded, check every URL answers 200 and matches the local file's checksum. A
-redrawn figure gets a new random name rather than overwriting the old file,
+uploaded, check that every URL opens (`npm run bank:images -- <bank-name>`)
+and matches the local file's checksum. A redrawn figure gets a new random name rather than overwriting the old file,
 since CloudFront keeps serving its cached copy of a key.
 
 ## 6. The bank, and checking it

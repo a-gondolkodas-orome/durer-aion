@@ -624,14 +624,23 @@ docs hold the account, the console steps and what to do on a cost alert.
 | --- | --- | --- | --- |
 | a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `problems/` and `teacher/`, kept |
 | a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
-| an organiser, in the console | | everything | `rounds/<round>/`, kept: past rounds' figures, `rounds/19d/` for the 19th final |
+| an organiser, in the console | | everything | `problems/`, for a figure uploaded by hand |
+
+| folder | holds |
+| --- | --- |
+| `problems/<year>/` | the organisers' images: by the year of the upload from the editor, and by the round's own year for a past round's figures |
+| `teacher/<teacher id>/` | a teacher's uploads |
+| `dev/` | a developer's |
 
 **An image never moves**, not even when its set is published: banks, databases and running
-matches hold its address. So a folder says only what never changes, such as whose uploads it
-holds: not whether a round is public, nor which competition a problem is in, which may be
-several. No folder is secret, as CloudFront serves them all; what protects an image is its
-unguessable name. Before deleting one, check that no bank and no server's database uses it:
-a copied problem shares its original's image.
+matches hold its address. A round may start in code, be edited in the database and end up in
+a practice set, and a problem may be in several rounds, so a folder says only what never
+changes: not the round, nor whether it is public. No folder is secret, as CloudFront serves
+them all; what protects an image is its unguessable name.
+
+`npm run bank:images -- <bank-name>`, or with an exported bundle's file, lists a round's
+images and checks that each opens; with neither, every bank's. Before deleting an image,
+check that no bank and no server's database uses it: a copied problem shares its original's.
 
 No key can read, list or delete; a user per server is what a key is revoked by. A budget
 on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`

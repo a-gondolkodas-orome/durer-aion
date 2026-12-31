@@ -77,7 +77,7 @@ describe("POST /team/admin/images", () => {
     const { status, body } = await upload(form({ bytes: PNG, name: "abra.svg", type: "image/svg+xml" }));
     expect(status).toBe(200);
     expect(stored).toHaveLength(1);
-    expect(stored[0].key).toMatch(/^dev\/[0-9a-f]{32}\.png$/);
+    expect(stored[0].key).toMatch(/^dev\/\d{4}\/[0-9a-f]{32}\.png$/);
     expect(stored[0].contentType).toBe("image/png");
     expect(body).toEqual({ url: `${IMAGE_PUBLIC_URL}${stored[0].key}` });
   });
