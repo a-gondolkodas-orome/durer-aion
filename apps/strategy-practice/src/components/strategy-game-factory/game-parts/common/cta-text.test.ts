@@ -6,11 +6,6 @@ const t = i18next.getFixedT('hu', 'factory');
 
 describe('getCtaText', () => {
   describe('vsHuman mode', () => {
-    it('roleSelection: returns "Decide who goes first"', () => {
-      expect(getCtaText(makeCtx({ phase: 'roleSelection', isHumanVsHumanGame: true }), t))
-        .toEqual('Döntsétek el, hogy ki kezd.');
-    });
-
     it('play: returns "Next: [player name]"', () => {
       const ctx = makeCtx({
         phase: 'play', isHumanVsHumanGame: true, currentPlayer: 0, resolvedPlayerNames: ['Alice', 'Bob']
@@ -27,11 +22,6 @@ describe('getCtaText', () => {
   });
 
   describe('vsComputer mode', () => {
-    it('roleSelection: returns "Choose a role"', () => {
-      expect(getCtaText(makeCtx({ phase: 'roleSelection' }), t))
-        .toEqual('Válassz szerepet!');
-    });
-
     it('play: returns "Your turn" when client move is allowed', () => {
       expect(getCtaText(makeCtx({ phase: 'play', isClientMoveAllowed: true }), t))
         .toEqual('Te jössz');

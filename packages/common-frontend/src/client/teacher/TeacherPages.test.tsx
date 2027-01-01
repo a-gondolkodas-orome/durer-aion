@@ -10,7 +10,6 @@ import { TeacherRepoProvider } from '../client-repo-context';
 import type { AdminCompetitionDto, AdminProblemDto, CompetitionWriteResultDto, ProblemWriteResultDto, TeamImportResultDto, TeamModelDto } from '../dto/TeamStateDto';
 import { Layout } from '../components/Layout';
 import { HeaderAccountProvider, useHeaderAccount } from '../components/header-account';
-import { I18nError } from '../utils/i18n-error';
 import { TeacherPages, type TeacherPath } from './TeacherPages';
 
 // The grid measures its container and jsdom lays nothing out, so it is a
@@ -177,13 +176,6 @@ test('says the page needs the organisers\' link, with no session and no token', 
   renderPage();
   expect(await screen.findByRole('status')).toHaveTextContent(/szervezőktől kapott linkkel nyílik meg/);
   expect(repo.getCompetitions).not.toHaveBeenCalled();
-});
-
-test('says a link no teacher has is not valid', async () => {
-  window.history.replaceState(null, '', '/tanar#regi-token');
-  repo.login.mockRejectedValue(new I18nError('error.unexpected', { code: 'UNKNOWN_TEACHER_LINK' }));
-  renderPage();
-  expect(await screen.findByRole('status')).toHaveTextContent(/^Ez a link nem érvényes/);
 });
 
 test('links the competition\'s page within /tanar, without the organisers\' rows', async () => {

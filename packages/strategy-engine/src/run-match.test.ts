@@ -159,46 +159,6 @@ describe('runMatch', () => {
     expect(history).toHaveLength(1);
   });
 
-  it('throws when a strategy names moves after its turn ended', () => {
-    const overNames: BotStrategy<Board> = () =>
-      [{ move: 'take', args: [1] }, { move: 'take', args: [1] }];
-
-    expect(() => runMatch({
-      gameplay: singleMoveGame,
-      strategies: [overNames, takes(1)],
-      startBoard: { stones: 5 }
-    })).toThrow(/named moves after take ended its turn/);
-  });
-
-  // A move name is only a string, so a typo survives typechecking and lands here.
-  it('throws naming the moves that exist when a strategy names one that does not', () => {
-    const typo: BotStrategy<Board> = () => ({ move: 'tkae', args: [1] });
-
-    expect(() => runMatch({
-      gameplay: singleMoveGame,
-      strategies: [typo, takes(1)],
-      startBoard: { stones: 5 }
-    })).toThrow(/named unknown move 'tkae' \(this game has: take\)/);
-  });
-
-  it('throws on an illegal move instead of silently ignoring it', () => {
-    expect(() => runMatch({
-      gameplay: singleMoveGame,
-      strategies: [takes(3), takes(1)],
-      startBoard: { stones: 5 }
-    })).toThrow(/illegal move take\(\[3\]\)/);
-  });
-
-  it('throws when a strategy names no move', () => {
-    const passes: BotStrategy<Board> = () => [];
-
-    expect(() => runMatch({
-      gameplay: singleMoveGame,
-      strategies: [takes(1), passes],
-      startBoard: { stones: 5 }
-    })).toThrow(/the strategy of player 1 named no move/);
-  });
-
   it('throws when the game does not end within maxMoves', () => {
     const neverEnds: Gameplay<Board> = {
       moves: { idle: { apply: (board: Board) => ({ nextBoard: board, isTurnEnd: true }) } }

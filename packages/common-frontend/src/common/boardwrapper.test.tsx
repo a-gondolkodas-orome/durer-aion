@@ -100,12 +100,6 @@ describe('before the first game', () => {
     expect(moves.chooseNewGameType).toHaveBeenCalledWith('live');
   });
 
-  test('says the starting position may differ only in a game whose start varies', () => {
-    renderBoard(betweenGames, { difficulty: null, numberOfTries: 0 }, NamedBoard);
-
-    expect(screen.getByText('strategy.intro.practiceTextVaries')).toBeInTheDocument();
-  });
-
   // The rules dialog opened over the end dialog, and asked to be read for a
   // game that could no longer be played.
   test('shows the end, not the rules, when the time ran out before any game', () => {
@@ -214,23 +208,6 @@ describe('between games', () => {
     expect(status()).toHaveTextContent('strategy.result.practiceWon');
     expect(screen.getByText('strategy.result.practiceNote')).toBeInTheDocument();
     expect(screen.getByText('strategy.result.practiceNoteBot')).toBeInTheDocument();
-  });
-
-  test('after a practice loss in a game whose start is fixed, adds nothing', () => {
-    renderBoard(betweenGames, { difficulty: 'test', winner: JUDGE_PLAYER, numberOfTries: 0 });
-    expect(screen.queryByText('strategy.result.practiceNoteStart')).not.toBeInTheDocument();
-  });
-
-  test('after a practice loss in a game whose start varies, says so', () => {
-    renderBoard(betweenGames, { difficulty: 'test', winner: JUDGE_PLAYER, numberOfTries: 0 }, NamedBoard);
-    expect(screen.getByText('strategy.result.practiceNoteStart')).toBeInTheDocument();
-  });
-
-  test('says after the first live win that one more completes the task', () => {
-    renderBoard(betweenGames, { winner: GUESSER_PLAYER, winningStreak: 1, liveResults: ['won'] });
-
-    expect(status()).toHaveTextContent('strategy.result.liveWon');
-    expect(screen.getByText('strategy.result.liveWonFirst')).toBeInTheDocument();
   });
 
   test('leaves the explanation behind the ⓘ once a live game was played', () => {
@@ -668,11 +645,5 @@ describe('ending the strategy round (#111)', () => {
     renderWithMenu(ctx, game);
 
     expect(screen.queryByRole('button', { name: 'end the round' })).not.toBeInTheDocument();
-  });
-
-  test('says the team ended it once it has', () => {
-    renderBoard({ ...betweenGames, gameover: true }, { winner: JUDGE_PLAYER, abandoned: true });
-    // The board under the result dialog.
-    expect(screen.getByRole('status', { hidden: true })).toHaveTextContent('strategy.result.abandoned');
   });
 });

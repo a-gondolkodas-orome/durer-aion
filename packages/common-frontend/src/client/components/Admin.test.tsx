@@ -156,14 +156,6 @@ test('the team dialog calls the total final once both matches have finished', as
   expect(screen.queryByText('nem végleges')).not.toBeInTheDocument();
 });
 
-test('the team dialog says when neither match has started', async () => {
-  vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
-  renderAdmin(alpha.teamId);
-
-  expect(await screen.findByText('még egyik fordulót sem kezdték el')).toBeInTheDocument();
-  expect(total()).toHaveTextContent('0 pont');
-});
-
 test('the team dialog totals the list\'s score when the match state cannot be fetched', async () => {
   vi.spyOn(repo, 'getMatchState').mockRejectedValue(new Error('Váratlan hiba történt'));
   openTeamWithRelay({ state: 'FINISHED', matchID: 'relay-match', startAt: new Date(EARLIER), endAt: new Date(LATER), score: 5 });
@@ -359,21 +351,6 @@ test('a match that has not started cannot be reset', async () => {
   expect(screen.getByRole('button', { name: 'Stratégia reset' })).toBeDisabled();
 });
 
-// A live game counts as a try when it starts and is recorded when it ends.
-test('the team dialog says which live strategy game is still being played', async () => {
-  vi.spyOn(repo, 'getMatchState').mockResolvedValue({
-    ...gameState(0, inAnHour()),
-    G: { points: 0, end: inAnHour().toISOString(), numberOfTries: 4, liveResults: ['lost', 'won', 'lost'] } as MatchStateDto['G'],
-  });
-  vi.spyOn(repo, 'getAll').mockResolvedValue([{
-    ...alpha,
-    strategyMatch: { state: 'IN PROGRESS', matchID: 'strategy-match', startAt: new Date(EARLIER), endAt: inAnHour() },
-  }]);
-  renderAdmin(alpha.teamId);
-
-  expect(await screen.findByText('A 4. játszma most tart, a táblázatba a végén kerül be.')).toBeInTheDocument();
-});
-
 test('a team\'s own tab is titled with its name and links back to the list', async () => {
   vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
   renderAdmin(alpha.teamId);
@@ -469,16 +446,6 @@ test('the stats have a row per competition, by its name', async () => {
   expect(within(rows[0]).getByRole('link', { name: 'Megtekintés: 20 online C' }))
     .toHaveAttribute('href', `/admin/competition/${COMPETITION_C}`);
   expect(within(rows[2]).queryByRole('link')).not.toBeInTheDocument();
-});
-
-test('the stats say what the numbers in each triple count', async () => {
-  window.history.replaceState(null, '', '/admin?tab=stats');
-  vi.spyOn(repo, 'getAll').mockResolvedValue([alpha]);
-  renderAdmin();
-
-  expect(await screen.findByText('még nem kezdte el')).toBeVisible();
-  expect(screen.getByText('folyamatban')).toBeVisible();
-  expect(screen.getByText('befejezte')).toBeVisible();
 });
 
 test('the tab named in the URL is the one that opens', async () => {

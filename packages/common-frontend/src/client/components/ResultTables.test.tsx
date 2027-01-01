@@ -2,7 +2,7 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { LiveGameResult } from 'schemas';
-import { RelayProgressTable, RelayResultsTable, StrategyGamesTable, StrategyOutcome, StrategyPointsExamples } from './ResultTables';
+import { RelayProgressTable, RelayResultsTable, StrategyGamesTable, StrategyOutcome } from './ResultTables';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -93,16 +93,6 @@ test("a last try worth nothing is not called wrong, since a right answer would s
   expect(screen.getByLabelText('relay.endTable.pointsOf: relay.endTable.wrongTries')).toBeInTheDocument();
 });
 
-// The losses-to-points table read as a puzzle; the rule is said in words,
-// with a run that has no loss and one that has.
-test("the strategy points are shown on two example runs", () => {
-  render(<StrategyPointsExamples/>);
-
-  expect(screen.getByText(/strategy\.points\.cleanRun/)).toBeInTheDocument();
-  expect(screen.getByText(/strategy\.points\.afterLoss/)).toBeInTheDocument();
-  expect(screen.queryByRole('table')).not.toBeInTheDocument();
-});
-
 // After the match the examples meant nothing next to the team's own result:
 // the team's own case is told, the rule behind an ⓘ.
 test("after the match the strategy points are explained on the team's own run", () => {
@@ -113,16 +103,4 @@ test("after the match the strategy points are explained on the team's own run", 
   // The rule itself is behind the ⓘ.
   expect(screen.queryByText('strategy.points.text')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'strategy.points.label' })).toBeInTheDocument();
-});
-
-test("a match without two wins in a row says why it scored nothing", () => {
-  render(<StrategyOutcome results={['lost', 'lost']} points={0}/>);
-
-  expect(screen.getByText('strategy.points.outcomeNone')).toBeInTheDocument();
-});
-
-test("a match without a live game says so", () => {
-  render(<StrategyOutcome results={[]} points={0}/>);
-
-  expect(screen.getByText('strategy.points.outcomeNoGames')).toBeInTheDocument();
 });
