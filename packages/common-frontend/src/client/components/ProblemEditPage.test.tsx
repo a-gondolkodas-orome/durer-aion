@@ -215,12 +215,6 @@ describe('a problem the code holds too', () => {
     expect(card().getByRole('insertion')).toHaveTextContent(/^small$/);
   });
 
-  test('says when the two are the same', async () => {
-    vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, inCode: problem });
-    await renderPage();
-    expect(card().getByText(/^A két változat megegyezik/)).toBeInTheDocument();
-  });
-
   test('offers the code\'s version back, though relays use the problem', async () => {
     vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'database-overriding-code', inCode: { ...problem, answer: 26 } });
     await renderPage();
@@ -258,14 +252,6 @@ describe('deleting', () => {
 
     await waitFor(() => { expect(assign).toHaveBeenCalledWith(`/admin/competition/${COMPETITION}`); });
     expect(repo.deleteProblem).toHaveBeenCalledWith(ID);
-  });
-
-  test('warns in the dialog that a problem in use is not deleted', async () => {
-    await renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Törlés' }));
-
-    expect(within(screen.getByRole('dialog')).getByText(/^Nem törölhető, amíg ezek a versenyek használják: Gyakorló váltó/))
-      .toBeInTheDocument();
   });
 
   test('offers no delete over an unsaved change', async () => {

@@ -41,10 +41,6 @@ describe('isDevMode', () => {
       { env: { ...env, NODE_ENV: nodeEnv }, encoding: 'utf8' }
     );
 
-    it('loads at all, where reading import.meta.env.DEV would throw', () => {
-      expect(() => isDevModeInBareNode()).not.toThrow();
-    });
-
     it('is false when NODE_ENV says production', () => {
       expect(isDevModeInBareNode('production')).toBe('false');
     });

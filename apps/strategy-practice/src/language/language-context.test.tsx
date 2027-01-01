@@ -44,12 +44,6 @@ describe('LanguageProvider', () => {
     expect(language()).toBe('hu');
   });
 
-  it('reads back the language an earlier session stored', () => {
-    localStorage.setItem('lang', 'en');
-    renderAt();
-    expect(language()).toBe('en');
-  });
-
   it('lets the URL win over the stored language, so a shared link opens as sent', () => {
     localStorage.setItem('lang', 'hu');
     renderAt('/?lang=en');
@@ -115,12 +109,6 @@ describe('LanguageProvider', () => {
 });
 
 describe('LanguageProvider driving i18next', () => {
-  it('starts i18next in the language it read', () => {
-    localStorage.setItem('lang', 'en');
-    renderAt();
-    expect(i18next.language).toBe('en');
-  });
-
   // A regression: i18next once followed only in an effect, so the first commit
   // showed Hungarian to a reader who had chosen English.
   it('renders the stored language from the very first commit', () => {

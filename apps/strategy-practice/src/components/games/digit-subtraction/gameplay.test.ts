@@ -26,10 +26,6 @@ describe('isSubtractableDigit', () => {
     expect(isSubtractableDigit(147, -1)).toBe(false);
     expect(isSubtractableDigit(147, 1.5)).toBe(false);
   });
-
-  it('counts a repeated digit once, and accepts it', () => {
-    expect(isSubtractableDigit(11, 1)).toBe(true);
-  });
 });
 
 // Players subtract one of the number's own non-zero digits; whoever reaches

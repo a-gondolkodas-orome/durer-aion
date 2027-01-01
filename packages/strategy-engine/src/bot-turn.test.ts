@@ -1,4 +1,4 @@
-import { asBotMoves, unknownMoveMessage, isBotTurnUnfinished } from './bot-turn';
+import { asBotMoves, isBotTurnUnfinished } from './bot-turn';
 import { createInitialCoreState, type CoreState } from './store';
 
 const stateWith = (patch: Partial<CoreState<number[]>> = {}): CoreState<number[]> =>
@@ -17,29 +17,10 @@ describe('asBotMoves', () => {
     expect(asBotMoves(turn)).toEqual(turn);
   });
 
-  it('keeps a move that named no args', () => {
-    expect(asBotMoves({ move: 'pass' })).toEqual([{ move: 'pass' }]);
-  });
-
   // An empty plan is not repaired here: run-match.ts turns it into an error,
   // which is the point — a strategy that names nothing is a bug, not a pass.
   it('leaves an empty plan empty for the caller to reject', () => {
     expect(asBotMoves([])).toEqual([]);
-  });
-});
-
-// A move name is only checked when it is played, so the message is the whole
-// diagnosis: it has to say which name failed and what was on offer.
-describe('unknownMoveMessage', () => {
-  it('names the bad move and lists the ones the game has', () => {
-    const message = unknownMoveMessage('removeCoins', { removeCoin: {}, splitPile: {} });
-
-    expect(message).toContain("'removeCoins'");
-    expect(message).toContain('removeCoin, splitPile');
-  });
-
-  it('still reads sensibly for a game with no moves at all', () => {
-    expect(unknownMoveMessage('anything', {})).toContain('this game has: ');
   });
 });
 

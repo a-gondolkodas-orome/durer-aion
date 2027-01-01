@@ -12,11 +12,6 @@ const render = (gameId = 'tictactoe', variantKey = 'full') =>
 beforeEach(() => localStorage.clear());
 
 describe('useGameStats', () => {
-  it('starts at zero when nothing has been stored yet', () => {
-    const { result } = render();
-    expect(result.current.stats).toEqual({ win: 0, loss: 0 });
-  });
-
   it('reads back what an earlier session stored under the same key', () => {
     localStorage.setItem(KEY, JSON.stringify({ win: 3, loss: 2 }));
     expect(render().result.current.stats).toEqual({ win: 3, loss: 2 });

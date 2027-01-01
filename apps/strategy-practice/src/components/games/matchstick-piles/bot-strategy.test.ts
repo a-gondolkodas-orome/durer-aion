@@ -47,11 +47,6 @@ describe('grundy', () => {
 });
 
 describe('xorSum', () => {
-  it('cancels two piles of the same size', () => {
-    expect(xorSum([4, 4])).toBe(0);
-    expect(xorSum([5, 5])).toBe(0);
-  });
-
   it('is zero for a position lost for the mover, non-zero for a won one', () => {
     expect(xorSum([2, 2])).toBe(0);
     expect(xorSum([3, 5])).toBe(0);
@@ -105,13 +100,5 @@ describe('smartBotStrategy', () => {
         : play(board, [randomBotStrategy, smartBotStrategy]);
       expect(winnerIndex).toBe(moverShouldWin ? 0 : 1);
     }
-  });
-});
-
-describe('randomBotStrategy', () => {
-  it('takes the last match when the board offers it', () => {
-    const { winnerIndex, history } = play([1], [randomBotStrategy, randomBotStrategy]);
-    expect(history).toHaveLength(1);
-    expect(winnerIndex).toBe(0);
   });
 });

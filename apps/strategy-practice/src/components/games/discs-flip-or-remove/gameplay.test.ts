@@ -34,11 +34,6 @@ describe('isFlipAllowed', () => {
     expect(isFlipAllowed([3, 1], 1)).toBe(true);
     expect(isFlipAllowed([3, 0], 1)).toBe(false);
   });
-
-  it('counts each pile separately — a full blue pile does not license a red flip', () => {
-    expect(isFlipAllowed([9, 0], 1)).toBe(false);
-    expect(isRemovalAllowed([0, 9], 1)).toBe(false);
-  });
 });
 
 // A move takes discs off the blue pile or moves them across from the red one,

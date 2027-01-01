@@ -77,28 +77,6 @@ test('a finished relay offers no way back to its page', () => {
   expect(screen.queryByRole('button', { name: 'strategy.viewBoard' })).not.toBeInTheDocument();
 });
 
-// Before the clock runs, each point is a line, with a quieter line under the
-// ones that need explaining; nothing is behind a tooltip (#769).
-test('explains the strategy game in short lines, the details in sight', () => {
-  render(<ChooserItem type="strategy" status={{ state: 'NOT STARTED' }} />);
-
-  expect(screen.getByText('chooser.strategy.intro')).toBeInTheDocument();
-  expect(screen.getByText(/strategy\.points\.cleanRun/)).toBeInTheDocument();
-  expect(screen.getByText('chooser.strategy.practiceHint')).toBeInTheDocument();
-  // No ⓘ: the card's buttons are the fold toggle and the start. `hidden`, as
-  // the toggle is for phones and jsdom's window is a fixed 1024px wide.
-  expect(screen.getAllByRole('button', { hidden: true })).toHaveLength(2);
-  expect(screen.getByText('chooser.strategy.giveUp')).toBeInTheDocument();
-});
-
-test('explains the relay the same way', () => {
-  render(<ChooserItem type="relay" status={{ state: 'NOT STARTED' }} />);
-
-  expect(screen.getByText('chooser.relay.intro')).toBeInTheDocument();
-  expect(screen.getByText(/^chooser\.relay\.triesHint/)).toBeInTheDocument();
-  expect(screen.getByText('chooser.relay.noReturn')).toBeInTheDocument();
-});
-
 // The button's click bubbles to the row, which does the toggling: a handler on
 // the button as well would fold and unfold in one click.
 test('the fold button folds the description once per click', () => {

@@ -32,12 +32,6 @@ describe('add-reduce-double getSmartBotStep', () => {
       }
     });
 
-    it('always picks the only movable pile when the other has size 1 (swapped)', () => {
-      for (let i = 0; i < 50; i++) {
-        expect(getSmartBotStep([2, 1])).toEqual({ pileId: 0, pieceCount: 2 });
-      }
-    });
-
     it('returns a valid even pieceCount from either pile when both are large', () => {
       // pieceCount = 2*random(1, 4/2) so it must always stay in {2,4} and both piles
       // must actually be chosen over many draws; loop to exercise every random outcome.

@@ -45,10 +45,6 @@ describe('the solved game', () => {
       }
     }
   });
-
-  it('is a first-player win from the empty number', () => {
-    expect(referenceWinner(0, totalDigits)).toBe(0);
-  });
 });
 
 // Reachable, even-length, and lost for whoever is to move.

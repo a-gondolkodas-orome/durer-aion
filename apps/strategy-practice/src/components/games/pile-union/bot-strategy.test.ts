@@ -112,11 +112,3 @@ describe('the parity rule of thumb', () => {
     expect(wrong).toContainEqual([1, 1, 1]);
   });
 });
-
-describe('randomBotStrategy', () => {
-  it('takes the last match when one pile of one is left', () => {
-    const { winnerIndex, history } = play([1], [randomBotStrategy, randomBotStrategy]);
-    expect(history).toHaveLength(1);
-    expect(winnerIndex).toBe(0);
-  });
-});

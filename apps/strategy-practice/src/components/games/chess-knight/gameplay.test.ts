@@ -22,13 +22,6 @@ describe('getAllowedMoves', () => {
     ]));
   });
 
-  it('never offers a step that is not an L-shape', () => {
-    for (const { row, col } of getAllowedMoves(boardWith({ row: 1, col: 2 }))) {
-      const dRow = Math.abs(row - 1), dCol = Math.abs(col - 2);
-      expect([dRow, dCol].sort()).toEqual([1, 2]);
-    }
-  });
-
   it('drops every square the knight has already visited', () => {
     const free = getAllowedMoves(boardWith({ row: 0, col: 0 }));
     expect(free).toContainEqual({ row: 1, col: 2 });

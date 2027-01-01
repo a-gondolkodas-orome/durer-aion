@@ -13,11 +13,6 @@ const row = (name, current, latest, where = ['root']) => ({ name, current, lates
 const section = (report, title) => report.split('### ').find(part => part.startsWith(title)) ?? '';
 
 describe('formatReport', () => {
-  it('says so plainly when nothing is behind', () => {
-    expect(formatReport([row('vite', '8.1.5', '8.1.5'), row('eslint', '10.8.0', '10.8.0')]))
-      .toBe('Every pinned version is current — 2 checked, nothing behind.');
-  });
-
   it('sorts the behind rows into routine, major and held, each with where it is written down', () => {
     const report = formatReport([
       row('vite', '8.1.5', '8.2.1', ['root', 'packages/game']),

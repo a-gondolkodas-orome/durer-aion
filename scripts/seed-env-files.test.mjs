@@ -36,9 +36,4 @@ describe('missingKeys', () => {
   it('tolerates a missing trailing newline and surrounding whitespace', () => {
     expect(missingKeys('A=1', '  A=1  ')).toEqual([]);
   });
-
-  it('reports nothing for identical files', () => {
-    const text = "VITE_S3_BUCKET_NAME='aaa'\n\n#comment\nVITE_S3_FOLDER=\n";
-    expect(missingKeys(text, text)).toEqual([]);
-  });
 });

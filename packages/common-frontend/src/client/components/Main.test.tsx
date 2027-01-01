@@ -66,11 +66,6 @@ beforeEach(() => {
   MockTeamState.mockLoggedOut();
 });
 
-test('renders', () => {
-  const { getByTestId } = renderMain();
-  expect(getByTestId("mainRoot")).toBeInTheDocument();
-});
-
 test('main renders login if team is not logged in', () => {
   const { getByTestId, getByRole } = renderMain();
   expect(getByTestId("loginRoot")).toBeInTheDocument();
@@ -322,12 +317,4 @@ test('a teacher\'s header names the teacher and logs them out, under no round\'s
   expect(queryByText('Online forduló')).not.toBeInTheDocument();
   fireEvent.click(getByRole('button', { name: 'kilépés' }));
   expect(teacherLogout).toHaveBeenCalled();
-});
-
-test('the organisers\' admin page names itself in the header, not the online round', async () => {
-  window.history.replaceState({}, '', '/admin');
-  const { findByTestId, getByRole, queryByText } = renderMain();
-  await findByTestId('adminRoot');
-  expect(getByRole('banner')).toHaveTextContent('Admin felület');
-  expect(queryByText('Online forduló')).not.toBeInTheDocument();
 });

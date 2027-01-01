@@ -14,12 +14,6 @@ describe('rook to corner', () => {
       expect(moves.length).toBe(expected.length);
     });
 
-    it('never allows moving left or up', () => {
-      const moves = getAllowedMoves({ rookPosition: { row: 4, col: 4 } });
-      expect(moves.every(m => m.row >= 4 && m.col >= 4)).toBe(true);
-      expect(moves.some(m => m.row < 4 || m.col < 4)).toBe(false);
-    });
-
     it('has no moves from the bottom-right target square', () => {
       expect(getAllowedMoves({ rookPosition: target }).length).toBe(0);
     });

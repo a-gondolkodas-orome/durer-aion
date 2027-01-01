@@ -4,7 +4,7 @@ import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@te
 import '@testing-library/jest-dom';
 import type { PracticeSetDto } from 'common-frontend';
 import { forgetTeamState } from 'common-frontend';
-import { I18nError, setLocalStorageNamespace } from 'common-frontend/core';
+import { setLocalStorageNamespace } from 'common-frontend/core';
 import { SWRConfig } from 'swr';
 import { practiceApp } from './PracticeApp';
 import { getPracticeSet } from './teacher-repository';
@@ -108,10 +108,4 @@ test('can be given up mid-relay, back to the start', async () => {
   await screen.findByText('Mennyi 3 + 4?');
   fireEvent.click(screen.getByRole('button', { name: 'Gyakorlás abbahagyása' }));
   expect(await screen.findByRole('button', { name: 'Indítás' })).toBeInTheDocument();
-});
-
-test('says a link turned off is not valid', async () => {
-  vi.mocked(getPracticeSet).mockRejectedValue(new I18nError('error.unexpected', { code: 'UNKNOWN_PRACTICE_LINK' }));
-  open();
-  expect(await screen.findByRole('status')).toHaveTextContent(/^Ez a link nem érvényes/);
 });

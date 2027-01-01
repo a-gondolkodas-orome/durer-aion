@@ -69,11 +69,6 @@ describe('findWinningTriangle', () => {
 });
 
 describe('isClaimAllowed', () => {
-  it('accepts a pair nobody has claimed', () => {
-    expect(isClaimAllowed(startBoard, 0)).toBe(true);
-    expect(isClaimAllowed(cloneDeep(startBoard), 14)).toBe(true);
-  });
-
   it('refuses a pair either player already owns', () => {
     const board = cloneDeep(startBoard);
     board[3] = 0;

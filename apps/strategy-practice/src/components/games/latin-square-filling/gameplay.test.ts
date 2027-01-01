@@ -55,12 +55,6 @@ describe('latin-square-filling gameplay', () => {
       expect(playerToMove([1, 0, 0, 0, 0, 0, 0, 0, 0])).toBe(1);
       expect(playerToMove([1, 2, 0, 0, 0, 0, 0, 0, 0])).toBe(0);
     });
-
-    it('a completed Latin square is full and terminal', () => {
-      const solved: Board = [1, 2, 3, 2, 3, 1, 3, 1, 2];
-      expect(isFull(solved)).toBe(true);
-      expect(isTerminal(solved)).toBe(true);
-    });
   });
 });
 

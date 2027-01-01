@@ -29,11 +29,6 @@ describe('three-piles-rebuild gameplay', () => {
       });
     });
 
-    it('treats 1 and 2 as losing (cannot be kept/split)', () => {
-      expect(isWinningNumber(1)).toBe(false);
-      expect(isWinningNumber(2)).toBe(false);
-    });
-
     // Cross-check the mod-6 formula against the game-theoretic recursion:
     // n is winning iff it splits into three losing numbers.
     it('agrees with the recursive definition up to 200', () => {

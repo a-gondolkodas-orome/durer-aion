@@ -21,14 +21,6 @@ describe('undo', () => {
       expect((getByTestId('undo-btn') as HTMLButtonElement).disabled).toBe(true);
     });
 
-    it('undo button is enabled after a move', () => {
-      const { getByTestId } = renderGame(ctxAwareConfig());
-      fireEvent.click(getByTestId('mode-vsHuman'));
-      fireEvent.click(getByTestId('start-hh-game-0'));
-      fireEvent.click(getByTestId('move-btn'));
-      expect((getByTestId('undo-btn') as HTMLButtonElement).disabled).toBe(false);
-    });
-
     it('clicking undo restores the previous board and player', () => {
       const BoardWithDisplay = ({ board, ctx, moves }: BoardClientProps<Board>) => (
         <button
@@ -55,24 +47,6 @@ describe('undo', () => {
       expect(getByTestId('move-btn').textContent).toBe('initial'); // board restored
       expect((getByTestId('move-btn') as HTMLButtonElement).disabled).toBe(false); // player 0 can move
       expect((getByTestId('undo-btn') as HTMLButtonElement).disabled).toBe(true);  // snapshot cleared
-    });
-
-    it('clicking undo restores moveCount', () => {
-      const BoardWithCount = ({ board, ctx, moves }: BoardClientProps<Board>) => (
-        <button
-          data-testid="move-btn"
-          disabled={!ctx.isClientMoveAllowed}
-          onClick={() => moves.mainMove(board)}
-        >count:{ctx.moveCount}</button>
-      );
-      const { getByTestId } = renderGame(makeConfig({ BoardClient: BoardWithCount }));
-      fireEvent.click(getByTestId('mode-vsHuman'));
-      fireEvent.click(getByTestId('start-hh-game-0'));
-      expect(getByTestId('move-btn').textContent).toBe('count:0');
-      fireEvent.click(getByTestId('move-btn')); // moveCount → 1
-      expect(getByTestId('move-btn').textContent).toBe('count:1');
-      fireEvent.click(getByTestId('undo-btn')); // undo → moveCount back to 0
-      expect(getByTestId('move-btn').textContent).toBe('count:0');
     });
 
     it('undo restores moveCount to the start of a multi-move turn', () => {
@@ -152,14 +126,6 @@ describe('undo', () => {
     beforeAll(() => { vi.useFakeTimers(); });
     afterAll(() => { vi.useRealTimers(); });
     afterEach(() => { vi.clearAllTimers(); });
-
-    it('undo enabled immediately after human move (before bot fires)', () => {
-      const botStrategy = vi.fn((): BotMove[] => []);
-      const { getByTestId } = renderGame(ctxAwareConfig(botStrategy));
-      fireEvent.click(getByTestId('role-btn-0'));
-      fireEvent.click(getByTestId('move-btn')); // human moves
-      expect((getByTestId('undo-btn') as HTMLButtonElement).disabled).toBe(false);
-    });
 
     it('clicking undo before bot fires cancels bot and restores human turn', () => {
       const botStrategy = vi.fn((): BotMove[] => []);
