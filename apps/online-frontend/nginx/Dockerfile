@@ -1,4 +1,4 @@
-FROM nginx:1.30.8
+FROM nginx:1.30.9
 
 EXPOSE 80
 EXPOSE 443

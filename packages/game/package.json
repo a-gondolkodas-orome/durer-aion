@@ -19,7 +19,7 @@
     "@mui/icons-material is imported by no board here. It stays declared for a year's private game whose board uses an icon, so the import resolves from a declared dependency rather than by npm hoisting common-frontend's copy — issue #432 is what that accident looks like when it breaks. Both apps that render a board declare it for the same reason."
   ],
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "schemas": "*"
   },
   "peerDependencies": {

@@ -35,7 +35,7 @@ beforeEach(() => {
   track = vi.fn();
   identify = vi.fn();
   window.umami = { track, identify } as unknown as Window['umami'];
-  // jsdom has no matchMedia.
+  // A mouse, whatever jsdom would answer.
   window.matchMedia = vi.fn().mockReturnValue({ matches: false });
 });
 
