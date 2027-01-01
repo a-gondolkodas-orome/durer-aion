@@ -2,8 +2,8 @@
 import { renderHook, render, act, fireEvent, screen } from '@testing-library/react';
 import { ThemeProvider, useTheme } from './theme-context';
 
-// jsdom implements no `matchMedia` at all, so the `system` branch — the default
-// one — throws until a test provides it. The stub keeps its listeners so both the
+// The `system` branch — the default one — asks `matchMedia`, whose answer a test has
+// to be able to choose and change. The stub keeps its listeners so both the
 // subscription and its cleanup can be asserted.
 const stubMatchMedia = (matches: boolean) => {
   const listeners = new Set<(event: MediaQueryListEvent) => void>();

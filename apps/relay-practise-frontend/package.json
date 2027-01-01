@@ -18,18 +18,18 @@
     "boardgame.io": "0.50.2",
     "common-frontend": "*",
     "game": "*",
-    "i18next": "27.2.6",
+    "i18next": "27.2.16",
     "notistack": "3.0.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "react-i18next": "18.0.3",
+    "react-i18next": "18.0.4",
     "problem-bank": "*",
     "schemas": "*"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.0",
-    "vite": "8.3.8"
+    "@vitejs/plugin-react": "6.4.0",
+    "vite": "8.4.6"
   }
 }

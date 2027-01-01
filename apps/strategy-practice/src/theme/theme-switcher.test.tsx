@@ -3,7 +3,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import { ThemeProvider } from './theme-context';
 import { ThemeSwitcher } from './theme-switcher';
 
-// jsdom has no matchMedia, which ThemeProvider needs for the default `system` theme.
+// ThemeProvider asks matchMedia for the default `system` theme; the stub always answers light.
 const stubMatchMedia = () => {
   window.matchMedia = (() => ({
     matches: false,

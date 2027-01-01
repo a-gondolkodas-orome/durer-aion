@@ -18,7 +18,18 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('../client/hooks/user-hooks', () => MockTeamState.mockHook);
 
+/// Answers every media query alike: the widths, and a turned-down motion.
+const stubMatchMedia = (matches: boolean) => vi.stubGlobal('matchMedia', (media: string) => ({
+  matches, media, onchange: null,
+  addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(),
+  dispatchEvent: () => false,
+}));
+
+// A phone unless a test says otherwise; jsdom's own window is a tablet's width.
+beforeEach(() => stubMatchMedia(false));
+
 afterEach(() => {
+  vi.unstubAllGlobals();
   i18n.language = 'hu';
   MockTeamState.mockLoggedOut();
 });
@@ -158,24 +169,14 @@ describe('the header strip', () => {
     expect(screen.getByTitle('general.remainingTime')).toBeInTheDocument();
     expect(screen.queryByText('the rules')).not.toBeInTheDocument();
     fireEvent.click(button('strategy.rules'));
-    // jsdom has no matchMedia, so this renders as on a phone: in a dialog.
+    // On a phone the rules open in a dialog.
     expect(screen.getByRole('dialog')).toHaveTextContent('the rules');
   });
 });
 
 describe('on a screen wide enough for the rules beside the board', () => {
-  beforeEach(() => {
-    // Every query matches: the widths, and a turned-down motion, which closes
-    // the first dialog without its flight.
-    vi.stubGlobal('matchMedia', (media: string) => ({
-      matches: true, media, onchange: null,
-      addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn(),
-      dispatchEvent: () => false,
-    }));
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+  // The turned-down motion closes the first dialog without its flight.
+  beforeEach(() => stubMatchMedia(true));
 
   test('keeps the rules beside the board, with nothing to open or close them', () => {
     renderBoard({ phase: 'play', currentPlayer: GUESSER_PLAYER });
