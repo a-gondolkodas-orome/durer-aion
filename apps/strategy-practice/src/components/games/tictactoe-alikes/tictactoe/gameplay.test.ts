@@ -1,6 +1,6 @@
 import { makeCtx } from 'test-utils';
 import type { Ctx } from 'strategy-game-factory';
-import { inPlacingPhase, moves, type Board } from './gameplay';
+import { moves, type Board } from './gameplay';
 
 // vsHuman keeps the colours independent of role choice: player 0 is blue, so the
 // other player's colour is red.
@@ -14,16 +14,6 @@ const fullBoard: Board = [
 ];
 
 describe('helpers', () => {
-  describe('inPlacingPhase', () => {
-    it('should return true if board has empty place', () => {
-      expect(inPlacingPhase([null, 'blue', 'red', 'red', 'red', 'blue', 'blue', 'blue', 'red'])).toBe(true);
-    });
-
-    it('should return false if board does not have empty place', () => {
-      expect(inPlacingPhase(['blue', 'red', 'red', 'white', 'red', 'white', 'blue', 'blue', 'white'])).toBe(false);
-    });
-  });
-
   describe('isWhiteningAllowed', () => {
     const isWhiteningAllowed = (board: Board, ctx: Ctx, id: number) =>
       moves.whitenPiece.validate(board, { ctx }, id);

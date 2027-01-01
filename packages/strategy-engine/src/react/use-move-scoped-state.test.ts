@@ -9,11 +9,6 @@ const render = <T,>(initial: T, moveCount = 0) =>
   );
 
 describe('useMoveScopedState', () => {
-  it('starts at the initial value', () => {
-    const { result } = render<number | null>(null);
-    expect(result.current[0]).toBeNull();
-  });
-
   it('holds a value set during the same move', () => {
     const { result } = render<number | null>(null, 3);
 

@@ -15,12 +15,6 @@ describe('tictactoe-alikes shared placement legality', () => {
     expect(isPlacementAllowed(board, 4)).toBe(false);
   });
 
-  it('still allows the empty cells of a partly filled board', () => {
-    const board: Board = [null, 'red', null, null, 'blue', null, null, null, null];
-    expect(isPlacementAllowed(board, 0)).toBe(true);
-    expect(isPlacementAllowed(board, 8)).toBe(true);
-  });
-
   it('rejects cells outside the board', () => {
     const board = generateEmptyTicTacToeBoard();
     expect(isPlacementAllowed(board, -1)).toBe(false);

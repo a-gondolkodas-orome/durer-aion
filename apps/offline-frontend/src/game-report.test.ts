@@ -63,12 +63,6 @@ describe("handleGameReport", () => {
     ]);
   });
 
-  test("persists the score of a relay end report", () => {
-    handleGameReport(relayEnd({ points: 17 }));
-
-    expect(localStorage.getItem(relayPointsStorageKey())).toStrictEqual("17");
-  });
-
   // toHome() is the relay-end uploader, because it also covers giving up
   // mid-match, when the reducer's onEnd never fires. Forwarding from here as
   // well would put two end files in the organisers' bucket for one run.

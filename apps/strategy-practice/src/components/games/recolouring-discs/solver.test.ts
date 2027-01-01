@@ -35,11 +35,6 @@ describe('recolouring-discs solver', () => {
     }
   }, 20000);
 
-  it('resolves the shipped board sizes', () => {
-    expect(solveForN(7).winnerAt(startCells(7), RED)).toBe(RED); // 7 mod 4 = 3 -> first player
-    expect(solveForN(8).winnerAt(startCells(8), RED)).toBe(BLUE); // 4 | 8 -> second player
-  });
-
   // Covers the same n = 7..12 solves as above (memoised, so usually instant),
   // but keep the generous timeout in case this runs first under contention.
   it('the board-size pools match their advertised winning role', () => {

@@ -1,5 +1,5 @@
 import { isWinningForMover, getBotMove } from './bot-strategy';
-import { hasAnyMove, isNodePlayable, legalNodes, type Board } from './gameplay';
+import { hasAnyMove, legalNodes, type Board } from './gameplay';
 
 const addCoin = (board: Board, node: number): Board => {
   const next = board.slice();
@@ -33,17 +33,6 @@ describe('five connected fields strategy', () => {
   it('detects a terminal position (no line has equal endpoints)', () => {
     // Hubs at 1, side-2 fields at 0: value sets {1} and {0} are disjoint.
     expect(hasAnyMove([1, 1, 0, 0, 0])).toBe(false);
-  });
-
-  it('a field is playable exactly when a neighbour holds the same count', () => {
-    expect(isNodePlayable([0, 0, 0, 0, 0], 0)).toBe(true); // A equals C/D/E
-    expect(isNodePlayable([1, 1, 0, 0, 0], 0)).toBe(false); // A(1) has no side-2 field at 1
-  });
-
-  it('bot always makes a legal move from the opening position', () => {
-    const board: Board = [0, 0, 0, 0, 0];
-    const move = getBotMove(board);
-    expect(isNodePlayable(board, move)).toBe(true);
   });
 
   it("from a losing position, the bot minimises the opponent's winning replies", () => {

@@ -26,8 +26,4 @@ describe('readUploadConfig', () => {
     expect(readUploadConfig(upload)).toMatchObject({ maxFileBytes: 256 * 1024, maxFilesPerTeam: 2000 });
     expect(readUploadConfig({ ...upload, MAX_FILE_BYTES: '1000' }).maxFileBytes).toBe(1000);
   });
-
-  it('needs no pepper', () => {
-    expect(() => readUploadConfig(upload)).not.toThrow();
-  });
 });

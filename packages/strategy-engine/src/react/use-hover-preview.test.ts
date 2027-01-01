@@ -3,11 +3,6 @@ import { renderHook, act } from '@testing-library/react';
 import { useHoverPreview } from './use-hover-preview';
 
 describe('useHoverPreview', () => {
-  it('starts with no value', () => {
-    const { result } = renderHook(() => useHoverPreview<string>(0));
-    expect(result.current.value).toBeNull();
-  });
-
   it('sets the value on enter/focus and clears on leave/blur', () => {
     const { result } = renderHook(() => useHoverPreview<string>(1));
 

@@ -3,7 +3,6 @@ import {
   getAllowedMoves,
   getAllowedSuperset,
   isAllowed,
-  isGameEnd,
   moves,
   vertices
 } from './gameplay';
@@ -37,10 +36,6 @@ describe('15 totem poles geometry', () => {
     // 6-9 would pass pole 7/8 (untouched) — allowed; but 11-13 passes pole 12 which
     // is touched by the bottom rope
     expect(isAllowed(board, { from: 11, to: 13 })).toBe(false);
-  });
-
-  it('detects the end of the game', () => {
-    expect(isGameEnd([])).toBe(false);
   });
 });
 

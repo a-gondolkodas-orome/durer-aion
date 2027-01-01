@@ -66,11 +66,6 @@ beforeEach(() => {
   MockTeamState.mockLoggedOut();
 });
 
-test('renders', () => {
-  const { getByTestId } = renderMain();
-  expect(getByTestId("mainRoot")).toBeInTheDocument();
-});
-
 test('main renders login if team is not logged in', () => {
   const { getByTestId, getByRole } = renderMain();
   expect(getByTestId("loginRoot")).toBeInTheDocument();

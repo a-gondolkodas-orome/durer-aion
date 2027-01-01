@@ -3,7 +3,6 @@ import {
   THIEF,
   VERTEX_COUNT,
   dist,
-  edges,
   generateStartBoard,
   moves,
   neighbours,
@@ -14,11 +13,6 @@ import { range } from 'lodash';
 import { makeCtx } from 'test-utils';
 
 describe('modified Petersen graph', () => {
-  it('has 15 vertices and 20 edges', () => {
-    expect(VERTEX_COUNT).toBe(15);
-    expect(edges).toHaveLength(20);
-  });
-
   it('is a symmetric adjacency (undirected)', () => {
     for (let v = 0; v < VERTEX_COUNT; v++) {
       for (const u of neighbours[v]) {

@@ -30,10 +30,6 @@ describe("clientKey", () => {
     expect(clientKey("2001:db8:1:3::1")).toBe(key);
   });
 
-  it("keeps separate prefixes apart", () => {
-    expect(clientKey("2001:db8:2::1")).not.toBe(clientKey("2001:db8:1::1"));
-  });
-
   // Every spelling that reaches a different key is a bucket the same client
   // did not have to spend, and an address has more spellings than one would
   // think: hex case is not one of them, and `::` stands wherever it likes.

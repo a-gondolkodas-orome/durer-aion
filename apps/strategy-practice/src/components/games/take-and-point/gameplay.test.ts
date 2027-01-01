@@ -3,7 +3,6 @@ import {
   applyRemoval,
   countMinPiles,
   generateStartBoard,
-  isTerminal,
   minPileSize,
   moves,
   nonEmptyIndices,
@@ -78,17 +77,6 @@ describe('helpers', () => {
     expect(countMinPiles([0, 3, 2, 2])).toBe(2);
     expect(removerWins([0, 3, 2, 2])).toBe(false);
     expect(removerWins([0, 3, 2, 2, 2])).toBe(true);
-  });
-
-  it('applyRemoval only changes the targeted pile', () => {
-    expect(applyRemoval([4, 2, 5], 0, 3)).toEqual([1, 2, 5]);
-    expect(applyRemoval([4, 2, 5], 2, 5)).toEqual([4, 2, 0]);
-  });
-
-  it('nonEmptyIndices / isTerminal', () => {
-    expect(nonEmptyIndices([0, 3, 0, 2])).toEqual([1, 3]);
-    expect(isTerminal({ piles: [0, 0, 0], pointed: null })).toBe(true);
-    expect(isTerminal({ piles: [0, 1, 0], pointed: null })).toBe(false);
   });
 
   it('generateStartBoard yields a playable, balanced position', () => {

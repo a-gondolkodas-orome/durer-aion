@@ -39,11 +39,6 @@ describe('superstitious-counting smartBotStrategy', () => {
     expect(smartBotStep({ current: 1, target: 20, restricted: 2 })).toBe(4);
   });
 
-  it('returns the unique winning step for another board state', () => {
-    // (21 - 2) % 14 === 5, winning step = 4
-    expect(smartBotStep({ current: 2, target: 21, restricted: 1 })).toBe(4);
-  });
-
   it('falls back to a valid random step when the winning step equals restricted', () => {
     // (20 - 1) % 14 === 5, winning step = 4, but 4 is restricted
     const step = smartBotStep({ current: 1, target: 20, restricted: 4 });

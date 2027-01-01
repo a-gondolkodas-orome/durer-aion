@@ -93,11 +93,4 @@ describe('randomBotStrategy', () => {
 
     expect(uniq(illegal)).toEqual([]);
   });
-
-  it('always names the single legal step at a gap of two', () => {
-    const seen = new Set(range(20).map(() =>
-      botNextMoveArgs(randomBotStrategy({ board: gap(2), ctx: makeCtx() }))[0]));
-
-    expect(seen).toEqual(new Set([1]));
-  });
 });

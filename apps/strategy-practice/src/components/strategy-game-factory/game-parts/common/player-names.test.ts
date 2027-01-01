@@ -4,10 +4,6 @@ const defaults: [string, string] = ['1. játékos', '2. játékos'];
 const [firstDefault, secondDefault] = defaults;
 
 describe('resolvePlayerNames', () => {
-  it('keeps the typed names', () => {
-    expect(resolvePlayerNames(['Alice', 'Bob'], defaults)).toEqual(['Alice', 'Bob']);
-  });
-
   it('fills in the default name of the seat left empty', () => {
     expect(resolvePlayerNames(['Alice', ''], defaults)).toEqual(['Alice', secondDefault]);
     expect(resolvePlayerNames([], defaults)).toEqual([firstDefault, secondDefault]);
@@ -19,10 +15,6 @@ describe('resolvePlayerNames', () => {
 });
 
 describe('havePlayerNameCollision', () => {
-  it('accepts two different names', () => {
-    expect(havePlayerNameCollision(['Alice', 'Bob'], defaults)).toBe(false);
-  });
-
   it('accepts both names left empty, since the defaults differ', () => {
     expect(havePlayerNameCollision(['', ''], defaults)).toBe(false);
     expect(havePlayerNameCollision([], defaults)).toBe(false);

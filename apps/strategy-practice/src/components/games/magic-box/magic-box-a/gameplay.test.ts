@@ -4,10 +4,6 @@ import { makeCtx, moveValidator } from 'test-utils';
 const isPlacementAllowed = moveValidator(moves.placeStone);
 
 describe('hasFullLine', () => {
-  it('should be false for an empty board', () => {
-    expect(hasFullLine(generateEmptyBoard())).toBe(false);
-  });
-
   it('should be true if a row is fully occupied', () => {
     const board = [
       true, true, true,

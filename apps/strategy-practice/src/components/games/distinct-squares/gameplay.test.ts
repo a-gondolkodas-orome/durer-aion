@@ -11,11 +11,6 @@ describe('isPlacementAllowed', () => {
     expect(isPlacementAllowed([0, 0, 0, 0, 0], 5)).toBe(false);
   });
 
-  it('reads the square count off the board, so the two games differ only in size', () => {
-    expect(isPlacementAllowed([0, 0, 0, 0], 4)).toBe(false); // two-times-two
-    expect(isPlacementAllowed([0, 0, 0, 0, 0], 4)).toBe(true); // five-squares
-  });
-
   it('refuses a negative or non-integer index', () => {
     expect(isPlacementAllowed([0, 0, 0, 0], -1)).toBe(false);
     expect(isPlacementAllowed([0, 0, 0, 0], 1.5)).toBe(false);

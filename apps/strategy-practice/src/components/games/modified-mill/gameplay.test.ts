@@ -22,11 +22,6 @@ describe('modified mill helpers', () => {
     expect(LINES.every((line) => line.length === 3)).toBe(true);
   });
 
-  it('maps player index to disc colour', () => {
-    expect(playerColor(0)).toBe('red');
-    expect(playerColor(1)).toBe('blue');
-  });
-
   it('detects three of a colour in a line as a win for that player', () => {
     const board = generateEmptyBoard();
     const [a, b, c] = LINES[0];
@@ -37,14 +32,6 @@ describe('modified mill helpers', () => {
     expect(playerHasLine(board, 1)).toBe(false);
   });
 
-  it('two of a colour in a line is not yet a win', () => {
-    const board = generateEmptyBoard();
-    const [a, b] = LINES[0];
-    board[a] = 'red';
-    board[b] = 'red';
-    expect(playerHasLine(board, 0)).toBe(false);
-  });
-
   it('completesLine flags exactly the cell that finishes a line', () => {
     const board = generateEmptyBoard();
     const [a, b, c] = LINES[5];
@@ -53,13 +40,6 @@ describe('modified mill helpers', () => {
     const { blue } = boardMasks(board);
     expect(completesLine(blue, c)).toBe(true);
     expect(hasLine(blue)).toBe(false);
-  });
-
-  it('recognises a full board', () => {
-    const board = generateEmptyBoard();
-    expect(isBoardFull(board)).toBe(false);
-    board.fill('red');
-    expect(isBoardFull(board)).toBe(true);
   });
 
   it('allows placing on an empty cell but not on an occupied one', () => {

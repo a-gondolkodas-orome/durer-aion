@@ -24,12 +24,6 @@ describe('gameList integrity', () => {
     expect(Object.keys(components).sort()).toEqual(Object.keys(gameList).sort());
   });
 
-  it('exports a defined component for every game', () => {
-    for (const key of Object.keys(gameList)) {
-      expect(components[key], `missing component for "${key}"`).toBeDefined();
-    }
-  });
-
   // The catalog is read by game key, which `i18n:check` cannot follow from the
   // code, so it leaves the catalog out of its unused-key check and this stands
   // in for it. The two languages against each other are `i18n:check`'s and

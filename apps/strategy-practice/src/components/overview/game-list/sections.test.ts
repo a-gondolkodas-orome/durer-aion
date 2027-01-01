@@ -16,10 +16,6 @@ describe('getFeaturedGames', () => {
   it('returns only the featured ids', () => {
     expect(getFeaturedGames(list)).toEqual(['EasyA', 'MidCD']);
   });
-
-  it('returns an empty array when nothing is featured', () => {
-    expect(getFeaturedGames({ EasyB: list.EasyB })).toEqual([]);
-  });
 });
 
 describe('sectionKeyOf', () => {

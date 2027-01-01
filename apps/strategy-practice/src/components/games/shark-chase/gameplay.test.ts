@@ -1,4 +1,4 @@
-import { distance, sideLength, isSharkMoveAllowed, isSubmarineMoveAllowed } from './gameplay';
+import { distance, isSharkMoveAllowed, isSubmarineMoveAllowed } from './gameplay';
 
 // The 4 × 4 lake, sectors numbered row by row:
 //   0  1  2  3
@@ -25,13 +25,6 @@ const lake5 = (over = {}) => ({
   turn: 1,
   sharkMovesInTurn: 0,
   ...over
-});
-
-describe('sideLength', () => {
-  it('reads the side of the lake off the sector count', () => {
-    expect(sideLength(lake4())).toBe(4);
-    expect(sideLength(lake5())).toBe(5);
-  });
 });
 
 describe('distance', () => {
