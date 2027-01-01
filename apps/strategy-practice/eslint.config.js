@@ -78,23 +78,6 @@ const typeAwareRulesOff = Object.fromEntries(
   Object.keys(typeAwareRules).map(rule => [rule, 'off'])
 );
 
-// How code breaks across lines. Tuned for components — nested JSX props and
-// option objects — and applied only to them: the same rules run over a dense
-// numeric script explode a hand-aligned matrix into one entry per line, and
-// brace a `for` chain written deliberately as one expression. Same reason
-// max-len is off for *-svg and array-element-newline for specs, below.
-const layout = {
-  'curly': ['error', 'multi-line'],
-  '@stylistic/object-curly-newline': ['error', { 'consistent': true }],
-  '@stylistic/array-bracket-newline': ['error', 'consistent'],
-  '@stylistic/array-element-newline': ['error', 'consistent']
-  // object-property-newline is deliberately not carried over with the rest.
-  // @stylistic's version reaches TypeScript type members, where eslint core's
-  // stopped at object literals, and it splits declarations this code pairs on
-  // purpose — `x1: number; y1: number;` over one line and `x2, y2` over the next,
-  // which is the shape of the thing — leaving the halves unindented.
-};
-
 export default defineConfig(
   // The same four presets the root eslint.config.mjs extends. Until these were
   // added this app ran 27 rules to the root's 97, and the missing 70 were not
@@ -129,7 +112,9 @@ export default defineConfig(
     plugins: { ...stylisticPlugin, '@eslint-react': reactPlugin },
     rules: {
       ...houseStyle,
-      ...layout,
+      // Under src/ alone: the scripts brace a `for` chain written deliberately as one
+      // expression.
+      'curly': ['error', 'multi-line'],
       '@eslint-react/no-missing-key': ['error']
     }
   },
@@ -218,10 +203,8 @@ export default defineConfig(
     rules: { '@stylistic/max-len': 'off' }
   },
   {
-    // test files may contain nicely formatted arrays such as for tictactoe
     files: ['src/**/*.test.{ts,tsx}'],
     rules: {
-      '@stylistic/array-element-newline': 'off',
       // `() => {}` as a prop or a stubbed DOM method is a test double saying "this
       // is never called, and if it is, do nothing" — which is the assertion. In
       // application code an empty function is a hole; here it is the point.
