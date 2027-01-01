@@ -42,9 +42,6 @@ export const stylisticRules = {
   '@stylistic/semi-spacing': 'error',
   '@stylistic/key-spacing': 'error',
 
-  // Spacing inside braces is unchecked: @stylistic has only `list-style` for it, which
-  // decides line breaks too and cannot be told not to.
-  //
   // Two rules that would pass the test above on paper and are still left out:
   //
   // `semi` is harmless in kind, but was 431 lines across 215 files on its own —
