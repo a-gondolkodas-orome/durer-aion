@@ -112,8 +112,8 @@ folder under that prefix to the `durerimages` bucket, then set
 
 on the problem's content in every language that has it: CloudFront serves the
 bucket, which does not answer public requests itself. Once they say it is
-uploaded, check that every URL opens (`npm run bank:images -- <bank-name>`)
-and matches the local file's checksum. A redrawn figure gets a new random name rather than overwriting the old file,
+uploaded, check every URL answers 200 and matches the local file's checksum. A
+redrawn figure gets a new random name rather than overwriting the old file,
 since CloudFront keeps serving its cached copy of a key.
 
 ## 6. The bank, and checking it

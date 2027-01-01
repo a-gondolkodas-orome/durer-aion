@@ -102,8 +102,7 @@ If the round's bank is in code already, see
    problem they share goes into the one bank; name none to list what the bundle holds. Replace the
    file's `TODO` comment with which round it is. The images stay where they were uploaded, and
    nobody copies them ([`DEPLOYMENT.md`](DEPLOYMENT.md#image-uploads)). `npm run check` refuses
-   a bank with one in `dev/` or on another website, and `npm run bank:images -- <bank-name>`
-   checks that each opens.
+   a bank with one in `dev/` or on another website, but does not check that each opens.
 3. **Register it** in `all.ts`, and in `practice-sets.ts` for the relay practice site, with
    the lines the script prints. Then run `npm run check`, which is what catches a competition the
    rules refuse or an id another bank holds; the script checks neither.

@@ -638,9 +638,8 @@ a practice set, and a problem may be in several rounds, so a folder says only wh
 changes: not the round, nor whether it is public. No folder is secret, as CloudFront serves
 them all; what protects an image is its unguessable name.
 
-`npm run bank:images -- <bank-name>`, or with an exported bundle's file, lists a round's
-images and checks that each opens; with neither, every bank's. Before deleting an image,
-check that no bank and no server's database uses it: a copied problem shares its original's.
+Before deleting an image, check that no bank and no server's database uses it: a copied
+problem shares its original's.
 
 No key can read, list or delete; a user per server is what a key is revoked by. A budget
 on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`
