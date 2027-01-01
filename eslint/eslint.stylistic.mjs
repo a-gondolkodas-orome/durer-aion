@@ -7,10 +7,9 @@
 //
 // The rule for what belongs here: it may fix characters, never line breaks.
 // Spacing, blank lines, final newlines — all of it rewrites a line in place. Rules
-// that decide where a line *breaks* are the other kind, and they stay
-// per-workspace, where `layout` in apps/strategy-practice's config explains why:
-// the same rules that read well over nested JSX explode a hand-aligned matrix into
-// one entry per line. That distinction is checkable, and worth checking on anything
+// that decide where a line *breaks* are the other kind, and neither config has them:
+// rules that read well over nested JSX explode a hand-aligned matrix into one entry
+// per line. That distinction is checkable, and worth checking on anything
 // added below: applied to the whole repo, exactly one file changed line count.
 //
 // It is also why prettier is not here. Prettier re-prints each file from its AST,
@@ -42,8 +41,10 @@ export const stylisticRules = {
   '@stylistic/comma-spacing': 'error',
   '@stylistic/semi-spacing': 'error',
   '@stylistic/key-spacing': 'error',
-  '@stylistic/object-curly-spacing': ['error', 'always'],
 
+  // Spacing inside braces is unchecked: @stylistic has only `list-style` for it, which
+  // decides line breaks too and cannot be told not to.
+  //
   // Two rules that would pass the test above on paper and are still left out:
   //
   // `semi` is harmless in kind, but was 431 lines across 215 files on its own —
