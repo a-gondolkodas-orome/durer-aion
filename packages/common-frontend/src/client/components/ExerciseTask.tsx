@@ -4,6 +4,16 @@ import { ButtonBase, Dialog, IconButton, Typography } from "@mui/material";
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation, Trans } from "react-i18next";
 
+// latex.js's element, which each app's index.html defines.
+declare module 'react' {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace JSX {
+    interface IntrinsicElements {
+      'latex-js': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { hyphenate?: string };
+    }
+  }
+}
+
 export interface ExerciseTaskProps {
   task: string;
   serial: number;
@@ -21,8 +31,6 @@ const fittedImage: React.CSSProperties = { display: 'block', width: '100%', heig
 const enlargedImage: React.CSSProperties = { display: 'block', width: '100%', height: '100%', objectFit: 'contain', cursor: 'zoom-out' };
 
 export const ExerciseTask: React.FunctionComponent<ExerciseTaskProps> = (props: ExerciseTaskProps) => {
-  const completestring = `<latex-js hyphenate="false">${props.task}
-</latex-js>`;
   const { t } = useTranslation(undefined, props.language === undefined ? undefined : { lng: props.language });
   const [enlarged, setEnlarged] = useState(false);
   const close = () => setEnlarged(false);
@@ -31,7 +39,10 @@ export const ExerciseTask: React.FunctionComponent<ExerciseTaskProps> = (props: 
       i18nKey='relay.task'
       values={{ num: props.serial, availablePoints: t('general.points', { count: props.availablePoints }) }}
       />
-    <div dangerouslySetInnerHTML={{ __html: completestring }} />
+    {/* As a text child, so no HTML in a problem's text reaches the page: a teacher
+        can write one that organisers and participants open. latex.js reads the
+        element's text once, so the key gives a changed task a new element. */}
+    <div><latex-js key={props.task} hyphenate="false">{`${props.task}\n`}</latex-js></div>
     {props.pictureUrl && <>
       <ButtonBase onClick={() => setEnlarged(true)} disableRipple
         sx={{ display: 'block', width: '100%', marginTop: '30px', '&.Mui-focusVisible': { outline: '2px solid', outlineColor: 'primary.main' } }}>
