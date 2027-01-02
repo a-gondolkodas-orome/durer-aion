@@ -9,7 +9,6 @@ import type { GameStateMixin, GameType } from '../../../common/types';
 // at a time, the second 1–4; whoever takes the last token wins.
 
 export const OPENING_PILES: readonly [number, number] = [3, 6];
-export const PILE_COUNT = OPENING_PILES.length;
 
 export interface MyGameState {
   piles: number[];

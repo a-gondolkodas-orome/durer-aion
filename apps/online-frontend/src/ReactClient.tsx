@@ -8,8 +8,6 @@ import { strategyGameName } from "schemas";
 import type { PublicCompetition } from "schemas";
 import { useTranslation } from "react-i18next";
 
-const description = <p className="text-justify"></p>
-
 type OnlineClient = ReturnType<typeof ClientFactoryRelay>;
 
 // One client per game, built the first time a team opens a match of it and
@@ -23,7 +21,7 @@ let relayOnlineClient: OnlineClient | undefined;
 
 function relayClient(competition: PublicCompetition): OnlineClient | null {
   if (competition.relay === undefined) return null;
-  relayOnlineClient ??= ClientFactoryRelay(GameRelay, InProgressRelay, description);
+  relayOnlineClient ??= ClientFactoryRelay(GameRelay, InProgressRelay);
   return relayOnlineClient;
 }
 

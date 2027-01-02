@@ -6,7 +6,6 @@ import type { RelayBoard, StrategyBoard, StrategyDescription } from 'common-fron
 import type { BotStrategy, MyGameState as RelayGameState, RelayMoveArgs, RelayOptions, StrategyOptions } from 'game';
 import { botWrapper, RelayWrapper } from 'game';
 import { handleGameReport } from './game-report';
-import type { ReactNode } from 'react';
 
 export function ClientWithBot<T_SpecificGameState, T_SpecificPosition>(
   game: GameType<T_SpecificGameState> & { name: string },
@@ -37,7 +36,6 @@ export function ClientRelayWithBot(
   gameName: string,
   board: RelayBoard,
   strategy: BotStrategy<RelayGameState, RelayMoveArgs>,
-  _description: ReactNode,
   options?: RelayOptions) {
   return Client({
     game: RelayWrapper(handleGameReport, options),

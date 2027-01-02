@@ -65,6 +65,11 @@ export type MatchStatus = NotStartedMatchStatus | InProgressMatchStatus | Finish
 /// Every screen a team can be on. The list is here, not just the type, because
 /// the frontends validate stored team state against it.
 export const PAGE_STATES = ['DISCLAIMER', 'HOME', 'RELAY', 'STRATEGY'] as const;
+
+/// Which screen the team sees. DISCLAIMER until it accepts the rules, then
+/// HOME; starting a match moves it to that match's page, and it stays there
+/// after the match finishes until the team goes home, which the server
+/// refuses while either match is IN PROGRESS.
 export type PageState = typeof PAGE_STATES[number];
 
 export function isPageState(value: unknown): value is PageState {
@@ -74,25 +79,3 @@ export function isPageState(value: unknown): value is PageState {
 /// A match's page shares its name with the match's game type, which
 /// `allowedToStart` in the backend relies on when it compares the two.
 export type GameType = Extract<PageState, 'RELAY' | 'STRATEGY'>;
-
-export class TeamModel {
-  public teamId!: string;
-  public joinCode!: string;
-  public teamName!: string;
-  public credentials!: string;
-  public email!: string;
-
-  /// Which screen the team sees. DISCLAIMER until it accepts the rules, then
-  /// HOME; starting a match moves it to that match's page, and it stays there
-  /// after the match finishes until the team goes home, which the server
-  /// refuses while either match is IN PROGRESS.
-  public pageState!: PageState;
-
-  public relayMatch!: MatchStatus;
-  public strategyMatch!: MatchStatus;
-
-  public other!: string;
-
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
-}

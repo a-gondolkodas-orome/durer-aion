@@ -6,7 +6,7 @@ import { boardWrapper } from './boardwrapper';
 import { withConnectionAlert } from '../client/components/ConnectionAlert';
 import { Loading } from '../client/components/Loading';
 import type { StrategyBoard, StrategyDescription } from './boardwrapper';
-import type { ComponentType, ReactNode } from 'react';
+import type { ComponentType } from 'react';
 import type { GameRelay, MyGameState as RelayGameState } from 'game';
 
 /// The relay board is handed straight to boardgame.io, so it sees the plain
@@ -38,7 +38,6 @@ export function MyOnlineClient<T_SpecificGameState>(
 export function MyOnlineRelayClient(
   game: typeof GameRelay,
   board: RelayBoard,
-  description: ReactNode,
   serverUrl: string | undefined = undefined
 ) {
   return Client({

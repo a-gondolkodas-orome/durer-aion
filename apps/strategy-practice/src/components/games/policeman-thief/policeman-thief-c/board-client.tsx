@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 const COP_COLORS = ['var(--color-blue-800)', 'var(--color-green-600)', 'var(--color-amber-500)'];
 const THIEF_COLOR = 'var(--color-red-500)';
 
-interface Piece { color: string; isThief: boolean; isActive: boolean }
+interface Piece { color: string; isActive: boolean }
 
 const vertexLabel = (v: number) => (v < 5 ? `O${v}` : v < 10 ? `M${v - 5}` : `I${v - 10}`);
 
@@ -32,10 +32,10 @@ export const BoardClient = ({ board, ctx, moves }: BoardClientProps<Board>) => {
   board.policemen.forEach((vertex, i) => {
     const isActive = phase === 'chasing' && ctx.currentPlayer === POLICE
       && ctx.isClientMoveAllowed && i === board.copCursor;
-    piecesByVertex[vertex].push({ color: COP_COLORS[i], isThief: false, isActive });
+    piecesByVertex[vertex].push({ color: COP_COLORS[i], isActive });
   });
   if (board.thief !== null) {
-    piecesByVertex[board.thief].push({ color: THIEF_COLOR, isThief: true, isActive: false });
+    piecesByVertex[board.thief].push({ color: THIEF_COLOR, isActive: false });
   }
 
   const clusterOffset = (index: number, count: number) => {

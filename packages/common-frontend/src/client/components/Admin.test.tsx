@@ -119,7 +119,6 @@ const openTeamWithRelay = (relayMatch: TeamModelDto['relayMatch']) => {
 const gameState = (points: number, end: string | Date): MatchStateDto => ({
   G: { points, end: new Date(end).toISOString() } as MatchStateDto['G'],
   ctx: {} as MatchStateDto['ctx'],
-  deltalog: [],
 });
 
 const inAnHour = () => new Date(Date.now() + 60 * 60 * 1000);

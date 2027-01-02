@@ -131,7 +131,6 @@ const computeAttractor = (graph: Graph, controller: number): Map<NodeKey, number
 };
 
 export interface Solved {
-  n: number;
   redRank: Map<NodeKey, number>;
   blueRank: Map<NodeKey, number>;
   // Winner under optimal play at a node: red iff the node is in red's attractor,
@@ -151,7 +150,6 @@ export const solveForN = (n: number): Solved => {
   const blueRank = computeAttractor(graph, BLUE);
 
   const solved: Solved = {
-    n,
     redRank,
     blueRank,
     winnerAt: (cells, player) => (redRank.has(nodeKey(cells, player)) ? RED : BLUE),

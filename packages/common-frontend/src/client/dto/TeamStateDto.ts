@@ -274,16 +274,6 @@ export interface TeamImportResultDto {
 export interface MatchStateDto {
   G: RelayGameState | GameStateMixin;
   ctx:	Ctx;
-  deltalog:	MatchStateLogDto[];
-}
-
-export interface MatchStateLogDto {
-  action: 'MAKE_MOVE' | 'GAME_EVENT' | 'UNDO' | 'REDO';
-  _stateID:	number;
-  turn:	number;
-  phase: string;
-  redact: boolean;
-  automatic: boolean;
 }
 
 export type { FinishedMatchStatus, InProgressMatchStatus, LiveGameResult, MatchStatus, NotStartedMatchStatus, RelayProblemResult } from "schemas";
