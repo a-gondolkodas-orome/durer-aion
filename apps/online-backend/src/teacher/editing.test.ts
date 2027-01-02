@@ -140,7 +140,7 @@ describe("competitions", () => {
 
   it("are not the organisers' to a teacher, nor one held in code", async () => {
     const anna = await teacher("Anna");
-    const [inCode] = registry.competitions.keys();
+    const inCode = "49tbhzl1jz--minta-valto";
     for (const id of [ORGANISERS_COMPETITION, inCode]) {
       expect((await anna.request("GET", `/teacher/competitions/${id}`)).status).toBe(404);
       expect((await anna.request("PUT", `/teacher/competitions/${id}`, { competition: competition(id, A_PROBLEM) })).status).toBe(404);
@@ -343,7 +343,7 @@ describe("the picker", () => {
     const listed = await anna.json<{ id: string, byOrganisers: boolean }[]>("GET", "/teacher/picker-competitions");
     const byOrganisers = new Map(listed.map(({ id, byOrganisers }) => [id, byOrganisers]));
     expect(byOrganisers.get(ORGANISERS_COMPETITION)).toBe(true);
-    expect(byOrganisers.get([...registry.competitions.keys()][0] ?? "")).toBe(true);
+    expect(byOrganisers.get("49tbhzl1jz--minta-valto")).toBe(true);
     expect(byOrganisers.get(A_COMPETITION)).toBe(false);
     expect(byOrganisers.has("bbbbbbbbbb--bela-versenye")).toBe(false);
   });

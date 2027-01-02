@@ -27,6 +27,10 @@ const RELAY_ONLY = "903xajr9et--csomag-valto";
 const PAROS = "roow9oo75t--csomag-paros";
 // Used by both relays.
 const KOCKAK = "10iqp4vy6b--csomag-kockak";
+// Held in code.
+const IN_CODE = "49tbhzl1jz--minta-valto";
+// Held in code in Hungarian alone, and used by that one's relay.
+const PROBLEM_IN_CODE = "242slejy21--minta-dobokocka";
 const PASSWORD = "pw";
 const { relay } = sample.competitions[FULL];
 if (relay === undefined) throw new Error(`The sample's ${FULL} has a relay`);
@@ -115,20 +119,20 @@ describe("deleting a competition", () => {
   });
 
   it("refuses one held in code alone", async () => {
-    const [inCode] = registry.competitions.keys();
-    expect(await report("competitions", inCode))
-      .toEqual({ deleted: false, errors: [`verseny ${inCode}: a kódban tárolt verseny nem törölhető`] });
+    expect(await report("competitions", IN_CODE))
+      .toEqual({ deleted: false, errors: [`verseny ${IN_CODE}: a kódban tárolt verseny nem törölhető`] });
   });
 
   it("deletes the database's copy of one held in code, teams imported or not, and serves the code's again", async () => {
-    const [[inCode, inCodeConfig]] = registry.competitions;
-    await CompetitionModel.create({ id: inCode, body: { ...inCodeConfig, advancingPoints: 99 }, createdBy: null });
-    await importTeam(inCode);
-    expect(await report("competitions", inCode, { dryRun: true })).toEqual({ deleted: false, errors: [] });
-    expect(await CompetitionModel.findByPk(inCode)).not.toBeNull();
-    expect(await report("competitions", inCode)).toEqual({ deleted: true, errors: [] });
-    expect(await CompetitionModel.findByPk(inCode)).toBeNull();
-    const served = await fetch(`${server.url}/team/admin/competitions/${inCode}`, { headers: admin });
+    const inCodeConfig = registry.competitions.get(IN_CODE);
+    if (inCodeConfig === undefined) throw new Error(`The code holds ${IN_CODE}`);
+    await CompetitionModel.create({ id: IN_CODE, body: { ...inCodeConfig, advancingPoints: 99 }, createdBy: null });
+    await importTeam(IN_CODE);
+    expect(await report("competitions", IN_CODE, { dryRun: true })).toEqual({ deleted: false, errors: [] });
+    expect(await CompetitionModel.findByPk(IN_CODE)).not.toBeNull();
+    expect(await report("competitions", IN_CODE)).toEqual({ deleted: true, errors: [] });
+    expect(await CompetitionModel.findByPk(IN_CODE)).toBeNull();
+    const served = await fetch(`${server.url}/team/admin/competitions/${IN_CODE}`, { headers: admin });
     expect(await served.json()).toMatchObject({ storedIn: "code", competition: inCodeConfig });
   });
 
@@ -169,9 +173,8 @@ describe("deleting a problem", () => {
   });
 
   describe("held in code", () => {
-    // Held in Hungarian alone, and used by a relay in code.
-    const inCodeProblem = [...registry.problems.values()].find(problem => problem.content.en === undefined);
-    if (inCodeProblem === undefined) throw new Error("The code holds a problem in Hungarian alone");
+    const inCodeProblem = registry.problems.get(PROBLEM_IN_CODE);
+    if (inCodeProblem === undefined) throw new Error(`The code holds ${PROBLEM_IN_CODE}`);
     const { id: inCode, ...body } = inCodeProblem;
     const copy = { ...body, answer: inCodeProblem.answer + 1 };
 

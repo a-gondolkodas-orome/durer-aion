@@ -51,6 +51,12 @@ import * as reference from './banks/reference';
 // year's private repo until the competition is over (docs/COMPETITIONS.md § Competition
 // secrecy); this public one holds rounds that are public already.
 export const registry = createRegistry([
+  edition20Local,
+  edition20Online,
+  reference,
+], [
+  // The archive: served from the code alone, and read-only on the admin page
+  // (docs/COMPETITIONS.md § The archive).
   edition01Final,
   edition02Final,
   edition03Final,
@@ -90,7 +96,4 @@ export const registry = createRegistry([
   edition19Final,
   edition19Local,
   edition19Online,
-  edition20Local,
-  edition20Online,
-  reference,
 ]);
