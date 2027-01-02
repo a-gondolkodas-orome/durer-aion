@@ -1,7 +1,6 @@
 import { MyOnlineClient, MyOnlineRelayClient } from "./myclient";
 import type { RelayBoard } from "./myclient";
 import type { StrategyBoard, StrategyDescription } from "./boardwrapper";
-import type { ReactNode } from "react";
 import { GameType } from "game";
 import type { GameRelay } from "game";
 
@@ -20,9 +19,8 @@ export const ClientFactory = function<T_SpecificGameState> (
 export const ClientFactoryRelay = function (
   game: typeof GameRelay,
   board: RelayBoard,
-  description: ReactNode,
   ) {
-  const OnlineClient = MyOnlineRelayClient(game, board, description);
+  const OnlineClient = MyOnlineRelayClient(game, board);
   return function ({ credentials, matchID }: { credentials?: string, matchID?: string }) {
     return <OnlineClient playerID='0' credentials={credentials} matchID={matchID} />;
   };

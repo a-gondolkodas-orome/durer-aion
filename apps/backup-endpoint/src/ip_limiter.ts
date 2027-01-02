@@ -78,5 +78,3 @@ export function ipLimiter({ limit, windowMs, maxSources }: IpLimiterOptions) {
     get size() { return windows.size; },
   };
 }
-
-export type IpLimiter = ReturnType<typeof ipLimiter>;

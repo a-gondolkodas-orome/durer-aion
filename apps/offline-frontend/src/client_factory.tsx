@@ -3,7 +3,6 @@ import { GameStateMixin, GameType } from "game";
 import type { RelayOptions, StrategyOptions } from "game";
 import type { BotStrategy, MyGameState as RelayGameState, RelayMoveArgs } from "game";
 import type { RelayBoard, StrategyBoard, StrategyDescription } from "common-frontend";
-import type { ReactNode } from "react";
 
 export const ClientFactory = function<
 T_SpecificGameState
@@ -28,10 +27,9 @@ export const ClientFactoryRelay = function (
   gameName: string,
   board: RelayBoard,
   strategy: BotStrategy<RelayGameState, RelayMoveArgs>,
-  description: ReactNode,
   options?: RelayOptions,
   ) {
-  const ClientWithBotComponent = ClientRelayWithBot(gameName, board, strategy, description, options);
+  const ClientWithBotComponent = ClientRelayWithBot(gameName, board, strategy, options);
   return {
     ClientWithBot: function () {
       return (<>

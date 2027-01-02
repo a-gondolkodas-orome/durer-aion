@@ -1,2 +1,2 @@
-export { trackPageview, trackEvent } from './umami';
+export { trackEvent } from './umami';
 export { usePageviewTracking } from './use-pageview-tracking';

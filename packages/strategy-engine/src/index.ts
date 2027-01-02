@@ -25,7 +25,6 @@ export type { MatchMove } from './play-bot-turn';
 export { reduceMove } from './reducer';
 export { buildCtx } from './build-ctx';
 export { createGameStore, createInitialCoreState } from './store';
-export type { CoreState } from './store';
 export { asBotMoves, isBotTurnUnfinished, unknownMoveMessage } from './bot-turn';
 export { stepDelay } from './timing';
 export { isDevMode } from './dev-mode';

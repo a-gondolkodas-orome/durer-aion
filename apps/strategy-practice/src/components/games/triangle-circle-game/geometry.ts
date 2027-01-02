@@ -16,7 +16,6 @@ export interface Vertex { id: number; x: number; y: number }
 export interface Triangle {
   id: number;
   dir: 'up' | 'down';
-  vertexIds: [number, number, number];
   edgeIds: [number, number, number];
   points: string; // "x,y x,y x,y" for the SVG <polygon>
   cx: number; // centroid, where a circle is drawn
@@ -98,7 +97,6 @@ const build = () => {
     const triangle: Triangle = {
       id: triangles.length,
       dir,
-      vertexIds,
       edgeIds,
       points: `${va.x},${va.y} ${vb.x},${vb.y} ${vc.x},${vc.y}`,
       cx: (va.x + vb.x + vc.x) / 3,

@@ -75,7 +75,6 @@ export interface GuardLimits {
 }
 
 interface Claim {
-  event: 'sync' | 'update';
   matchID: string;
   playerID: string;
   credentials: string;
@@ -113,7 +112,7 @@ function claimOf(event: 'sync' | 'update', args: unknown[]): Claim | string {
     if (action?.payload?.playerID !== playerID) return 'update whose action names another player';
     if (action.type === 'MAKE_MOVE' && !isMoveName(action.payload.type)) return 'update that names no move';
   }
-  return { event, matchID, playerID, credentials };
+  return { matchID, playerID, credentials };
 }
 
 export class SocketGuard {

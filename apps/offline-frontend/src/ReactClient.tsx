@@ -9,13 +9,11 @@ import { perStoredSession } from "common-frontend/core";
 import { ClientFactory, ClientFactoryRelay } from "./client_factory";
 import { useTranslation } from "react-i18next";
 
-const description = <p className="text-justify"></p>
-
 // Named per competition, which keys the saved match apart per competition.
 function relayClient(competition: PublicCompetition) {
   const { relay } = competition;
   if (relay === undefined) return null;
-  return ClientFactoryRelay(`relay--${competition.id}`, InProgressRelay, relayStrategy(dryRunRelay(competition.id)), description,
+  return ClientFactoryRelay(`relay--${competition.id}`, InProgressRelay, relayStrategy(dryRunRelay(competition.id)),
     { durationMinutes: relay.durationMinutes }).ClientWithBot;
 }
 
