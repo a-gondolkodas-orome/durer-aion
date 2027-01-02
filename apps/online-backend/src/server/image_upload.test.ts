@@ -1,4 +1,5 @@
-import { type ImageKind, imageKey, imageKind, isUnsafeSvg, readImageUploads } from './image_upload';
+import { PutObjectCommand, S3Client, S3ServiceException } from '@aws-sdk/client-s3';
+import { type ImageKind, imageKey, imageKind, isUnsafeSvg, readImageUploads, s3Store } from './image_upload';
 
 const bytes = (...parts: (string | number[])[]) => new Uint8Array(parts.flatMap(part =>
   typeof part === 'string' ? [...new TextEncoder().encode(part)] : part));
@@ -96,7 +97,7 @@ describe('readImageUploads', () => {
 
   it('needs only the key, and uploads to dev/ unless told otherwise', () => {
     expect(readImageUploads(key)).toMatchObject({ prefix: 'dev/' });
-    expect(readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'admin/' })?.prefix).toBe('admin/');
+    expect(readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'problems/' })?.prefix).toBe('problems/');
   });
 
   it('stops at half a key, naming the missing half', () => {
@@ -107,11 +108,30 @@ describe('readImageUploads', () => {
   });
 
   it('stops at a folder set without the key, rather than quietly taking no uploads', () => {
-    expect(() => readImageUploads({ IMAGE_UPLOAD_PREFIX: 'admin/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+    expect(() => readImageUploads({ IMAGE_UPLOAD_PREFIX: 'problems/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
   });
 
   it('stops at a prefix that would put objects elsewhere', () => {
     expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: 'dev' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
     expect(() => readImageUploads({ ...key, IMAGE_UPLOAD_PREFIX: '/dev/' })).toThrow(/IMAGE_UPLOAD_PREFIX/);
+  });
+});
+
+describe('s3Store', () => {
+  const failure = (httpStatusCode: number) => new S3ServiceException({
+    name: 'Error', $fault: 'client', $metadata: { httpStatusCode }, message: `status ${httpStatusCode}`,
+  });
+
+  it('writes only a new key, takes one stored before as done, and throws any other failure', async () => {
+    const client = new S3Client({ region: 'eu-north-1' });
+    const send = vi.spyOn(client, 'send').mockResolvedValue({} as never);
+    const put = () => s3Store(client).put('problems/a.png', new Uint8Array([1]), 'image/png');
+
+    await put();
+    expect((send.mock.calls[0][0] as PutObjectCommand).input).toMatchObject({ Key: 'problems/a.png', IfNoneMatch: '*' });
+    send.mockRejectedValue(failure(412));
+    await expect(put()).resolves.toBeUndefined();
+    send.mockRejectedValue(failure(403));
+    await expect(put()).rejects.toThrow('status 403');
   });
 });

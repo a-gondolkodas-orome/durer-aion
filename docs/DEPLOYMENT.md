@@ -597,7 +597,7 @@ Steps 0 to 10 above, with these differences:
 
 - **2.** Clone the public repo over HTTPS, as a test drive does; no deploy key.
 - **4.** Credentials of its own. To let teachers upload figures, give it uploads as
-  [*Image uploads*](#image-uploads) says, `IMAGE_UPLOAD_PREFIX=admin/` included: each
+  [*Image uploads*](#image-uploads) says, `IMAGE_UPLOAD_PREFIX=problems/` included: each
   teacher's images then go to `teacher/<their id>/`.
 - **6 and 9.** `npm run stack:teacher` in place of `npm run stack:prod`, for every update
   too: a `stack:prod` here brings the backend back with the teacher accounts off. It keeps
@@ -622,8 +622,24 @@ docs hold the account, the console steps and what to do on a cost alert.
 
 | who | IAM group | may | prefix |
 | --- | --- | --- | --- |
-| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `admin/` and `teacher/`, kept |
+| a competition or teacher server, one IAM user each | `durer-image-uploaders-prod` | `PutObject`, only from the servers' listed addresses | `problems/` and `teacher/`, kept |
 | a developer, one IAM user each | `durer-image-uploaders-dev` | `PutObject` | `dev/`, deleted after 30 days |
+| an organiser, in the console | | everything | `problems/`, for a figure uploaded by hand |
+
+| folder | holds |
+| --- | --- |
+| `problems/<year>/` | the organisers' images: by the year of the upload from the editor, and by the round's own year for a past round's figures |
+| `teacher/<teacher id>/` | a teacher's uploads |
+| `dev/` | a developer's |
+
+**An image never moves**, not even when its set is published: banks, databases and running
+matches hold its address. A round may start in code, be edited in the database and end up in
+a practice set, and a problem may be in several rounds, so a folder says only what never
+changes: not the round, nor whether it is public. No folder is secret, as CloudFront serves
+them all; what protects an image is its unguessable name.
+
+Before deleting an image, check that no bank and no server's database uses it: a copied
+problem shares its original's.
 
 No key can read, list or delete; a user per server is what a key is revoked by. A budget
 on S3 and CloudFront emails two organisers, and attaching the `durer-image-uploads-off`
@@ -642,7 +658,7 @@ To give a server uploads:
 2. Create an IAM user for it in the prod group, with no console access, and one access key
    (*Application running outside AWS*).
 3. In `.env.docker`, fill in `IMAGE_UPLOAD_ACCESS_KEY_ID` and `IMAGE_UPLOAD_SECRET_ACCESS_KEY`
-   and uncomment `IMAGE_UPLOAD_PREFIX=admin/`. `npm run stack:prod` again.
+   and uncomment `IMAGE_UPLOAD_PREFIX=problems/`. `npm run stack:prod` again.
 
 On a teacher server ([*A teacher server*](#a-teacher-server)) each teacher's images go to
 `teacher/<their id>/`, within a daily limit of their own. A developer sets only the key, of

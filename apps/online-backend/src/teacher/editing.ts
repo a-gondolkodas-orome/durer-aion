@@ -61,10 +61,10 @@ export function teacherCompetitionErrors(body: unknown): string[] {
 export const IMAGE_TEACHER_DAILY_BYTES = 10 * 1024 * 1024;
 
 /** A teacher's image folder: their id under `teacher/`, which sits beside
- *  `admin/` on a competition server and inside any other prefix, so that a key
+ *  `problems/` on a teacher server and inside any other prefix, so that a key
  *  whose rights cover a scratch folder alone covers its teachers' uploads too. */
 export function teacherImagePrefix(serverPrefix: string, teacherId: string): string {
-  return `${serverPrefix === 'admin/' ? '' : serverPrefix}teacher/${teacherId}/`;
+  return `${serverPrefix === 'problems/' ? '' : serverPrefix}teacher/${teacherId}/`;
 }
 
 /** A teacher's competitions and problems, under `/teacher` (#573). The core

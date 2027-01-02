@@ -118,8 +118,8 @@ describe('problemImageWarnings', () => {
     expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/dev/ab.png'))).toEqual([
       `feladat ${hungarianOnly.id}: a kép fejlesztői feltöltés, 30 nap múlva törlődik (hu): https://d8mrh3m0zig2l.cloudfront.net/dev/ab.png`,
     ]);
-    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/admin/ab.png'))).toEqual([]);
-    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/20o/dev/ab.png'))).toEqual([]);
+    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/problems/ab.png'))).toEqual([]);
+    expect(problemImageWarnings(withImage('https://d8mrh3m0zig2l.cloudfront.net/problems/dev/ab.png'))).toEqual([]);
   });
 
   it('warns of an image on any other host', () => {

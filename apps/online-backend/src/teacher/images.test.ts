@@ -66,8 +66,8 @@ async function teacher(name: string) {
   };
 }
 
-it("keeps teachers' folders beside admin/, and inside any other prefix", () => {
-  expect(teacherImagePrefix("admin/", "t1")).toBe("teacher/t1/");
+it("keeps teachers' folders beside problems/, and inside any other prefix", () => {
+  expect(teacherImagePrefix("problems/", "t1")).toBe("teacher/t1/");
   expect(teacherImagePrefix("dev/", "t1")).toBe("dev/teacher/t1/");
 });
 

@@ -20,6 +20,13 @@ export interface ImageFolder {
   dailyBytes?: number;
 }
 
+/** The folder of the organisers' uploads: one per year, so that no folder
+ *  grows without end. The year of the upload never changes, unlike the
+ *  competitions a problem is in. */
+export function organiserImagePrefix(serverPrefix: string): string {
+  return `${serverPrefix}${new Date().getUTCFullYear()}/`;
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const TOO_LARGE = `An image is at most ${IMAGE_MAX_BYTES} bytes.`;

@@ -99,13 +99,14 @@ for a gap: centred lines broken by `\\` do not align.
 ## 5. Images live on S3, and the user uploads them
 
 Never try to upload. Name each file `<16 random letters and digits>-<name>.svg`
-(or `.png`), put them in one folder per round, and send the user a zip of
+(or `.png`), put them in one folder per year, and send the user a zip of
 those folders from the gitignored `scripts/figures/output/`. The folder is the
-S3 prefix: the edition and the round's letter, `19d/` for a final (*döntő*),
-`19h/` for a local round (*helyi*), `19o/` for an online one; never `admin/`
-or `dev/`, which hold the problem editor's uploads, and the bucket deletes
-`dev/` after 30 days. Ask the user to upload each folder under that prefix to
-the `durerimages` bucket, then set
+S3 prefix, `problems/<year>/`, by the calendar year the round was held in: for
+edition N, N + 2006 for a local (*helyi*) or online round, in the autumn, and
+N + 2007 for a final (*döntő*), in the winter after it. So `problems/2025/` is
+the 19th's local and online rounds and the 18th's final. Never `teacher/` or
+`dev/`: the bucket deletes `dev/` after 30 days. Ask the user to upload each
+folder under that prefix to the `durerimages` bucket, then set
 
     imageUrl: 'https://d8mrh3m0zig2l.cloudfront.net/<prefix>/<file>'
 

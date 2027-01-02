@@ -1,12 +1,18 @@
 import { strategyGames } from 'game/strategy';
 import { validateRegistry } from 'problem-bank';
-import { inLanguage, LANGUAGES } from 'schemas';
+import { inLanguage, LANGUAGES, problemImageWarnings } from 'schemas';
 import { setsIn } from './menu';
 import { loadProblemSet, practiceSets, registry, servedSets } from './practice-sets';
 import { setSlug } from './set-link';
 
 it('serves a valid registry', () => {
   expect(validateRegistry(registry, strategyGames)).toEqual([]);
+});
+
+// A teacher's set is registered here alone, so problem-bank's own suite, which
+// checks the banks of all.ts, never sees it.
+it('keeps every image where nobody else deletes it', () => {
+  expect([...registry.problems.values()].flatMap(problemImageWarnings)).toEqual([]);
 });
 
 // Two listed past rounds with the same edition, round and category could not
