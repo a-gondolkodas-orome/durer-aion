@@ -214,7 +214,8 @@ async function search(query: Record<string, string>): Promise<ProblemSearchView>
 
 const ids = (view: ProblemSearchView) => view.problems.map(({ problem }) => problem.id);
 /** The ones the database holds: past problems held in code may match a word too. */
-const stored = (view: ProblemSearchView) => view.problems.filter(({ storedIn }) => storedIn !== "code").map(({ problem }) => problem.id);
+const stored = (view: ProblemSearchView) => view.problems
+  .filter(({ storedIn }) => storedIn !== "code" && storedIn !== "archive").map(({ problem }) => problem.id);
 
 it("searches the problems by id or slug, case ignored, by slug", async () => {
   expect(await search({ q: "--csomag-" })).toEqual({ truncated: false, problems: [
@@ -228,7 +229,8 @@ it("searches the problems by id or slug, case ignored, by slug", async () => {
   expect(ids(await search({ q: "korongok", stored: "database" }))).toEqual([]);
   expect(ids(await search({ q: "korongok", stored: "code" }))).toEqual([IN_CODE]);
   expect(await search({ stored: "database" })).toEqual(await search({ q: "--csomag-" }));
-  expect((await search({ stored: "code" })).problems.every(({ storedIn }) => storedIn === "code")).toBe(true);
+  // The archive is the code's too.
+  expect((await search({ stored: "code" })).problems.every(({ storedIn }) => storedIn === "code" || storedIn === "archive")).toBe(true);
   expect((await search({ q: "csomag-kockak" })).problems[0].uses.map(({ competitionId }) => competitionId))
     .toEqual([RELAY_ONLY, FULL]);
 });

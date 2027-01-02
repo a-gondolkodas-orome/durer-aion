@@ -119,8 +119,8 @@ it("refuses an invalid competition with the validator's Hungarian messages, and 
 });
 
 it("refuses an id already held, in code or in the database, as a competition or a problem", async () => {
-  const [inCode] = registry.competitions.keys();
-  const [problemInCode] = registry.problems.keys();
+  const inCode = "49tbhzl1jz--minta-valto";
+  const problemInCode = "k5g58wuf6h--minta-korongok";
   const taken = async (id: string) => (await create({ ...strategyOnly, id })).errors;
   expect(await taken(inCode)).toEqual([`verseny ${inCode}: ez az azonosító a kódban már egy versenyé`]);
   expect(await taken(problemInCode)).toEqual([`verseny ${problemInCode}: ez az azonosító a kódban már egy feladaté`]);
