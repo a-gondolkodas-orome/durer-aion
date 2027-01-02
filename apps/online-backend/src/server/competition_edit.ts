@@ -7,7 +7,7 @@ import {
 import { Op, type Transaction } from 'sequelize';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
-import { canonical, InvalidStoredProblemError } from './database_sources';
+import { archivedError, canonical, InvalidStoredProblemError, servedRow } from './database_sources';
 import { CompetitionModel, CompetitionWindowModel, ProblemModel, TeamModel } from './model';
 
 // Creating and changing a competition on its admin page: the body is the
@@ -144,7 +144,8 @@ export async function startedTeams(competitionIds: string | string[], transactio
  *  dropped. One held in code alone gets a copy in the database, which is
  *  served in its place from then on, until the copy is deleted
  *  (`deleteCompetition`); but a change of its start window alone is stored
- *  apart from it, and its own window given back takes that one away.
+ *  apart from it, and its own window given back takes that one away. Of an
+ *  archived one, only the start window changes.
  *
  *  A stored competition is read as it is, unvalidated, so one the rules have
  *  since come to refuse can be mended here, by whoever wrote it (`mayChange`). */
@@ -152,12 +153,12 @@ export async function writeCompetition(
   teams: TeamsRepository,
   competitionId: string,
   value: unknown,
-  sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems'>,
+  sources: Pick<ContentSources, 'problemSource' | 'competitions' | 'problems' | 'archived'>,
   { dryRun, createdBy }: WriteOptions,
 ): Promise<CompetitionWriteReport | undefined> {
   // The database's copy of an id the code holds too is the one served, so the
   // one changed.
-  const row = await CompetitionModel.findByPk(competitionId);
+  const row = servedRow(sources, await CompetitionModel.findByPk(competitionId));
   const inCode = row === null ? sources.competitions.get(competitionId) : undefined;
   const before: CompetitionConfig | undefined = inCode ?? (row === null ? undefined : { ...row.body, id: competitionId });
   if (before === undefined) return undefined;
@@ -180,6 +181,9 @@ export async function writeCompetition(
     await teams.setCompetitionWindow(competitionId,
       sameWindow(inCode.startWindow, after.startWindow) ? null : after.startWindow ?? null);
     return report([], [], started, true);
+  }
+  if (sources.archived.has(competitionId)) {
+    return report([archivedError('verseny', competitionId)], [], await startedTeams(competitionId));
   }
 
   const errors = await contentErrors(after, newProblems, sources, createdBy);
@@ -362,15 +366,15 @@ export interface DeleteReport {
  *  Of an id the code holds too, the database's copy is deleted, so the
  *  code's is served again, as it stands in code: a revert, which the teams
  *  imported into it keep a competition through. One held in code alone is
- *  not deleted. Only its writer deletes one (`mayChange`). */
+ *  not deleted, nor is an archived one. Only its writer deletes one (`mayChange`). */
 export async function deleteCompetition(
   teams: TeamsRepository,
   competitionId: string,
-  sources: Pick<ContentSources, 'competitions'>,
+  sources: Pick<ContentSources, 'competitions' | 'archived'>,
   { dryRun, createdBy }: WriteOptions,
 ): Promise<DeleteReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
-    const row = await CompetitionModel.findByPk(competitionId, { transaction });
+    const row = servedRow(sources, await CompetitionModel.findByPk(competitionId, { transaction }));
     const inCode = sources.competitions.has(competitionId);
     if (row === null && !inCode) return undefined;
     if (!mayChange(row?.createdBy ?? null, createdBy)) {
@@ -379,7 +383,8 @@ export async function deleteCompetition(
     const where = `verseny ${competitionId}`;
     const imported = inCode ? 0 : await TeamModel.count({ where: { competitionId }, transaction });
     const errors = [
-      ...row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
+      ...sources.archived.has(competitionId) ? [archivedError('verseny', competitionId)]
+        : row === null ? [`${where}: a kódban tárolt verseny nem törölhető`] : [],
       ...imported === 0 ? [] : [`${where}: ${imported} résztvevő van importálva ebbe a versenybe, így nem törölhető`],
     ];
     if (errors.length > 0 || dryRun) return { deleted: false, errors };

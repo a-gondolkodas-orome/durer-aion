@@ -192,6 +192,8 @@ function PickerContent(props: Parameters<typeof ProblemPicker>[0]) {
                       <Box component="span" sx={{ fontSize: '12px', color: MUTED, fontFamily: 'monospace' }}>{problem.id}</Box>
                       {!teacher && result.storedIn === 'code' && <Chip size="small" variant="outlined" label="kód"
                         title="Kódban tárolt feladat: a javítása ennek a szervernek az adatbázisába kerül."/>}
+                      {!teacher && result.storedIn === 'archive' && <Chip size="small" variant="outlined" label="archívum"
+                        title="Archivált feladat: itt nem javítható, de a Másolat szerkeszthető példányt készít belőle."/>}
                       {result.owner === 'own' && <Chip size="small" color="primary" label="saját"/>}
                       {result.owner === 'organisers' && <Chip size="small" color="primary" variant="outlined" label="szervezői"
                         title="A szervezők feladata: a hozzáadás a saját másolatodat teszi a váltóba."/>}

@@ -54,6 +54,11 @@ export function inCodeCompetitionSource(competitions: ReadonlyMap<CompetitionId,
   };
 }
 
+/// The entries of `held` whose id is in `ids`.
+export function only<T>(held: ReadonlyMap<string, T>, ids: ReadonlySet<string>): Map<string, T> {
+  return new Map([...held].filter(([id]) => ids.has(id)));
+}
+
 /// One `ProblemSource` serving the problems of all of `sources`, the first
 /// of them holding an id serving it: the server puts the database's ahead of
 /// the code's, so a stored copy of a problem in code overrides it (#861). A

@@ -3,6 +3,7 @@ import type { Problem } from 'schemas';
 import { validateProblem } from 'schemas';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
+import { servedRow } from './database_sources';
 import { mayChange } from './competition_edit';
 import { ProblemModel } from './model';
 
@@ -37,11 +38,11 @@ export interface OwnProblemReport {
  *  the organisers wrote, which is answered as no one's (`notYoursError`).
  *  `createdBy` is never the organisers, who name any of theirs as it is. */
 export async function ownProblemFor(
-  teams: TeamsRepository, sourceId: string, sources: Pick<ContentSources, 'problems'>, createdBy: string,
+  teams: TeamsRepository, sourceId: string, sources: Pick<ContentSources, 'problems' | 'archived'>, createdBy: string,
 ): Promise<OwnProblemReport | undefined> {
   return await teams.sequelize.transaction(async (transaction) => {
     // The database's copy of an id the code holds too is the one served.
-    const row = await ProblemModel.findByPk(sourceId, { transaction });
+    const row = servedRow(sources, await ProblemModel.findByPk(sourceId, { transaction }));
     const source = row === null ? sources.problems.get(sourceId) : { ...row.body, id: sourceId };
     const owner = row?.createdBy ?? null;
     if (source === undefined || !(owner === null || mayChange(owner, createdBy))) return undefined;

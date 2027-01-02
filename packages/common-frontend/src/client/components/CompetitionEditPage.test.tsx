@@ -222,6 +222,21 @@ test('of a competition held in code, starts from the window in force, and saves 
     { competition: { ...config, startWindow: { opensAt: windowTime(new Date('2099-03-01T14:00')) }, advancingPoints: 12 }, problems: [] }, { dryRun: true });
 });
 
+test('of an archived competition, offers the start window alone, and sends the rest as it is', async () => {
+  vi.spyOn(repo, 'getCompetition').mockResolvedValue({ ...competition, storedIn: 'archive' });
+  renderPage();
+  await screen.findByRole('heading', { name: '21 online C' });
+  expect(screen.getByRole('note')).toHaveTextContent('csak az indítási ablaka módosítható');
+  expect(screen.queryAllByRole('textbox')).toEqual([]);
+  expect(screen.queryAllByRole('checkbox')).toEqual([]);
+
+  fireEvent.change(timeField('Indítás ettől'), { target: { value: '2099-03-01T14:00' } });
+  next();
+  await screen.findByRole('region', { name: 'Amit a résztvevő a szabályok oldalon lát' });
+  expect(repo.saveCompetition).toHaveBeenLastCalledWith(
+    { competition: { ...config, startWindow: { opensAt: windowTime(new Date('2099-03-01T14:00')) } }, problems: [] }, { dryRun: true });
+});
+
 describe('composing the relay', () => {
   const PAROS = 'roow9oo75t--csomag-paros';
   const KOCKAK = '10iqp4vy6b--csomag-kockak';

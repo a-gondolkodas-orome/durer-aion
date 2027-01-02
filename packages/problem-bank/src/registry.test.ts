@@ -48,6 +48,16 @@ describe('validateRegistry', () => {
     ]);
   });
 
+  it('reports an archived relay using a problem that is not archived, and not the other way round', () => {
+    const problems = { problems: { 'aaaaaaaaaa--first': problem }, competitions: {} };
+    const competitions = { problems: {}, competitions: { 'bbbbbbbbbb--set': competition } };
+    expect(validateRegistry(createRegistry([problems], [competitions]), strategyGames)).toEqual([
+      'verseny bbbbbbbbbb--set: archivált, de a váltója nem archivált feladatot használ: aaaaaaaaaa--first',
+    ]);
+    expect(validateRegistry(createRegistry([competitions], [problems]), strategyGames)).toEqual([]);
+    expect(validateRegistry(createRegistry([], [problems, competitions]), strategyGames)).toEqual([]);
+  });
+
   it('throws every message at once through assertValidRegistry', () => {
     const dangling = createRegistry([{ problems: {}, competitions: { 'bbbbbbbbbb--set': competition } }]);
     expect(() => assertValidRegistry(dangling, strategyGames)).toThrow(

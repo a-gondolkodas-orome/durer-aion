@@ -6,8 +6,9 @@ import type { CompetitionConfig, CompetitionId, CompetitionMetadata, Problem, Pr
 
 /** Where a competition or problem is served from. An id both hold is served
  *  from the database (`openContentSources`): a copy identical to the code's
- *  counts as held there, one that differs is marked, as it overrides it. */
-export type StoredIn = 'code' | 'database' | 'database-overriding-code';
+ *  counts as held there, one that differs is marked, as it overrides it. An
+ *  archived one is served from the code alone, and is read-only. */
+export type StoredIn = 'archive' | 'code' | 'database' | 'database-overriding-code';
 
 /** One row of the Versenyek tab: a competition's id and metadata, nothing of
  *  its problems, and its start window — the one in force, and the one its

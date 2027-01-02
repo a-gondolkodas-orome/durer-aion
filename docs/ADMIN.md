@@ -40,6 +40,9 @@ competition's page or the problem's editor then shows how the two versions diffe
 - **A change of its [start window](#start-windows) alone makes no copy.**
 - ***Visszaállítás a kódból* brings back the code's start window too**; the dialog names it.
 
+An **archived** competition, *archívum* on the **Versenyek** tab, and its problems are read-only,
+but for the competition's start window ([`COMPETITIONS.md`](COMPETITIONS.md#the-archive)).
+
 Which version is served where: [`COMPETITIONS.md`](COMPETITIONS.md#an-id-in-both-places).
 
 [`COMPETITIONS.md`](COMPETITIONS.md) covers competitions held in code, and moving them

@@ -22,7 +22,7 @@ import { createCompetition, deleteCompetition, startedTeams, writeCompetition } 
 import { adminProblemView, deleteProblem, writeProblem } from './problem_edit';
 import { searchProblems } from './problem_search';
 import { importBundle } from './bundle_import';
-import { competitionsStoredIn, exportBundle, organisersCompetitionSource, problemsStoredIn } from './database_sources';
+import { competitionsStoredIn, exportBundle, organisersCompetitionSource, problemsStoredIn, servedRow } from './database_sources';
 import type { ContentSources } from './database_sources';
 import { adminCompetitionView, competitionSummary, problemUses } from './competition_view';
 import { strategyGames } from 'game/strategy';
@@ -307,7 +307,8 @@ export function configureTeamsRouter(
    * ids the import's Verseny column takes: each one's id and metadata,
    * nothing of its problems, and its start window — the one in force, and
    * the one its config gives, which the admin page's replaces — and whether
-   * it is held in the code or in the database, or in both (`StoredIn`).
+   * it is held in the code or in the database, or in both, or is archived
+   * (`StoredIn`).
    */
   router.get("/team/admin/competitions", adminAuth, async (ctx) => {
     const windows = await teams.competitionWindows();
@@ -369,7 +370,7 @@ export function configureTeamsRouter(
     const storedIn = (await competitionsStoredIn([competitionId], sources)).get(competitionId) ?? 'database';
     const summary = competitionSummary(competition, await teams.competitionWindows(), storedIn);
     // Who wrote it, null for the organisers, and their name where it is known.
-    const row = await CompetitionModel.findByPk(competitionId, { attributes: ['createdBy'] });
+    const row = servedRow(sources, await CompetitionModel.findByPk(competitionId, { attributes: ['id', 'createdBy'] }));
     const createdBy = row?.createdBy ?? null;
     const author = createdBy === null ? undefined : await authorName?.(createdBy);
     ctx.body = {
@@ -386,7 +387,8 @@ export function configureTeamsRouter(
    * whole, its id the same. Written to the database only if it keeps the
    * rules, with a warning for each change a team that has started a match
    * meets (`startedWarnings`); one held in code gets a copy there, served in
-   * its place, unless only its start window changes.
+   * its place, unless only its start window changes, which is all that does
+   * of an archived one.
    * The answer is the report either way, as the bundle import's is.
    * `?dryRun=1` writes nothing and answers what would happen.
    *

@@ -230,3 +230,14 @@ describe('deleting', () => {
     expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
   });
 });
+
+test('an archived competition offers its start window, and no edit of it or of its archived problems', async () => {
+  vi.spyOn(repo, 'getCompetition').mockResolvedValue({
+    ...competition, storedIn: 'archive', relayProblems: competition.relayProblems.map(each => ({ ...each, storedIn: 'archive' })),
+  });
+  renderPage();
+
+  expect(await screen.findByRole('link', { name: 'Indítási ablak' })).toHaveAttribute('href', `/admin/competition/${ID}/edit`);
+  expect(screen.queryByRole('link', { name: /^Szerkesztés/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+});

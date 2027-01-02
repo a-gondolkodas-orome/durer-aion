@@ -399,3 +399,12 @@ describe('uploading an image', () => {
     expect(field('Kép címe, magyar (nem kötelező)')).toHaveValue('https://durerinfo.hu/kocka.png');
   });
 });
+
+test('shows an archived problem without letting it be changed or deleted', async () => {
+  vi.spyOn(repo, 'getProblem').mockResolvedValue({ ...stored, storedIn: 'archive' });
+  await renderPage();
+  expect(screen.getByRole('note')).toHaveTextContent('Archivált feladat: itt nem szerkeszthető.');
+  expect(field('Válasz')).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Tovább: ellenőrzés' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Törlés' })).not.toBeInTheDocument();
+});
