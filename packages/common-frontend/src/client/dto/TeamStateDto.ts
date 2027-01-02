@@ -276,4 +276,4 @@ export interface MatchStateDto {
   ctx:	Ctx;
 }
 
-export type { FinishedMatchStatus, InProgressMatchStatus, LiveGameResult, MatchStatus, NotStartedMatchStatus, RelayProblemResult } from "schemas";
+export type { FinishedMatchStatus, InProgressMatchStatus, LiveGameResult, MatchStatus, RelayProblemResult } from "schemas";
