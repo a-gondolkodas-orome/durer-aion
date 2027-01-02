@@ -2,10 +2,15 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
-    // The command line reads the backend's source by relative path. That is no
-    // dependency turbo can see, so no hash here covers it and a cache hit could
-    // go stale.
-    "build": { "cache": false },
-    "typecheck": { "cache": false }
+    // The command line also reads this one file of the offline frontend by
+    // relative path. The frontend is no declared dependency, so the file is
+    // hashed by name: without it a build could score with another round's banks.
+    // The backend, read the same way, is a declared dependency and needs no entry.
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/offline-frontend/src/round-banks.ts"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/offline-frontend/src/round-banks.ts"]
+    }
   }
 }
