@@ -35,3 +35,20 @@ test('a task without an image shows no image button or hint', () => {
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
   expect(screen.queryByText('relay.zoomImage')).not.toBeInTheDocument();
 });
+
+test('HTML in a task is shown as text, never added to the page', () => {
+  const text = 'Ha $a<b$, akkor <img src="x" onerror="alert(1)">';
+  const { container } = render(<ExerciseTask task={text} serial={1} availablePoints={3} pictureUrl={null} />);
+  const latex = container.querySelector('latex-js');
+  expect(latex).toHaveTextContent(text);
+  expect(latex?.children).toHaveLength(0);
+});
+
+test('a changed task gets a new element, since latex.js reads the text only once', () => {
+  const exercise = (text: string) => <ExerciseTask task={text} serial={1} availablePoints={3} pictureUrl={null} />;
+  const { container, rerender } = render(exercise('Első'));
+  const first = container.querySelector('latex-js');
+  rerender(exercise('Második'));
+  expect(container.querySelector('latex-js')).not.toBe(first);
+  expect(container.querySelector('latex-js')).toHaveTextContent('Második');
+});
