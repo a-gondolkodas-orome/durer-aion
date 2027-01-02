@@ -24,17 +24,23 @@ export interface Bank {
 export interface Registry {
   problems: ReadonlyMap<ProblemId, Problem>;
   competitions: ReadonlyMap<CompetitionId, CompetitionConfig>;
+  /// The ids, of both kinds, that are served from the code alone: the live
+  /// server neither edits them nor looks for a copy in its database.
+  archived: ReadonlySet<ProblemId | CompetitionId>;
   problemSource: ProblemSource;
   competitionSource: CompetitionSource;
 }
 
-/// The registry of the given banks. An id two of them share is an error.
-export function createRegistry(banks: readonly Bank[]): Registry {
-  const problems = fromBanks(banks.map(bank => bank.problems));
-  const competitions = fromBanks(banks.map(bank => bank.competitions));
+/// The registry of the given banks, and of the archived ones, whose
+/// competitions and problems are read-only. An id two of them share is an error.
+export function createRegistry(banks: readonly Bank[], archivedBanks: readonly Bank[] = []): Registry {
+  const all = [...archivedBanks, ...banks];
+  const problems = fromBanks(all.map(bank => bank.problems));
+  const competitions = fromBanks(all.map(bank => bank.competitions));
   return {
     problems,
     competitions,
+    archived: new Set(archivedBanks.flatMap(bank => [...Object.keys(bank.problems), ...Object.keys(bank.competitions)])),
     problemSource: inCodeProblemSource(problems),
     competitionSource: inCodeCompetitionSource(competitions),
   };
@@ -59,6 +65,15 @@ export function validateRegistry(
   // same, and an id names one thing wherever it is read.
   for (const id of registry.problems.keys()) {
     if (registry.competitions.has(id)) errors.push(`${id} egy feladat és egy verseny azonosítója is`);
+  }
+  // An edit of the problem would change what the archive is there to keep.
+  for (const { id, relay } of registry.competitions.values()) {
+    if (!registry.archived.has(id)) continue;
+    for (const problemId of new Set(relay?.problems.map(each => each.problemId))) {
+      if (registry.problems.has(problemId) && !registry.archived.has(problemId)) {
+        errors.push(`verseny ${id}: archivált, de a váltója nem archivált feladatot használ: ${problemId}`);
+      }
+    }
   }
   return errors;
 }

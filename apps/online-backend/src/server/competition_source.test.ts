@@ -50,7 +50,7 @@ beforeAll(async () => {
   server = await startTestServer(router => {
     configureTeamsRouter(router, database.teams, hosted.map(({ game }) => game), requireAdmin("unused-here"),
       // None of them in code: a late one is a database's, as far as the list goes.
-      { competitionSource: source, problemSource: problems, competitions: new Map(), problems: new Map() });
+      { competitionSource: source, problemSource: problems, competitions: new Map(), problems: new Map(), archived: new Set() });
   }, { db: database.db });
 }, 30_000);
 

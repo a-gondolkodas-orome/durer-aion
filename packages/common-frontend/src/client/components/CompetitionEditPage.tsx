@@ -30,7 +30,8 @@ import { type EntryErrors, type RelayEntryForm, entryProblemId, relayForm, relay
 // of them, then Save. Nothing is written before Save, the new problems the
 // relay brings included, and the draft lives in this page alone. Saving one held in
 // code puts a copy of it in the database, unless only its start window changes,
-// which the server stores apart. A new competition, /admin/competition/new, is made on the same
+// which the server stores apart. Of an archived one that window is all the page
+// offers. A new competition, /admin/competition/new, is made on the same
 // page from an empty draft (`NewCompetitionPage`), its id's slug editable
 // until the save.
 
@@ -268,7 +269,8 @@ function SettingsStep(props: {
   // The stored id, should it name a game no longer registered: the validator
   // says so in the review, and the select still shows what is stored.
   const gameIds = [...new Set([...props.data.strategyGameIds, ...form.gameId === '' ? [] : [form.gameId]])].sort();
-  const inCode = props.data.storedIn === 'code';
+  const archived = props.data.storedIn === 'archive';
+  const inCode = archived || props.data.storedIn === 'code';
   const codeWindow = props.data.configStartWindow ?? null;
   const showsCodeWindow = form.opensAt === (codeWindow?.opensAt ?? '') && form.closesAt === (codeWindow?.closesAt ?? '');
   const languageText = (field: 'label' | 'finishMessage', language: Language, value: string) => {
@@ -278,7 +280,10 @@ function SettingsStep(props: {
   return (
     <Stack component="form" ref={formRef} sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (canGoOn && !uploading) props.onNext(); }}>
-      {inCode && <Note>
+      {archived && <Note>
+        Archivált verseny: csak az indítási ablaka módosítható. Minden más a kódban javítható.
+      </Note>}
+      {inCode && !archived && <Note>
         Kódban tárolt verseny. Az indítási ablaka külön tárolódik; bármi más módosításával az egész verseny másolata kerül ennek
         a szervernek az adatbázisába, és itt a kódban lévő helyett az lesz érvényes. Vezesd át a kódba is.
       </Note>}
@@ -286,7 +291,7 @@ function SettingsStep(props: {
         A feladatsor versenyként most csak ekkor indítható: {windowText(props.data.startWindow)}. Ez a korlát a mentéssel
         megszűnik: utána bármikor elindíthatja, akinek van belépőkódja.
       </Note>}
-      <Card title="Alapadatok">
+      {!archived && <Card title="Alapadatok">
         {!teacher && <Stack sx={{ flexDirection: 'row', gap: '12px', alignItems: 'center', flexWrap: 'wrap', fontSize: '14px' }}>
           <Box component="span" id="kind-label" sx={{ color: MUTED }}>Fajta</Box>
           <ToggleButtonGroup exclusive size="small" color="primary" value={form.kind} aria-labelledby="kind-label"
@@ -345,9 +350,9 @@ function SettingsStep(props: {
               slotProps={{ inputLabel: { shrink: true }, htmlInput: { style: { fontFamily: 'monospace' } } }}
               onChange={(event) => { idField.onChange(event.target.value); }}/>)}
         </Stack>
-      </Card>
+      </Card>}
 
-      <Card title="Váltó" action={!teacher &&
+      {!archived && <Card title="Váltó" action={!teacher &&
         <FormControlLabel label="Van váltó" control={
           <Checkbox checked={form.hasRelay} onChange={(event) => { update({ hasRelay: event.target.checked }); }}/>
         }/>
@@ -361,9 +366,9 @@ function SettingsStep(props: {
             broken={props.broken} onPictureLoad={props.onPictureLoad}
             uploader={uploader}/>
         </>}
-      </Card>
+      </Card>}
 
-      {!teacher && <Card title="Stratégiás játék" action={
+      {!teacher && !archived && <Card title="Stratégiás játék" action={
         <FormControlLabel label="Van stratégiás játék" control={
           <Checkbox checked={form.hasStrategy} onChange={(event) => { update({ hasStrategy: event.target.checked }); }}/>
         }/>
@@ -390,16 +395,16 @@ function SettingsStep(props: {
           <WindowTimeField label="Indítás eddig (nem kötelező)" nowName="Indítás eddig" value={form.closesAt}
             helperText="Üresen: a kezdete után bármikor."
             onChange={(closesAt) => { update({ closesAt }); }}/>
-          <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints}
+          {!archived && <TextField label="Továbbjutási pontszám (nem kötelező)" value={form.advancingPoints}
             error={fieldErrors.advancingPoints !== undefined}
             helperText={fieldErrors.advancingPoints ?? 'A szabályok oldal írja ki, más nem dönt belőle.'}
             slotProps={{ inputLabel: { shrink: true } }}
-            onChange={(event) => { update({ advancingPoints: event.target.value }); }}/>
+            onChange={(event) => { update({ advancingPoints: event.target.value }); }}/>}
         </Box>
         {inCode && <Typography sx={{ fontSize: '12px', color: MUTED }}>
           {showsCodeWindow ? 'Ez a kódbeli ablak.' : `A kódbeli ablak: ${windowText(codeWindow)}.`}
         </Typography>}
-        <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
+        {!archived && <Box sx={{ ...fieldRow, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' } }}>
           {LANGUAGES.map(language => (
             <TextField key={language} multiline minRows={3} value={form.finishMessage[language]}
               slotProps={{ inputLabel: { shrink: true } }}
@@ -408,7 +413,7 @@ function SettingsStep(props: {
                 : 'Üres: a másik nyelvé látszik.'}
               onChange={(event) => { languageText('finishMessage', language, event.target.value); }}/>
           ))}
-        </Box>
+        </Box>}
       </Card>}
 
       <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>

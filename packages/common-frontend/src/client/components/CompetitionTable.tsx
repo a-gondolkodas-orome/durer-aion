@@ -34,6 +34,7 @@ interface CompetitionRow {
 }
 
 const STORED_IN: Record<CompetitionSummaryDto['storedIn'], string> = {
+  archive: 'archívum',
   code: 'kód',
   database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kód helyett',
@@ -178,7 +179,8 @@ export function CompetitionTable(props: {
               field: 'storedIn',
               headerName: 'Tárolás',
               description: 'Az adatbázisbeli verseny az Új verseny gombbal vagy egy tanár oldalán készült, vagy az Import/export fülön '
-                + 'került be. „A kód helyett” az, amelyik a kódban is megvan, de ott eltér.',
+                + 'került be. „A kód helyett” az, amelyik a kódban is megvan, de ott eltér. Az archívumé '
+                + 'szintén a kódban van, és az indítási ablakán kívül nem módosítható.',
               width: 100,
             },
             {

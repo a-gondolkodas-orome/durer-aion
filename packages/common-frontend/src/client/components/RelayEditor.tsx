@@ -78,6 +78,8 @@ export function RelayEditor(props: {
           const errors = props.errors[entry.key] ?? {};
           const created = entry.created;
           const heldProblem = entry.problemId === undefined ? undefined : held.get(entry.problemId) ?? entry.picked;
+          // Not to be edited, only replaced by a copy.
+          const archived = heldProblem?.storedIn === 'archive';
           const opened = created !== undefined && (open.has(entry.key) || errors.slug !== undefined
             || errors.answer !== undefined);
           const text = created === undefined ? heldProblem && localizeProblem(heldProblem.problem, language).problemText
@@ -95,7 +97,7 @@ export function RelayEditor(props: {
                     {created !== undefined && <Chip size="small" color="primary" variant="outlined"
                       label={created.copyOf === undefined ? 'új' : `másolat: ${slug(created.copyOf.id)}`}/>}
                     {entry.picked !== undefined && <Chip size="small" color="primary" variant="outlined" label="hozzáadva"/>}
-                    {heldProblem !== undefined && heldProblem.uses.length > 1 && <Chip size="small" variant="outlined"
+                    {heldProblem !== undefined && !archived && heldProblem.uses.length > 1 && <Chip size="small" variant="outlined"
                       label={`${heldProblem.uses.length} helyen használt`}
                       title={`A javítása minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja. A Másolat csak ebben a váltóban cseréli le.`}/>}
                   </Stack>
@@ -114,7 +116,7 @@ export function RelayEditor(props: {
                   <IconButton size="small" aria-label={`Lejjebb: ${name}`} disabled={index === entries.length - 1}
                     onClick={() => { setEntries(current => move(current, index, 1)); }}><ArrowDownward fontSize="inherit"/></IconButton>
                   {created === undefined
-                    ? <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
+                    ? !archived && <IconButton size="small" href={paths.problemEdit(entry.problemId ?? '', data.id)}
                       aria-label={`Szerkesztés: ${name}`}
                       title={`Szerkesztés: minden ${teacher ? 'feladatsorra' : 'versenyre'} kihat, amely használja`}>
                       <Edit fontSize="inherit"/>

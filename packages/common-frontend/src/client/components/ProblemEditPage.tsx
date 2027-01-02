@@ -45,10 +45,10 @@ export function ProblemEditPage(props: { competitionId?: string, problemId: stri
   );
 }
 
-/// Whether the problem is shown and not changed here: for a teacher the
-/// organisers' (#573), which they use only as their copy.
+/// Whether the problem is shown and not changed here: an archived one, and for
+/// a teacher the organisers' (#573), which they use only as their copy.
 function readOnly(data: AdminProblemDto): boolean {
-  return data.owner === 'organisers';
+  return data.owner === 'organisers' || data.storedIn === 'archive';
 }
 
 function describeUse(use: ProblemUseDto): string {
@@ -230,8 +230,10 @@ function ProblemStep(props: {
     <Stack component="form" sx={{ gap: '20px' }} noValidate
       onSubmit={(event) => { event.preventDefault(); if (props.dirty && !uploading) props.onNext(); }}>
       {(locked || data.storedIn === 'code') && <Note>
-        {locked
-          ? 'A szervezők feladata: itt nem szerkeszthető. A váltódba a „Meglévő feladat” gombbal kerül, a saját '
+        {data.storedIn === 'archive' && data.owner === undefined
+          ? 'Archivált feladat: itt nem szerkeszthető. Egy váltóban a „Másolat” gomb szerkeszthető példányt készít belőle. '
+            + 'Magát a feladatot a kódban lehet javítani.'
+          : locked ? 'A szervezők feladata: itt nem szerkeszthető. A váltódba a „Meglévő feladat” gombbal kerül, a saját '
             + 'másolatodként, amelyet aztán szerkeszthetsz.'
           : 'Kódban tárolt feladat. A javítás ennek a szervernek az adatbázisába kerül, és itt a kódban lévő helyett az lesz '
             + 'érvényes. Vezesd át a kódba is.'}

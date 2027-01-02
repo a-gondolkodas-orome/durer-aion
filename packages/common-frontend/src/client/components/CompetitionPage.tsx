@@ -1,5 +1,6 @@
 import { Box, Button, Chip, IconButton, Link, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, Typography } from '@mui/material';
 import { visuallyHidden } from '@mui/utils';
+import Archive from '@mui/icons-material/Archive';
 import Edit from '@mui/icons-material/Edit';
 import Code from '@mui/icons-material/Code';
 import Storage from '@mui/icons-material/Storage';
@@ -32,6 +33,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'Magyar', en: 'Angol' };
 
 /// Where a competition is held, and what that means for changing it.
 const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
+  archive: 'archívum, a kódban: csak az indítási ablaka módosítható',
   code: 'kód',
   database: 'adatbázis',
   'database-overriding-code': 'adatbázis, a kódban lévő, ettől eltérő változat helyett',
@@ -40,9 +42,9 @@ const STORAGE: Record<AdminCompetitionDto['storedIn'], string> = {
 /// A relay's problem held elsewhere than its competition: an icon, named by
 /// its tooltip.
 function StoredElsewhere({ storedIn }: { storedIn: AdminCompetitionDto['storedIn'] }) {
-  const Icon = storedIn === 'code' ? Code : Storage;
+  const Icon = storedIn === 'archive' ? Archive : storedIn === 'code' ? Code : Storage;
   return <Icon fontSize="small" sx={{ color: MUTED }}
-    titleAccess={storedIn === 'code' ? 'Kódban tárolt feladat'
+    titleAccess={storedIn === 'archive' ? 'Archivált feladat' : storedIn === 'code' ? 'Kódban tárolt feladat'
       : storedIn === 'database' ? 'Adatbázisban tárolt feladat'
         : 'Adatbázisban tárolt feladat, a kódban lévő, ettől eltérő változat helyett'}/>;
 }
@@ -82,6 +84,7 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
   const [language, setLanguage] = useState<Language>(competition.languages[0] ?? 'hu');
   const deleteCompetition = useDeleteCompetition();
   const paths = useAdminPaths();
+  const archived = data.storedIn === 'archive';
   return <>
     <Stack sx={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
       <Typography component="h1" sx={pageTitleSx}>{competitionTitle(data)}</Typography>
@@ -91,9 +94,9 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
           description={'Az adatbázisban lévő változat törlődik, és az ezután induló meccsek a kódban lévővel mennek. '
             + `A verseny indítási ablaka is a kódbeli lesz: ${windowText(data.inCode.startWindow ?? null)}.`}
           remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
-        {data.storedIn !== 'code' && data.inCode === undefined && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
+        {data.storedIn !== 'code' && !archived && data.inCode === undefined && <DeleteButton title={teacher ? 'A feladatsor törlése' : 'A verseny törlése'} name={competitionTitle(data)}
           remove={() => deleteCompetition(data.id)} after={paths.competitions}/>}
-        <Button variant="contained" href={paths.competitionEdit(data.id)}>Szerkesztés</Button>
+        <Button variant="contained" href={paths.competitionEdit(data.id)}>{archived ? 'Indítási ablak' : 'Szerkesztés'}</Button>
       </Stack>
     </Stack>
     {data.inCode !== undefined && <CodeVersion title="Ez a verseny a kódban is megvan"
@@ -122,9 +125,9 @@ function CompetitionDetails({ data, beforeSettings, afterSettings }: {
           aria-label="Nyelv" sx={{ borderBottom: 1, borderColor: 'divider' }}>
           {competition.languages.map(each => <Tab key={each} value={each} label={LANGUAGE_NAMES[each]}/>)}
         </Tabs>}
-        {data.relayProblems.map(({ problem, points }, index) => (
+        {data.relayProblems.map(({ problem, points, storedIn }, index) => (
           <ProblemPreview key={`${index}-${problem.id}`} problem={problem} points={points} serial={index + 1}
-            language={language} competitionId={data.id}/>
+            language={language} competitionId={data.id} readOnly={storedIn === 'archive'}/>
         ))}
       </Stack>
     </>}
@@ -262,7 +265,7 @@ function RelayTable({ data }: { data: AdminCompetitionDto }) {
                   </Box>
                 ))}
               </TableCell>
-              <TableCell><ProblemEditLink competitionId={data.id} problemId={problem.id}/></TableCell>
+              <TableCell>{storedIn !== 'archive' && <ProblemEditLink competitionId={data.id} problemId={problem.id}/>}</TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -284,14 +287,14 @@ function ProblemEditLink(props: { competitionId: string, problemId: string }) {
 }
 
 function ProblemPreview(props: {
-  problem: Problem, points: number, serial: number, language: Language, competitionId: string,
+  problem: Problem, points: number, serial: number, language: Language, competitionId: string, readOnly: boolean,
 }) {
   const { problemText, imageUrl } = localizeProblem(props.problem, props.language);
   return (
     <Stack id={`feladat-${props.serial}`} sx={{ ...cardSx, position: 'relative', padding: CARD_PADDING, gap: '12px' }}>
-      <Box sx={{ position: 'absolute', top: '12px', right: '12px' }}>
+      {!props.readOnly && <Box sx={{ position: 'absolute', top: '12px', right: '12px' }}>
         <ProblemEditLink competitionId={props.competitionId} problemId={props.problem.id}/>
-      </Box>
+      </Box>}
       <ExerciseTask task={problemText} serial={props.serial} availablePoints={props.points} pictureUrl={imageUrl ?? null}
         language={props.language}/>
       <Typography sx={{ fontSize: '14px' }}>Válasz: <strong>{props.problem.answer}</strong></Typography>

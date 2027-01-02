@@ -5,7 +5,7 @@ import { type DeleteReport, mayChange, notYoursError, startedTeams, takenInDatab
 import { type ProblemUse, problemUses } from './competition_view';
 import type { TeamsRepository } from './db';
 import type { ContentSources } from './database_sources';
-import { canonical, competitionsAsStored, storedInOf } from './database_sources';
+import { archivedError, canonical, competitionsAsStored, servedRow, storedInOf } from './database_sources';
 import type { StoredIn } from './competition_view';
 import { CompetitionModel, ProblemModel } from './model';
 import { hiddenCompetitions } from './problem_search';
@@ -14,7 +14,7 @@ import type { ProblemOwner } from './problem_search';
 // Changing one problem on its admin page. The change reaches every relay
 // using it, for the matches started after it (`relaySetup`).
 
-type Sources = Pick<ContentSources, 'problems' | 'competitions'>;
+type Sources = Pick<ContentSources, 'problems' | 'competitions' | 'archived'>;
 
 export interface AdminProblemView {
   problem: Problem;
@@ -43,7 +43,7 @@ const LANGUAGE_NAMES: Record<Language, string> = { hu: 'magyar', en: 'angol' };
  *  using it, which the source would leave out, still count. */
 async function readStored(problemId: string, sources: Sources, transaction?: Transaction) {
   // The database's copy of an id the code holds too is the one served.
-  const row = await ProblemModel.findByPk(problemId, { transaction });
+  const row = servedRow(sources, await ProblemModel.findByPk(problemId, { transaction }));
   const problem = row === null ? sources.problems.get(problemId) : { ...row.body, id: problemId };
   if (problem === undefined) return undefined;
   const using = (await competitionsAsStored(sources, transaction))
@@ -52,7 +52,7 @@ async function readStored(problemId: string, sources: Sources, transaction?: Tra
     problem,
     /** Who wrote it, a problem held in code being the organisers'. */
     owner: row?.createdBy ?? null,
-    storedIn: storedInOf(sources.problems.get(problemId), row),
+    storedIn: sources.archived.has(problemId) ? 'archive' as const : storedInOf(sources.problems.get(problemId), row),
     inCode: row === null ? undefined : sources.problems.get(problemId),
     using,
     uses: problemUses(using).get(problemId) ?? [],
@@ -125,7 +125,8 @@ function overridingCodeWarnings(after: Problem, inCode: Problem | undefined): st
  *  Only its writer changes one (`mayChange`).
  *
  *  One held in code alone gets a copy in the database, which is served in its
- *  place from then on, until the copy is deleted (`deleteProblem`). */
+ *  place from then on, until the copy is deleted (`deleteProblem`). An
+ *  archived one is not changed. */
 export async function writeProblem(
   teams: TeamsRepository, problemId: string, value: unknown, sources: Sources,
   { dryRun, createdBy }: WriteOptions,
@@ -139,6 +140,7 @@ export async function writeProblem(
     if (!mayChange(stored.owner, createdBy)) {
       return createdBy === null ? report([notYoursError('feladat', problemId)]) : undefined;
     }
+    if (stored.storedIn === 'archive') return report([archivedError('feladat', problemId)]);
 
     const read = readProblemBody(problemId, value);
     if ('errors' in read) return report(read.errors);
@@ -194,7 +196,7 @@ export async function createProblem(
  *  Of an id the code holds too, the database's copy is deleted, so the
  *  code's is served again: a revert, which the relays using it keep a problem
  *  through, unless the code's copy leaves one with no text in its languages.
- *  One held in code alone is not deleted. Only its writer deletes one
+ *  One held in code alone, or archived, is not deleted. Only its writer deletes one
  *  (`mayChange`). */
 export async function deleteProblem(
   teams: TeamsRepository, problemId: string, sources: Sources, { dryRun, createdBy }: WriteOptions,
@@ -207,7 +209,8 @@ export async function deleteProblem(
     }
     const where = `feladat ${problemId}`;
     const inCode = sources.problems.get(problemId);
-    const errors = stored.storedIn === 'code' ? [`${where}: a kódban tárolt feladat nem törölhető`]
+    const errors = stored.storedIn === 'archive' ? [archivedError('feladat', problemId)]
+      : stored.storedIn === 'code' ? [`${where}: a kódban tárolt feladat nem törölhető`]
       : inCode !== undefined ? missingLanguageErrors(inCode, stored.using)
         : stored.using.length === 0 ? []
           : [`${where}: ezek a versenyek használják, így nem törölhető: ${stored.using.map(({ id }) => id).join(', ')}`];

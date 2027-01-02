@@ -68,7 +68,8 @@ export interface CompetitionSummaryDto {
 }
 
 /// Where a competition or problem is served from (`CompetitionSummaryDto`).
-export type StoredInDto = 'code' | 'database' | 'database-overriding-code';
+/// An archived one is the code's, and read-only but for a competition's start window.
+export type StoredInDto = 'archive' | 'code' | 'database' | 'database-overriding-code';
 
 /// One place a relay uses a problem: what a fix to the problem reaches.
 export interface ProblemUseDto {

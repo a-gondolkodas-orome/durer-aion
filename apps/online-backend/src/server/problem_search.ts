@@ -52,7 +52,7 @@ export async function hiddenCompetitions(viewer: string): Promise<Set<string>> {
 /** The competitions `viewer` sees, null for the organisers, who see all: in
  *  the picker's filter, and as a problem's uses. */
 export async function competitionsSeenBy(
-  sources: Pick<ContentSources, 'competitions'>, viewer: string | null,
+  sources: Pick<ContentSources, 'competitions' | 'archived'>, viewer: string | null,
 ) {
   const all = await competitionsAsStored(sources);
   if (viewer === null) return all;
@@ -94,7 +94,7 @@ function searchedText({ id, body }: { id: string, body: object }): string[] {
 export async function searchProblems(
   { q = '', competition, stored: storage, owner: ownerWanted }:
     { q?: string, competition?: string, stored?: SearchedStorage, owner?: ProblemOwner },
-  sources: Pick<ContentSources, 'competitions' | 'problems'>,
+  sources: Pick<ContentSources, 'competitions' | 'problems' | 'archived'>,
   viewer: string | null,
 ): Promise<ProblemSearchView | undefined> {
   const visible = await competitionsSeenBy(sources, viewer);
@@ -118,10 +118,10 @@ export async function searchProblems(
   }
   const order = (id: string) => positions.get(id);
 
-  const rows = await ProblemModel.findAll({
+  const rows = (await ProblemModel.findAll({
     ...viewer === null ? {} : { where: { [Op.or]: [{ createdBy: viewer }, { createdBy: null }] } },
     order: [['id', 'ASC']],
-  });
+  })).filter(({ id }) => !sources.archived.has(id));
   const stored = new Set(rows.map(({ id }) => id));
   const own = new Set(rows.filter(row => viewer !== null && row.createdBy === viewer).map(({ id }) => id));
   const ownerOf = (id: string): ProblemOwner => own.has(id) ? 'own' : 'organisers';
@@ -143,7 +143,7 @@ export async function searchProblems(
       : (order(a.id) ?? 0) - (order(b.id) ?? 0));
   return {
     problems: found.slice(0, PROBLEM_SEARCH_LIMIT).map(({ id, body, row }) => ({
-      problem: { ...body as Problem, id }, storedIn: storedInOf(sources.problems.get(id), row),
+      problem: { ...body as Problem, id }, storedIn: sources.archived.has(id) ? 'archive' : storedInOf(sources.problems.get(id), row),
       uses: uses.get(id) ?? [],
       ...viewer === null ? {} : { owner: ownerOf(id) },
     })),

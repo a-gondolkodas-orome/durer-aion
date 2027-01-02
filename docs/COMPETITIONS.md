@@ -29,6 +29,9 @@ deploy never undoes an organiser's fix, and a fix made only in code does not rea
 | a match already started | the one it started with |
 | the relay practice site and the dry run | the code's, as last deployed |
 
+An archived id is the exception: the code's copy is always the one served
+([*The archive*](#the-archive)).
+
 - **To see it:** the server logs each such id at start, and warns if the copies differ. The
   **Versenyek** tab marks a competition that differs *adatbázis, a kód helyett*. A
   competition's page and a problem's editor show how the two copies differ.
@@ -37,6 +40,20 @@ deploy never undoes an organiser's fix, and a fix made only in code does not rea
 - **To keep the database's:** carry it into the bank
   ([*Database edits, back into a bank*](#database-edits-back-into-a-bank)), and once that is deployed delete the
   copy, which would hide the code's later fixes.
+
+### The archive
+
+A bank in the archived list of `all.ts`, the second of `createRegistry`, is served from the code
+alone. Its competitions and problems cannot be changed or deleted on the admin page, and the
+server does not look for copies of them in its database. Teams can still be imported into an
+archived competition and play it, and its start window can still be set.
+
+- **To fix one,** change the bank and deploy, which the practice sites need anyway.
+- **To use a problem of it changed,** replace it with a *Másolat* in the relay's editor.
+- **Before archiving a bank,** see whether a server holds edits of it: the **Versenyek** tab and
+  the log at start name them. Carry them [into the bank](#database-edits-back-into-a-bank) first,
+  as archiving stops them being served. The server warns of any it still holds.
+- An archived relay uses archived problems only; `npm test` and the server's start check it.
 
 ## In code
 
